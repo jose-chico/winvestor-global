@@ -1,16 +1,17 @@
 // =====================================================
 // WINVESTOR.GLOBAL — Globo 3D interativo (three.js r128)
-// Globo dourado noturno · arcos tracejados de fluxo de capital · anel orbital com rótulos
+// Terra realista (dia/noite, luzes das cidades, nuvens, atmosfera azul, sol nascendo atrás da borda) · arcos tracejados de fluxo de capital · anel orbital com rótulos
 // · polos e imóveis clicáveis · arrastar para girar · rotação lenta e contínua.
-// Uso: GloboWG.iniciar(canvas, { textura, aoClicarImovel, aoClicarPolo, aoPassarImovel, aoPronto })
+// Uso: GloboWG.iniciar(canvas, { texturaDia, texturaDados, aoClicarImovel, aoClicarPolo, aoPassarImovel, aoPronto })
 // =====================================================
 (function () {
   const GloboWG = {};
   window.GloboWG = GloboWG;
 
   const RAIO = 2;
-  const RAIO_ANEL = RAIO * 1.38;
-  const ALTURA_ANEL = 0.15;
+  const RAIO_ANEL = RAIO * 1.26;
+  const ALTURA_ANEL = 0.34;
+  const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
   const VOLTA_GLOBO = 60;   // segundos por volta (esquerda → direita)
   const VOLTA_ANEL = 75;    // segundos por volta (sentido contrário)
   const GELO = new THREE.Color(0.30, 0.70, 1.0);
@@ -31,7 +32,7 @@
   const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB' };
   const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], golfo: [25, 52] };
 
-  let renderer, scene, camera, mundo, giro, anel, terra, canvas, palco;
+  let renderer, scene, camera, mundo, giro, anel, terra, canvas, palco, solRaios, solNucleo, solVeu;
   let arcos = [], fontes = [], pinos = [], alvosPolo = [], aneisPolo = [];
   let cabecas, cabecasPos, cabecasCor;
   let opcoes = {};
@@ -63,7 +64,7 @@
   }
 
   // ---------- arcos ----------
-  const ARCO_VS = `attribute float aT; varying float vT; void main(){ vT = aT; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+  const ARCO_VS = `varying float vT; void main(){ vT = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
   const ARCO_FS = `uniform float uCresce; uniform float uAlfa; uniform float uFluxo; uniform float uTracos; uniform vec3 uCor; varying float vT;
     void main(){
       if (vT > uCresce) discard;
@@ -71,7 +72,7 @@
       float ponta = smoothstep(uCresce - 0.18, uCresce, vT);
       float a = uAlfa * (traco * (0.55 + 0.45 * ponta));
       if (a < 0.01) discard;
-      gl_FragColor = vec4(uCor * (1.0 + ponta * 0.6) * a, a);
+      gl_FragColor = vec4(uCor * (1.35 + ponta * 0.9) * a, a);
     }`;
 
   function criarArco(pa, pb, escalaAltura) {
@@ -85,13 +86,12 @@
       v.multiplyScalar(RAIO * (1 + amp * Math.sin(Math.PI * s)));
       pts.push(v); ts[i] = s;
     }
-    const geo = new THREE.BufferGeometry().setFromPoints(pts);
-    geo.setAttribute('aT', new THREE.BufferAttribute(ts, 1));
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.0075, 5, false);
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uCresce: { value: 0 }, uAlfa: { value: 0 }, uFluxo: { value: 0 }, uTracos: { value: Math.max(10, om * 70) }, uCor: { value: GELO } },
+      uniforms: { uCresce: { value: 0 }, uAlfa: { value: 0 }, uFluxo: { value: 0 }, uTracos: { value: Math.max(6, om * 32) }, uCor: { value: GELO } },
       vertexShader: ARCO_VS, fragmentShader: ARCO_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
     });
-    const linha = new THREE.Line(geo, mat);
+    const linha = new THREE.Mesh(geo, mat);
     giro.add(linha);
     // anel de chegada desenhado na superfície
     const chegada = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
@@ -204,34 +204,80 @@
     const g = anelCanvas.getContext('2d'), W = anelCanvas.width, H = anelCanvas.height;
     g.clearRect(0, 0, W, H);
     const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, 'rgba(8,10,16,.70)'); gr.addColorStop(.5, 'rgba(8,10,16,.45)'); gr.addColorStop(1, 'rgba(8,10,16,.70)');
+    gr.addColorStop(0, 'rgba(6,12,24,.78)'); gr.addColorStop(.5, 'rgba(6,12,24,.52)'); gr.addColorStop(1, 'rgba(6,12,24,.78)');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.font = '500 40px "JetBrains Mono", Menlo, monospace'; g.textBaseline = 'middle';
-    const repeticoes = 3, total = rotulos.length * repeticoes, passo = W / total;
-    for (let k = 0; k < total; k++) {
-      const x = k * passo + 50;
-      g.fillStyle = 'rgba(217,174,98,.95)'; g.beginPath(); g.arc(x, H / 2, 6, 0, Math.PI * 2); g.fill();
-      g.fillStyle = 'rgba(232,224,206,.88)';
-      g.fillText(rotulos[k % rotulos.length].split('').join(' '), x + 26, H / 2 + 2);
+    // filetes internos
+    g.fillStyle = 'rgba(150,205,255,.35)'; g.fillRect(0, 14, W, 2); g.fillRect(0, H - 16, W, 2);
+    const fonte = 'px "JetBrains Mono", Menlo, monospace';
+    g.font = '500 ' + Math.round(H * 0.36) + fonte; g.textBaseline = 'middle';
+    const espac = H * 0.11, gap = H * 1.1;
+    const larg = r => /[\u0600-\u06FF]/.test(r) ? g.measureText(r).width : r.split('').reduce((w, ch) => w + g.measureText(ch).width + espac, -espac);
+    const bloco = rotulos.reduce((w, r) => w + larg(r) + gap, 0);
+    const rep = Math.max(1, Math.floor(W / bloco));
+    const sobra = (W - bloco * rep) / (rotulos.length * rep);
+    let x = sobra / 2;
+    for (let k = 0; k < rotulos.length * rep; k++) {
+      const r = rotulos[k % rotulos.length];
+      g.fillStyle = 'rgba(232,190,110,.95)'; g.beginPath(); g.arc(x + gap * 0.3, H / 2, H * 0.05, 0, Math.PI * 2); g.fill();
+      let cx = x + gap * 0.62;
+      g.fillStyle = 'rgba(236,242,250,.92)';
+      if (/[\u0600-\u06FF]/.test(r)) g.fillText(r, cx, H / 2 + 2);
+      else for (const ch of r) { g.fillText(ch, cx, H / 2 + 2); cx += g.measureText(ch).width + espac; }
+      x += larg(r) + gap + sobra;
     }
     anelTex.needsUpdate = true;
   };
 
   function montarAnel() {
     anel = new THREE.Group();
-    anel.rotation.x = 0.2; anel.rotation.z = -0.1;
+    anel.rotation.x = 0.05; anel.rotation.z = -0.04;
     scene.add(anel);
-    anelCanvas = document.createElement('canvas'); anelCanvas.width = 6144; anelCanvas.height = 110;
+    anelCanvas = document.createElement('canvas'); anelCanvas.width = 8192; anelCanvas.height = 170;
     anelTex = new THREE.CanvasTexture(anelCanvas);
     anelTex.wrapS = THREE.RepeatWrapping;
     anelTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const faixa = new THREE.CylinderGeometry(RAIO_ANEL, RAIO_ANEL, ALTURA_ANEL, 256, 1, true);
     anel.add(new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ map: anelTex, transparent: true, side: THREE.FrontSide, depthWrite: false })));
-    anel.add(new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ color: 0x120e06, transparent: true, opacity: 0.45, side: THREE.BackSide, depthWrite: false })));
+    anel.add(new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ color: 0x050b16, transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false })));
     [ALTURA_ANEL / 2, -ALTURA_ANEL / 2].forEach(y => {
-      const borda = new THREE.Mesh(new THREE.TorusGeometry(RAIO_ANEL, 0.007, 6, 320), new THREE.MeshBasicMaterial({ color: 0xe0b26a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const borda = new THREE.Mesh(new THREE.TorusGeometry(RAIO_ANEL, 0.009, 6, 320), new THREE.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
       borda.rotation.x = Math.PI / 2; borda.position.y = y; anel.add(borda);
     });
+  }
+
+  // ---------- sol nascendo atrás da borda ----------
+  function texturaRaios() {
+    const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'); g.translate(S / 2, S / 2); g.globalCompositeOperation = 'lighter';
+    let sem = 11; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 700; i++) {
+      const ang = rnd() * Math.PI * 2, comp = S * (0.10 + Math.pow(rnd(), 1.6) * 0.40), larg = 0.6 + rnd() * 1.6;
+      const gr = g.createLinearGradient(0, 0, Math.cos(ang) * comp, Math.sin(ang) * comp);
+      const a = 0.14 + rnd() * 0.42;
+      gr.addColorStop(0, `rgba(210,230,255,${a})`); gr.addColorStop(0.5, `rgba(140,190,255,${a * 0.45})`); gr.addColorStop(1, 'rgba(120,170,255,0)');
+      g.strokeStyle = gr; g.lineWidth = larg; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(ang) * comp, Math.sin(ang) * comp); g.stroke();
+    }
+    return new THREE.CanvasTexture(c);
+  }
+  function texturaBrilho(paradas) {
+    const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
+    paradas.forEach(([p, cor]) => gr.addColorStop(p, cor));
+    g.fillStyle = gr; g.fillRect(0, 0, S, S);
+    return new THREE.CanvasTexture(c);
+  }
+  function montarSol() {
+    const dir = new THREE.Vector2(SOL.x, SOL.y).normalize();
+    const pos = new THREE.Vector3(dir.x * RAIO * 1.02, dir.y * RAIO * 1.02 + 0.12, -0.35);
+    const mk = (tex, esc, op, depthTest) => {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, depthTest, blending: THREE.AdditiveBlending }));
+      sp.position.copy(pos); sp.scale.set(esc, esc, 1); sp.renderOrder = 5; scene.add(sp); return sp;
+    };
+    const texR = texturaRaios();
+    solRaios = mk(texR, 8.5, 1, true);
+    const sobre = mk(texR, 8.5, 0.12, false); sobre.renderOrder = 6; solRaios.userData.sobre = sobre;
+    solVeu = mk(texturaBrilho([[0, 'rgba(200,225,255,.55)'], [0.25, 'rgba(120,175,255,.20)'], [1, 'rgba(60,110,255,0)']]), 3.6, 0.85, false);
+    solNucleo = mk(texturaBrilho([[0, 'rgba(255,255,255,1)'], [0.14, 'rgba(240,248,255,.95)'], [0.38, 'rgba(170,210,255,.40)'], [1, 'rgba(120,170,255,0)']]), 1.4, 1, false);
   }
 
   // ---------- cena ----------
@@ -248,40 +294,70 @@
     mundo = new THREE.Group(); mundo.rotation.x = INCL_BASE; mundo.rotation.z = -0.06; scene.add(mundo);
     giro = new THREE.Group(); giro.rotation.y = rotacaoPara(-35); mundo.add(giro);
 
-    const tex = new THREE.TextureLoader().load(opcoes.textura, () => { palco.classList.add('pronto'); opcoes.aoPronto && opcoes.aoPronto(); });
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    terra = new THREE.Mesh(new THREE.SphereGeometry(RAIO, 96, 96), new THREE.ShaderMaterial({
-      uniforms: { mapa: { value: tex } },
-      vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+    let faltam = 2;
+    const carregou = () => { if (--faltam === 0) { palco.classList.add('pronto'); opcoes.aoPronto && opcoes.aoPronto(); } };
+    const loader = new THREE.TextureLoader();
+    const texDia = loader.load(opcoes.texturaDia, carregou), texDados = loader.load(opcoes.texturaDados, carregou);
+    [texDia, texDados].forEach(tx => { tx.anisotropy = renderer.capabilities.getMaxAnisotropy(); });
+    texDados.wrapS = THREE.RepeatWrapping;
+    terra = new THREE.Mesh(new THREE.SphereGeometry(RAIO, 128, 128), new THREE.ShaderMaterial({
+      uniforms: { dia: { value: texDia }, dados: { value: texDados }, uSol: { value: SOL }, uTempo: { value: 0 } },
+      vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vNW;
         void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0);
-        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `uniform sampler2D mapa; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
-        void main(){ vec3 c = texture2D(mapa, vUv).rgb;
+        vN = normalize(normalMatrix * normal); vNW = normalize(mat3(modelMatrix) * normal); vV = normalize(-mv.xyz);
+        gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform sampler2D dia; uniform sampler2D dados; uniform vec3 uSol; uniform float uTempo;
+        varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vNW;
+        void main(){
+          vec3 cor = texture2D(dia, vUv).rgb;
+          vec3 d = texture2D(dados, vUv).rgb;
+          float nuvem = texture2D(dados, vUv + vec2(uTempo * 0.0016, 0.0)).g;
+          float luzes = d.r, agua = d.b;
+          float mu = dot(vNW, uSol);
+          float diaF = smoothstep(-0.18, 0.32, mu);
           float f = clamp(dot(vN, vV), 0.0, 1.0);
-          c *= 0.40 + 0.60 * pow(f, 0.55);
-          c += pow(1.0 - f, 3.0) * vec3(0.32, 0.48, 0.80) * 0.35;
+          // lado iluminado
+          vec3 c = cor * (0.35 + 1.6 * max(mu, 0.0));
+          c = mix(c, vec3(0.95, 0.97, 1.0) * (0.35 + 1.1 * max(mu, 0.0)), nuvem * 0.85);
+          vec3 h = normalize(uSol + vV);
+          c += vec3(0.75, 0.85, 1.0) * pow(max(dot(vNW, normalize(uSol + vec3(0.0,0.0,1.0))), 0.0), 60.0) * agua * 0.6 * diaF;
+          // lado noturno: azul profundo + nuvens azuladas + luzes das cidades
+          vec3 n = cor * vec3(0.075, 0.13, 0.27) + vec3(0.003, 0.010, 0.03);
+          n += smoothstep(0.08, 0.7, nuvem) * vec3(0.20, 0.28, 0.46) * 0.75;
+          vec3 cidade = vec3(1.0, 0.62, 0.22) * luzes * 1.55 + vec3(1.0, 0.88, 0.6) * pow(luzes, 3.0) * 0.9;
+          n += cidade * (1.0 - nuvem * 0.75);
+          c = mix(n, c, diaF);
+          // borda azul (atmosfera vista de lado), mais forte do lado do sol
+          float borda = pow(1.0 - f, 2.6);
+          float ladoSol = 0.35 + 1.4 * smoothstep(-0.4, 0.6, mu);
+          c += vec3(0.25, 0.55, 1.0) * borda * 0.75 * ladoSol;
           gl_FragColor = vec4(c, 1.0); }`
     }));
     giro.add(terra);
 
-    const atmo = new THREE.Mesh(new THREE.SphereGeometry(RAIO * 1.1, 64, 64), new THREE.ShaderMaterial({
-      vertexShader: `varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
-        vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
-      fragmentShader: `varying vec3 vN; varying vec3 vV; void main(){ float f = dot(vN, vV);
-        float a = pow(clamp(0.6 + f, 0.0, 1.0), 4.5) * 0.42;
-        gl_FragColor = vec4(mix(vec3(0.95,0.72,0.40), vec3(0.40,0.58,0.95), 0.6) * a, a); }`,
+    const atmo = new THREE.Mesh(new THREE.SphereGeometry(RAIO * 1.12, 96, 96), new THREE.ShaderMaterial({
+      uniforms: { uSol: { value: SOL } },
+      vertexShader: `varying vec3 vN; varying vec3 vV; varying vec3 vNW; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0);
+        vN = normalize(normalMatrix * normal); vNW = normalize(mat3(modelMatrix) * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uSol; varying vec3 vN; varying vec3 vV; varying vec3 vNW; void main(){ float f = dot(vN, vV);
+        float a = pow(clamp(0.62 + f, 0.0, 1.0), 5.0);
+        float ladoSol = 0.35 + 1.6 * smoothstep(-0.5, 0.7, dot(vNW, uSol));
+        vec3 c = mix(vec3(0.18, 0.45, 1.0), vec3(0.55, 0.80, 1.0), smoothstep(0.3, 1.2, ladoSol)) * a * ladoSol * 0.9;
+        gl_FragColor = vec4(c, a); }`,
       side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false
     }));
     mundo.add(atmo);
 
+    montarSol();
+
     // estrelas discretas
     const est = [];
-    for (let i = 0; i < 380; i++) {
+    for (let i = 0; i < 900; i++) {
       const v = new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(30 + Math.random() * 10);
       if (v.z < -4) est.push(v.x, v.y, v.z);
     }
     const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(est, 3));
-    scene.add(new THREE.Points(ge, new THREE.PointsMaterial({ color: 0xaab4c8, size: 0.055, transparent: true, opacity: 0.4, depthWrite: false })));
+    scene.add(new THREE.Points(ge, new THREE.PointsMaterial({ color: 0xc8d4ee, size: 0.06, transparent: true, opacity: 0.55, depthWrite: false })));
 
     montarArcos();
     montarPolos();
@@ -411,6 +487,10 @@
     anel.rotation.y -= (Math.PI * 2 / VOLTA_ANEL) * dt * k;
 
     atualizarArcos(t);
+    terra.material.uniforms.uTempo.value = t;
+    solRaios.material.rotation = solRaios.userData.sobre.material.rotation = t * 0.02;
+    solRaios.material.opacity = 0.85 + Math.sin(t * 1.3) * 0.06 + Math.sin(t * 3.1) * 0.04;
+    const pis = 1 + Math.sin(t * 2.2) * 0.025; solNucleo.scale.set(1.4 * pis, 1.4 * pis, 1);
     aneisPolo.forEach(a => {
       const p = (t / 3 + a.fase) % 1, s = 0.08 + p * 0.22;
       a.pulso.scale.set(s, s, s); a.pulso.material.opacity = 0.75 * (1 - p);

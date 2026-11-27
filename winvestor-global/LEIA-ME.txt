@@ -4,11 +4,12 @@ Arquivos
   index.html            Estrutura da página
   style.css             Visual (dark institucional; fundo claro só nos campos de formulário)
   dados.js              Imóveis de exemplo, cotações de reserva, micro-legendas e textos em PT/EN/ES/AR
-  globo-textura.js      Textura do globo embutida no código (o globo aparece mesmo abrindo o index.html direto)
+  globo-textura.js      Texturas do globo embutidas no código (o globo aparece mesmo abrindo o index.html direto)
   globo.js              Globo 3D interativo (three.js r128): arcos de fluxo, anel orbital, polos e imóveis clicáveis
   script.js             Busca (texto e voz), filtros, vitrine, janela de detalhes, ticker, som, idiomas
   assets/logo-winvestor.png    Logo com fundo transparente
-  assets/globo-textura.jpg     Textura dourada noturna do globo
+  assets/globo-dia.jpg         Terra (NASA Blue Marble)
+  assets/globo-dados.jpg       Luzes das cidades, nuvens e oceanos
 
 Como testar
   No VS Code, use a extensão Live Server: botão direito no index.html > "Open with Live Server".

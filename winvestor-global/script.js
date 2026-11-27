@@ -203,7 +203,7 @@
         <button type="button" class="card" data-id="${im.id}">
           <div class="card-img">
             ${arte(im, im.id)}
-            <span class="card-selo"><i></i>${t('cardValidado')}</span>
+            <span class="card-selo"><i></i>${t('validado')}</span>
             <span class="card-match" title="Match Score">${anelMatch(im.match)}<b>${im.match}</b><small>${t('matchScore')}</small></span>
             <span class="card-cidade">${esc(im.cidade)} · ${esc(im.pais)}</span>
           </div>
@@ -246,7 +246,7 @@
           <div><small>EUR</small><b>${moeda(eur, 'EUR')}</b></div>
           <div class="destaque"><small>${t('rentab')}</small><b>${num(im.rentabilidade, 1)}% ${t('aa')}</b></div>
           <div><small>Match Score</small><b>${im.match}%</b></div>
-          <div><small>${t('selo')}</small><b>${im.selo === 'Ouro' ? t('ouro') : t('validado')}</b></div>
+          <div><small>${t('selo')}</small><b>${t('validado')}</b></div>
         </div>
         <div class="modal-botoes">
           <button type="button" class="primario" data-acao="comprar">${t('comprar')}</button>
@@ -431,7 +431,8 @@
     if (!window.THREE || !window.GloboWG) return;
     const tip = $('globoTip');
     const ok = GloboWG.iniciar(canvas, {
-      textura: window.GLOBO_TEXTURA || 'assets/globo-textura.jpg',
+      texturaDia: window.GLOBO_DIA || 'assets/globo-dia.jpg',
+      texturaDados: window.GLOBO_DADOS || 'assets/globo-dados.jpg',
       rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'GOLFO'],
       aoClicarImovel: im => abrirDetalhes(im.id),
       aoClicarPolo: regiao => selecionarRegiao(regiaoAtiva === regiao ? null : regiao),
