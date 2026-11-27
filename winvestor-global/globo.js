@@ -250,10 +250,10 @@
     const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
     const g = c.getContext('2d'); g.translate(S / 2, S / 2); g.globalCompositeOperation = 'lighter';
     let sem = 11; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 700; i++) {
-      const ang = rnd() * Math.PI * 2, comp = S * (0.10 + Math.pow(rnd(), 1.6) * 0.40), larg = 0.6 + rnd() * 1.6;
+    for (let i = 0; i < 520; i++) {
+      const ang = rnd() * Math.PI * 2, comp = S * (0.10 + Math.pow(rnd(), 1.6) * 0.40), larg = 0.5 + rnd() * 0.8;
       const gr = g.createLinearGradient(0, 0, Math.cos(ang) * comp, Math.sin(ang) * comp);
-      const a = 0.14 + rnd() * 0.42;
+      const a = 0.08 + rnd() * 0.30;
       gr.addColorStop(0, `rgba(210,230,255,${a})`); gr.addColorStop(0.5, `rgba(140,190,255,${a * 0.45})`); gr.addColorStop(1, 'rgba(120,170,255,0)');
       g.strokeStyle = gr; g.lineWidth = larg; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(ang) * comp, Math.sin(ang) * comp); g.stroke();
     }
@@ -274,10 +274,10 @@
       sp.position.copy(pos); sp.scale.set(esc, esc, 1); sp.renderOrder = 5; scene.add(sp); return sp;
     };
     const texR = texturaRaios();
-    solRaios = mk(texR, 8.5, 1, true);
-    const sobre = mk(texR, 8.5, 0.12, false); sobre.renderOrder = 6; solRaios.userData.sobre = sobre;
-    solVeu = mk(texturaBrilho([[0, 'rgba(200,225,255,.55)'], [0.25, 'rgba(120,175,255,.20)'], [1, 'rgba(60,110,255,0)']]), 3.6, 0.85, false);
-    solNucleo = mk(texturaBrilho([[0, 'rgba(255,255,255,1)'], [0.14, 'rgba(240,248,255,.95)'], [0.38, 'rgba(170,210,255,.40)'], [1, 'rgba(120,170,255,0)']]), 1.4, 1, false);
+    solRaios = mk(texR, 6.8, 0.9, true);
+    const sobre = mk(texR, 6.8, 0.05, false); sobre.renderOrder = 6; solRaios.userData.sobre = sobre;
+    solVeu = mk(texturaBrilho([[0, 'rgba(200,225,255,.55)'], [0.25, 'rgba(120,175,255,.20)'], [1, 'rgba(60,110,255,0)']]), 1.9, 0.5, false);
+    solNucleo = mk(texturaBrilho([[0, 'rgba(255,255,255,1)'], [0.14, 'rgba(240,248,255,.95)'], [0.38, 'rgba(170,210,255,.40)'], [1, 'rgba(120,170,255,0)']]), 0.75, 1, false);
   }
 
   // ---------- cena ----------
@@ -489,8 +489,8 @@
     atualizarArcos(t);
     terra.material.uniforms.uTempo.value = t;
     solRaios.material.rotation = solRaios.userData.sobre.material.rotation = t * 0.02;
-    solRaios.material.opacity = 0.85 + Math.sin(t * 1.3) * 0.06 + Math.sin(t * 3.1) * 0.04;
-    const pis = 1 + Math.sin(t * 2.2) * 0.025; solNucleo.scale.set(1.4 * pis, 1.4 * pis, 1);
+    solRaios.material.opacity = 0.82 + Math.sin(t * 1.3) * 0.05 + Math.sin(t * 3.1) * 0.03;
+    const pis = 1 + Math.sin(t * 2.2) * 0.025; solNucleo.scale.set(0.75 * pis, 0.75 * pis, 1);
     aneisPolo.forEach(a => {
       const p = (t / 3 + a.fase) % 1, s = 0.08 + p * 0.22;
       a.pulso.scale.set(s, s, s); a.pulso.material.opacity = 0.75 * (1 - p);
