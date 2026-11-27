@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Winvestor.Global — infraestrutura de transações imobiliárias internacionais.">
+<title>Winvestor.Global</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/logo-winvestor.png">
+</head>
+<body>
+<!-- ===== TOPO ===== -->
+<header class="topo" id="topo">
+  <div class="topo-inner">
+    <a class="marca" href="#" aria-label="Winvestor.Global — início">
+      <img src="assets/logo-winvestor.png" alt="" width="52" height="35">
+      <span class="marca-texto"><span class="v">W</span>INVESTOR<span class="v">.G</span>LOBAL</span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a href="#" class="ativo" data-i18n="home">Home</a>
+      <a href="#ecossistema" data-i18n="ecossistema">Ecossistema</a>
+      <a href="#pilares" class="nav-gov"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span data-i18n="governanca">Governança &amp; Conectores</span></a>
+    </nav>
+
+    <div class="topo-acoes">
+      <div class="dolar-chip" title="USD/BRL">
+        <span data-i18n="dolar">Dólar</span>
+        <strong id="dolarValor">R$ --</strong>
+        <em id="dolarVar"></em>
+      </div>
+      <div class="idiomas" id="idiomas" role="group" aria-label="Idioma">
+        <button type="button" data-lang="pt" class="ativo">PT</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="es">ES</button>
+        <button type="button" data-lang="ar">AR</button>
+      </div>
+      <button class="btn-icone" id="btnSom" type="button" aria-pressed="false" aria-label="Ativar trilha sonora">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><g class="som-off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g><g class="som-on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 7a7 7 0 0 1 0 10"/></g></svg>
+      </button>
+      <div class="usuario">
+        <span class="usuario-avatar" aria-hidden="true">ID</span>
+        <span class="usuario-nome" data-i18n="usuario">Investidor Demo</span>
+      </div>
+      <button class="btn-icone hamburguer" id="btnMenu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="eyebrow">Brasil · EUA · Europa · Golfo</p>
+        <h1><span data-i18n="titulo1">Invista em seu país de origem</span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva sem fronteiras.</em></h1>
+
+        <div class="modos" role="tablist" aria-label="Modo">
+          <button type="button" role="tab" class="modo ativo" data-modo="comprar" aria-selected="true"><span data-i18n="comprar">Comprar</span></button>
+          <button type="button" role="tab" class="modo" data-modo="investir" aria-selected="false"><span data-i18n="investir">Investir</span><small data-i18n="investirTag">IA preditiva</small></button>
+        </div>
+
+        <form class="busca" id="formBusca" role="search">
+          <div class="busca-filtros">
+            <label class="busca-campo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+              <span class="sr" data-i18n="tipoAtivo">Tipo de ativo</span>
+              <select id="filtroTipo"></select>
+            </label>
+            <label class="busca-campo">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+              <span class="sr" data-i18n="localizacao">Localização</span>
+              <select id="filtroLocal"></select>
+            </label>
+          </div>
+          <div class="busca-linha">
+            <label class="sr" for="buscaTexto" data-i18n="buscar">Buscar</label>
+            <input type="text" id="buscaTexto" autocomplete="off" data-i18n-placeholder="exemplo" placeholder='Ex.: "Ativos em moeda forte com rentabilidade > 8% e Match 90%"'>
+            <button class="busca-mic" id="btnMicrofone" type="button" data-i18n-aria="voz" aria-label="Buscar por voz">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+            </button>
+            <button class="busca-ir" id="btnBuscar" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <span data-i18n="buscar">Buscar</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="sugestoes">
+          <span data-i18n="sugestoes">Experimente:</span>
+          <button type="button" class="sug" data-sug="sug1">Moeda forte com rentabilidade &gt; 8%</button>
+          <button type="button" class="sug" data-sug="sug2">Terreno com Match 85%</button>
+          <button type="button" class="sug" data-sug="sug3">Apartamento em Lisboa</button>
+        </div>
+
+        <div class="ctas">
+          <button type="button" class="cta" data-demo="anunciar">
+            <span class="cta-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span>
+            <span><b data-i18n="anunciar">Anunciar</b><small data-i18n="anunciarSub">Imobiliárias, incorporadoras e proprietários</small></span>
+            <i class="cta-seta" aria-hidden="true">→</i>
+          </button>
+          <button type="button" class="cta cta-ouro" data-demo="mapear">
+            <span class="cta-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
+            <span><b data-i18n="mapear">Mapear Demanda</b><small data-i18n="mapearSub">Leve o comprador ideal até o seu ativo</small></span>
+            <i class="cta-seta" aria-hidden="true">→</i>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-globo">
+        <div class="globo-palco" id="globoPalco">
+          <div class="globo-poster" aria-hidden="true"></div>
+          <canvas id="globo" aria-label="Globo 3D com fluxos de capital entre Brasil, EUA, Europa e Golfo" role="img"></canvas>
+          <div class="globo-tip" id="globoTip" hidden></div>
+        </div>
+        <div class="globo-base">
+          <div class="legenda" id="legenda" aria-live="polite">
+            <p class="legenda-valor"></p>
+            <p class="legenda-fonte"></p>
+          </div>
+          <div class="polos" role="group" data-i18n-aria="polos" aria-label="Polos estratégicos">
+            <button type="button" class="polo" data-regiao="brasil"><i></i><span data-i18n="brasil">Brasil</span></button>
+            <button type="button" class="polo" data-regiao="eua"><i></i><span data-i18n="eua">EUA</span></button>
+            <button type="button" class="polo" data-regiao="europa"><i></i><span data-i18n="europa">Europa</span></button>
+            <button type="button" class="polo" data-regiao="golfo"><i></i><span data-i18n="golfo">Golfo</span></button>
+          </div>
+          <p class="globo-dica" data-i18n="globoDica">Arraste para girar · clique em um polo ou imóvel</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VITRINE ===== -->
+  <section class="vitrine" id="vitrine">
+    <div class="secao-inner">
+      <div class="vitrine-cab">
+        <div>
+          <h2 data-i18n="vitrineTitulo">Vitrine de ativos</h2>
+          <p class="secao-sub" data-i18n="vitrineSub">Selecionados pelo seu perfil e validados pelo Filtro de Confiança.</p>
+        </div>
+        <div class="vitrine-meta">
+          <span class="filtro-ativo" id="filtroPolo" hidden></span>
+          <span class="contagem" id="resultadoInfo" aria-live="polite"></span>
+          <span class="tag-ilustrativo" data-i18n="ilustrativo">Dados ilustrativos do MVP</span>
+          <div class="setas">
+            <button type="button" class="seta" id="setaEsq" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="seta" id="setaDir" aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="trilho" id="trilho"></div>
+    </div>
+  </section>
+
+  <!-- ===== PILARES ===== -->
+  <section class="pilares" id="pilares">
+    <div class="secao-inner">
+      <h2 data-i18n="pilaresTitulo">Três pilares, blindados de ponta a ponta</h2>
+      <div class="pilares-grade">
+        <article class="pilar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0L7 7zM17 7l-3 7a3 3 0 0 0 6 0l-3-7zM8 21h8"/></svg>
+          <h3 data-i18n="pJur">Jurídico</h3>
+          <p data-i18n="pJurTxt"></p>
+        </article>
+        <article class="pilar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/></svg>
+          <h3 data-i18n="pFin">Financeiro</h3>
+          <p data-i18n="pFinTxt"></p>
+        </article>
+        <article class="pilar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+          <h3 data-i18n="pReg">Regulatório</h3>
+          <p data-i18n="pRegTxt"></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ECOSSISTEMA ===== -->
+  <section class="ecossistema" id="ecossistema">
+    <div class="secao-inner">
+      <h2 data-i18n="ecoTitulo">Ecossistema 360°</h2>
+      <p class="secao-sub" data-i18n="ecoSub"></p>
+      <ol class="camadas" id="camadas"></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="secao-inner rodape-inner">
+    <div class="rodape-marca">
+      <img src="assets/logo-winvestor.png" alt="" width="40" height="27">
+      <div>
+        <strong><span class="v">W</span>INVESTOR<span class="v">.G</span>LOBAL</strong>
+        <p data-i18n="rodape">Infraestrutura de transações imobiliárias internacionais.</p>
+      </div>
+    </div>
+    <p class="rodape-aviso" data-i18n="rodapeAviso"></p>
+  </div>
+</footer>
+
+<!-- ===== TICKER ===== -->
+<div class="ticker" aria-label="Câmbio">
+  <div class="ticker-tag"><i></i><span data-i18n="cambio">Câmbio</span><small id="tickerHora"></small></div>
+  <div class="ticker-fita"><div class="ticker-trilho" id="tickerTrilho"></div></div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+    <button type="button" class="modal-fechar" id="modalFechar" data-i18n-aria="fechar" aria-label="Fechar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div id="modalConteudo"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="dados.js"></script>
+<script src="globo-textura.js"></script>
+<script src="globo.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
