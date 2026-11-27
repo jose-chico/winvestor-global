@@ -199,12 +199,11 @@
     trilho.innerHTML = lista.map(im => {
       const usd = im.precoBRL / cotacoes.USDBRL.valor;
       const eur = im.precoBRL / cotacoes.EURBRL.valor;
-      const ouro = im.selo === 'Ouro';
       return `
         <button type="button" class="card" data-id="${im.id}">
           <div class="card-img">
             ${arte(im, im.id)}
-            <span class="card-selo ${ouro ? 'ouro' : ''}"><i></i>${ouro ? t('ouro') : t('validado')}</span>
+            <span class="card-selo"><i></i>${t('cardValidado')}</span>
             <span class="card-match" title="Match Score">${anelMatch(im.match)}<b>${im.match}</b><small>${t('matchScore')}</small></span>
             <span class="card-cidade">${esc(im.cidade)} · ${esc(im.pais)}</span>
           </div>
