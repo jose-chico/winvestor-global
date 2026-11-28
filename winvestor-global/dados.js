@@ -4,7 +4,7 @@
 // Valores de imóveis, rentabilidade e Match Score são ilustrativos.
 // =====================================================
 
-// regiao: "brasil" | "eua" | "europa" | "golfo"  (usado pelos polos do globo)
+// regiao: "brasil" | "eua" | "europa" | "golfo" (Arábia Saudita / Dubai) | "japao"  (usado pelos polos do globo)
 const IMOVEIS = [
   { id: 1,  tipo: "Casa",        cidade: "Florianópolis", pais: "Brasil",   regiao: "brasil", lat: -27.59, lng: -48.55, precoBRL: 2850000,  rentabilidade: 7.2,  match: 95, selo: "Auditado", moedaForte: false, finalidade: "comprar",
     titulo: { pt: "Casa com piscina e vista para o mar", en: "Pool house with ocean view", es: "Casa con piscina y vista al mar", ar: "منزل بمسبح وإطلالة على البحر" } },
@@ -33,7 +33,13 @@ const IMOVEIS = [
   { id: 13, tipo: "Apartamento", cidade: "Abu Dhabi",     pais: "EAU",      regiao: "golfo",  lat: 24.45,  lng: 54.38,  precoBRL: 4300000,  rentabilidade: 7.6,  match: 86, selo: "Auditado", moedaForte: true,  finalidade: "ambos",
     titulo: { pt: "Apartamento na orla", en: "Waterfront apartment", es: "Apartamento frente al mar", ar: "شقة على الواجهة البحرية" } },
   { id: 14, tipo: "Apartamento", cidade: "Porto",         pais: "Portugal", regiao: "europa", lat: 41.15,  lng: -8.61,  precoBRL: 2300000,  rentabilidade: 6.4,  match: 92, selo: "Ouro",     moedaForte: true,  finalidade: "comprar",
-    titulo: { pt: "Apartamento no centro histórico", en: "Historic-centre apartment", es: "Apartamento en el casco histórico", ar: "شقة في المركز التاريخي" } }
+    titulo: { pt: "Apartamento no centro histórico", en: "Historic-centre apartment", es: "Apartamento en el casco histórico", ar: "شقة في المركز التاريخي" } },
+  { id: 15, tipo: "Comercial",   cidade: "Riad",          pais: "Arábia Saudita", regiao: "golfo", lat: 24.71, lng: 46.68, precoBRL: 38000000, rentabilidade: 8.4, match: 90, selo: "Auditado", moedaForte: true, finalidade: "investir",
+    titulo: { pt: "Centro comercial no distrito financeiro", en: "Retail centre in the financial district", es: "Centro comercial en el distrito financiero", ar: "مركز تجاري في الحي المالي" } },
+  { id: 16, tipo: "Apartamento", cidade: "Tóquio",        pais: "Japão",    regiao: "japao",  lat: 35.68,  lng: 139.69, precoBRL: 5600000,  rentabilidade: 5.2,  match: 88, selo: "Auditado", moedaForte: true,  finalidade: "ambos",
+    titulo: { pt: "Apartamento em Minato", en: "Apartment in Minato", es: "Apartamento en Minato", ar: "شقة في ميناتو" } },
+  { id: 17, tipo: "Comercial",   cidade: "Osaka",         pais: "Japão",    regiao: "japao",  lat: 34.69,  lng: 135.50, precoBRL: 21000000, rentabilidade: 6.3,  match: 84, selo: "Auditado", moedaForte: true,  finalidade: "investir",
+    titulo: { pt: "Edifício comercial em Umeda", en: "Commercial building in Umeda", es: "Edificio comercial en Umeda", ar: "مبنى تجاري في أوميدا" } }
 ];
 
 // Cotações de reserva, usadas se a internet/API falhar.
@@ -59,7 +65,7 @@ const TEXTOS = {
   pt: {
     home: "Home", governanca: "Governança & Conectores", ecossistema: "Ecossistema", dolar: "Dólar",
     usuario: "Investidor Demo", som: "Som", somLigar: "Ativar trilha sonora", somDesligar: "Desativar trilha sonora",
-    eyebrow: "Brasil · EUA · Europa · Golfo",
+    eyebrow: "Brasil · EUA · Europa · Arábia Saudita / Dubai · Japão",
     titulo1: "Invista em seu país de origem",
     titulo2: "com segurança institucional & inteligência preditiva sem fronteiras.",
     comprar: "Comprar", investir: "Investir", investirTag: "IA preditiva",
@@ -76,7 +82,7 @@ const TEXTOS = {
     validado: "Validado", ouro: "Selo Ouro", matchScore: "Match", rentab: "Rentab.", aa: "a.a.",
     encontrados: "ativos encontrados", encontrado: "ativo encontrado",
     nenhum: "Nenhum ativo com esses filtros. Tente ampliar a busca.", limpar: "Limpar filtros",
-    filtroPolo: "Polo:", brasil: "Brasil", eua: "EUA", europa: "Europa", golfo: "Golfo",
+    filtroPolo: "Polo:", brasil: "Brasil", eua: "EUA", europa: "Europa", golfo: "Arábia Saudita / Dubai", japao: "Japão",
     globoDica: "Arraste para girar · clique em um polo ou imóvel",
     polos: "Polos estratégicos",
     pilaresTitulo: "Três pilares, blindados de ponta a ponta",
@@ -104,7 +110,7 @@ const TEXTOS = {
   en: {
     home: "Home", governanca: "Governance & Connectors", ecossistema: "Ecosystem", dolar: "Dollar",
     usuario: "Demo Investor", som: "Sound", somLigar: "Turn soundtrack on", somDesligar: "Turn soundtrack off",
-    eyebrow: "Brazil · USA · Europe · Gulf",
+    eyebrow: "Brazil · USA · Europe · Saudi Arabia / Dubai · Japan",
     titulo1: "Invest in your home country",
     titulo2: "with institutional security & predictive intelligence without borders.",
     comprar: "Buy", investir: "Invest", investirTag: "Predictive AI",
@@ -121,7 +127,7 @@ const TEXTOS = {
     validado: "Validated", ouro: "Gold Seal", matchScore: "Match", rentab: "Yield", aa: "p.a.",
     encontrados: "assets found", encontrado: "asset found",
     nenhum: "No assets match these filters. Try a broader search.", limpar: "Clear filters",
-    filtroPolo: "Hub:", brasil: "Brazil", eua: "USA", europa: "Europe", golfo: "Gulf",
+    filtroPolo: "Hub:", brasil: "Brazil", eua: "USA", europa: "Europe", golfo: "Saudi Arabia / Dubai", japao: "Japan",
     globoDica: "Drag to rotate · click a hub or property",
     polos: "Strategic hubs",
     pilaresTitulo: "Three pillars, shielded end to end",
@@ -149,7 +155,7 @@ const TEXTOS = {
   es: {
     home: "Inicio", governanca: "Gobernanza & Conectores", ecossistema: "Ecosistema", dolar: "Dólar",
     usuario: "Inversor Demo", som: "Sonido", somLigar: "Activar banda sonora", somDesligar: "Desactivar banda sonora",
-    eyebrow: "Brasil · EE. UU. · Europa · Golfo",
+    eyebrow: "Brasil · EE. UU. · Europa · Arabia Saudita / Dubái · Japón",
     titulo1: "Invierta en su país de origen",
     titulo2: "con seguridad institucional & inteligencia predictiva sin fronteras.",
     comprar: "Comprar", investir: "Invertir", investirTag: "IA predictiva",
@@ -166,7 +172,7 @@ const TEXTOS = {
     validado: "Validado", ouro: "Sello Oro", matchScore: "Match", rentab: "Rentab.", aa: "anual",
     encontrados: "activos encontrados", encontrado: "activo encontrado",
     nenhum: "Ningún activo con estos filtros. Amplíe la búsqueda.", limpar: "Limpiar filtros",
-    filtroPolo: "Polo:", brasil: "Brasil", eua: "EE. UU.", europa: "Europa", golfo: "Golfo",
+    filtroPolo: "Polo:", brasil: "Brasil", eua: "EE. UU.", europa: "Europa", golfo: "Arabia Saudita / Dubái", japao: "Japón",
     globoDica: "Arrastre para girar · haga clic en un polo o inmueble",
     polos: "Polos estratégicos",
     pilaresTitulo: "Tres pilares, blindados de punta a punta",
@@ -194,7 +200,7 @@ const TEXTOS = {
   ar: {
     home: "الرئيسية", governanca: "الحوكمة والموصلات", ecossistema: "المنظومة", dolar: "الدولار",
     usuario: "مستثمر تجريبي", som: "الصوت", somLigar: "تشغيل الموسيقى", somDesligar: "إيقاف الموسيقى",
-    eyebrow: "البرازيل · الولايات المتحدة · أوروبا · الخليج",
+    eyebrow: "البرازيل · الولايات المتحدة · أوروبا · السعودية / دبي · اليابان",
     titulo1: "استثمر في بلدك الأصلي",
     titulo2: "بأمان مؤسسي وذكاء تنبؤي بلا حدود.",
     comprar: "شراء", investir: "استثمار", investirTag: "ذكاء تنبؤي",
@@ -211,7 +217,7 @@ const TEXTOS = {
     validado: "موثّق", ouro: "الختم الذهبي", matchScore: "تطابق", rentab: "العائد", aa: "سنويًا",
     encontrados: "أصول", encontrado: "أصل",
     nenhum: "لا توجد أصول بهذه المعايير. جرّب بحثًا أوسع.", limpar: "مسح الفلاتر",
-    filtroPolo: "المحور:", brasil: "البرازيل", eua: "الولايات المتحدة", europa: "أوروبا", golfo: "الخليج",
+    filtroPolo: "المحور:", brasil: "البرازيل", eua: "الولايات المتحدة", europa: "أوروبا", golfo: "السعودية / دبي", japao: "اليابان",
     globoDica: "اسحب للتدوير · انقر على محور أو عقار",
     polos: "المحاور الاستراتيجية",
     pilaresTitulo: "ثلاث ركائز محمية من البداية إلى النهاية",

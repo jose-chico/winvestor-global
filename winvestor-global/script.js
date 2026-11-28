@@ -38,7 +38,8 @@
     brasil: ['#0d3b2e', '#145a3f', '#d9ae62'],
     eua:    ['#0e1d3d', '#1c3b78', '#7cc8ff'],
     europa: ['#2a1f12', '#5a4022', '#f2cd84'],
-    golfo:  ['#2b1a0b', '#6b4113', '#ffd38a']
+    golfo:  ['#2b1a0b', '#6b4113', '#ffd38a'],
+    japao:  ['#2a0f18', '#5c1f33', '#ffb3c1']
   };
   // Cena noturna gerada por tipo de imóvel (determinística pelo id)
   function arte(im, id) {
@@ -77,7 +78,7 @@
         cena += `<line x1="${x - 4}" y1="${y0 - 3}" x2="${x + w + 4}" y2="${y0 - 3}" stroke="${c}" stroke-opacity=".6" stroke-width=".6"/>`;
         x += w + 12;
       }
-      if (im.regiao !== 'europa') cena += palmeira(186, H + 2, 1) + palmeira(8, H + 4, 0.8);
+      if (im.regiao !== 'europa' && im.regiao !== 'japao') cena += palmeira(186, H + 2, 1) + palmeira(8, H + 4, 0.8);
     } else if (im.tipo === 'Resort') {
       cena += `<rect x="0" y="${H - 8}" width="200" height="30" fill="${b}" opacity=".8"/>`;
       for (let i = 0; i < 9; i++) cena += `<line x1="${20 + rnd() * 160}" y1="${H - 4 + i * 2.6}" x2="${40 + rnd() * 150}" y2="${H - 4 + i * 2.6}" stroke="${c}" stroke-opacity="${0.15 + rnd() * 0.3}" stroke-width=".6"/>`;
@@ -125,7 +126,7 @@
     renderizarFiltroPolo();
     atualizarCotacoesNaTela();
     renderizarCarrossel(listaAtual);
-    if (window.GloboWG && GloboWG.definirRotulos) GloboWG.definirRotulos([t('brasil'), novo === 'pt' ? 'ESTADOS UNIDOS' : t('eua'), t('europa'), t('golfo')].map(s => s.toUpperCase()));
+    if (window.GloboWG && GloboWG.definirRotulos) GloboWG.definirRotulos([t('brasil'), novo === 'pt' ? 'ESTADOS UNIDOS' : t('eua'), t('europa'), t('golfo'), t('japao')].map(s => s.toUpperCase()));
     try { localStorage.setItem('wg-idioma', novo); } catch (_) {}
   }
 
@@ -433,7 +434,7 @@
     const ok = GloboWG.iniciar(canvas, {
       texturaDia: window.GLOBO_DIA || 'assets/globo-dia.jpg',
       texturaDados: window.GLOBO_DADOS || 'assets/globo-dados.jpg',
-      rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'GOLFO'],
+      rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'ARÁBIA SAUDITA / DUBAI', 'JAPÃO'],
       aoClicarImovel: im => abrirDetalhes(im.id),
       aoClicarPolo: regiao => selecionarRegiao(regiaoAtiva === regiao ? null : regiao),
       aoPassarImovel: (im, x, y) => {

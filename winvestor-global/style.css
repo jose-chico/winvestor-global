@@ -261,7 +261,7 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
 .globo-tip span { color: var(--suave); }
 .globo-tip em { font-style: normal; color: var(--verde); font-family: var(--f-dado); }
 
-.globo-base { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px 20px; margin-top: -4px; }
+.globo-base { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: -4px; }
 .legenda {
   min-height: 62px; padding: 8px 0 8px 14px; border-inline-start: 1px solid rgba(217,174,98,.55);
   opacity: 0; transform: translateY(6px); transition: opacity .7s ease, transform .7s ease;
@@ -272,7 +272,7 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
 .legenda-valor strong { color: var(--ouro-claro); font-weight: 600; font-variant-numeric: tabular-nums; }
 .legenda-fonte { margin-top: 3px !important; font-size: 11.5px; color: rgba(200, 206, 220, .55); }
 .legenda-fonte:empty { display: none; }
-.polos { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.polos { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .polo {
   display: inline-flex; align-items: center; gap: 7px; padding: 6px 11px;
   border: 1px solid var(--linha); border-radius: 999px; background: transparent;
@@ -282,7 +282,7 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
 .polo i { width: 7px; height: 7px; border-radius: 50%; background: var(--gelo); box-shadow: 0 0 8px var(--gelo); }
 .polo:hover { color: var(--texto); border-color: var(--linha-forte); }
 .polo.ativo { background: rgba(124, 200, 255, .1); border-color: rgba(124, 200, 255, .5); color: #fff; }
-.globo-dica { grid-column: 1 / -1; margin: 0; font-size: 11.5px; color: var(--suave); text-align: end; }
+.globo-dica { grid-column: 1 / -1; margin: 0; font-size: 11.5px; color: var(--suave); text-align: center; }
 
 /* ---------- Seções ---------- */
 .vitrine, .pilares, .ecossistema { padding-block: 56px; }
@@ -529,7 +529,6 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
   .busca-ir { width: 44px; padding: 0; justify-content: center; }
   .ctas { grid-template-columns: minmax(0, 1fr); }
   .globo-base { grid-template-columns: minmax(0, 1fr); }
-  .polos { justify-content: flex-start; }
   .globo-dica { text-align: start; }
   .card { flex-basis: min(80vw, 280px); }
   .pilares-grade { grid-template-columns: minmax(0, 1fr); }

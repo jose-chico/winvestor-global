@@ -23,10 +23,13 @@
     LIS: [38.72, -9.14], OPO: [41.15, -8.61], LON: [51.5, -0.12], MAD: [40.42, -3.7], MIL: [45.46, 9.19], DUB: [53.35, -6.26],
     DXB: [25.2, 55.27], AUH: [24.45, 54.38], DOH: [25.29, 51.53], RUH: [24.71, 46.68],
     BUE: [-34.6, -58.38], SCL: [-33.45, -70.67], BOG: [4.71, -74.07], MEX: [19.43, -99.13], LAX: [34.05, -118.24], TOR: [43.65, -79.38],
-    PAR: [48.86, 2.35], FRA: [50.11, 8.68], LAG: [6.52, 3.38], CAI: [30.04, 31.24], JNB: [-26.2, 28.05], IST: [41.01, 28.98], BOM: [19.08, 72.88], LUA: [-8.84, 13.23]
+    PAR: [48.86, 2.35], FRA: [50.11, 8.68], LAG: [6.52, 3.38], CAI: [30.04, 31.24], JNB: [-26.2, 28.05], IST: [41.01, 28.98], BOM: [19.08, 72.88], LUA: [-8.84, 13.23],
+    TYO: [35.68, 139.69], OSA: [34.69, 135.5], SEL: [37.57, 126.98], SHA: [31.23, 121.47],
+    BH: [-19.92, -43.94], POA: [-30.03, -51.23], SSA: [-12.97, -38.5], REC: [-8.05, -34.9], MAO: [-3.12, -60.02],
+    HOU: [29.76, -95.37], CHI: [41.88, -87.63], JED: [21.49, 39.19], DMM: [26.43, 50.1], FUK: [33.59, 130.4], CTS: [43.06, 141.35], NGO: [35.18, 136.91]
   };
-  const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB' };
-  const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], golfo: [25, 52] };
+  const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB', japao: 'TYO' };
+  const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], golfo: [24.5, 50.5], japao: [36, 138] };
 
   let renderer, scene, camera, mundo, giro, anel, terra, canvas, palco, solRaios, solNucleo, solVeu;
   let arcos = [], fontes = [], pinos = [], alvosPolo = [], aneisPolo = [];
@@ -106,15 +109,20 @@
   // Explosões em cadeia (como no vídeo): o Brasil solta um leque de raios; cada cidade atingida
   // vira um novo centro e solta o seu leque. Os raios antigos somem aos poucos enquanto novos nascem.
   const EXPLOSOES = {
-    SP:  { alvos: ['MIA', 'NY', 'LIS', 'LON', 'DXB', 'BUE', 'SCL', 'BOG', 'LUA', 'BSB', 'FOR', 'RJ'], extras: 4 },
-    MIA: { alvos: ['ORL', 'MEX', 'BOS', 'TOR', 'MAD', 'BOG'], extras: 3 },
-    NY:  { alvos: ['TOR', 'LAX', 'LON', 'PAR', 'BOS'], extras: 3 },
-    LIS: { alvos: ['MAD', 'OPO', 'PAR', 'LAG', 'MIL', 'CAI'], extras: 3 },
-    LON: { alvos: ['DUB', 'PAR', 'FRA', 'IST'], extras: 3 },
-    DXB: { alvos: ['DOH', 'AUH', 'RUH', 'BOM', 'CAI', 'IST'], extras: 3 },
-    BUE: { alvos: ['SCL', 'FLN'], extras: 3 },
-    LUA: { alvos: ['JNB', 'LAG'], extras: 2 },
-    FRA: { alvos: ['MIL', 'IST'], extras: 2 }
+    // Brasil → direto para os 5 polos dos botões + cidades brasileiras
+    SP:  { alvos: ['MIA', 'NY', 'LIS', 'LON', 'DXB', 'RUH', 'TYO', 'RJ', 'BSB', 'BH', 'POA', 'FLN'], extras: 0 },
+    BSB: { alvos: ['MAO', 'FOR', 'SSA', 'REC', 'PMW'], extras: 0 },
+    // EUA
+    MIA: { alvos: ['ORL', 'HOU', 'NY', 'LIS'], extras: 0 },
+    NY:  { alvos: ['BOS', 'CHI', 'LAX', 'LON'], extras: 0 },
+    // Europa
+    LIS: { alvos: ['MAD', 'OPO', 'PAR', 'MIL'], extras: 0 },
+    LON: { alvos: ['DUB', 'PAR', 'FRA', 'DXB'], extras: 0 },
+    // Arábia Saudita / Dubai
+    DXB: { alvos: ['AUH', 'RUH', 'TYO'], extras: 0 },
+    RUH: { alvos: ['JED', 'DMM', 'DXB'], extras: 0 },
+    // Japão
+    TYO: { alvos: ['OSA', 'FUK', 'CTS', 'NGO'], extras: 0 }
   };
   const VIDA = 9.0, SOME = 2.5;   // cada raio fica aceso ~7 s depois de chegar e apaga suave
   let CICLO = 12, clarões = [];
@@ -413,8 +421,8 @@
     montarArcos();
     montarPolos();
     montarAnel();
-    GloboWG.definirRotulos(opcoes.rotulos || ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'GOLFO']);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => GloboWG.definirRotulos(GloboWG._rotulos || opcoes.rotulos || ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'GOLFO']));
+    GloboWG.definirRotulos(opcoes.rotulos || ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'ARÁBIA SAUDITA / DUBAI', 'JAPÃO']);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => GloboWG.definirRotulos(GloboWG._rotulos || opcoes.rotulos || ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'ARÁBIA SAUDITA / DUBAI', 'JAPÃO']));
 
     ligarInteracao();
     new ResizeObserver(ajustar).observe(palco); ajustar();
@@ -441,12 +449,27 @@
   }
 
   // ---------- foco ----------
+  // acha o giro e a inclinação que trazem o ponto para a frente da câmera (considera o eixo inclinado)
+  function mirar(lat, lng) {
+    const v = ll(lat, lng, 1), Y = new THREE.Vector3(0, 1, 0);
+    let melhor = { z: -9, y: 0, x: INCL_BASE };
+    const testar = (y, x) => {
+      const w = v.clone().applyAxisAngle(Y, y).applyEuler(new THREE.Euler(x, 0, EIXO_Z));
+      const z = w.z - Math.abs(w.x) * 0.15 - Math.abs(w.y - 0.05) * 0.15;
+      if (z > melhor.z) melhor = { z, y, x };
+    };
+    for (let i = 0; i < 144; i++) for (let j = 0; j <= 12; j++) testar(i / 144 * Math.PI * 2, -0.5 + j * 0.1);
+    const y0 = melhor.y, x0 = melhor.x;
+    for (let i = -20; i <= 20; i++) for (let j = -5; j <= 5; j++) testar(y0 + i * 0.0022, Math.max(-0.5, Math.min(0.7, x0 + j * 0.02)));
+    return melhor;
+  }
   function irPara(lat, lng) {
-    let alvo = rotacaoPara(lng);
+    const m = mirar(lat, lng);
+    let alvo = m.y;
     const atual = giro.rotation.y;
     alvo += Math.round((atual - alvo) / (Math.PI * 2)) * Math.PI * 2;
     rotAlvo = { de: atual, para: alvo, t0: t, dur: 1.6 };
-    inclAlvo = { de: mundo.rotation.x, para: Math.max(-0.5, Math.min(0.7, lat * Math.PI / 180 * 0.85)), t0: t, dur: 1.6 };
+    inclAlvo = { de: mundo.rotation.x, para: m.x, t0: t, dur: 1.6 };
     pausaAuto = t + 7;
   }
   GloboWG.focar = (lat, lng) => irPara(lat, lng);
