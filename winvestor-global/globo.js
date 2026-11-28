@@ -43,8 +43,9 @@
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ray = new THREE.Raycaster();
   const ponteiro = new THREE.Vector2();
-  const INCL_BASE = -0.20;
-  const EIXO_Z = 0;         // a Terra gira na horizontal (pedido da diretoria)
+  // a Terra gira na mesma inclinação do anel (mesmo eixo), subindo de baixo para cima
+  const INCL_BASE = ANEL_X;
+  const EIXO_Z = ANEL_Z;
   let faseAuto = 0;
 
   function ll(lat, lng, r) {
@@ -422,7 +423,7 @@
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
-    mundo = new THREE.Group(); mundo.rotation.x = INCL_BASE; mundo.rotation.z = EIXO_Z; scene.add(mundo);
+    mundo = new THREE.Group(); mundo.rotation.order = 'ZXY'; mundo.rotation.x = INCL_BASE; mundo.rotation.z = EIXO_Z; scene.add(mundo);
     giro = new THREE.Group(); giro.rotation.y = rotacaoPara(CENTRO_LNG); mundo.add(giro);
 
     let faltam = 2;
@@ -610,7 +611,7 @@
     const v = ll(lat, lng, 1), Y = new THREE.Vector3(0, 1, 0);
     let melhor = { z: -9, y: 0, x: INCL_BASE };
     const testar = (y, x) => {
-      const w = v.clone().applyAxisAngle(Y, y).applyEuler(new THREE.Euler(x, 0, EIXO_Z));
+      const w = v.clone().applyAxisAngle(Y, y).applyEuler(new THREE.Euler(x, 0, EIXO_Z, 'ZXY'));
       const z = w.z - Math.abs(w.x) * 0.15 - Math.abs(w.y - 0.05) * 0.15;
       if (z > melhor.z) melhor = { z, y, x };
     };

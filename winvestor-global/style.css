@@ -885,3 +885,6 @@ body.abertura .pular-abertura:hover { color: #fff; border-color: rgba(255,255,25
 body.abertura-saindo .cortina { opacity: 0; }
 body.abertura-saindo .pular-abertura { opacity: 0; pointer-events: none; }
 body.abertura-saindo .globo-palco canvas { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+
+/* os botões dos polos ficam acima do canvas do globo (que sangra para fora do palco) */
+.globo-base { position: relative; z-index: 3; }
