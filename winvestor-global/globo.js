@@ -14,7 +14,7 @@
   let intro = null, camDist = 10, acompanharTamanho = false;
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
-  const VOLTA_GLOBO = 70;   // segundos por volta do globo (esquerda → direita)
+  const VOLTA_GLOBO = 40;   // segundos por volta do globo (esquerda → direita)
   const CENTRO_LNG = -38;
   const VOLTA_ANEL = 75;    // segundos por volta do anel (gira sempre da direita para a esquerda)
   const GELO = new THREE.Color(0.30, 0.82, 1.0);
@@ -249,7 +249,8 @@
   }
   function atualizarConectores(seg) {
     if (!conectores.length) return;
-    const ct = ((seg % CICLO_CON) + CICLO_CON) % CICLO_CON;
+    const sc = seg * 70 / VOLTA_GLOBO;   // conectores acompanham a velocidade do giro
+    const ct = ((sc % CICLO_CON) + CICLO_CON) % CICLO_CON;
     const apaga = ct < SOME_CON[0] ? 1 : Math.max(0, 1 - (ct - SOME_CON[0]) / (SOME_CON[1] - SOME_CON[0]));
     Object.values(nosCon).forEach(n => { n.aceso = 0; });
     conectores.forEach(c => {
