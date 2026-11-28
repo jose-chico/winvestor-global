@@ -63,9 +63,9 @@ const LEGENDAS = [
 // Manchete da Home: o título fica trocando entre a chamada principal e os números (antes ficavam embaixo do globo)
 const MANCHETES = [
   { titulo: "titulo1", sub: "titulo2" },
-  { valor: "~5 milhões", sub: "legenda3", fonte: "fonte3" },
-  { valor: "US$ 654,5 bi", sub: "legenda1", fonte: "fonte1" },
-  { valor: "US$ 79,2 bi", sub: "legenda2", fonte: "fonte2" },
+  { valor: "~5 milhões", sub: "legenda3" },
+  { valor: "US$ 654,5 bi", sub: "legenda1" },
+  { valor: "US$ 79,2 bi", sub: "legenda2" },
   { titulo: "legenda4", pequeno: true }
 ];
 
