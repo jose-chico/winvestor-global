@@ -67,7 +67,7 @@
     void main(){
       if (vT > uCresce) discard;
       float traco = step(fract(vT * uTracos - uFluxo), 0.52);
-      float ponta = smoothstep(uCresce - 0.18, uCresce, vT);
+      float ponta = smoothstep(uCresce - 0.25, uCresce, vT) * 0.45;
       float base = mix(traco, 0.55 + 0.45 * traco, uSolido);
       float a = uAlfa * base * (0.6 + 0.4 * ponta);
       if (uHalo > 0.5) a = uAlfa * (0.10 + 0.14 * ponta);
@@ -116,7 +116,7 @@
     LUA: { alvos: ['JNB', 'LAG'], extras: 2 },
     FRA: { alvos: ['MIL', 'IST'], extras: 2 }
   };
-  const VIDA = 7.0, SOME = 1.6;   // cada raio fica aceso ~7 s depois de chegar e apaga suave
+  const VIDA = 9.0, SOME = 2.5;   // cada raio fica aceso ~7 s depois de chegar e apaga suave
   let CICLO = 12, clarões = [];
 
   function montarArcos() {
@@ -127,7 +127,7 @@
     const novoArco = (pa, pb, t0, altura) => {
       const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
       const arco = criarArco(pa, pb, altura, true);
-      arco.t0 = t0; arco.dur = 0.45 + om * 0.9;
+      arco.t0 = t0; arco.dur = 1.6 + om * 2.6;   // crescimento lento e suave, desenhando a linha
       arcos.push(arco);
       return t0 + arco.dur;
     };
@@ -139,24 +139,24 @@
       sp.position.copy(ll(la, lo, RAIO * 1.01)); giro.add(sp);
       clarões.push({ sp, t0 });
       cfg.alvos.forEach(dest => {
-        const chega = novoArco(pa, ll(...CIDADES[dest], 1), t0 + rng() * 0.3, 1.1 + rng() * 0.7);
-        if (EXPLOSOES[dest] && explodeEm[dest] === undefined) { explodeEm[dest] = chega + 0.05; fila.push(dest); }
+        const chega = novoArco(pa, ll(...CIDADES[dest], 1), t0 + rng() * 1.6, 1.1 + rng() * 0.7);
+        if (EXPLOSOES[dest] && explodeEm[dest] === undefined) { explodeEm[dest] = chega + 0.3; fila.push(dest); }
       });
       for (let j = 0; j < cfg.extras; j++) {
         const brg = rng() * Math.PI * 2, dist = 8 + rng() * 26;
         const la2 = Math.max(-70, Math.min(70, la + dist * Math.cos(brg)));
         const lo2 = lo + dist * Math.sin(brg) / Math.max(0.35, Math.cos(la * Math.PI / 180));
-        novoArco(pa, ll(la2, lo2, 1), t0 + rng() * 0.35, rng() < 0.3 ? 2.0 + rng() * 0.5 : 1.2 + rng() * 0.6);
+        novoArco(pa, ll(la2, lo2, 1), t0 + 0.4 + rng() * 2.0, rng() < 0.3 ? 2.0 + rng() * 0.5 : 1.2 + rng() * 0.6);
       }
     }
     // o Brasil explode de novo logo depois que a cadeia termina (os raios antigos ainda estão apagando)
-    CICLO = Math.max(...arcos.map(x => x.t0 + x.dur)) + 2.5;
+    CICLO = Math.max(...arcos.map(x => x.t0 + x.dur)) + 1.0;
     cabecasPos = new Float32Array(arcos.length * 3);
     cabecasCor = new Float32Array(arcos.length * 3);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(cabecasPos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(cabecasCor, 3));
-    cabecas = new THREE.Points(g, new THREE.PointsMaterial({ map: texturaPonto('rgba(200,240,255,1)', 'rgba(120,200,255,0)'), size: 0.11, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    cabecas = new THREE.Points(g, new THREE.PointsMaterial({ map: texturaPonto('rgba(200,240,255,1)', 'rgba(120,200,255,0)'), size: 0.06, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     giro.add(cabecas);
   }
 
@@ -183,7 +183,7 @@
       const k = Math.min(a.pts.length - 1, Math.floor(e.cresce * (a.pts.length - 1)));
       const pt = a.pts[k];
       cabecasPos[i * 3] = pt.x; cabecasPos[i * 3 + 1] = pt.y; cabecasPos[i * 3 + 2] = pt.z;
-      const brilho = e.p < 1 ? 1 : 0;
+      const brilho = e.p < 1 ? 0.22 : 0;   // ponta discreta, sem efeito de míssil
       cabecasCor[i * 3] = cabecasCor[i * 3 + 1] = cabecasCor[i * 3 + 2] = brilho;
       if (e.p >= 1) {
         const r = Math.min(1, e.desde / 0.5);
@@ -196,10 +196,10 @@
     cabecas.geometry.attributes.color.needsUpdate = true;
     clarões.forEach(c => {
       const d = tc - c.t0;
-      if (d < 0 || d > 1.4) { c.sp.material.opacity = 0; return; }
-      const sobe = Math.min(1, d / 0.12), desce = 1 - Math.min(1, Math.max(0, (d - 0.12) / 1.2));
-      c.sp.material.opacity = sobe * desce;
-      const s = 0.15 + 0.5 * Math.sqrt(Math.min(1, d / 0.6));
+      if (d < 0 || d > 2.1) { c.sp.material.opacity = 0; return; }
+      const sobe = suave(Math.min(1, d / 0.5)), desce = 1 - suave(Math.min(1, Math.max(0, (d - 0.5) / 1.6)));
+      c.sp.material.opacity = sobe * desce * 0.6;
+      const s = 0.14 + 0.28 * Math.min(1, d / 1.2);
       c.sp.scale.set(s, s, 1);
     });
   }
