@@ -556,11 +556,14 @@ body.abertura { overflow: hidden; }
 body.abertura .cortina {
   display: block; position: fixed; inset: 0; z-index: 150;
   background: radial-gradient(ellipse at 50% 40%, #050a16 0%, #010207 70%);
-  transition: opacity 1.4s ease .1s;
+  transition: opacity 2.6s ease .2s;
 }
 body.abertura .globo-palco canvas {
   position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 200;
-  -webkit-mask-image: none; mask-image: none;
+  /* máscara gigante = tela cheia sem borda; no encaixe ela encolhe e a borda se dissolve suave */
+  -webkit-mask-size: 420% 420%; mask-size: 420% 420%;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
 }
 body.abertura .pular-abertura {
   display: inline-flex; position: fixed; right: 24px; bottom: 24px; z-index: 210;
@@ -572,7 +575,4 @@ body.abertura .pular-abertura {
 body.abertura .pular-abertura:hover { color: #fff; border-color: rgba(255,255,255,.45); }
 body.abertura-saindo .cortina { opacity: 0; }
 body.abertura-saindo .pular-abertura { opacity: 0; pointer-events: none; }
-body.abertura-saindo .globo-palco canvas {
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
-          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
-}
+body.abertura-saindo .globo-palco canvas { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }

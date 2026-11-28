@@ -466,7 +466,7 @@
     window.addEventListener('wheel', () => { if (aberturaAtiva) pular(); }, { passive: true });
   }
   function rodarAbertura() {
-    GloboWG.abertura({ dur: 7.2, aoFim: encaixarGlobo });
+    GloboWG.abertura({ dur: 12, aoEncaixar: encaixarGlobo });
   }
   function encaixarGlobo() {
     const cv = $('globo'), r = $('globoPalco').getBoundingClientRect();
@@ -474,7 +474,8 @@
     const alvo = { left: r.left - r.width * 0.08, top: r.top - r.height * 0.06, width: r.width * 1.16, height: r.height * 1.12 };
     GloboWG.acompanharTamanho(true);
     document.body.classList.add('abertura-saindo');
-    cv.style.transition = 'left 1.6s cubic-bezier(.65,0,.25,1), top 1.6s cubic-bezier(.65,0,.25,1), width 1.6s cubic-bezier(.65,0,.25,1), height 1.6s cubic-bezier(.65,0,.25,1)';
+    const curva = '3s cubic-bezier(.45,.05,.2,1)';
+    cv.style.transition = ['left', 'top', 'width', 'height', '-webkit-mask-size', 'mask-size'].map(p => p + ' ' + curva).join(', ');
     requestAnimationFrame(() => {
       cv.style.left = alvo.left + 'px'; cv.style.top = alvo.top + 'px';
       cv.style.width = alvo.width + 'px'; cv.style.height = alvo.height + 'px';
@@ -485,7 +486,7 @@
       GloboWG.acompanharTamanho(false);
       aberturaAtiva = false;
       try { sessionStorage.setItem('wg-abertura', '1'); } catch (_) {}
-    }, 1750);
+    }, 3150);
   }
 
   // ---------- Inicialização ----------

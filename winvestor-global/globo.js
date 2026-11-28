@@ -509,7 +509,7 @@
   // o anel dourado chega voando e se fecha em volta do globo; no fim chama aoFim().
   const _ini = new THREE.Vector3(), _fim = new THREE.Vector3(), _alvo = new THREE.Vector3();
   GloboWG.abertura = function (op) {
-    intro = { t0: t, dur: (op && op.dur) || 7, aoFim: op && op.aoFim };
+    intro = { t0: t, dur: (op && op.dur) || 7, aoFim: op && op.aoFim, aoEncaixar: op && op.aoEncaixar, encaixou: false };
     anel.visible = false;
     // durante a abertura o sol fica atrás do horizonte (a Terra encobre o brilho)
     [solNucleo, solVeu].forEach(s => { s.material.depthTest = true; s.material.needsUpdate = true; });
@@ -519,21 +519,24 @@
   function passoAbertura(dt) {
     const u = Math.min(1, (t - intro.t0) / intro.dur);
     // câmera: do horizonte até a posição normal
-    const e = suave(Math.min(1, Math.max(0, (u - 0.04) / 0.66)));
+    const pe = Math.min(1, Math.max(0, (u - 0.03) / 0.8));
+    const e = 0.5 - 0.5 * Math.cos(Math.PI * pe);      // aproximação bem suave (seno)
     _ini.set(0.35, 0.78, RAIO * 1.22); _fim.set(0, 0.3, camDist);
     camera.position.lerpVectors(_ini, _fim, e);
     // começa olhando para o sol nascendo atrás do horizonte e termina olhando o centro do globo
     _alvo.copy(solNucleo.position).add(new THREE.Vector3(-0.2, 0.35, 0)).multiplyScalar(1 - e);
     camera.lookAt(_alvo);
-    giro.rotation.y += dt * 0.22 * (1 - e);           // a Terra passa mais rápido no começo
+    giro.rotation.y += dt * 0.14 * (1 - e);           // a Terra passa mais rápido no começo
     // anel: chega de perto da câmera, girando, e se fecha em volta do globo
-    const ua = Math.min(1, Math.max(0, (u - 0.38) / 0.55)), ea = 1 - Math.pow(1 - ua, 3);
+    const ua = Math.min(1, Math.max(0, (u - 0.34) / 0.62)), ea = 1 - Math.pow(1 - ua, 4);
     anel.visible = ua > 0;
     const s = 1 + 3.4 * (1 - ea);
     anel.scale.set(s, s, s);
     anel.rotation.x = ANEL_X + 1.15 * (1 - ea);
     anel.rotation.z = ANEL_Z - 0.55 * (1 - ea);
-    anel.rotation.y -= dt * 2.6 * (1 - ea);
+    anel.rotation.y -= dt * 1.6 * (1 - ea);
+    // o encaixe no lugar começa antes do fim, para o movimento não parar
+    if (u >= 0.86 && !intro.encaixou) { intro.encaixou = true; if (intro.aoEncaixar) intro.aoEncaixar(); }
     if (u >= 1) {
       anel.scale.set(1, 1, 1); anel.rotation.x = ANEL_X; anel.rotation.z = ANEL_Z; anel.visible = true;
       [solNucleo, solVeu].forEach(s => { s.material.depthTest = false; s.material.needsUpdate = true; });
