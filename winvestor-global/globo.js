@@ -14,7 +14,7 @@
   let intro = null, camDist = 10, acompanharTamanho = false;
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
-  const VOLTA_GLOBO = 40;   // segundos por volta do globo (esquerda → direita)
+  const VOLTA_GLOBO = 25;   // segundos por volta do globo (esquerda → direita)
   const CENTRO_LNG = -38;
   const VOLTA_ANEL = 75;    // segundos por volta do anel (gira sempre da direita para a esquerda)
   const GELO = new THREE.Color(0.30, 0.82, 1.0);
