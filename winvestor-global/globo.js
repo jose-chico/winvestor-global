@@ -12,8 +12,7 @@
   const RAIO_ANEL = RAIO * 1.035;   // faixa colada no globo
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
-  const VAI_VOLTA = 80;     // segundos para o globo ir e voltar (como no vídeo de referência)
-  const AMPLITUDE = 1.15;   // ~66° para cada lado do centro (Atlântico), mantendo o Brasil à vista
+  const VOLTA_GLOBO = 70;   // segundos por volta do globo (esquerda → direita)
   const CENTRO_LNG = -38;
   const VOLTA_ANEL = 75;    // segundos por volta do anel (gira sempre da direita para a esquerda)
   const GELO = new THREE.Color(0.22, 0.60, 1.0);
@@ -265,6 +264,7 @@
 
   function montarAnel() {
     anel = new THREE.Group();
+    anel.rotation.order = 'ZXY';   // gira só em torno do próprio eixo: a faixa não muda de posição
     anel.rotation.x = 0.26; anel.rotation.z = -0.36;   // faixa descendo da esquerda para a direita, por cima do globo
     scene.add(anel);
     anelCanvas = document.createElement('canvas'); anelCanvas.width = 8192; anelCanvas.height = 170;
@@ -522,14 +522,8 @@
     } else if (!arrasto) {
       if (Math.abs(velArrasto) > 0.002) { giro.rotation.y += velArrasto * dt; velArrasto *= Math.pow(0.04, dt); }
       if (t > pausaAuto) {
-        // vai e volta suave em torno do Atlântico (começa da direita para a esquerda)
-        faseAuto += dt * k * Math.PI * 2 / VAI_VOLTA;
-        const centro = rotacaoPara(CENTRO_LNG);
-        const alvoY = centro - AMPLITUDE * Math.sin(faseAuto);
-        const vel = -AMPLITUDE * Math.cos(faseAuto) * Math.PI * 2 / VAI_VOLTA;
-        let dif = alvoY - giro.rotation.y;
-        dif -= Math.round(dif / (Math.PI * 2)) * Math.PI * 2;
-        giro.rotation.y += vel * dt * k + dif * Math.min(1, dt * 0.35);
+        // giro contínuo da esquerda para a direita
+        giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * k;
         mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
       }
     }
