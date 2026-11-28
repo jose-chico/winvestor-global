@@ -209,6 +209,13 @@
     if (_p.z > 1 || Math.abs(_p.x) > m || Math.abs(_p.y) > m) return 0;
     return 1 - 0.5 * Math.max(Math.abs(_p.x), Math.abs(_p.y));   // mais perto do centro = mais peso
   }
+  // ponto de onde os raios saem: onde o sol aparece para a câmera (na borda da Terra, quando ele está atrás dela)
+  function pontoSol(v) {
+    const C = camera.position, d = _v2.copy(solNucleo.position).sub(C).normalize();
+    v.copy(C).addScaledVector(d, -C.dot(d));          // ponto da linha câmera→sol mais perto do centro da Terra
+    if (v.length() < RAIO * 1.04) v.setLength(RAIO * 1.04);
+    return v;
+  }
   function lancarRaioSol(seg) {
     const livre = raiosSol.find(r => !r.ativo);
     if (!livre) return;
@@ -221,7 +228,7 @@
     const pesos = lista.map(c => modoAbertura ? naTela(c) + 0.2 : Math.pow(Math.max(0.05, posMundo(c, 1).normalize().z), 2));
     let sorteio = Math.random() * pesos.reduce((s, p) => s + p, 0), cod = lista[0];
     for (let i = 0; i < lista.length; i++) { sorteio -= pesos[i]; if (sorteio <= 0) { cod = lista[i]; break; } }
-    const A = solNucleo.position.clone(); A.z = 0.25; A.setLength(RAIO * 1.06);   // sai do foco de luz, na borda da Terra
+    const A = pontoSol(new THREE.Vector3());   // sai exatamente de onde o sol aparece na tela
     const B = posMundo(cod, RAIO * 1.005);
     const om = A.clone().normalize().angleTo(B.clone().normalize());
     Object.assign(livre, { ativo: true, cod, inicio: seg, dur: 1.7 + om * 1.0, chegou: false });
@@ -239,6 +246,7 @@
       if (!r.ativo) return;
       const d = seg - r.inicio, p = d / r.dur;
       r.u.uB.value.copy(posMundo(r.cod, RAIO * 1.005));   // acompanha a cidade enquanto a Terra gira
+      pontoSol(r.u.uA.value);                              // e continua saindo do sol mesmo com a câmera se mexendo
       r.u.uCresce.value = p >= 1 ? 1 : suave(Math.max(0, p));
       r.u.uFluxo.value = seg * 1.2;
       const desde = d - r.dur;
