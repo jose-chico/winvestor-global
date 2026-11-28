@@ -37,7 +37,7 @@
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ray = new THREE.Raycaster();
   const ponteiro = new THREE.Vector2();
-  const INCL_BASE = -0.02;
+  const INCL_BASE = -0.20;
   const EIXO_Z = 0.30;      // eixo inclinado, como o globo do vídeo e da logo
   let faseAuto = 0;
 
@@ -102,36 +102,51 @@
     return { pts, mat, chegada };
   }
 
-  // Cascata: os raios saem do Brasil, chegam aos polos, e de lá seguem para outros países.
-  // Cada raio só parte quando o raio anterior chega na sua cidade de origem.
-  const BRASIL = ['SP', 'RJ', 'BSB', 'FLN', 'FOR', 'PMW'];
-  const CASCATA = [
-    // 1ª onda — do Brasil para o mundo
-    ['SP', 'MIA', 0.0], ['RJ', 'LIS', 0.35], ['SP', 'DXB', 0.7], ['SP', 'NY', 1.0], ['FOR', 'LON', 1.3],
-    ['SP', 'BSB', 0.1], ['SP', 'FLN', 0.2], ['BSB', 'FOR', 0.1], ['BSB', 'PMW', 0.3],
-    // 2ª onda — dos polos para os vizinhos
-    ['MIA', 'ORL', 0.1], ['NY', 'BOS', 0.1], ['LIS', 'MAD', 0.1], ['LIS', 'OPO', 0.25], ['LON', 'DUB', 0.1],
-    ['DXB', 'DOH', 0.1], ['DXB', 'AUH', 0.2], ['DXB', 'RUH', 0.35],
-    // 3ª onda — conexões entre os polos internacionais
-    ['MAD', 'MIL', 0.1], ['NY', 'LON', 0.4], ['LON', 'DXB', 0.5], ['MIA', 'MAD', 0.3], ['MIL', 'DXB', 0.3], ['RUH', 'DOH', 0.2]
-  ];
-  const SEGURA = 4.5, SOME = 1.5, PAUSA = 0.8;
-  let CICLO = 12;
+  // Explosões em cadeia: o Brasil explode em vários raios ao mesmo tempo; cada polo atingido
+  // explode também, soltando novos raios para outros países (como no vídeo de referência).
+  const EXPLOSOES = {
+    SP:  { alvos: ['MIA', 'NY', 'LIS', 'LON', 'DXB', 'BSB', 'FOR', 'FLN'], extras: 4 },
+    MIA: { alvos: ['ORL', 'BOS', 'MAD'], extras: 3 },
+    NY:  { alvos: ['BOS', 'LON', 'DUB'], extras: 2 },
+    LIS: { alvos: ['MAD', 'OPO', 'MIL', 'DUB'], extras: 3 },
+    LON: { alvos: ['MIL', 'DXB'], extras: 2 },
+    DXB: { alvos: ['DOH', 'AUH', 'RUH', 'MIL'], extras: 3 }
+  };
+  const SEGURA = 4.0, SOME = 1.5, PAUSA = 0.8;
+  let CICLO = 12, clarões = [];
 
   function montarArcos() {
-    const rng = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-    const chegou = {};
-    BRASIL.forEach(c => { chegou[c] = 0; });
-    CASCATA.forEach(([de, para, atraso]) => {
-      const pa = ll(...CIDADES[de], 1), pb = ll(...CIDADES[para], 1);
+    const rng = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+    const explodeEm = { SP: 0 };
+    const fila = ['SP'];
+    const texClarao = texturaPonto('rgba(210,235,255,1)', 'rgba(110,180,255,0)');
+    const novoArco = (pa, pb, t0, altura) => {
       const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
-      const arco = criarArco(pa, pb, 1, rng() < 0.5);
-      arco.t0 = (chegou[de] !== undefined ? chegou[de] : 0) + 0.15 + atraso;
-      arco.dur = 0.6 + om * 1.5;
-      const fim = arco.t0 + arco.dur;
-      if (chegou[para] === undefined || chegou[para] > fim) chegou[para] = fim;
+      const arco = criarArco(pa, pb, altura, rng() < 0.5);
+      arco.t0 = t0; arco.dur = 0.5 + om * 1.0;
       arcos.push(arco);
-    });
+      return t0 + arco.dur;
+    };
+    while (fila.length) {
+      fila.sort((x, y) => explodeEm[x] - explodeEm[y]);
+      const hub = fila.shift(), t0 = explodeEm[hub], cfg = EXPLOSOES[hub];
+      const [la, lo] = CIDADES[hub], pa = ll(la, lo, 1);
+      // clarão no momento da explosão
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      sp.position.copy(ll(la, lo, RAIO * 1.01)); giro.add(sp);
+      clarões.push({ sp, t0 });
+      cfg.alvos.forEach(dest => {
+        const chega = novoArco(pa, ll(...CIDADES[dest], 1), t0 + rng() * 0.25, 0.9 + rng() * 0.7);
+        if (EXPLOSOES[dest] && explodeEm[dest] === undefined) { explodeEm[dest] = chega + 0.1; fila.push(dest); }
+      });
+      // raios extras em leque para todos os lados (alguns sobem alto, em laço)
+      for (let j = 0; j < cfg.extras; j++) {
+        const brg = rng() * Math.PI * 2, dist = 10 + rng() * 32;
+        const la2 = Math.max(-70, Math.min(70, la + dist * Math.cos(brg)));
+        const lo2 = lo + dist * Math.sin(brg) / Math.max(0.35, Math.cos(la * Math.PI / 180));
+        novoArco(pa, ll(la2, lo2, 1), t0 + rng() * 0.3, rng() < 0.35 ? 2.0 + rng() * 0.6 : 1.0 + rng() * 0.6);
+      }
+    }
     CICLO = Math.max(...arcos.map(x => x.t0 + x.dur)) + SEGURA + SOME + PAUSA;
     // pontas luminosas
     cabecasPos = new Float32Array(arcos.length * 3);
@@ -170,6 +185,15 @@
     });
     cabecas.geometry.attributes.position.needsUpdate = true;
     cabecas.geometry.attributes.color.needsUpdate = true;
+    // clarão das explosões: acende forte e apaga em ~1,2 s
+    clarões.forEach(c => {
+      const d = tc - c.t0;
+      if (d < 0 || d > 1.4) { c.sp.material.opacity = 0; return; }
+      const sobe = Math.min(1, d / 0.12), desce = 1 - Math.min(1, Math.max(0, (d - 0.12) / 1.2));
+      c.sp.material.opacity = sobe * desce * alfaGeral;
+      const s = 0.15 + 0.5 * Math.sqrt(Math.min(1, d / 0.6));
+      c.sp.scale.set(s, s, 1);
+    });
   }
 
   // ---------- polos ----------
