@@ -28,6 +28,7 @@
     PAR: [48.86, 2.35], FRA: [50.11, 8.68], LAG: [6.52, 3.38], CAI: [30.04, 31.24], JNB: [-26.2, 28.05], IST: [41.01, 28.98], BOM: [19.08, 72.88], LUA: [-8.84, 13.23],
     TYO: [35.68, 139.69], OSA: [34.69, 135.5], SEL: [37.57, 126.98], SHA: [31.23, 121.47],
     BH: [-19.92, -43.94], POA: [-30.03, -51.23], SSA: [-12.97, -38.5], REC: [-8.05, -34.9], MAO: [-3.12, -60.02],
+    SIN: [1.35, 103.82], DEL: [28.61, 77.21],
     HOU: [29.76, -95.37], CHI: [41.88, -87.63], JED: [21.49, 39.19], DMM: [26.43, 50.1], FUK: [33.59, 130.4], CTS: [43.06, 141.35], NGO: [35.18, 136.91]
   };
   const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB', japao: 'TYO' };
@@ -186,6 +187,93 @@
       }
     });
     for (let i = 0; i < 18; i++) raiosSol.push(criarRaioSol());
+  }
+
+
+  // ---------- conectores globais (pedido da diretoria) ----------
+  // Pulsos azul-neon: o Brasil dispara para todos os polos ao mesmo tempo e todos respondem juntos;
+  // depois Arábia Saudita e EUA abrem a sua própria rede de ida e volta.
+  const NEON = new THREE.Color(0.18, 0.86, 1.0);
+  const CON_FS = `uniform float uPos; uniform float uDir; uniform float uBase; uniform float uAlfa; uniform float uHalo; uniform vec3 uCor; varying float vT;
+    void main(){
+      float x = uDir > 0.0 ? vT : 1.0 - vT;           // distância ao longo do sentido do pulso
+      float d = uPos - x;                              // > 0: atrás da cabeça
+      float cauda = d >= 0.0 ? exp(-d * 7.0) : exp(d * 60.0);
+      float rastro = d >= 0.0 ? 0.35 : 0.0;            // caminho já percorrido fica aceso
+      float a = uBase + uAlfa * (cauda + rastro * (1.0 - smoothstep(0.0, 1.2, d)));
+      if (uHalo > 0.5) a *= 0.32;
+      if (a < 0.008) discard;
+      vec3 c = mix(uCor, vec3(1.0), pow(cauda, 4.0) * uAlfa * (1.0 - uHalo));
+      gl_FragColor = vec4(c * (1.4 + cauda * 1.6) * a, a);
+    }`;
+  // fase: 0 = Brasil sai · 1 = países respondem · 2 = Arábia/EUA saem · 3 = respondem
+  const REDE = [
+    ['SP', 'NY', 0], ['SP', 'LIS', 0], ['SP', 'LON', 0], ['SP', 'MAD', 0], ['SP', 'TYO', 0], ['SP', 'RUH', 0], ['SP', 'DXB', 0], ['SP', 'DEL', 0],
+    ['RUH', 'DEL', 2], ['RUH', 'CAI', 2], ['RUH', 'SIN', 2], ['RUH', 'SHA', 2], ['RUH', 'BOM', 2],
+    ['NY', 'RUH', 2], ['NY', 'LON', 2], ['NY', 'MAD', 2]
+  ];
+  const INICIO_FASE = [0, 3.1, 6.4, 9.5], CICLO_CON = 13.6, DUR_CON = 2.3;
+  const conectores = [], brilhosCon = {};
+  function montarConectores() {
+    const tex = texturaPonto('rgba(140,235,255,1)', 'rgba(40,190,255,0)');
+    REDE.forEach(([a, b, fase], i) => {
+      const pa = ll(...CIDADES[a], 1), pb = ll(...CIDADES[b], 1);
+      const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
+      const amp = Math.min(0.05 + 0.2 * om, 0.36);
+      const N = 160, pts = [];
+      for (let k = 0; k < N; k++) {
+        const s2 = k / (N - 1);
+        const v = pa.clone().multiplyScalar(Math.sin((1 - s2) * om)).add(pb.clone().multiplyScalar(Math.sin(s2 * om))).divideScalar(Math.sin(om));
+        v.normalize().multiplyScalar(RAIO * (1.004 + amp * Math.sin(Math.PI * s2)));
+        pts.push(v);
+      }
+      const curva = new THREE.CatmullRomCurve3(pts);
+      const u = { uPos: { value: -1 }, uDir: { value: 1 }, uBase: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
+      const mk = (raio, halo) => {
+        const m = new THREE.Mesh(new THREE.TubeGeometry(curva, N, raio, 5, false),
+          new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: halo } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+        giro.add(m); return m;
+      };
+      const nucleo = mk(0.0068, 0), halo = mk(0.021, 1);
+      conectores.push({ a, b, fase, mats: [nucleo.material, halo.material], atraso: (i % 4) * 0.05, dur: DUR_CON + om * 0.35 });
+      [a, b].forEach(c => {
+        if (brilhosCon[c]) return;
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+        sp.position.copy(ll(...CIDADES[c], RAIO * 1.012)); sp.scale.set(0.12, 0.12, 1); giro.add(sp);
+        brilhosCon[c] = { sp, chegada: -1e9 };
+      });
+    });
+  }
+  function atualizarConectores(seg) {
+    if (!conectores.length) return;
+    const ct = ((seg % CICLO_CON) + CICLO_CON) % CICLO_CON;
+    const entra = Math.min(1, seg / 2);                 // aparece suave no começo
+    conectores.forEach(c => {
+      const ida = INICIO_FASE[c.fase] + c.atraso, volta = INICIO_FASE[c.fase + 1] + c.atraso;
+      let pos = -1, dir = 1, origem = c.a, destino = c.b, t0 = 0;
+      if (ct >= ida && ct < ida + c.dur * 1.3) { t0 = ida; dir = 1; }
+      else if (ct >= volta && ct < volta + c.dur * 1.3) { t0 = volta; dir = -1; origem = c.b; destino = c.a; }
+      else t0 = null;
+      if (t0 !== null) {
+        const p = (ct - t0) / c.dur;
+        pos = suave(Math.min(1, p)) + Math.max(0, p - 1) * 1.2;
+        if (p >= 1 && brilhosCon[destino].chegada < seg - c.dur) brilhosCon[destino].chegada = seg;
+      }
+      // a rede fica levemente acesa depois da primeira passada
+      const base = (seg > INICIO_FASE[c.fase] + c.dur ? 0.07 : 0) * entra;
+      c.mats.forEach(m => {
+        m.uniforms.uPos.value = pos; m.uniforms.uDir.value = dir;
+        m.uniforms.uAlfa.value = pos < 0 ? 0 : entra * (pos > 1 ? Math.max(0, 1 - (pos - 1) * 2.5) : 1);
+        m.uniforms.uBase.value = base;
+      });
+    });
+    Object.values(brilhosCon).forEach(b => {
+      const d = seg - b.chegada, flash = d >= 0 && d < 2 ? Math.exp(-d * 2.2) : 0;
+      const w = giro.localToWorld(_w.copy(b.sp.position)), n = _n2.copy(w).normalize();
+      const frente = Math.max(0, Math.min(1, n.dot(_v2.copy(camera.position).sub(w).normalize()) * 4));
+      b.sp.material.opacity = (0.28 + 0.7 * flash) * frente * entra;
+      const s = 0.1 + 0.16 * flash; b.sp.scale.set(s, s, 1);
+    });
   }
 
   function disparar(cod, seg) {
@@ -504,6 +592,7 @@
     scene.add(new THREE.Points(ge, new THREE.PointsMaterial({ color: 0xd4def4, size: 0.06, transparent: true, opacity: 0.7, depthWrite: false })));
 
     montarArcos();
+    montarConectores();
     montarPolos();
     montarAnel();
     GloboWG.definirRotulos(opcoes.rotulos || ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'ARÁBIA SAUDITA / DUBAI', 'JAPÃO']);
@@ -760,6 +849,7 @@
     if (intro) passoAbertura(dt * k);
     passoMergulho();
     atualizarArcos(t);
+    atualizarConectores(t);
     terra.material.uniforms.uTempo.value = t;
     solRaios.material.rotation = solRaios.userData.sobre.material.rotation = t * 0.02;
     solRaios.material.opacity = 0.82 + Math.sin(t * 1.3) * 0.05 + Math.sin(t * 3.1) * 0.03;
