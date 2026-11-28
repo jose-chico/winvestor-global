@@ -77,7 +77,22 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
 .topo.rolado { border-bottom-color: var(--linha); }
 .topo-inner { height: var(--topo-h); display: flex; align-items: center; gap: 28px; }
 .marca { display: flex; align-items: center; gap: 12px; flex: none; }
-.marca img { width: 52px; height: auto; filter: drop-shadow(0 0 10px rgba(217, 174, 98, .35)); }
+/* logo maior e viva: cores mais saturadas, brilho dourado e azul pulsando de leve */
+.marca img {
+  width: 78px; height: auto;
+  filter: saturate(1.45) brightness(1.15) contrast(1.08)
+          drop-shadow(0 0 6px rgba(255, 214, 90, .55)) drop-shadow(0 0 16px rgba(70, 150, 255, .45));
+  animation: logoViva 4.5s ease-in-out infinite;
+  transition: transform .4s cubic-bezier(.2,.7,.2,1);
+}
+.marca:hover img { transform: scale(1.06) rotate(-3deg); }
+@keyframes logoViva {
+  0%, 100% { filter: saturate(1.45) brightness(1.15) contrast(1.08) drop-shadow(0 0 6px rgba(255, 214, 90, .55)) drop-shadow(0 0 16px rgba(70, 150, 255, .45)); }
+  50%      { filter: saturate(1.6) brightness(1.28) contrast(1.08) drop-shadow(0 0 9px rgba(255, 214, 90, .8)) drop-shadow(0 0 26px rgba(70, 150, 255, .7)); }
+}
+@media (prefers-reduced-motion: reduce) { .marca img { animation: none; } }
+/* topo enxuto: só os idiomas à direita (sem dólar, som e usuário) */
+.topo .dolar-chip, .topo #btnSom, .topo .usuario { display: none !important; }
 .marca-texto { font-family: var(--f-marca); font-weight: 700; font-size: 17px; letter-spacing: .14em; }
 
 .nav { display: flex; align-items: center; gap: 4px; }
@@ -531,7 +546,7 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
   :root { --topo-h: 60px; }
   .topo-inner { gap: 10px; }
   .marca { gap: 8px; min-width: 0; }
-  .marca img { width: 34px; }
+  .marca img { width: 50px; }
   .marca-texto { font-size: 12px; letter-spacing: .06em; }
   .topo-acoes { gap: 6px; }
   .dolar-chip span { display: none; }
