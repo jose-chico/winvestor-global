@@ -452,8 +452,9 @@
   // fecha em volta dele; depois o globo desliza para o seu lugar na Home. Toda vez que a página abre.
   let aberturaAtiva = false;
   function querAbertura() {
-    // a vinheta aparece toda vez que a página é aberta ou atualizada
-    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !!window.GloboWG;
+    // vinheta desligada (o cliente achou poluído); para religar, troque VINHETA para true
+    const VINHETA = false;
+    return VINHETA && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !!window.GloboWG;
   }
   function comecarAbertura() {
     aberturaAtiva = true;
