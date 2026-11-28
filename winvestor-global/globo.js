@@ -191,92 +191,87 @@
 
 
   // ---------- conectores globais (pedido da diretoria) ----------
-  // Pulsos azul-neon: o Brasil dispara para todos os polos ao mesmo tempo e todos respondem juntos;
-  // depois Arábia Saudita e EUA abrem a sua própria rede de ida e volta.
-  const NEON = new THREE.Color(0.18, 0.86, 1.0);
-  const CON_FS = `uniform float uPos; uniform float uDir; uniform float uBase; uniform float uAlfa; uniform float uHalo; uniform vec3 uCor; varying float vT;
+  // Linhas finas e contínuas que se desenham de cidade em cidade e ficam acesas, formando uma teia
+  // (referência: vídeo da diretoria). O Brasil liga todos os polos; os polos respondem com a linha de volta;
+  // depois Arábia Saudita e EUA abrem a sua rede, também com ida e volta. A teia some devagar e recomeça.
+  const NEON = new THREE.Color(0.42, 0.85, 1.0);
+  const CON_FS = `uniform float uCresce; uniform float uAlfa; uniform float uHalo; uniform vec3 uCor; varying float vT;
     void main(){
-      float x = uDir > 0.0 ? vT : 1.0 - vT;           // distância ao longo do sentido do pulso
-      float d = uPos - x;                              // > 0: atrás da cabeça
-      float cauda = d >= 0.0 ? exp(-d * 7.0) : exp(d * 60.0);
-      float rastro = d >= 0.0 ? 0.35 : 0.0;            // caminho já percorrido fica aceso
-      float a = uBase + uAlfa * (cauda + rastro * (1.0 - smoothstep(0.0, 1.2, d)));
-      if (uHalo > 0.5) a *= 0.32;
-      if (a < 0.008) discard;
-      vec3 c = mix(uCor, vec3(1.0), pow(cauda, 4.0) * uAlfa * (1.0 - uHalo));
-      gl_FragColor = vec4(c * (1.4 + cauda * 1.6) * a, a);
+      if (vT > uCresce) discard;
+      float ponta = uCresce < 0.999 ? smoothstep(uCresce - 0.05, uCresce, vT) : 0.0;
+      float a = uAlfa * (uHalo > 0.5 ? 0.16 : 0.8 + 0.2 * ponta);
+      if (a < 0.006) discard;
+      vec3 c = mix(uCor, vec3(1.0), 0.25 + 0.6 * ponta);
+      gl_FragColor = vec4(c * a * 1.25, a);
     }`;
-  // fase: 0 = Brasil sai · 1 = países respondem · 2 = Arábia/EUA saem · 3 = respondem
+  // [origem, destino, fase]  fase 0 = Brasil sai · 2 = Arábia Saudita e EUA saem (as voltas são as fases 1 e 3)
   const REDE = [
     ['SP', 'NY', 0], ['SP', 'LIS', 0], ['SP', 'LON', 0], ['SP', 'MAD', 0], ['SP', 'TYO', 0], ['SP', 'RUH', 0], ['SP', 'DXB', 0], ['SP', 'DEL', 0],
     ['RUH', 'DEL', 2], ['RUH', 'CAI', 2], ['RUH', 'SIN', 2], ['RUH', 'SHA', 2], ['RUH', 'BOM', 2],
     ['NY', 'RUH', 2], ['NY', 'LON', 2], ['NY', 'MAD', 2]
   ];
-  const INICIO_FASE = [0, 3.1, 6.4, 9.5], CICLO_CON = 13.6, DUR_CON = 2.3;
-  const conectores = [], brilhosCon = {};
+  const INICIO_FASE = [0.6, 3.4, 6.4, 9.2], CICLO_CON = 17, SOME_CON = [14.2, 16.4];
+  const conectores = [], nosCon = {};
+  function linhaCon(pa, pb, alturaK) {
+    const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
+    const amp = Math.min(0.04 + 0.17 * om, 0.32) * alturaK;
+    const N = 180, pts = [];
+    for (let k = 0; k < N; k++) {
+      const s2 = k / (N - 1);
+      const v = pa.clone().multiplyScalar(Math.sin((1 - s2) * om)).add(pb.clone().multiplyScalar(Math.sin(s2 * om))).divideScalar(Math.sin(om));
+      v.normalize().multiplyScalar(RAIO * (1.003 + amp * Math.sin(Math.PI * s2)));
+      pts.push(v);
+    }
+    const curva = new THREE.CatmullRomCurve3(pts);
+    const u = { uCresce: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
+    const mats = [[0.0032, 0], [0.0095, 1]].map(([r, h]) => {
+      const m = new THREE.Mesh(new THREE.TubeGeometry(curva, N, r, 4, false),
+        new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: h } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      giro.add(m); return m.material;
+    });
+    return { mats, dur: 1.5 + om * 0.55 };
+  }
   function montarConectores() {
-    const tex = texturaPonto('rgba(140,235,255,1)', 'rgba(40,190,255,0)');
+    const tex = texturaPonto('rgba(170,235,255,1)', 'rgba(60,180,255,0)');
     REDE.forEach(([a, b, fase], i) => {
       const pa = ll(...CIDADES[a], 1), pb = ll(...CIDADES[b], 1);
-      const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
-      const amp = Math.min(0.05 + 0.2 * om, 0.36);
-      const N = 160, pts = [];
-      for (let k = 0; k < N; k++) {
-        const s2 = k / (N - 1);
-        const v = pa.clone().multiplyScalar(Math.sin((1 - s2) * om)).add(pb.clone().multiplyScalar(Math.sin(s2 * om))).divideScalar(Math.sin(om));
-        v.normalize().multiplyScalar(RAIO * (1.004 + amp * Math.sin(Math.PI * s2)));
-        pts.push(v);
-      }
-      const curva = new THREE.CatmullRomCurve3(pts);
-      const u = { uPos: { value: -1 }, uDir: { value: 1 }, uBase: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
-      const mk = (raio, halo) => {
-        const m = new THREE.Mesh(new THREE.TubeGeometry(curva, N, raio, 5, false),
-          new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: halo } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-        giro.add(m); return m;
-      };
-      const nucleo = mk(0.0068, 0), halo = mk(0.021, 1);
-      conectores.push({ a, b, fase, mats: [nucleo.material, halo.material], atraso: (i % 4) * 0.05, dur: DUR_CON + om * 0.35 });
+      const atraso = (i % 8) * 0.16;
+      // ida e volta são duas linhas: a volta passa um pouco mais alta, como no vídeo
+      conectores.push(Object.assign(linhaCon(pa, pb, 1), { inicio: INICIO_FASE[fase] + atraso, destino: b }));
+      conectores.push(Object.assign(linhaCon(pb, pa, 1.45), { inicio: INICIO_FASE[fase + 1] + atraso, destino: a }));
       [a, b].forEach(c => {
-        if (brilhosCon[c]) return;
+        if (nosCon[c]) return;
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-        sp.position.copy(ll(...CIDADES[c], RAIO * 1.012)); sp.scale.set(0.12, 0.12, 1); giro.add(sp);
-        brilhosCon[c] = { sp, chegada: -1e9 };
+        sp.position.copy(ll(...CIDADES[c], RAIO * 1.006)); sp.scale.set(0.055, 0.055, 1); giro.add(sp);
+        nosCon[c] = { sp, aceso: 0 };
       });
     });
   }
   function atualizarConectores(seg) {
     if (!conectores.length) return;
     const ct = ((seg % CICLO_CON) + CICLO_CON) % CICLO_CON;
-    const entra = Math.min(1, seg / 2);                 // aparece suave no começo
+    const apaga = ct < SOME_CON[0] ? 1 : Math.max(0, 1 - (ct - SOME_CON[0]) / (SOME_CON[1] - SOME_CON[0]));
+    Object.values(nosCon).forEach(n => { n.aceso = 0; });
     conectores.forEach(c => {
-      const ida = INICIO_FASE[c.fase] + c.atraso, volta = INICIO_FASE[c.fase + 1] + c.atraso;
-      let pos = -1, dir = 1, origem = c.a, destino = c.b, t0 = 0;
-      if (ct >= ida && ct < ida + c.dur * 1.3) { t0 = ida; dir = 1; }
-      else if (ct >= volta && ct < volta + c.dur * 1.3) { t0 = volta; dir = -1; origem = c.b; destino = c.a; }
-      else t0 = null;
-      if (t0 !== null) {
-        const p = (ct - t0) / c.dur;
-        pos = suave(Math.min(1, p)) + Math.max(0, p - 1) * 1.2;
-        if (p >= 1 && brilhosCon[destino].chegada < seg - c.dur) brilhosCon[destino].chegada = seg;
-      }
-      // a rede fica levemente acesa depois da primeira passada
-      const base = (seg > INICIO_FASE[c.fase] + c.dur ? 0.07 : 0) * entra;
-      c.mats.forEach(m => {
-        m.uniforms.uPos.value = pos; m.uniforms.uDir.value = dir;
-        m.uniforms.uAlfa.value = pos < 0 ? 0 : entra * (pos > 1 ? Math.max(0, 1 - (pos - 1) * 2.5) : 1);
-        m.uniforms.uBase.value = base;
-      });
+      const p = (ct - c.inicio) / c.dur;
+      const cresce = p <= 0 ? 0 : p >= 1 ? 1 : suave(p);
+      c.mats.forEach(m => { m.uniforms.uCresce.value = cresce; m.uniforms.uAlfa.value = cresce > 0 ? apaga : 0; });
+      if (p >= 1) nosCon[c.destino].aceso = 1;
     });
-    Object.values(brilhosCon).forEach(b => {
-      const d = seg - b.chegada, flash = d >= 0 && d < 2 ? Math.exp(-d * 2.2) : 0;
-      const w = giro.localToWorld(_w.copy(b.sp.position)), n = _n2.copy(w).normalize();
-      const frente = Math.max(0, Math.min(1, n.dot(_v2.copy(camera.position).sub(w).normalize()) * 4));
-      b.sp.material.opacity = (0.28 + 0.7 * flash) * frente * entra;
-      const s = 0.1 + 0.16 * flash; b.sp.scale.set(s, s, 1);
+    // as origens acendem quando a sua rede começa
+    if (ct > INICIO_FASE[0]) nosCon.SP.aceso = 1;
+    if (ct > INICIO_FASE[2]) { nosCon.RUH.aceso = 1; nosCon.NY.aceso = 1; }
+    Object.values(nosCon).forEach(n => {
+      const w = giro.localToWorld(_w.copy(n.sp.position)), nn = _n2.copy(w).normalize();
+      const frente = Math.max(0, Math.min(1, nn.dot(_v2.copy(camera.position).sub(w).normalize()) * 4));
+      n.sp.material.opacity = 0.9 * n.aceso * apaga * frente;
     });
   }
+  // os leques das cidades (efeito "explosão") ficam desligados: a teia de conectores ocupa esse papel
+  const LEQUES = false;
 
   function disparar(cod, seg) {
+    if (!LEQUES) return;
     const h = hubs[cod];
     if (!h || seg - h.ultimo < (modoAbertura ? 5 : ESPERA_HUB)) return;
     h.ultimo = seg;
