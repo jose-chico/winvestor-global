@@ -10,8 +10,6 @@
 
   const RAIO = 2;
   const RAIO_ANEL = RAIO * 1.035;   // faixa colada no globo
-  const ANEL_X = 0.26, ANEL_Z = -0.36; // posição fixa do anel (aprovada)
-  let intro = null, camDist = 10, acompanharTamanho = false;
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
   const VOLTA_GLOBO = 70;   // segundos por volta do globo (esquerda → direita)
@@ -124,7 +122,7 @@
   const VIDA = 8.0, SOME = 2.5;      // cada raio do leque fica aceso ~8 s e apaga suave
   const ESPERA_HUB = 11;             // uma cidade só explode de novo depois desse tempo
   const hubs = {};                   // estado de cada cidade-centro
-  let clarões = [], raiosSol = [], proximoRaio = 0.4, modoAbertura = false;
+  let clarões = [], raiosSol = [], proximoRaio = 0.4;
 
   // raio do sol: fita fina cujo traçado é calculado na GPU entre o foco de luz (fixo) e a cidade (que gira)
   const SOL_VS = `attribute float aLado; uniform vec3 uA; uniform vec3 uB; uniform float uAlt; uniform float uLarg; varying float vT;
@@ -166,7 +164,7 @@
     const texClarao = texturaPonto('rgba(215,240,255,1)', 'rgba(110,190,255,0)');
     Object.entries(EXPLOSOES).forEach(([cod, cfg]) => {
       const [la, lo] = CIDADES[cod], pa = ll(la, lo, 1);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
       sp.position.copy(ll(la, lo, RAIO * 1.01)); giro.add(sp);
       const h = hubs[cod] = { cod, ultimo: -1e9, sp, arcos: [] };
       clarões.push(h);
@@ -184,12 +182,12 @@
         novo(ll(la2, lo2, 1), 0.3 + rng() * 1.4, 1.6 + rng() * 0.9, null);
       }
     });
-    for (let i = 0; i < 18; i++) raiosSol.push(criarRaioSol());
+    for (let i = 0; i < 10; i++) raiosSol.push(criarRaioSol());
   }
 
   function disparar(cod, seg) {
     const h = hubs[cod];
-    if (!h || seg - h.ultimo < (modoAbertura ? 5 : ESPERA_HUB)) return;
+    if (!h || seg - h.ultimo < ESPERA_HUB) return;
     h.ultimo = seg;
     h.arcos.forEach(a => { a.inicio = seg + a.atraso; a.chegou = false; });
   }
@@ -199,36 +197,19 @@
     return giro.localToWorld(ll(...CIDADES[cod], raio));
   }
 
-  // durante a vinheta a câmera está colada na Terra: "visível" = de frente para a câmera e dentro da tela
-  const _p = new THREE.Vector3(), _n = new THREE.Vector3();
-  function naTela(cod, margem) {
-    _p.copy(posMundo(cod, RAIO)); _n.copy(_p).normalize();
-    if (_n.dot(camera.position.clone().sub(_p)) <= 0.02) return 0;
-    _p.project(camera);
-    const m = margem || 0.92;
-    if (_p.z > 1 || Math.abs(_p.x) > m || Math.abs(_p.y) > m) return 0;
-    return 1 - 0.5 * Math.max(Math.abs(_p.x), Math.abs(_p.y));   // mais perto do centro = mais peso
-  }
-  // ponto de onde os raios saem: onde o sol aparece para a câmera (na borda da Terra, quando ele está atrás dela)
-  function pontoSol(v) {
-    const C = camera.position, d = _v2.copy(solNucleo.position).sub(C).normalize();
-    v.copy(C).addScaledVector(d, -C.dot(d));          // ponto da linha câmera→sol mais perto do centro da Terra
-    if (v.length() < RAIO * 1.04) v.setLength(RAIO * 1.04);
-    return v;
-  }
   function lancarRaioSol(seg) {
     const livre = raiosSol.find(r => !r.ativo);
     if (!livre) return;
     // cidades-centro visíveis (de frente para a câmera); prefere as que ainda não explodiram
-    const vis = Object.keys(hubs).filter(c => modoAbertura ? naTela(c) > 0 : posMundo(c, 1).normalize().z > 0.12);
+    const vis = Object.keys(hubs).filter(c => posMundo(c, 1).normalize().z > 0.12);
     if (!vis.length) return;
-    const frescas = vis.filter(c => seg - hubs[c].ultimo >= (modoAbertura ? 5 : ESPERA_HUB));
+    const frescas = vis.filter(c => seg - hubs[c].ultimo >= ESPERA_HUB);
     const lista = frescas.length ? frescas : vis;
     // prefere as cidades mais de frente (onde o investidor está olhando)
-    const pesos = lista.map(c => modoAbertura ? naTela(c) + 0.2 : Math.pow(Math.max(0.05, posMundo(c, 1).normalize().z), 2));
+    const pesos = lista.map(c => Math.pow(Math.max(0.05, posMundo(c, 1).normalize().z), 2));
     let sorteio = Math.random() * pesos.reduce((s, p) => s + p, 0), cod = lista[0];
     for (let i = 0; i < lista.length; i++) { sorteio -= pesos[i]; if (sorteio <= 0) { cod = lista[i]; break; } }
-    const A = pontoSol(new THREE.Vector3());   // sai exatamente de onde o sol aparece na tela
+    const A = solNucleo.position.clone(); A.z = 0.25; A.setLength(RAIO * 1.06);   // sai do foco de luz, na borda da Terra
     const B = posMundo(cod, RAIO * 1.005);
     const om = A.clone().normalize().angleTo(B.clone().normalize());
     Object.assign(livre, { ativo: true, cod, inicio: seg, dur: 1.7 + om * 1.0, chegou: false });
@@ -237,16 +218,14 @@
     livre.u.uTracos.value = 14 + om * 14;
   }
 
-  const _w = new THREE.Vector3(), _n2 = new THREE.Vector3(), _v2 = new THREE.Vector3();
   function atualizarArcos(seg) {
     giro.updateMatrixWorld();
     // novos raios saindo do foco de luz, sem parar
-    if (seg >= proximoRaio) { lancarRaioSol(seg); proximoRaio = seg + (modoAbertura ? 0.22 + Math.random() * 0.25 : 0.55 + Math.random() * 0.7); }
+    if (seg >= proximoRaio) { lancarRaioSol(seg); proximoRaio = seg + 0.55 + Math.random() * 0.7; }
     raiosSol.forEach(r => {
       if (!r.ativo) return;
       const d = seg - r.inicio, p = d / r.dur;
       r.u.uB.value.copy(posMundo(r.cod, RAIO * 1.005));   // acompanha a cidade enquanto a Terra gira
-      pontoSol(r.u.uA.value);                              // e continua saindo do sol mesmo com a câmera se mexendo
       r.u.uCresce.value = p >= 1 ? 1 : suave(Math.max(0, p));
       r.u.uFluxo.value = seg * 1.2;
       const desde = d - r.dur;
@@ -268,26 +247,21 @@
         const r = Math.min(1, desde / 0.5);
         const s = 0.012 + 0.02 * r + (desde < 0.8 ? Math.sin(desde / 0.8 * Math.PI) * 0.03 : 0);
         a.chegada.scale.set(s, s, s);
-        a.chegada.material.opacity = 0.85 * alfa * (intro ? (intro.vel || 0) : 1);   // sem círculos no close da vinheta
+        a.chegada.material.opacity = 0.85 * alfa;
       } else a.chegada.material.opacity = 0;
     });
     // clarão da cidade ao explodir, depois brilho aceso enquanto o leque vive
-    // na vinheta a câmera está mais perto: brilhos menores para não virarem manchas
-    const fe = intro ? 0.35 + 0.65 * (intro.vel || 0) : 1;
     clarões.forEach(h => {
       const d = seg - h.ultimo;
       if (d < 0 || d > 14) { h.sp.material.opacity = 0; return; }
-      // some suavemente quando a cidade vai para trás da Terra (sem corte reto no brilho)
-      const w = giro.localToWorld(_w.copy(h.sp.position)), n = _n2.copy(w).normalize();
-      const frente = Math.max(0, Math.min(1, n.dot(_v2.copy(camera.position).sub(w).normalize()) * 4));
       if (d > 1.6) {
         const resto = d < 11 ? 1 : Math.max(0, 1 - (d - 11) / 2.5);
-        h.sp.material.opacity = 0.42 * resto * frente; h.sp.scale.set(0.2 * fe, 0.2 * fe, 1); return;
+        h.sp.material.opacity = 0.42 * resto; h.sp.scale.set(0.2, 0.2, 1); return;
       }
       const sobe = suave(Math.min(1, d / 0.5)), desce = 1 - suave(Math.min(1, Math.max(0, (d - 0.5) / 1.6)));
-      h.sp.material.opacity = (0.42 + (sobe * desce) * 0.4) * frente;
-      const s = Math.max(0.2, 0.14 + 0.28 * Math.min(1, d / 1.2)) * fe;
-      h.sp.scale.set(s, s, 1);
+      h.sp.material.opacity = 0.42 + (sobe * desce) * 0.4;
+      const s = 0.14 + 0.28 * Math.min(1, d / 1.2);
+      h.sp.scale.set(Math.max(s, 0.2), Math.max(s, 0.2), 1);
     });
   }
 
@@ -361,7 +335,7 @@
   function montarAnel() {
     anel = new THREE.Group();
     anel.rotation.order = 'ZXY';   // gira só em torno do próprio eixo: a faixa não muda de posição
-    anel.rotation.x = ANEL_X; anel.rotation.z = ANEL_Z;   // faixa descendo da esquerda para a direita, por cima do globo
+    anel.rotation.x = 0.26; anel.rotation.z = -0.36;   // faixa descendo da esquerda para a direita, por cima do globo
     scene.add(anel);
     anelCanvas = document.createElement('canvas'); anelCanvas.width = 8192; anelCanvas.height = 170;
     anelTex = new THREE.CanvasTexture(anelCanvas);
@@ -523,85 +497,8 @@
     const precisaL = (RAIO_ANEL * 1.1) / (meiaAlt * camera.aspect);
     const precisaA = (RAIO * 1.32) / meiaAlt;
     const dist = Math.max(precisaL, precisaA);
-    camDist = dist;
-    if (!intro) { camera.position.set(0, 0.3, dist); camera.lookAt(0, 0, 0); }
+    camera.position.set(0, 0.3, dist); camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
-  }
-
-  // ---------- abertura cinematográfica (estilo vinheta) ----------
-  // A câmera começa rente ao horizonte da Terra, com o sol nascendo; vai se afastando,
-  // o anel dourado chega voando e se fecha em volta do globo; no fim chama aoFim().
-  const MIX_SOL = 0.5, CAM_INI = new THREE.Vector3(0.5, 0.75, RAIO * 2.05);
-  const _ini = new THREE.Vector3(), _fim = new THREE.Vector3(), _alvo = new THREE.Vector3();
-  GloboWG.abertura = function (op) {
-    intro = { t0: t, dur: (op && op.dur) || 7, aoFim: op && op.aoFim, aoEncaixar: op && op.aoEncaixar, encaixou: false };
-    anel.visible = false;
-    // os raios começam junto com a vinheta: o Brasil já acende e o sol dispara vários raios seguidos
-    modoAbertura = true; proximoRaio = t;
-    enquadrarAbertura();
-    // todas as cidades-centro que aparecem na tela já começam a explodir, uma atrás da outra
-    const naFrente = Object.keys(hubs).map(c => [c, naTela(c)]).filter(v => v[1] > 0).sort((a, b) => b[1] - a[1]);
-    naFrente.forEach((v, i) => disparar(v[0], t + 0.2 + i * 0.7));
-    if (!naFrente.length) disparar('SP', t);
-    // durante a abertura o sol fica atrás do horizonte (a Terra encobre o brilho)
-    [solNucleo, solVeu].forEach(s => { s.material.depthTest = true; s.material.needsUpdate = true; });
-  };
-  // começo da vinheta: olha mais para a superfície (lado da noite, cidades acesas) com o sol nascendo no canto
-  function alvoInicial(v) {
-    return v.copy(solNucleo.position).multiplyScalar(MIX_SOL);
-  }
-  // gira a Terra para que, já no primeiro quadro, os países dos botões estejam na tela (e não o oceano)
-  function enquadrarAbertura() {
-    _ini.copy(CAM_INI);
-    camera.position.copy(_ini);
-    camera.lookAt(alvoInicial(_alvo));
-    camera.updateMatrixWorld(); camera.projectionMatrix && camera.updateProjectionMatrix();
-    mundo.rotation.x = INCL_BASE; rotAlvo = inclAlvo = null;
-    const peso = c => (['SP','RJ','BSB','BH','POA','FLN','SSA','REC','FOR','MAO','PMW'].includes(c) ? 1.6 : 1);
-    // só as cidades dos botões (centros e destinos da rede); centros valem mais
-    const cods = [...new Set(Object.keys(EXPLOSOES).concat(...Object.values(EXPLOSOES).map(x => x.alvos)))];
-    const pesoBase = peso;
-    const peso2 = c => pesoBase(c) * (EXPLOSOES[c] ? 3 : 1);
-    let melhor = { s: -1, y: 0 };
-    for (let j = 0; j <= 18; j++) for (let i = 0; i < 180; i++) {
-      mundo.rotation.x = -1.0 + j * 0.1;
-      giro.rotation.y = i / 180 * Math.PI * 2; mundo.updateMatrixWorld(true);
-      let s = 0; cods.forEach(c => { const v = naTela(c, 0.75); if (v > 0) s += peso2(c) * (0.5 + v); });
-      if (s > melhor.s) melhor = { s, y: giro.rotation.y, x: mundo.rotation.x };
-    }
-    giro.rotation.y = melhor.y; mundo.rotation.x = melhor.x; mundo.updateMatrixWorld(true);
-    intro.xIni = melhor.x;
-  }
-  GloboWG.pularAbertura = function () { if (intro) intro.t0 = Math.min(intro.t0, t - intro.dur * 0.985); };
-  GloboWG.acompanharTamanho = function (v) { acompanharTamanho = v; if (!v) ajustar(); };
-  function passoAbertura(dt) {
-    const u = Math.min(1, (t - intro.t0) / intro.dur);
-    // câmera: do horizonte até a posição normal
-    const pe = Math.min(1, Math.max(0, (u - 0.03) / 0.8));
-    const e = 0.5 - 0.5 * Math.cos(Math.PI * pe);      // aproximação bem suave (seno)
-    _ini.copy(CAM_INI); _fim.set(0, 0.3, camDist);
-    intro.vel = e;
-    if (intro.xIni !== undefined) mundo.rotation.x = intro.xIni + (INCL_BASE - intro.xIni) * e;   // volta para a inclinação normal junto com a câmera
-    camera.position.lerpVectors(_ini, _fim, e);
-    // começa olhando para o sol nascendo atrás do horizonte e termina olhando o centro do globo
-    alvoInicial(_alvo).multiplyScalar(1 - e);
-    camera.lookAt(_alvo);
-    // anel: chega de perto da câmera, girando, e se fecha em volta do globo
-    const ua = Math.min(1, Math.max(0, (u - 0.34) / 0.62)), ea = 1 - Math.pow(1 - ua, 4);
-    anel.visible = ua > 0;
-    const s = 1 + 3.4 * (1 - ea);
-    anel.scale.set(s, s, s);
-    anel.rotation.x = ANEL_X + 1.15 * (1 - ea);
-    anel.rotation.z = ANEL_Z - 0.55 * (1 - ea);
-    anel.rotation.y -= dt * 1.6 * (1 - ea);
-    // o encaixe no lugar começa antes do fim, para o movimento não parar
-    if (u >= 0.86 && !intro.encaixou) { intro.encaixou = true; if (intro.aoEncaixar) intro.aoEncaixar(); }
-    if (u >= 1) {
-      anel.scale.set(1, 1, 1); anel.rotation.x = ANEL_X; anel.rotation.z = ANEL_Z; anel.visible = true;
-      [solNucleo, solVeu].forEach(s => { s.material.depthTest = false; s.material.needsUpdate = true; });
-      const fim = intro.aoFim; intro = null; modoAbertura = false; ajustar();
-      if (fim) fim();
-    }
   }
 
   // ---------- foco ----------
@@ -711,14 +608,12 @@
       if (Math.abs(velArrasto) > 0.002) { giro.rotation.y += velArrasto * dt; velArrasto *= Math.pow(0.04, dt); }
       if (t > pausaAuto) {
         // giro contínuo da esquerda para a direita
-        giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * k * (intro ? 0.12 + 0.88 * (intro.vel || 0) : 1);   // na vinheta quase parada, para os países ficarem na tela
-        if (!intro) mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
+        giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * k;
+        mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
       }
     }
     anel.rotation.y -= (Math.PI * 2 / VOLTA_ANEL) * dt * k;   // sempre da direita para a esquerda
 
-    if (acompanharTamanho) ajustar();
-    if (intro) passoAbertura(dt * k);
     atualizarArcos(t);
     terra.material.uniforms.uTempo.value = t;
     solRaios.material.rotation = solRaios.userData.sobre.material.rotation = t * 0.02;
@@ -726,7 +621,7 @@
     const pis = 1 + Math.sin(t * 2.2) * 0.025; solNucleo.scale.set(0.75 * pis, 0.75 * pis, 1);
     aneisPolo.forEach(a => {
       const p = (t / 3 + a.fase) % 1, s = 0.08 + p * 0.22;
-      a.pulso.scale.set(s, s, s); a.pulso.material.opacity = 0.75 * (1 - p) * (intro ? (intro.vel || 0) : 1);
+      a.pulso.scale.set(s, s, s); a.pulso.material.opacity = 0.75 * (1 - p);
     });
     const pul = 0.11 + Math.sin(t * 2.4) * 0.015;
     pinos.forEach(p => p.ponto.scale.set(pul, pul, 1));
