@@ -27,7 +27,7 @@
     ['MIA', 'SP'], ['NY', 'SP'], ['ORL', 'FLN'], ['BOS', 'RJ'], ['MIA', 'FOR'], ['NY', 'RJ'],
     ['LIS', 'SP'], ['OPO', 'FOR'], ['LON', 'SP'], ['MAD', 'RJ'], ['MIL', 'SP'], ['DUB', 'FLN'], ['LIS', 'BSB'], ['LIS', 'RJ'],
     ['DXB', 'SP'], ['AUH', 'RJ'], ['DOH', 'SP'], ['RUH', 'BSB'], ['DXB', 'PMW'],
-    ['NY', 'LON'], ['LON', 'DXB'], ['LIS', 'MIA'], ['DXB', 'RUH'], ['NY', 'DXB'], ['MIA', 'MAD'], ['SP', 'BSB'], ['SP', 'RJ']
+    ['NY', 'LON'], ['LON', 'DXB'], ['NY', 'DXB']
   ];
   const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB' };
   const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], golfo: [25, 52] };
@@ -72,9 +72,9 @@
       float ponta = smoothstep(uCresce - 0.18, uCresce, vT);
       float base = mix(traco, 0.35 + 0.65 * traco, uSolido);
       float a = uAlfa * base * (0.6 + 0.4 * ponta);
-      if (uHalo > 0.5) a = uAlfa * (0.20 + 0.25 * ponta);
+      if (uHalo > 0.5) a = uAlfa * (0.08 + 0.12 * ponta);
       if (a < 0.01) discard;
-      gl_FragColor = vec4(uCor * (2.0 + ponta * 1.2) * a, a);
+      gl_FragColor = vec4(uCor * (1.6 + ponta * 1.0) * a, a);
     }`;
 
   function criarArco(pa, pb, escalaAltura, solido) {
@@ -89,12 +89,12 @@
       v.multiplyScalar(RAIO * (1 + amp * Math.sin(Math.PI * s)));
       pts.push(v); ts[i] = s;
     }
-    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.0075, 5, false);
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.0042, 4, false);
     const u = { uCresce: { value: 0 }, uAlfa: { value: 0 }, uFluxo: { value: 0 }, uTracos: { value: Math.max(6, om * 32) }, uHalo: { value: 0 }, uSolido: { value: solido ? 1 : 0 }, uCor: { value: GELO } };
     const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: ARCO_VS, fragmentShader: ARCO_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     giro.add(new THREE.Mesh(geo, mat));
     // halo suave em volta da linha
-    const geoH = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.024, 6, false);
+    const geoH = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.011, 5, false);
     const matH = new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: 1 } }), vertexShader: ARCO_VS, fragmentShader: ARCO_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
     giro.add(new THREE.Mesh(geoH, matH));
     // anel de chegada desenhado na superfície
@@ -114,10 +114,10 @@
       arcos.push(arco);
     });
     // leques curtos saindo dos polos
-    Object.values(POLOS).concat(['NY', 'LON']).forEach(cod => {
+    Object.values(POLOS).forEach(cod => {
       const [la, lo] = CIDADES[cod];
-      for (let j = 0; j < 9; j++) {
-        const brg = rng() * Math.PI * 2, dist = 4 + rng() * 22;
+      for (let j = 0; j < 4; j++) {
+        const brg = rng() * Math.PI * 2, dist = 4 + rng() * 18;
         const la2 = la + dist * Math.cos(brg), lo2 = lo + dist * Math.sin(brg) / Math.max(0.3, Math.cos(la * Math.PI / 180));
         const arco = criarArco(ll(la, lo, 1), ll(la2, lo2, 1), 1.35, rng() < 0.6);
         arco.periodo = periodos[Math.floor(rng() * 4)]; arco.fase = rng();
@@ -127,7 +127,7 @@
     // laços altos que saem do globo para o espaço
     Object.values(POLOS).forEach(cod => {
       const [la, lo] = CIDADES[cod];
-      for (let j = 0; j < 4; j++) {
+      for (let j = 0; j < 1; j++) {
         const brg = rng() * Math.PI * 2, dist = 35 + rng() * 45;
         const la2 = Math.max(-75, Math.min(75, la + dist * Math.cos(brg))), lo2 = lo + dist * Math.sin(brg);
         const arco = criarArco(ll(la, lo, 1), ll(la2, lo2, 1), 2.3, rng() < 0.5);
