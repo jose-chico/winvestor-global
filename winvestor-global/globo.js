@@ -249,9 +249,11 @@
   }
   function atualizarConectores(seg) {
     if (!conectores.length) return;
-    const sc = seg * 70 / VOLTA_GLOBO * 1.4;   // conectores acompanham a velocidade do giro
-    const ct = ((sc % CICLO_CON) + CICLO_CON) % CICLO_CON;
-    const apaga = ct < SOME_CON[0] ? 1 : Math.max(0, 1 - (ct - SOME_CON[0]) / (SOME_CON[1] - SOME_CON[0]));
+    // a teia se desenha rápido e fica conectada durante uma volta inteira do globo; só no fim da volta apaga e recomeça
+    const real = ((seg % VOLTA_GLOBO) + VOLTA_GLOBO) % VOLTA_GLOBO;
+    const ct = real * 70 / VOLTA_GLOBO * 1.4;
+    const fimVolta = VOLTA_GLOBO - 1.8;
+    const apaga = real < fimVolta ? 1 : Math.max(0, 1 - (real - fimVolta) / 1.6);
     Object.values(nosCon).forEach(n => { n.aceso = 0; });
     conectores.forEach(c => {
       const p = (ct - c.inicio) / c.dur;
