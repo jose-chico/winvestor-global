@@ -255,7 +255,6 @@
           <button type="button" data-acao="simular">${t('simular')}</button>
           <button type="button" data-acao="salvar">♡ ${t('salvar')}</button>
         </div>
-        <p class="modal-aviso">${t('rodapeAviso')}</p>
       </div>`;
     $('modalConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
     focoAntes = document.activeElement;

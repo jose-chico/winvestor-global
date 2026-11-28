@@ -56,14 +56,14 @@ const PARIDADE_USD = { AED: 3.6725, SAR: 3.75 };
 const LEGENDAS = [
   { valor: "US$ 654,5 bi", texto: "legenda1", fonte: "fonte1" },
   { valor: "US$ 79,2 bi",  texto: "legenda2", fonte: "fonte2" },
-  { valor: "~5 milhões",   texto: "legenda3", fonte: "fonte3" },
+  { valor: "5 milhões",   texto: "legenda3", fonte: "fonte3" },
   { valor: "",             texto: "legenda4", fonte: "" }
 ];
 
 // Manchete da Home: o título fica trocando entre a chamada principal e os números (antes ficavam embaixo do globo)
 const MANCHETES = [
   { titulo: "titulo1", sub: "titulo2" },
-  { valor: "~5 milhões", sub: "legenda3" },
+  { valor: "5 milhões", sub: "legenda3" },
   { valor: "US$ 654,5 bi", sub: "legenda1" },
   { valor: "US$ 79,2 bi", sub: "legenda2" },
   { titulo: "legenda4", pequeno: true }
