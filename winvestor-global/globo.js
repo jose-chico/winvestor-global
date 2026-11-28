@@ -15,7 +15,7 @@
   const VOLTA_GLOBO = 70;   // segundos por volta do globo (esquerda → direita)
   const CENTRO_LNG = -38;
   const VOLTA_ANEL = 75;    // segundos por volta do anel (gira sempre da direita para a esquerda)
-  const GELO = new THREE.Color(0.25, 0.72, 1.0);
+  const GELO = new THREE.Color(0.30, 0.82, 1.0);
 
   const CIDADES = {
     SP: [-23.55, -46.63], RJ: [-22.91, -43.17], BSB: [-15.79, -47.88], FLN: [-27.6, -48.55], FOR: [-3.73, -38.52], PMW: [-10.18, -48.33],
@@ -73,7 +73,7 @@
       float ponta = smoothstep(uCresce - 0.25, uCresce, vT) * 0.45;
       float base = mix(traco, 0.55 + 0.45 * traco, uSolido);
       float a = uAlfa * base * (0.6 + 0.4 * ponta);
-      if (uHalo > 0.5) a = uAlfa * (0.10 + 0.14 * ponta);
+      if (uHalo > 0.5) a = uAlfa * (0.15 + 0.15 * ponta);
       if (a < 0.01) discard;
       gl_FragColor = vec4(uCor * (1.6 + ponta * 1.0) * a, a);
     }`;
@@ -110,19 +110,19 @@
   // vira um novo centro e solta o seu leque. Os raios antigos somem aos poucos enquanto novos nascem.
   const EXPLOSOES = {
     // Brasil → direto para os 5 polos dos botões + cidades brasileiras
-    SP:  { alvos: ['MIA', 'NY', 'LIS', 'LON', 'DXB', 'RUH', 'TYO', 'RJ', 'BSB', 'BH', 'POA', 'FLN'], extras: 0 },
+    SP:  { alvos: ['MIA', 'NY', 'LIS', 'LON', 'DXB', 'RUH', 'TYO', 'RJ', 'BSB', 'BH', 'POA', 'FLN'], extras: 6 },
     BSB: { alvos: ['MAO', 'FOR', 'SSA', 'REC', 'PMW'], extras: 0 },
     // EUA
-    MIA: { alvos: ['ORL', 'HOU', 'NY', 'LIS'], extras: 0 },
-    NY:  { alvos: ['BOS', 'CHI', 'LAX', 'LON'], extras: 0 },
+    MIA: { alvos: ['ORL', 'HOU', 'NY', 'LIS'], extras: 5 },
+    NY:  { alvos: ['BOS', 'CHI', 'LAX', 'LON'], extras: 5 },
     // Europa
-    LIS: { alvos: ['MAD', 'OPO', 'PAR', 'MIL'], extras: 0 },
-    LON: { alvos: ['DUB', 'PAR', 'FRA', 'DXB'], extras: 0 },
+    LIS: { alvos: ['MAD', 'OPO', 'PAR', 'MIL'], extras: 5 },
+    LON: { alvos: ['DUB', 'PAR', 'FRA', 'DXB'], extras: 5 },
     // Arábia Saudita / Dubai
-    DXB: { alvos: ['AUH', 'RUH', 'TYO'], extras: 0 },
-    RUH: { alvos: ['JED', 'DMM', 'DXB'], extras: 0 },
+    DXB: { alvos: ['AUH', 'RUH', 'TYO'], extras: 5 },
+    RUH: { alvos: ['JED', 'DMM', 'DXB'], extras: 5 },
     // Japão
-    TYO: { alvos: ['OSA', 'FUK', 'CTS', 'NGO'], extras: 0 }
+    TYO: { alvos: ['OSA', 'FUK', 'CTS', 'NGO'], extras: 5 }
   };
   const VIDA = 9.0, SOME = 2.5;   // cada raio fica aceso ~7 s depois de chegar e apaga suave
   let CICLO = 12, clarões = [];
@@ -151,10 +151,11 @@
         if (EXPLOSOES[dest] && explodeEm[dest] === undefined) { explodeEm[dest] = chega + 0.3; fila.push(dest); }
       });
       for (let j = 0; j < cfg.extras; j++) {
-        const brg = rng() * Math.PI * 2, dist = 8 + rng() * 26;
+        // leque curto em volta da cidade, como fogos de artifício
+        const brg = (j / cfg.extras + rng() * 0.15) * Math.PI * 2, dist = 3 + rng() * 9;
         const la2 = Math.max(-70, Math.min(70, la + dist * Math.cos(brg)));
         const lo2 = lo + dist * Math.sin(brg) / Math.max(0.35, Math.cos(la * Math.PI / 180));
-        novoArco(pa, ll(la2, lo2, 1), t0 + 0.4 + rng() * 2.0, rng() < 0.3 ? 2.0 + rng() * 0.5 : 1.2 + rng() * 0.6);
+        novoArco(pa, ll(la2, lo2, 1), t0 + 0.3 + rng() * 1.4, 1.6 + rng() * 0.9);
       }
     }
     // o Brasil explode de novo logo depois que a cadeia termina (os raios antigos ainda estão apagando)
@@ -203,8 +204,14 @@
     cabecas.geometry.attributes.position.needsUpdate = true;
     cabecas.geometry.attributes.color.needsUpdate = true;
     clarões.forEach(c => {
-      const d = tc - c.t0;
-      if (d < 0 || d > 2.1) { c.sp.material.opacity = 0; return; }
+      let d = tc - c.t0;
+      let dd = d < 0 && seg >= CICLO ? d + CICLO : d;
+      if (dd < 0) { c.sp.material.opacity = 0; return; }
+      if (dd > 1.6) {   // depois do clarão, a cidade fica acesa enquanto a rede está viva
+        const resto = dd < 11 ? 1 : Math.max(0, 1 - (dd - 11) / 2.5);
+        c.sp.material.opacity = 0.42 * resto; c.sp.scale.set(0.2, 0.2, 1); return;
+      }
+      d = dd;
       const sobe = suave(Math.min(1, d / 0.5)), desce = 1 - suave(Math.min(1, Math.max(0, (d - 0.5) / 1.6)));
       c.sp.material.opacity = sobe * desce * 0.6;
       const s = 0.14 + 0.28 * Math.min(1, d / 1.2);
@@ -401,7 +408,7 @@
       fragmentShader: `uniform vec3 uSol; varying vec3 vN; varying vec3 vV; varying vec3 vNW; void main(){ float f = dot(vN, vV);
         float a = pow(clamp(0.62 + f, 0.0, 1.0), 5.0);
         float ladoSol = 0.35 + 1.6 * smoothstep(-0.5, 0.7, dot(vNW, uSol));
-        vec3 c = mix(vec3(0.18, 0.45, 1.0), vec3(0.55, 0.80, 1.0), smoothstep(0.3, 1.2, ladoSol)) * a * ladoSol * 0.9;
+        vec3 c = mix(vec3(0.15, 0.50, 1.0), vec3(0.50, 0.88, 1.0), smoothstep(0.3, 1.2, ladoSol)) * a * ladoSol * 1.15;
         gl_FragColor = vec4(c, a); }`,
       side: THREE.BackSide, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false
     }));
@@ -411,12 +418,12 @@
 
     // estrelas discretas
     const est = [];
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 1600; i++) {
       const v = new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize().multiplyScalar(30 + Math.random() * 10);
       if (v.z < -4) est.push(v.x, v.y, v.z);
     }
     const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(est, 3));
-    scene.add(new THREE.Points(ge, new THREE.PointsMaterial({ color: 0xc8d4ee, size: 0.06, transparent: true, opacity: 0.55, depthWrite: false })));
+    scene.add(new THREE.Points(ge, new THREE.PointsMaterial({ color: 0xd4def4, size: 0.06, transparent: true, opacity: 0.7, depthWrite: false })));
 
     montarArcos();
     montarPolos();
