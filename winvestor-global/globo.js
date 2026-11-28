@@ -24,13 +24,6 @@
     LIS: [38.72, -9.14], OPO: [41.15, -8.61], LON: [51.5, -0.12], MAD: [40.42, -3.7], MIL: [45.46, 9.19], DUB: [53.35, -6.26],
     DXB: [25.2, 55.27], AUH: [24.45, 54.38], DOH: [25.29, 51.53], RUH: [24.71, 46.68]
   };
-  // capital do exterior → Brasil (sentido da seta = sentido do fluxo)
-  const LIGACOES = [
-    ['MIA', 'SP'], ['NY', 'SP'], ['ORL', 'FLN'], ['BOS', 'RJ'], ['MIA', 'FOR'], ['NY', 'RJ'],
-    ['LIS', 'SP'], ['OPO', 'FOR'], ['LON', 'SP'], ['MAD', 'RJ'], ['MIL', 'SP'], ['DUB', 'FLN'], ['LIS', 'BSB'], ['LIS', 'RJ'],
-    ['DXB', 'SP'], ['AUH', 'RJ'], ['DOH', 'SP'], ['RUH', 'BSB'], ['DXB', 'PMW'],
-    ['NY', 'LON'], ['LON', 'DXB'], ['NY', 'DXB']
-  ];
   const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB' };
   const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], golfo: [25, 52] };
 
@@ -109,36 +102,37 @@
     return { pts, mat, chegada };
   }
 
+  // Cascata: os raios saem do Brasil, chegam aos polos, e de lá seguem para outros países.
+  // Cada raio só parte quando o raio anterior chega na sua cidade de origem.
+  const BRASIL = ['SP', 'RJ', 'BSB', 'FLN', 'FOR', 'PMW'];
+  const CASCATA = [
+    // 1ª onda — do Brasil para o mundo
+    ['SP', 'MIA', 0.0], ['RJ', 'LIS', 0.35], ['SP', 'DXB', 0.7], ['SP', 'NY', 1.0], ['FOR', 'LON', 1.3],
+    ['SP', 'BSB', 0.1], ['SP', 'FLN', 0.2], ['BSB', 'FOR', 0.1], ['BSB', 'PMW', 0.3],
+    // 2ª onda — dos polos para os vizinhos
+    ['MIA', 'ORL', 0.1], ['NY', 'BOS', 0.1], ['LIS', 'MAD', 0.1], ['LIS', 'OPO', 0.25], ['LON', 'DUB', 0.1],
+    ['DXB', 'DOH', 0.1], ['DXB', 'AUH', 0.2], ['DXB', 'RUH', 0.35],
+    // 3ª onda — conexões entre os polos internacionais
+    ['MAD', 'MIL', 0.1], ['NY', 'LON', 0.4], ['LON', 'DXB', 0.5], ['MIA', 'MAD', 0.3], ['MIL', 'DXB', 0.3], ['RUH', 'DOH', 0.2]
+  ];
+  const SEGURA = 4.5, SOME = 1.5, PAUSA = 0.8;
+  let CICLO = 12;
+
   function montarArcos() {
     const rng = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-    const periodos = [6, 7.5, 10, 12];
-    LIGACOES.forEach(([a, b]) => {
-      const arco = criarArco(ll(...CIDADES[a], 1), ll(...CIDADES[b], 1), 1, rng() < 0.5);
-      arco.periodo = periodos[Math.floor(rng() * 4)]; arco.fase = rng();
+    const chegou = {};
+    BRASIL.forEach(c => { chegou[c] = 0; });
+    CASCATA.forEach(([de, para, atraso]) => {
+      const pa = ll(...CIDADES[de], 1), pb = ll(...CIDADES[para], 1);
+      const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
+      const arco = criarArco(pa, pb, 1, rng() < 0.5);
+      arco.t0 = (chegou[de] !== undefined ? chegou[de] : 0) + 0.15 + atraso;
+      arco.dur = 0.6 + om * 1.5;
+      const fim = arco.t0 + arco.dur;
+      if (chegou[para] === undefined || chegou[para] > fim) chegou[para] = fim;
       arcos.push(arco);
     });
-    // leques curtos saindo dos polos
-    Object.values(POLOS).forEach(cod => {
-      const [la, lo] = CIDADES[cod];
-      for (let j = 0; j < 4; j++) {
-        const brg = rng() * Math.PI * 2, dist = 4 + rng() * 18;
-        const la2 = la + dist * Math.cos(brg), lo2 = lo + dist * Math.sin(brg) / Math.max(0.3, Math.cos(la * Math.PI / 180));
-        const arco = criarArco(ll(la, lo, 1), ll(la2, lo2, 1), 1.35, rng() < 0.6);
-        arco.periodo = periodos[Math.floor(rng() * 4)]; arco.fase = rng();
-        arcos.push(arco);
-      }
-    });
-    // laços altos que saem do globo para o espaço
-    Object.values(POLOS).forEach(cod => {
-      const [la, lo] = CIDADES[cod];
-      for (let j = 0; j < 1; j++) {
-        const brg = rng() * Math.PI * 2, dist = 35 + rng() * 45;
-        const la2 = Math.max(-75, Math.min(75, la + dist * Math.cos(brg))), lo2 = lo + dist * Math.sin(brg);
-        const arco = criarArco(ll(la, lo, 1), ll(la2, lo2, 1), 2.3, rng() < 0.5);
-        arco.periodo = 9 + rng() * 5; arco.fase = rng();
-        arcos.push(arco);
-      }
-    });
+    CICLO = Math.max(...arcos.map(x => x.t0 + x.dur)) + SEGURA + SOME + PAUSA;
     // pontas luminosas
     cabecasPos = new Float32Array(arcos.length * 3);
     cabecasCor = new Float32Array(arcos.length * 3);
@@ -150,25 +144,26 @@
   }
 
   function atualizarArcos(seg) {
+    const tc = seg % CICLO;
+    const inicioSome = CICLO - SOME - PAUSA;
+    const alfaGeral = tc < inicioSome ? 1 : Math.max(0, 1 - suave(Math.min(1, (tc - inicioSome) / SOME)));
     arcos.forEach((a, i) => {
-      const ph = (seg / a.periodo + a.fase) % 1;
-      let cresce, alfa;
-      if (ph < 0.40) { cresce = suave(ph / 0.40); alfa = 1; }
-      else if (ph < 0.72) { cresce = 1; alfa = 1; }
-      else if (ph < 0.92) { cresce = 1; alfa = 1 - suave((ph - 0.72) / 0.20); }
-      else { cresce = 0; alfa = 0; }
+      const p = (tc - a.t0) / a.dur;
+      const cresce = p <= 0 ? 0 : p >= 1 ? 1 : suave(p);
+      const alfa = p <= 0 ? 0 : alfaGeral;
       a.mat.uniforms.uCresce.value = cresce;
       a.mat.uniforms.uAlfa.value = alfa;
       a.mat.uniforms.uFluxo.value = seg * 1.4;
       const k = Math.min(a.pts.length - 1, Math.floor(cresce * (a.pts.length - 1)));
-      const p = a.pts[k];
-      cabecasPos[i * 3] = p.x; cabecasPos[i * 3 + 1] = p.y; cabecasPos[i * 3 + 2] = p.z;
-      const brilho = ph < 0.40 ? 1 : 0;
+      const pt = a.pts[k];
+      cabecasPos[i * 3] = pt.x; cabecasPos[i * 3 + 1] = pt.y; cabecasPos[i * 3 + 2] = pt.z;
+      const brilho = p > 0 && p < 1 ? 1 : 0;
       cabecasCor[i * 3] = cabecasCor[i * 3 + 1] = cabecasCor[i * 3 + 2] = brilho;
-      // anel de chegada
-      if (ph >= 0.40 && ph < 0.92) {
-        const r = Math.min(1, (ph - 0.40) / 0.15);
-        const s = 0.012 + 0.022 * r;
+      // anel de chegada: pulsa quando o raio chega e fica aceso
+      if (p >= 1 && alfa > 0) {
+        const dc = tc - (a.t0 + a.dur);
+        const r = Math.min(1, dc / 0.5);
+        const s = 0.012 + 0.022 * r + (dc < 0.9 ? Math.sin(Math.min(1, dc / 0.9) * Math.PI) * 0.03 : 0);
         a.chegada.scale.set(s, s, s);
         a.chegada.material.opacity = 0.9 * alfa;
       } else a.chegada.material.opacity = 0;
