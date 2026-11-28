@@ -9,13 +9,13 @@
   window.GloboWG = GloboWG;
 
   const RAIO = 2;
-  const RAIO_ANEL = RAIO * 1.26;
+  const RAIO_ANEL = RAIO * 1.035;   // faixa colada no globo
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
   const VAI_VOLTA = 80;     // segundos para o globo ir e voltar (como no vídeo de referência)
   const AMPLITUDE = 1.15;   // ~66° para cada lado do centro (Atlântico), mantendo o Brasil à vista
   const CENTRO_LNG = -38;
-  const VOLTA_ANEL = 75;    // segundos por volta do anel (leitura da esquerda para a direita)
+  const VOLTA_ANEL = 75;    // segundos por volta do anel (gira sempre da direita para a esquerda)
   const GELO = new THREE.Color(0.22, 0.60, 1.0);
 
   const CIDADES = {
@@ -222,14 +222,11 @@
     _texPino = _texPino || texPino();
     lista.forEach(im => {
       const grupo = new THREE.Group();
-      const alt = 0.08 + (im.match - 75) / 25 * 0.12;
-      const base = ll(im.lat, im.lng, RAIO * 1.002), topo = ll(im.lat, im.lng, RAIO * (1 + alt));
-      const haste = new THREE.Line(new THREE.BufferGeometry().setFromPoints([base, topo]), new THREE.LineBasicMaterial({ color: 0xf2cd84, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }));
-      const ponto = new THREE.Sprite(new THREE.SpriteMaterial({ map: _texPino, color: 0xffe2a8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-      ponto.position.copy(topo); ponto.scale.set(0.12, 0.12, 1);
-      const alvo = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-      alvo.position.copy(topo); alvo.userData = { imovel: im };
-      grupo.add(haste, ponto, alvo);
+      // sem haste nem ponto visível: só a área de clique invisível sobre a cidade do imóvel
+      const alvo = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      alvo.position.copy(ll(im.lat, im.lng, RAIO * 1.01)); alvo.userData = { imovel: im };
+      const ponto = { scale: { set() {} } };
+      grupo.add(alvo);
       giro.add(grupo);
       pinos.push({ grupo, ponto, alvo, im });
     });
@@ -268,7 +265,7 @@
 
   function montarAnel() {
     anel = new THREE.Group();
-    anel.rotation.x = 0.36; anel.rotation.z = 0.20;   // inclinação do anel da logo
+    anel.rotation.x = 0.26; anel.rotation.z = -0.36;   // faixa descendo da esquerda para a direita, por cima do globo
     scene.add(anel);
     anelCanvas = document.createElement('canvas'); anelCanvas.width = 8192; anelCanvas.height = 170;
     anelTex = new THREE.CanvasTexture(anelCanvas);
@@ -536,7 +533,7 @@
         mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
       }
     }
-    anel.rotation.y += (Math.PI * 2 / VOLTA_ANEL) * dt * k;
+    anel.rotation.y -= (Math.PI * 2 / VOLTA_ANEL) * dt * k;   // sempre da direita para a esquerda
 
     atualizarArcos(t);
     terra.material.uniforms.uTempo.value = t;
