@@ -258,7 +258,7 @@
     if (!conectores.length) return;
     // a teia se desenha rápido e fica conectada durante uma volta inteira do globo; só no fim da volta apaga e recomeça
     const real = ((seg % VOLTA_GLOBO) + VOLTA_GLOBO) % VOLTA_GLOBO;
-    const ct = real * 70 / VOLTA_GLOBO * 1.4;
+    const ct = real * 1.25;   // velocidade do desenho das linhas (dá para ver cada uma saindo e chegando)
     const fimVolta = VOLTA_GLOBO - 1.8;
     const apaga = real < fimVolta ? 1 : Math.max(0, 1 - (real - fimVolta) / 1.6);
     Object.values(nosCon).forEach(n => { n.aceso = 0; });
