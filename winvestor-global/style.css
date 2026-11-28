@@ -87,8 +87,25 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
   font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--texto-2);
   padding: 8px 12px; border-radius: 8px; transition: color .2s, background .2s;
 }
-.nav a:hover { color: var(--texto); background: rgba(255,255,255,.04); }
-.nav a.ativo { color: var(--texto); box-shadow: inset 0 -2px 0 var(--verde); border-radius: 0; }
+.nav a { position: relative; }
+/* sublinhado verde que aparece ao passar o mouse e some ao sair */
+.nav a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 2px;
+  background: var(--verde); box-shadow: 0 0 10px rgba(47,191,113,.55);
+  transform: scaleX(0); transform-origin: center; opacity: 0;
+  transition: transform .3s cubic-bezier(.2,.7,.2,1), opacity .3s;
+}
+.nav a:hover { color: var(--texto); }
+.nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); opacity: 1; }
+.nav a.ativo { color: var(--texto); }
+
+/* desktop: menu numa linha abaixo da marca */
+@media (min-width: 1021px) {
+  :root { --topo-h: 112px; }
+  .topo-inner { height: auto; flex-wrap: wrap; row-gap: 0; padding-top: 8px; padding-bottom: 6px; }
+  .topo-inner > .marca, .topo-inner > .topo-acoes { min-height: 62px; }
+  .nav { order: 3; flex-basis: 100%; margin-left: 52px; }
+}
 .nav a svg { width: 15px; height: 15px; color: var(--ouro); }
 
 .topo-acoes { margin-left: auto; display: flex; align-items: center; gap: 14px; }
@@ -549,3 +566,30 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
   .card, .cta { transition: none; }
 }
 @media (max-width: 640px) { .nav .idiomas-mobile { display: flex; } }
+
+/* ---------- Abertura estilo vinheta ---------- */
+.cortina, .pular-abertura { display: none; }
+body.abertura { overflow: hidden; }
+body.abertura .cortina {
+  display: block; position: fixed; inset: 0; z-index: 150;
+  background: radial-gradient(ellipse at 50% 40%, #050a16 0%, #010207 70%);
+  transition: opacity 2.6s ease .2s;
+}
+body.abertura .globo-palco canvas {
+  position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 200;
+  /* máscara gigante = tela cheia sem borda; no encaixe ela encolhe e a borda se dissolve suave */
+  -webkit-mask-size: 420% 420%; mask-size: 420% 420%;
+  -webkit-mask-position: center; mask-position: center;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+body.abertura .pular-abertura {
+  display: inline-flex; position: fixed; right: 24px; bottom: 24px; z-index: 210;
+  padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+  background: rgba(6, 10, 18, .55); color: rgba(235, 240, 250, .85);
+  font-family: var(--f-dado); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  backdrop-filter: blur(6px); transition: opacity .4s;
+}
+body.abertura .pular-abertura:hover { color: #fff; border-color: rgba(255,255,255,.45); }
+body.abertura-saindo .cortina { opacity: 0; }
+body.abertura-saindo .pular-abertura { opacity: 0; pointer-events: none; }
+body.abertura-saindo .globo-palco canvas { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }

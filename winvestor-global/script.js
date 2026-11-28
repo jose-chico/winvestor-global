@@ -434,6 +434,7 @@
     const ok = GloboWG.iniciar(canvas, {
       texturaDia: window.GLOBO_DIA || 'assets/globo-dia.jpg',
       texturaDados: window.GLOBO_DADOS || 'assets/globo-dados.jpg',
+      aoPronto: () => { if (aberturaAtiva) rodarAbertura(); },
       rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'ARÁBIA SAUDITA / DUBAI', 'JAPÃO'],
       aoClicarImovel: im => abrirDetalhes(im.id),
       aoClicarPolo: regiao => selecionarRegiao(regiaoAtiva === regiao ? null : regiao),
@@ -444,6 +445,46 @@
       }
     });
     if (ok) GloboWG.definirImoveis(listaAtual);
+  }
+
+  // ---------- Abertura estilo vinheta ----------
+  // O globo abre em tela cheia (câmera rente ao horizonte, sol nascendo), o anel chega voando e
+  // fecha em volta dele; depois o globo desliza para o seu lugar na Home. Toda vez que a página abre.
+  let aberturaAtiva = false;
+  function querAbertura() {
+    // a vinheta aparece toda vez que a página é aberta ou atualizada
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !!window.GloboWG;
+  }
+  function comecarAbertura() {
+    aberturaAtiva = true;
+    window.scrollTo(0, 0);
+    document.body.classList.add('abertura');
+    const pular = () => GloboWG.pularAbertura && GloboWG.pularAbertura();
+    $('pularAbertura').addEventListener('click', pular);
+    window.addEventListener('keydown', e => { if (aberturaAtiva && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) pular(); });
+    window.addEventListener('wheel', () => { if (aberturaAtiva) pular(); }, { passive: true });
+  }
+  function rodarAbertura() {
+    GloboWG.abertura({ dur: 24, aoEncaixar: encaixarGlobo });
+  }
+  function encaixarGlobo() {
+    const cv = $('globo'), r = $('globoPalco').getBoundingClientRect();
+    // mesmo encaixe do CSS normal: left -8%, top -6%, largura 116%, altura 112%
+    const alvo = { left: r.left - r.width * 0.08, top: r.top - r.height * 0.06, width: r.width * 1.16, height: r.height * 1.12 };
+    GloboWG.acompanharTamanho(true);
+    document.body.classList.add('abertura-saindo');
+    const curva = '3s cubic-bezier(.45,.05,.2,1)';
+    cv.style.transition = ['left', 'top', 'width', 'height', '-webkit-mask-size', 'mask-size'].map(p => p + ' ' + curva).join(', ');
+    requestAnimationFrame(() => {
+      cv.style.left = alvo.left + 'px'; cv.style.top = alvo.top + 'px';
+      cv.style.width = alvo.width + 'px'; cv.style.height = alvo.height + 'px';
+    });
+    setTimeout(() => {
+      document.body.classList.remove('abertura', 'abertura-saindo');
+      cv.style.transition = cv.style.left = cv.style.top = cv.style.width = cv.style.height = '';
+      GloboWG.acompanharTamanho(false);
+      aberturaAtiva = false;
+    }, 3150);
   }
 
   // ---------- Inicialização ----------
@@ -480,6 +521,7 @@
     window.addEventListener('scroll', () => $('topo').classList.toggle('rolado', window.scrollY > 8), { passive: true });
 
     configurarMicrofone();
+    if (querAbertura()) comecarAbertura();
     iniciarGlobo();
     let salvo = 'pt';
     try { salvo = localStorage.getItem('wg-idioma') || 'pt'; } catch (_) {}
