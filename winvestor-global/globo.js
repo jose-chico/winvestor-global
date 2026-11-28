@@ -10,7 +10,7 @@
 
   const RAIO = 2;
   const RAIO_ANEL = RAIO * 1.035;   // faixa colada no globo
-  const ANEL_X = 0.26, ANEL_Z = -0.36; // posição fixa do anel (aprovada)
+  const ANEL_X = 0.34, ANEL_Z = 0.42; // posição fixa do anel (aprovada)
   let intro = null, camDist = 10, acompanharTamanho = false;
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
