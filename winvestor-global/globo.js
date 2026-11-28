@@ -14,7 +14,7 @@
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
   const VOLTA_GLOBO = 60;   // segundos por volta (esquerda → direita)
   const VOLTA_ANEL = 75;    // segundos por volta (sentido contrário)
-  const GELO = new THREE.Color(0.30, 0.70, 1.0);
+  const GELO = new THREE.Color(0.22, 0.60, 1.0);
 
   const CIDADES = {
     SP: [-23.55, -46.63], RJ: [-22.91, -43.17], BSB: [-15.79, -47.88], FLN: [-27.6, -48.55], FOR: [-3.73, -38.52], PMW: [-10.18, -48.33],
@@ -65,20 +65,23 @@
 
   // ---------- arcos ----------
   const ARCO_VS = `varying float vT; void main(){ vT = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
-  const ARCO_FS = `uniform float uCresce; uniform float uAlfa; uniform float uFluxo; uniform float uTracos; uniform vec3 uCor; varying float vT;
+  const ARCO_FS = `uniform float uCresce; uniform float uAlfa; uniform float uFluxo; uniform float uTracos; uniform float uHalo; uniform float uSolido; uniform vec3 uCor; varying float vT;
     void main(){
       if (vT > uCresce) discard;
       float traco = step(fract(vT * uTracos - uFluxo), 0.52);
       float ponta = smoothstep(uCresce - 0.18, uCresce, vT);
-      float a = uAlfa * (traco * (0.55 + 0.45 * ponta));
+      float base = mix(traco, 0.35 + 0.65 * traco, uSolido);
+      float a = uAlfa * base * (0.6 + 0.4 * ponta);
+      if (uHalo > 0.5) a = uAlfa * (0.20 + 0.25 * ponta);
       if (a < 0.01) discard;
-      gl_FragColor = vec4(uCor * (1.35 + ponta * 0.9) * a, a);
+      gl_FragColor = vec4(uCor * (2.0 + ponta * 1.2) * a, a);
     }`;
 
-  function criarArco(pa, pb, escalaAltura) {
+  function criarArco(pa, pb, escalaAltura, solido) {
     const N = 120;
     const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
     const amp = Math.min(0.05 + 0.55 * om, 0.42) * escalaAltura;
+    const tamanho = Math.min(0.42, 0.05 + 0.55 * om);
     const pts = [], ts = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       const s = i / (N - 1);
@@ -87,12 +90,13 @@
       pts.push(v); ts[i] = s;
     }
     const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.0075, 5, false);
-    const mat = new THREE.ShaderMaterial({
-      uniforms: { uCresce: { value: 0 }, uAlfa: { value: 0 }, uFluxo: { value: 0 }, uTracos: { value: Math.max(6, om * 32) }, uCor: { value: GELO } },
-      vertexShader: ARCO_VS, fragmentShader: ARCO_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-    });
-    const linha = new THREE.Mesh(geo, mat);
-    giro.add(linha);
+    const u = { uCresce: { value: 0 }, uAlfa: { value: 0 }, uFluxo: { value: 0 }, uTracos: { value: Math.max(6, om * 32) }, uHalo: { value: 0 }, uSolido: { value: solido ? 1 : 0 }, uCor: { value: GELO } };
+    const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: ARCO_VS, fragmentShader: ARCO_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    giro.add(new THREE.Mesh(geo, mat));
+    // halo suave em volta da linha
+    const geoH = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, 0.024, 6, false);
+    const matH = new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: 1 } }), vertexShader: ARCO_VS, fragmentShader: ARCO_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    giro.add(new THREE.Mesh(geoH, matH));
     // anel de chegada desenhado na superfície
     const chegada = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), new THREE.MeshBasicMaterial({ color: 0x9fd8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
     const pf = pb.clone().multiplyScalar(RAIO * 1.003);
@@ -105,18 +109,29 @@
     const rng = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
     const periodos = [6, 7.5, 10, 12];
     LIGACOES.forEach(([a, b]) => {
-      const arco = criarArco(ll(...CIDADES[a], 1), ll(...CIDADES[b], 1), 1);
+      const arco = criarArco(ll(...CIDADES[a], 1), ll(...CIDADES[b], 1), 1, rng() < 0.5);
       arco.periodo = periodos[Math.floor(rng() * 4)]; arco.fase = rng();
       arcos.push(arco);
     });
     // leques curtos saindo dos polos
     Object.values(POLOS).concat(['NY', 'LON']).forEach(cod => {
       const [la, lo] = CIDADES[cod];
-      for (let j = 0; j < 5; j++) {
-        const brg = rng() * Math.PI * 2, dist = 4 + rng() * 11;
+      for (let j = 0; j < 9; j++) {
+        const brg = rng() * Math.PI * 2, dist = 4 + rng() * 22;
         const la2 = la + dist * Math.cos(brg), lo2 = lo + dist * Math.sin(brg) / Math.max(0.3, Math.cos(la * Math.PI / 180));
-        const arco = criarArco(ll(la, lo, 1), ll(la2, lo2, 1), 1.25);
+        const arco = criarArco(ll(la, lo, 1), ll(la2, lo2, 1), 1.35, rng() < 0.6);
         arco.periodo = periodos[Math.floor(rng() * 4)]; arco.fase = rng();
+        arcos.push(arco);
+      }
+    });
+    // laços altos que saem do globo para o espaço
+    Object.values(POLOS).forEach(cod => {
+      const [la, lo] = CIDADES[cod];
+      for (let j = 0; j < 4; j++) {
+        const brg = rng() * Math.PI * 2, dist = 35 + rng() * 45;
+        const la2 = Math.max(-75, Math.min(75, la + dist * Math.cos(brg))), lo2 = lo + dist * Math.sin(brg);
+        const arco = criarArco(ll(la, lo, 1), ll(la2, lo2, 1), 2.3, rng() < 0.5);
+        arco.periodo = 9 + rng() * 5; arco.fase = rng();
         arcos.push(arco);
       }
     });
@@ -322,21 +337,22 @@
           vec3 h = normalize(uSol + vV);
           c += vec3(0.75, 0.85, 1.0) * pow(max(dot(vNW, normalize(uSol + vec3(0.0,0.0,1.0))), 0.0), 60.0) * agua * 0.6 * diaF;
           // lado noturno: azul profundo + nuvens azuladas + luzes das cidades
-          vec3 n = cor * vec3(0.055, 0.085, 0.20) + vec3(0.006, 0.006, 0.026);
-          n += smoothstep(0.08, 0.7, nuvem) * vec3(0.16, 0.20, 0.36) * 0.6;
+          vec3 n = cor * vec3(0.10, 0.09, 0.26) + vec3(0.022, 0.014, 0.058);
+          n += smoothstep(0.08, 0.7, nuvem) * vec3(0.24, 0.22, 0.46) * 0.6;
           // luzes das cidades como brasa: vermelho-laranja no halo, amarelo-branco no miolo, cintilando
           vec2 cel = floor(vUv * vec2(900.0, 450.0));
           float semente = fract(sin(dot(cel, vec2(12.9898, 78.233))) * 43758.5453);
           float cintila = 0.78 + 0.22 * sin(uTempo * (1.5 + semente * 2.5) + semente * 6.2832);
           vec3 brasa = mix(vec3(0.85, 0.22, 0.03), vec3(1.0, 0.55, 0.12), smoothstep(0.05, 0.45, luzes));
           brasa = mix(brasa, vec3(1.0, 0.86, 0.55), smoothstep(0.55, 0.95, luzes));
-          vec3 cidade = brasa * (luzes * 2.3 + pow(luzes, 2.5) * 2.0) * cintila;
+          vec3 cidade = brasa * (luzes * 2.0 + pow(luzes, 2.2) * 2.4) * cintila;
           n += cidade * (1.0 - nuvem * 0.55);
           c = mix(n, c, diaF);
           // borda azul (atmosfera vista de lado), mais forte do lado do sol
           float borda = pow(1.0 - f, 2.6);
           float ladoSol = 0.35 + 1.4 * smoothstep(-0.4, 0.6, mu);
-          c += vec3(0.25, 0.55, 1.0) * borda * 0.75 * ladoSol;
+          c += vec3(0.30, 0.58, 1.0) * borda * 0.9 * ladoSol;
+          c += vec3(0.55, 0.75, 1.0) * pow(1.0 - f, 1.4) * smoothstep(0.1, 0.9, mu) * 0.55;
           gl_FragColor = vec4(c, 1.0); }`
     }));
     giro.add(terra);
