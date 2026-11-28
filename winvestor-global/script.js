@@ -120,7 +120,7 @@
     document.querySelectorAll('.sug').forEach(b => { b.textContent = t(b.dataset.sug); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('ativo', b.dataset.lang === novo));
     atualizarBotaoSom();
-    escreverLegenda();
+    escreverManchete();
     preencherFiltros();
     renderizarEcossistema();
     renderizarFiltroPolo();
@@ -352,12 +352,45 @@
     });
   }
 
+  // ---------- Manchete trocando (título da Home) ----------
+  // cada palavra entra subindo e saindo do desfoque, uma depois da outra; sai desfocando para cima
+  let mIdx = 0, mTimer = null;
+  const palavras = (txt, base) => txt.split(/\s+/).filter(Boolean)
+    .map((w, i) => `<span class="w" style="--d:${(base + i * 55)}ms">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join(' ');
+  function escreverManchete() {
+    const el = $('manchete'); if (!el) return;
+    const m = MANCHETES[mIdx % MANCHETES.length];
+    const tit = m.valor || t(m.titulo), sub = m.sub ? t(m.sub) : '';
+    const nTit = tit.split(/\s+/).length;
+    el.querySelector('.m-titulo').innerHTML = palavras(tit, 0);
+    el.querySelector('.m-sub').innerHTML = sub ? palavras(sub, 180 + nTit * 70) : '';
+    el.querySelector('.m-fonte').textContent = m.fonte ? t(m.fonte) : '';
+    el.classList.toggle('numero', !!m.valor);
+    el.classList.toggle('pequeno', !!m.pequeno);
+  }
+  function proximaManchete(primeira) {
+    const el = $('manchete'); if (!el) return;
+    clearTimeout(mTimer);
+    const trocar = () => {
+      if (!primeira) mIdx++;
+      escreverManchete();
+      el.classList.remove('saindo');
+      void el.offsetWidth;
+      el.classList.add('entrando');
+      mTimer = setTimeout(() => {
+        el.classList.remove('entrando'); el.classList.add('saindo');
+        mTimer = setTimeout(() => proximaManchete(false), 700);
+      }, mIdx % MANCHETES.length === 0 ? 7000 : 5500);
+    };
+    trocar();
+  }
+
   // ---------- Micro-legendas (0,7s entra · 5s fica · 0,7s sai · 3s intervalo) ----------
   const ENTRA = 700, FICA = 5000, SAI = 700, INTERVALO = 3000;
   let legendaIdx = 0, legendaAtual = null;
   function escreverLegenda() {
     const el = $('legenda'), item = legendaAtual;
-    if (!item) return;
+    if (!el || !item) return;
     el.querySelector('.legenda-valor').innerHTML = item.valor
       ? `<strong>${item.valor}</strong> ${t(item.texto)}` : t(item.texto);
     el.querySelector('.legenda-fonte').textContent = item.fonte ? t(item.fonte) : '';
@@ -530,7 +563,7 @@
     buscar();
     carregarCotacoes();
     setInterval(carregarCotacoes, 60000);       // atualiza a cada 1 minuto
-    setTimeout(proximaLegenda, 1200);
+    proximaManchete(true);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

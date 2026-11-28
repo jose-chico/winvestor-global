@@ -57,7 +57,10 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1><span data-i18n="titulo1">Invista em seu país de origem</span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva sem fronteiras.</em></h1>
+        <div class="manchete" id="manchete" aria-live="polite">
+          <h1><span class="m-titulo">Invista em seu país de origem</span> <em class="m-sub">com segurança institucional &amp; inteligência preditiva sem fronteiras.</em></h1>
+          <p class="m-fonte"></p>
+        </div>
 
         <div class="modos" role="tablist" aria-label="Modo">
           <button type="button" role="tab" class="modo ativo" data-modo="comprar" aria-selected="true"><span data-i18n="comprar">Comprar</span></button>
@@ -118,10 +121,6 @@
           <div class="globo-tip" id="globoTip" hidden></div>
         </div>
         <div class="globo-base">
-          <div class="legenda" id="legenda" aria-live="polite">
-            <p class="legenda-valor"></p>
-            <p class="legenda-fonte"></p>
-          </div>
           <div class="polos" role="group" data-i18n-aria="polos" aria-label="Polos estratégicos">
             <button type="button" class="polo" data-regiao="brasil"><i></i><span data-i18n="brasil">Brasil</span></button>
             <button type="button" class="polo" data-regiao="eua"><i></i><span data-i18n="eua">EUA</span></button>
