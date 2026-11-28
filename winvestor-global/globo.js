@@ -199,16 +199,26 @@
     return giro.localToWorld(ll(...CIDADES[cod], raio));
   }
 
+  // durante a vinheta a câmera está colada na Terra: "visível" = de frente para a câmera e dentro da tela
+  const _p = new THREE.Vector3(), _n = new THREE.Vector3();
+  function naTela(cod, margem) {
+    _p.copy(posMundo(cod, RAIO)); _n.copy(_p).normalize();
+    if (_n.dot(camera.position.clone().sub(_p)) <= 0.02) return 0;
+    _p.project(camera);
+    const m = margem || 0.92;
+    if (_p.z > 1 || Math.abs(_p.x) > m || Math.abs(_p.y) > m) return 0;
+    return 1 - 0.5 * Math.max(Math.abs(_p.x), Math.abs(_p.y));   // mais perto do centro = mais peso
+  }
   function lancarRaioSol(seg) {
     const livre = raiosSol.find(r => !r.ativo);
     if (!livre) return;
     // cidades-centro visíveis (de frente para a câmera); prefere as que ainda não explodiram
-    const vis = Object.keys(hubs).filter(c => posMundo(c, 1).normalize().z > 0.12);
+    const vis = Object.keys(hubs).filter(c => modoAbertura ? naTela(c) > 0 : posMundo(c, 1).normalize().z > 0.12);
     if (!vis.length) return;
     const frescas = vis.filter(c => seg - hubs[c].ultimo >= (modoAbertura ? 5 : ESPERA_HUB));
     const lista = frescas.length ? frescas : vis;
     // prefere as cidades mais de frente (onde o investidor está olhando)
-    const pesos = lista.map(c => Math.pow(Math.max(0.05, posMundo(c, 1).normalize().z), 2));
+    const pesos = lista.map(c => modoAbertura ? naTela(c) + 0.2 : Math.pow(Math.max(0.05, posMundo(c, 1).normalize().z), 2));
     let sorteio = Math.random() * pesos.reduce((s, p) => s + p, 0), cod = lista[0];
     for (let i = 0; i < lista.length; i++) { sorteio -= pesos[i]; if (sorteio <= 0) { cod = lista[i]; break; } }
     const A = solNucleo.position.clone(); A.z = 0.25; A.setLength(RAIO * 1.06);   // sai do foco de luz, na borda da Terra
@@ -507,16 +517,49 @@
   // ---------- abertura cinematográfica (estilo vinheta) ----------
   // A câmera começa rente ao horizonte da Terra, com o sol nascendo; vai se afastando,
   // o anel dourado chega voando e se fecha em volta do globo; no fim chama aoFim().
+  const MIX_CHAO = 0.55;
   const _ini = new THREE.Vector3(), _fim = new THREE.Vector3(), _alvo = new THREE.Vector3();
   GloboWG.abertura = function (op) {
     intro = { t0: t, dur: (op && op.dur) || 7, aoFim: op && op.aoFim, aoEncaixar: op && op.aoEncaixar, encaixou: false };
     anel.visible = false;
     // os raios começam junto com a vinheta: o Brasil já acende e o sol dispara vários raios seguidos
     modoAbertura = true; proximoRaio = t;
-    disparar('SP', t);
+    enquadrarAbertura();
+    // todas as cidades-centro que aparecem na tela já começam a explodir, uma atrás da outra
+    const naFrente = Object.keys(hubs).map(c => [c, naTela(c)]).filter(v => v[1] > 0).sort((a, b) => b[1] - a[1]);
+    naFrente.forEach((v, i) => disparar(v[0], t + 0.2 + i * 0.7));
+    if (!naFrente.length) disparar('SP', t);
     // durante a abertura o sol fica atrás do horizonte (a Terra encobre o brilho)
     [solNucleo, solVeu].forEach(s => { s.material.depthTest = true; s.material.needsUpdate = true; });
   };
+  // começo da vinheta: olha mais para a superfície (lado da noite, cidades acesas) com o sol nascendo no canto
+  function alvoInicial(v) {
+    const sol = solNucleo.position.clone().add(new THREE.Vector3(-0.2, 0.35, 0));
+    const chao = new THREE.Vector3(0.35, 0.78, RAIO * 1.42).setLength(RAIO * 0.85);
+    return v.copy(sol).lerp(chao, MIX_CHAO);
+  }
+  // gira a Terra para que, já no primeiro quadro, os países dos botões estejam na tela (e não o oceano)
+  function enquadrarAbertura() {
+    _ini.set(0.35, 0.78, RAIO * 1.42);
+    camera.position.copy(_ini);
+    camera.lookAt(alvoInicial(_alvo));
+    camera.updateMatrixWorld(); camera.projectionMatrix && camera.updateProjectionMatrix();
+    mundo.rotation.x = INCL_BASE; rotAlvo = inclAlvo = null;
+    const peso = c => (['SP','RJ','BSB','BH','POA','FLN','SSA','REC','FOR','MAO','PMW'].includes(c) ? 1.6 : 1);
+    // só as cidades dos botões (centros e destinos da rede); centros valem mais
+    const cods = [...new Set(Object.keys(EXPLOSOES).concat(...Object.values(EXPLOSOES).map(x => x.alvos)))];
+    const pesoBase = peso;
+    const peso2 = c => pesoBase(c) * (EXPLOSOES[c] ? 3 : 1);
+    let melhor = { s: -1, y: 0 };
+    for (let j = 0; j <= 18; j++) for (let i = 0; i < 180; i++) {
+      mundo.rotation.x = -1.0 + j * 0.1;
+      giro.rotation.y = i / 180 * Math.PI * 2; mundo.updateMatrixWorld(true);
+      let s = 0; cods.forEach(c => { const v = naTela(c, 0.75); if (v > 0) s += peso2(c) * (0.5 + v); });
+      if (s > melhor.s) melhor = { s, y: giro.rotation.y, x: mundo.rotation.x };
+    }
+    giro.rotation.y = melhor.y; mundo.rotation.x = melhor.x; mundo.updateMatrixWorld(true);
+    intro.xIni = melhor.x;
+  }
   GloboWG.pularAbertura = function () { if (intro) intro.t0 = Math.min(intro.t0, t - intro.dur * 0.985); };
   GloboWG.acompanharTamanho = function (v) { acompanharTamanho = v; if (!v) ajustar(); };
   function passoAbertura(dt) {
@@ -524,12 +567,13 @@
     // câmera: do horizonte até a posição normal
     const pe = Math.min(1, Math.max(0, (u - 0.03) / 0.8));
     const e = 0.5 - 0.5 * Math.cos(Math.PI * pe);      // aproximação bem suave (seno)
-    _ini.set(0.35, 0.78, RAIO * 1.22); _fim.set(0, 0.3, camDist);
+    _ini.set(0.35, 0.78, RAIO * 1.42); _fim.set(0, 0.3, camDist);
+    intro.vel = e;
+    if (intro.xIni !== undefined) mundo.rotation.x = intro.xIni + (INCL_BASE - intro.xIni) * e;   // volta para a inclinação normal junto com a câmera
     camera.position.lerpVectors(_ini, _fim, e);
     // começa olhando para o sol nascendo atrás do horizonte e termina olhando o centro do globo
-    _alvo.copy(solNucleo.position).add(new THREE.Vector3(-0.2, 0.35, 0)).multiplyScalar(1 - e);
+    alvoInicial(_alvo).multiplyScalar(1 - e);
     camera.lookAt(_alvo);
-    giro.rotation.y += dt * 0.14 * (1 - e);           // a Terra passa mais rápido no começo
     // anel: chega de perto da câmera, girando, e se fecha em volta do globo
     const ua = Math.min(1, Math.max(0, (u - 0.34) / 0.62)), ea = 1 - Math.pow(1 - ua, 4);
     anel.visible = ua > 0;
@@ -655,8 +699,8 @@
       if (Math.abs(velArrasto) > 0.002) { giro.rotation.y += velArrasto * dt; velArrasto *= Math.pow(0.04, dt); }
       if (t > pausaAuto) {
         // giro contínuo da esquerda para a direita
-        giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * k;
-        mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
+        giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * k * (intro ? 0.12 + 0.88 * (intro.vel || 0) : 1);   // na vinheta quase parada, para os países ficarem na tela
+        if (!intro) mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
       }
     }
     anel.rotation.y -= (Math.PI * 2 / VOLTA_ANEL) * dt * k;   // sempre da direita para a esquerda
