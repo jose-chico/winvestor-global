@@ -449,12 +449,11 @@
 
   // ---------- Abertura estilo vinheta ----------
   // O globo abre em tela cheia (câmera rente ao horizonte, sol nascendo), o anel chega voando e
-  // fecha em volta dele; depois o globo desliza para o seu lugar na Home. Uma vez por visita.
+  // fecha em volta dele; depois o globo desliza para o seu lugar na Home. Toda vez que a página abre.
   let aberturaAtiva = false;
   function querAbertura() {
-    let ja = false;
-    try { ja = sessionStorage.getItem('wg-abertura') === '1'; } catch (_) {}
-    return !ja && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !!window.GloboWG;
+    // a vinheta aparece toda vez que a página é aberta ou atualizada
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !!window.GloboWG;
   }
   function comecarAbertura() {
     aberturaAtiva = true;
@@ -485,7 +484,6 @@
       cv.style.transition = cv.style.left = cv.style.top = cv.style.width = cv.style.height = '';
       GloboWG.acompanharTamanho(false);
       aberturaAtiva = false;
-      try { sessionStorage.setItem('wg-abertura', '1'); } catch (_) {}
     }, 3150);
   }
 
