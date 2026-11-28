@@ -117,10 +117,11 @@
     document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
     document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
-    document.querySelectorAll('.sug').forEach(b => { b.textContent = t(b.dataset.sug); });
+    document.querySelectorAll('.sug[data-sug]').forEach(b => { b.textContent = t(b.dataset.sug); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('ativo', b.dataset.lang === novo));
     atualizarBotaoSom();
     escreverManchete();
+    atualizarRadar();
     preencherFiltros();
     renderizarEcossistema();
     renderizarFiltroPolo();
@@ -143,10 +144,10 @@
   // ---------- Cotações (API pública e gratuita) ----------
   async function carregarCotacoes() {
     try {
-      const resp = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,EUR-USD,GBP-BRL');
+      const resp = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,EUR-USD,GBP-BRL,JPY-BRL');
       if (!resp.ok) throw new Error('API indisponível');
       const dados = await resp.json();
-      for (const par of ['USDBRL', 'EURBRL', 'EURUSD', 'GBPBRL']) {
+      for (const par of ['USDBRL', 'EURBRL', 'EURUSD', 'GBPBRL', 'JPYBRL']) {
         if (dados[par]) cotacoes[par] = { valor: parseFloat(dados[par].bid), variacao: parseFloat(dados[par].pctChange) };
       }
       cotacoesAoVivo = true;
@@ -166,12 +167,14 @@
 
     const aed = { valor: USDBRL.valor / PARIDADE_USD.AED, variacao: USDBRL.variacao };
     const sar = { valor: USDBRL.valor / PARIDADE_USD.SAR, variacao: USDBRL.variacao };
-    const itens = [
-      ['USD/BRL', USDBRL, 4], ['EUR/BRL', EURBRL, 4], ['EUR/USD', EURUSD, 4], ['GBP/BRL', GBPBRL, 4],
-      ['AED/BRL', aed, 4], ['SAR/BRL', sar, 4]
-    ].map(([nome, c, casas]) => {
+    const pares = [
+      ['US', 'USD', 'BR', 'BRL', USDBRL], ['EU', 'EUR', 'BR', 'BRL', EURBRL], ['EU', 'EUR', 'US', 'USD', EURUSD], ['GB', 'GBP', 'BR', 'BRL', GBPBRL],
+      ['AE', 'AED', 'BR', 'BRL', aed], ['SA', 'SAR', 'BR', 'BRL', sar]
+    ];
+    if (cotacoes.JPYBRL) pares.push(['JP', 'JPY', 'BR', 'BRL', cotacoes.JPYBRL]);
+    const itens = pares.map(([pa, a, pb, b, c]) => {
       const seta = c.variacao > 0 ? '▲' : c.variacao < 0 ? '▼' : '•';
-      return `<li><b>${nome}</b><span>${num(c.valor, casas)}</span><em class="${classeVar(c.variacao)}">${seta} ${sinal(c.variacao)}</em></li>`;
+      return `<li><b><i>${pa}</i>${a} / <i>${pb}</i>${b}</b><span>${num(c.valor, 4)}</span><em class="${classeVar(c.variacao)}">${seta} ${sinal(c.variacao)}</em></li>`;
     }).join('');
     // duas cópias para a rolagem ser contínua
     $('tickerTrilho').innerHTML = `<ul>${itens}${itens}</ul><ul aria-hidden="true">${itens}${itens}</ul>`;
@@ -179,6 +182,7 @@
       ? `${t('atualizado')} ${cotacoes.hora.toLocaleTimeString(LOCALE[idioma], { hour: '2-digit', minute: '2-digit' })}`
       : t('referencia');
     renderizarCarrossel(listaAtual);
+    atualizarRadar();
   }
 
   // ---------- Carrossel ----------
@@ -196,26 +200,26 @@
       info.textContent = '';
       return;
     }
-    info.textContent = `${lista.length} ${lista.length === 1 ? t('encontrado') : t('encontrados')}`;
+    info.textContent = `${lista.length} ${t('ativosN')}`;
     trilho.innerHTML = lista.map(im => {
       const usd = im.precoBRL / cotacoes.USDBRL.valor;
-      const eur = im.precoBRL / cotacoes.EURBRL.valor;
+      const corMatch = im.match >= 90 ? 'alto' : im.match >= 85 ? 'medio' : 'base';
       return `
         <button type="button" class="card" data-id="${im.id}">
+          <span class="card-topo">
+            <span class="card-selo"><i></i>${t('validado')}</span>
+            <span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span>
+          </span>
           <div class="card-img">
             ${arte(im, im.id)}
-            <span class="card-selo"><i></i>${t('validado')}</span>
-            <span class="card-match" title="Match Score">${anelMatch(im.match)}<b>${im.match}</b><small>${t('matchScore')}</small></span>
-            <span class="card-cidade">${esc(im.cidade)} · ${esc(im.pais)}</span>
+            <span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>
           </div>
           <div class="card-corpo">
             <h3>${esc(tituloDe(im))}</h3>
-            <span class="card-tipo">${t(im.tipo)}</span>
-            <span class="card-preco">${moeda(im.precoBRL, 'BRL')}</span>
-            <span class="card-conv">≈ ${moeda(usd, 'USD')} · ${moeda(eur, 'EUR')}</span>
+            <span class="card-local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(im.cidade)} · ${esc(im.pais)}</span>
             <span class="card-rodape">
-              <span class="card-rent">${t('rentab')} ${num(im.rentabilidade, 1)}% ${t('aa')}</span>
-              ${im.moedaForte ? '<span class="card-moeda">USD · EUR</span>' : ''}
+              <span class="card-tipo">${t(im.tipo)}</span>
+              <span class="card-valor"><b>${compacto(usd, 'USD')}</b><small>${compacto(im.precoBRL, 'BRL')}</small></span>
             </span>
           </div>
         </button>`;
@@ -274,7 +278,7 @@
     const s = texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const rent = s.match(/(rentabilidade|retorno|yield|rentab|عائد)\D{0,8}(\d+(?:[.,]\d+)?)\s*%?/);
     if (rent) f.rentabMin = parseFloat(rent[2].replace(',', '.'));
-    const match = s.match(/(match|تطابق)\D{0,6}(\d+)\s*%?/);
+    const match = s.match(/(match|تطابق)\D{0,12}(\d+)\s*%?/);
     if (match) f.matchMin = parseInt(match[2], 10);
     if (/moeda forte|hard.?currency|moneda fuerte|dolar|dollar|euro|عملة قوية/.test(s)) f.moedaForte = true;
     const tipos = { casa: 'Casa', house: 'Casa', mans: 'Casa', villa: 'Casa', apart: 'Apartamento', cobertura: 'Apartamento', penthouse: 'Apartamento', studio: 'Apartamento', estudio: 'Apartamento', 'شقة': 'Apartamento',
@@ -324,8 +328,27 @@
       b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on);
     });
     renderizarFiltroPolo();
+    atualizarRadar();
     if (regiao && window.GloboWG) GloboWG.focarRegiao(regiao);
     buscar();
+  }
+  // painel embaixo do globo: yield médio e volume dos ativos do polo (ou de todos)
+  function compacto(v, cur) {
+    const s = cur === 'USD' ? 'US$ ' : cur === 'BRL' ? 'R$ ' : '';
+    if (v >= 1e9) return s + num(v / 1e9, 1) + 'B';
+    if (v >= 1e6) return s + num(v / 1e6, 1) + 'M';
+    if (v >= 1e3) return s + num(v / 1e3, 0) + 'K';
+    return s + num(v, 0);
+  }
+  function atualizarRadar() {
+    if (!$('radar')) return;
+    const lista = IMOVEIS.filter(im => !regiaoAtiva || im.regiao === regiaoAtiva);
+    const ym = lista.length ? lista.reduce((s, im) => s + im.rentabilidade, 0) / lista.length : 0;
+    const cap = lista.reduce((s, im) => s + im.precoBRL, 0) / cotacoes.USDBRL.valor;
+    $('radarNome').textContent = regiaoAtiva ? `${t(regiaoAtiva)} · ${lista.length} ${t('ativosN')}` : t('visaoGlobal');
+    $('radarYield').textContent = `${num(ym, 1)}% ${t('aa')}`;
+    $('radarCap').textContent = compacto(cap, 'USD');
+    const r = $('radar'); r.classList.remove('pulso'); void r.offsetWidth; r.classList.add('pulso');
   }
   function renderizarFiltroPolo() {
     const el = $('filtroPolo');
@@ -537,7 +560,8 @@
     $('formBusca').addEventListener('submit', e => { e.preventDefault(); buscar(); document.getElementById('vitrine').scrollIntoView({ behavior: 'smooth' }); });
     $('filtroTipo').addEventListener('change', buscar);
     $('filtroLocal').addEventListener('change', buscar);
-    document.querySelectorAll('.sug').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));
+    document.querySelectorAll('.sug[data-sug]').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));
+    $('sugLimpar').addEventListener('click', limparFiltros);
     document.querySelectorAll('.polo').forEach(b => b.addEventListener('click', () => selecionarRegiao(regiaoAtiva === b.dataset.regiao ? null : b.dataset.regiao)));
     document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => avisoDemo(t(b.dataset.demo))));
     $('setaEsq').addEventListener('click', () => rolarCarrossel(-1));

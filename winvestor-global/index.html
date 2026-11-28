@@ -63,8 +63,12 @@
         </div>
 
         <div class="modos" role="tablist" aria-label="Modo">
-          <button type="button" role="tab" class="modo ativo" data-modo="comprar" aria-selected="true"><span data-i18n="comprar">Comprar</span></button>
-          <button type="button" role="tab" class="modo" data-modo="investir" aria-selected="false"><span data-i18n="investir">Investir</span></button>
+          <button type="button" role="tab" class="modo ativo" data-modo="comprar" aria-selected="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5.5L12 3l8 2.5V21"/><path d="M9 21v-4h6v4M8 8h1M8 11.5h1M8 15h1M15 8h1M15 11.5h1M15 15h1M2.5 21h19"/></svg>
+            <span data-i18n="comprar">Comprar</span></button>
+          <button type="button" role="tab" class="modo" data-modo="investir" aria-selected="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg>
+            <span data-i18n="investir">Investir</span></button>
         </div>
 
         <form class="busca" id="formBusca" role="search">
@@ -95,9 +99,10 @@
 
         <div class="sugestoes">
           <span data-i18n="sugestoes">Experimente:</span>
-          <button type="button" class="sug" data-sug="sug1">Moeda forte com rentabilidade &gt; 8%</button>
-          <button type="button" class="sug" data-sug="sug2">Terreno com Match 85%</button>
-          <button type="button" class="sug" data-sug="sug3">Apartamento em Lisboa</button>
+          <button type="button" class="sug sug-rent" data-sug="sug1">Moeda forte com rentabilidade &gt; 8%</button>
+          <button type="button" class="sug sug-moeda" data-sug="sug2">Terreno com Match 85%</button>
+          <button type="button" class="sug sug-match" data-sug="sug3">Apartamento em Lisboa</button>
+          <button type="button" class="sug sug-limpar" id="sugLimpar" data-i18n="limpar">Limpar filtros</button>
         </div>
 
         <div class="ctas">
@@ -122,11 +127,21 @@
         </div>
         <div class="globo-base">
           <div class="polos" role="group" data-i18n-aria="polos" aria-label="Polos estratégicos">
-            <button type="button" class="polo" data-regiao="brasil"><i></i><span data-i18n="brasil">Brasil</span></button>
-            <button type="button" class="polo" data-regiao="eua"><i></i><span data-i18n="eua">EUA</span></button>
-            <button type="button" class="polo" data-regiao="europa"><i></i><span data-i18n="europa">Europa</span></button>
-            <button type="button" class="polo" data-regiao="golfo"><i></i><span data-i18n="golfo">Arábia Saudita / Dubai</span></button>
-            <button type="button" class="polo" data-regiao="japao"><i></i><span data-i18n="japao">Japão</span></button>
+            <button type="button" class="polo" data-regiao="brasil"><i>BR</i><span data-i18n="brasil">Brasil</span></button>
+            <button type="button" class="polo" data-regiao="eua"><i>US</i><span data-i18n="eua">EUA</span></button>
+            <button type="button" class="polo" data-regiao="europa"><i>EU</i><span data-i18n="europa">Europa</span></button>
+            <button type="button" class="polo" data-regiao="golfo"><i>AE</i><span data-i18n="golfo">Arábia Saudita / Dubai</span></button>
+            <button type="button" class="polo" data-regiao="japao"><i>JP</i><span data-i18n="japao">Japão</span></button>
+          </div>
+          <div class="radar" id="radar" aria-live="polite">
+            <div class="radar-esq">
+              <small data-i18n="radarTitulo">Radar regional</small>
+              <b id="radarNome"></b>
+            </div>
+            <div class="radar-dir">
+              <span class="radar-yield"><span data-i18n="yieldMedio">Yield médio</span> <b id="radarYield"></b></span>
+              <span class="radar-cap"><span data-i18n="captacao">Captação</span> <b id="radarCap"></b></span>
+            </div>
           </div>
         </div>
       </div>
@@ -143,13 +158,13 @@
         <div class="vitrine-meta">
           <span class="filtro-ativo" id="filtroPolo" hidden></span>
           <span class="contagem" id="resultadoInfo" aria-live="polite"></span>
-          <div class="setas">
-            <button type="button" class="seta" id="setaEsq" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-            <button type="button" class="seta" id="setaDir" aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-          </div>
         </div>
       </div>
-      <div class="trilho" id="trilho"></div>
+      <div class="trilho-moldura">
+        <button type="button" class="seta seta-esq" id="setaEsq" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="trilho" id="trilho"></div>
+        <button type="button" class="seta seta-dir" id="setaDir" aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
     </div>
   </section>
 
