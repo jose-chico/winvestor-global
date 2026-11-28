@@ -322,10 +322,16 @@
           vec3 h = normalize(uSol + vV);
           c += vec3(0.75, 0.85, 1.0) * pow(max(dot(vNW, normalize(uSol + vec3(0.0,0.0,1.0))), 0.0), 60.0) * agua * 0.6 * diaF;
           // lado noturno: azul profundo + nuvens azuladas + luzes das cidades
-          vec3 n = cor * vec3(0.075, 0.13, 0.27) + vec3(0.003, 0.010, 0.03);
-          n += smoothstep(0.08, 0.7, nuvem) * vec3(0.20, 0.28, 0.46) * 0.75;
-          vec3 cidade = vec3(1.0, 0.62, 0.22) * luzes * 1.55 + vec3(1.0, 0.88, 0.6) * pow(luzes, 3.0) * 0.9;
-          n += cidade * (1.0 - nuvem * 0.75);
+          vec3 n = cor * vec3(0.055, 0.085, 0.20) + vec3(0.006, 0.006, 0.026);
+          n += smoothstep(0.08, 0.7, nuvem) * vec3(0.16, 0.20, 0.36) * 0.6;
+          // luzes das cidades como brasa: vermelho-laranja no halo, amarelo-branco no miolo, cintilando
+          vec2 cel = floor(vUv * vec2(900.0, 450.0));
+          float semente = fract(sin(dot(cel, vec2(12.9898, 78.233))) * 43758.5453);
+          float cintila = 0.78 + 0.22 * sin(uTempo * (1.5 + semente * 2.5) + semente * 6.2832);
+          vec3 brasa = mix(vec3(0.85, 0.22, 0.03), vec3(1.0, 0.55, 0.12), smoothstep(0.05, 0.45, luzes));
+          brasa = mix(brasa, vec3(1.0, 0.86, 0.55), smoothstep(0.55, 0.95, luzes));
+          vec3 cidade = brasa * (luzes * 2.3 + pow(luzes, 2.5) * 2.0) * cintila;
+          n += cidade * (1.0 - nuvem * 0.55);
           c = mix(n, c, diaF);
           // borda azul (atmosfera vista de lado), mais forte do lado do sol
           float borda = pow(1.0 - f, 2.6);
