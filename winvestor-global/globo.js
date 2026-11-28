@@ -10,6 +10,8 @@
 
   const RAIO = 2;
   const RAIO_ANEL = RAIO * 1.035;   // faixa colada no globo
+  const ANEL_X = 0.26, ANEL_Z = -0.36; // posição fixa do anel (aprovada)
+  let intro = null, camDist = 10, acompanharTamanho = false;
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
   const VOLTA_GLOBO = 70;   // segundos por volta do globo (esquerda → direita)
@@ -335,7 +337,7 @@
   function montarAnel() {
     anel = new THREE.Group();
     anel.rotation.order = 'ZXY';   // gira só em torno do próprio eixo: a faixa não muda de posição
-    anel.rotation.x = 0.26; anel.rotation.z = -0.36;   // faixa descendo da esquerda para a direita, por cima do globo
+    anel.rotation.x = ANEL_X; anel.rotation.z = ANEL_Z;   // faixa descendo da esquerda para a direita, por cima do globo
     scene.add(anel);
     anelCanvas = document.createElement('canvas'); anelCanvas.width = 8192; anelCanvas.height = 170;
     anelTex = new THREE.CanvasTexture(anelCanvas);
@@ -497,8 +499,47 @@
     const precisaL = (RAIO_ANEL * 1.1) / (meiaAlt * camera.aspect);
     const precisaA = (RAIO * 1.32) / meiaAlt;
     const dist = Math.max(precisaL, precisaA);
-    camera.position.set(0, 0.3, dist); camera.lookAt(0, 0, 0);
+    camDist = dist;
+    if (!intro) { camera.position.set(0, 0.3, dist); camera.lookAt(0, 0, 0); }
     camera.updateProjectionMatrix();
+  }
+
+  // ---------- abertura cinematográfica (estilo vinheta) ----------
+  // A câmera começa rente ao horizonte da Terra, com o sol nascendo; vai se afastando,
+  // o anel dourado chega voando e se fecha em volta do globo; no fim chama aoFim().
+  const _ini = new THREE.Vector3(), _fim = new THREE.Vector3(), _alvo = new THREE.Vector3();
+  GloboWG.abertura = function (op) {
+    intro = { t0: t, dur: (op && op.dur) || 7, aoFim: op && op.aoFim };
+    anel.visible = false;
+    // durante a abertura o sol fica atrás do horizonte (a Terra encobre o brilho)
+    [solNucleo, solVeu].forEach(s => { s.material.depthTest = true; s.material.needsUpdate = true; });
+  };
+  GloboWG.pularAbertura = function () { if (intro) intro.t0 = Math.min(intro.t0, t - intro.dur * 0.985); };
+  GloboWG.acompanharTamanho = function (v) { acompanharTamanho = v; if (!v) ajustar(); };
+  function passoAbertura(dt) {
+    const u = Math.min(1, (t - intro.t0) / intro.dur);
+    // câmera: do horizonte até a posição normal
+    const e = suave(Math.min(1, Math.max(0, (u - 0.04) / 0.66)));
+    _ini.set(0.35, 0.78, RAIO * 1.22); _fim.set(0, 0.3, camDist);
+    camera.position.lerpVectors(_ini, _fim, e);
+    // começa olhando para o sol nascendo atrás do horizonte e termina olhando o centro do globo
+    _alvo.copy(solNucleo.position).add(new THREE.Vector3(-0.2, 0.35, 0)).multiplyScalar(1 - e);
+    camera.lookAt(_alvo);
+    giro.rotation.y += dt * 0.22 * (1 - e);           // a Terra passa mais rápido no começo
+    // anel: chega de perto da câmera, girando, e se fecha em volta do globo
+    const ua = Math.min(1, Math.max(0, (u - 0.38) / 0.55)), ea = 1 - Math.pow(1 - ua, 3);
+    anel.visible = ua > 0;
+    const s = 1 + 3.4 * (1 - ea);
+    anel.scale.set(s, s, s);
+    anel.rotation.x = ANEL_X + 1.15 * (1 - ea);
+    anel.rotation.z = ANEL_Z - 0.55 * (1 - ea);
+    anel.rotation.y -= dt * 2.6 * (1 - ea);
+    if (u >= 1) {
+      anel.scale.set(1, 1, 1); anel.rotation.x = ANEL_X; anel.rotation.z = ANEL_Z; anel.visible = true;
+      [solNucleo, solVeu].forEach(s => { s.material.depthTest = false; s.material.needsUpdate = true; });
+      const fim = intro.aoFim; intro = null; ajustar();
+      if (fim) fim();
+    }
   }
 
   // ---------- foco ----------
@@ -614,6 +655,8 @@
     }
     anel.rotation.y -= (Math.PI * 2 / VOLTA_ANEL) * dt * k;   // sempre da direita para a esquerda
 
+    if (acompanharTamanho) ajustar();
+    if (intro) passoAbertura(dt * k);
     atualizarArcos(t);
     terra.material.uniforms.uTempo.value = t;
     solRaios.material.rotation = solRaios.userData.sobre.material.rotation = t * 0.02;

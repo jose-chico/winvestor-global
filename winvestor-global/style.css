@@ -549,3 +549,30 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
   .card, .cta { transition: none; }
 }
 @media (max-width: 640px) { .nav .idiomas-mobile { display: flex; } }
+
+/* ---------- Abertura estilo vinheta ---------- */
+.cortina, .pular-abertura { display: none; }
+body.abertura { overflow: hidden; }
+body.abertura .cortina {
+  display: block; position: fixed; inset: 0; z-index: 150;
+  background: radial-gradient(ellipse at 50% 40%, #050a16 0%, #010207 70%);
+  transition: opacity 1.4s ease .1s;
+}
+body.abertura .globo-palco canvas {
+  position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 200;
+  -webkit-mask-image: none; mask-image: none;
+}
+body.abertura .pular-abertura {
+  display: inline-flex; position: fixed; right: 24px; bottom: 24px; z-index: 210;
+  padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22);
+  background: rgba(6, 10, 18, .55); color: rgba(235, 240, 250, .85);
+  font-family: var(--f-dado); font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+  backdrop-filter: blur(6px); transition: opacity .4s;
+}
+body.abertura .pular-abertura:hover { color: #fff; border-color: rgba(255,255,255,.45); }
+body.abertura-saindo .cortina { opacity: 0; }
+body.abertura-saindo .pular-abertura { opacity: 0; pointer-events: none; }
+body.abertura-saindo .globo-palco canvas {
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
+}
