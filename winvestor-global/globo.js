@@ -42,7 +42,7 @@
   const ray = new THREE.Raycaster();
   const ponteiro = new THREE.Vector2();
   const INCL_BASE = -0.20;
-  const EIXO_Z = 0.30;      // eixo inclinado, como o globo do vídeo e da logo
+  const EIXO_Z = 0.62;      // eixo bem inclinado: a Terra gira na diagonal, subindo de baixo para cima (como no vídeo)
   let faseAuto = 0;
 
   function ll(lat, lng, r) {
