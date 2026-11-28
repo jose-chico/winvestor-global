@@ -124,7 +124,7 @@
   const VIDA = 8.0, SOME = 2.5;      // cada raio do leque fica aceso ~8 s e apaga suave
   const ESPERA_HUB = 11;             // uma cidade só explode de novo depois desse tempo
   const hubs = {};                   // estado de cada cidade-centro
-  let clarões = [], raiosSol = [], proximoRaio = 0.4;
+  let clarões = [], raiosSol = [], proximoRaio = 0.4, modoAbertura = false;
 
   // raio do sol: fita fina cujo traçado é calculado na GPU entre o foco de luz (fixo) e a cidade (que gira)
   const SOL_VS = `attribute float aLado; uniform vec3 uA; uniform vec3 uB; uniform float uAlt; uniform float uLarg; varying float vT;
@@ -184,12 +184,12 @@
         novo(ll(la2, lo2, 1), 0.3 + rng() * 1.4, 1.6 + rng() * 0.9, null);
       }
     });
-    for (let i = 0; i < 10; i++) raiosSol.push(criarRaioSol());
+    for (let i = 0; i < 18; i++) raiosSol.push(criarRaioSol());
   }
 
   function disparar(cod, seg) {
     const h = hubs[cod];
-    if (!h || seg - h.ultimo < ESPERA_HUB) return;
+    if (!h || seg - h.ultimo < (modoAbertura ? 5 : ESPERA_HUB)) return;
     h.ultimo = seg;
     h.arcos.forEach(a => { a.inicio = seg + a.atraso; a.chegou = false; });
   }
@@ -205,7 +205,7 @@
     // cidades-centro visíveis (de frente para a câmera); prefere as que ainda não explodiram
     const vis = Object.keys(hubs).filter(c => posMundo(c, 1).normalize().z > 0.12);
     if (!vis.length) return;
-    const frescas = vis.filter(c => seg - hubs[c].ultimo >= ESPERA_HUB);
+    const frescas = vis.filter(c => seg - hubs[c].ultimo >= (modoAbertura ? 5 : ESPERA_HUB));
     const lista = frescas.length ? frescas : vis;
     // prefere as cidades mais de frente (onde o investidor está olhando)
     const pesos = lista.map(c => Math.pow(Math.max(0.05, posMundo(c, 1).normalize().z), 2));
@@ -223,7 +223,7 @@
   function atualizarArcos(seg) {
     giro.updateMatrixWorld();
     // novos raios saindo do foco de luz, sem parar
-    if (seg >= proximoRaio) { lancarRaioSol(seg); proximoRaio = seg + 0.55 + Math.random() * 0.7; }
+    if (seg >= proximoRaio) { lancarRaioSol(seg); proximoRaio = seg + (modoAbertura ? 0.22 + Math.random() * 0.25 : 0.55 + Math.random() * 0.7); }
     raiosSol.forEach(r => {
       if (!r.ativo) return;
       const d = seg - r.inicio, p = d / r.dur;
@@ -511,6 +511,9 @@
   GloboWG.abertura = function (op) {
     intro = { t0: t, dur: (op && op.dur) || 7, aoFim: op && op.aoFim, aoEncaixar: op && op.aoEncaixar, encaixou: false };
     anel.visible = false;
+    // os raios começam junto com a vinheta: o Brasil já acende e o sol dispara vários raios seguidos
+    modoAbertura = true; proximoRaio = t;
+    disparar('SP', t);
     // durante a abertura o sol fica atrás do horizonte (a Terra encobre o brilho)
     [solNucleo, solVeu].forEach(s => { s.material.depthTest = true; s.material.needsUpdate = true; });
   };
@@ -540,7 +543,7 @@
     if (u >= 1) {
       anel.scale.set(1, 1, 1); anel.rotation.x = ANEL_X; anel.rotation.z = ANEL_Z; anel.visible = true;
       [solNucleo, solVeu].forEach(s => { s.material.depthTest = false; s.material.needsUpdate = true; });
-      const fim = intro.aoFim; intro = null; ajustar();
+      const fim = intro.aoFim; intro = null; modoAbertura = false; ajustar();
       if (fim) fim();
     }
   }

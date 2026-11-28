@@ -465,7 +465,7 @@
     window.addEventListener('wheel', () => { if (aberturaAtiva) pular(); }, { passive: true });
   }
   function rodarAbertura() {
-    GloboWG.abertura({ dur: 12, aoEncaixar: encaixarGlobo });
+    GloboWG.abertura({ dur: 16, aoEncaixar: encaixarGlobo });
   }
   function encaixarGlobo() {
     const cv = $('globo'), r = $('globoPalco').getBoundingClientRect();
