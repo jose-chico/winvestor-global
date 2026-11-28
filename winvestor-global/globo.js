@@ -106,116 +106,162 @@
     return { pts, mat, chegada };
   }
 
-  // Explosões em cadeia (como no vídeo): o Brasil solta um leque de raios; cada cidade atingida
-  // vira um novo centro e solta o seu leque. Os raios antigos somem aos poucos enquanto novos nascem.
+  // Raios que nascem no foco de luz do sol (atrás da Terra), descem e chegam aos países dos botões.
+  // Ao chegar, a cidade acende e solta o seu leque de raios para as cidades vizinhas (como no vídeo).
   const EXPLOSOES = {
-    // Brasil → direto para os 5 polos dos botões + cidades brasileiras
-    SP:  { alvos: ['MIA', 'NY', 'LIS', 'LON', 'DXB', 'RUH', 'TYO', 'RJ', 'BSB', 'BH', 'POA', 'FLN'], extras: 6 },
-    BSB: { alvos: ['MAO', 'FOR', 'SSA', 'REC', 'PMW'], extras: 0 },
-    // EUA
-    MIA: { alvos: ['ORL', 'HOU', 'NY', 'LIS'], extras: 5 },
+    SP:  { alvos: ['RJ', 'BSB', 'BH', 'POA', 'FLN', 'MIA', 'LIS'], extras: 6 },
+    BSB: { alvos: ['MAO', 'FOR', 'SSA', 'REC', 'PMW'], extras: 3 },
+    MIA: { alvos: ['ORL', 'HOU', 'NY'], extras: 5 },
     NY:  { alvos: ['BOS', 'CHI', 'LAX', 'LON'], extras: 5 },
-    // Europa
     LIS: { alvos: ['MAD', 'OPO', 'PAR', 'MIL'], extras: 5 },
-    LON: { alvos: ['DUB', 'PAR', 'FRA', 'DXB'], extras: 5 },
-    // Arábia Saudita / Dubai
-    DXB: { alvos: ['AUH', 'RUH', 'TYO'], extras: 5 },
+    LON: { alvos: ['DUB', 'PAR', 'FRA'], extras: 5 },
+    DXB: { alvos: ['AUH', 'RUH'], extras: 5 },
     RUH: { alvos: ['JED', 'DMM', 'DXB'], extras: 5 },
-    // Japão
     TYO: { alvos: ['OSA', 'FUK', 'CTS', 'NGO'], extras: 5 }
   };
-  const VIDA = 9.0, SOME = 2.5;   // cada raio fica aceso ~7 s depois de chegar e apaga suave
-  let CICLO = 12, clarões = [];
+  const VIDA = 8.0, SOME = 2.5;      // cada raio do leque fica aceso ~8 s e apaga suave
+  const ESPERA_HUB = 11;             // uma cidade só explode de novo depois desse tempo
+  const hubs = {};                   // estado de cada cidade-centro
+  let clarões = [], raiosSol = [], proximoRaio = 0.4;
+
+  // raio do sol: fita fina cujo traçado é calculado na GPU entre o foco de luz (fixo) e a cidade (que gira)
+  const SOL_VS = `attribute float aLado; uniform vec3 uA; uniform vec3 uB; uniform float uAlt; uniform float uLarg; varying float vT;
+    vec3 P(float t){ vec3 a = normalize(uA), b = normalize(uB); float om = acos(clamp(dot(a, b), -1.0, 1.0));
+      vec3 d = om < 0.001 ? a : (sin((1.0 - t) * om) * a + sin(t * om) * b) / sin(om);
+      return normalize(d) * (mix(length(uA), length(uB), t) + uAlt * sin(3.14159 * t)); }
+    void main(){ float t = uv.x; vT = t; vec3 p = P(t);
+      vec3 tg = P(min(t + 0.01, 1.0)) - P(max(t - 0.01, 0.0));
+      vec3 vista = normalize(cameraPosition - p); vec3 lado = normalize(cross(tg, vista));
+      p += lado * aLado * uLarg;
+      gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`;
+  function geoFita(N) {
+    const pos = new Float32Array(N * 2 * 3), uv = new Float32Array(N * 2 * 2), lado = new Float32Array(N * 2), idx = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / (N - 1);
+      uv[i * 4] = t; uv[i * 4 + 2] = t; lado[i * 2] = -1; lado[i * 2 + 1] = 1;
+      if (i < N - 1) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('aLado', new THREE.BufferAttribute(lado, 1));
+    g.setIndex(idx);
+    return g;
+  }
+  function criarRaioSol() {
+    const geo = geoFita(110);
+    const u = { uA: { value: new THREE.Vector3() }, uB: { value: new THREE.Vector3() }, uAlt: { value: 0.3 }, uLarg: { value: 0.0055 },
+      uCresce: { value: 0 }, uAlfa: { value: 0 }, uFluxo: { value: 0 }, uTracos: { value: 24 }, uHalo: { value: 0 }, uSolido: { value: 1 }, uCor: { value: GELO } };
+    const mk = (uu) => { const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: uu, vertexShader: SOL_VS, fragmentShader: ARCO_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      m.frustumCulled = false; scene.add(m); return m; };
+    const nucleo = mk(u);
+    const halo = mk(Object.assign({}, u, { uHalo: { value: 1 }, uLarg: { value: 0.017 } }));
+    return { u, nucleo, halo, ativo: false };
+  }
 
   function montarArcos() {
     const rng = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
-    const explodeEm = { SP: 0 };
-    const fila = ['SP'];
     const texClarao = texturaPonto('rgba(215,240,255,1)', 'rgba(110,190,255,0)');
-    const novoArco = (pa, pb, t0, altura) => {
-      const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
-      const arco = criarArco(pa, pb, altura, true);
-      arco.t0 = t0; arco.dur = 1.6 + om * 2.6;   // crescimento lento e suave, desenhando a linha
-      arcos.push(arco);
-      return t0 + arco.dur;
-    };
-    while (fila.length) {
-      fila.sort((x, y) => explodeEm[x] - explodeEm[y]);
-      const hub = fila.shift(), t0 = explodeEm[hub], cfg = EXPLOSOES[hub];
-      const [la, lo] = CIDADES[hub], pa = ll(la, lo, 1);
+    Object.entries(EXPLOSOES).forEach(([cod, cfg]) => {
+      const [la, lo] = CIDADES[cod], pa = ll(la, lo, 1);
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
       sp.position.copy(ll(la, lo, RAIO * 1.01)); giro.add(sp);
-      clarões.push({ sp, t0 });
-      cfg.alvos.forEach(dest => {
-        const chega = novoArco(pa, ll(...CIDADES[dest], 1), t0 + rng() * 1.6, 1.1 + rng() * 0.7);
-        if (EXPLOSOES[dest] && explodeEm[dest] === undefined) { explodeEm[dest] = chega + 0.3; fila.push(dest); }
-      });
+      const h = hubs[cod] = { cod, ultimo: -1e9, sp, arcos: [] };
+      clarões.push(h);
+      const novo = (pb, atraso, altura, dest) => {
+        const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
+        const arco = criarArco(pa, pb, altura, true);
+        arco.atraso = atraso; arco.dur = 1.6 + om * 2.6; arco.inicio = -1e9; arco.dest = dest; arco.chegou = true;
+        arcos.push(arco); h.arcos.push(arco);
+      };
+      cfg.alvos.forEach(dest => novo(ll(...CIDADES[dest], 1), 0.2 + rng() * 1.6, 1.1 + rng() * 0.7, dest));
       for (let j = 0; j < cfg.extras; j++) {
-        // leque curto em volta da cidade, como fogos de artifício
         const brg = (j / cfg.extras + rng() * 0.15) * Math.PI * 2, dist = 3 + rng() * 9;
         const la2 = Math.max(-70, Math.min(70, la + dist * Math.cos(brg)));
         const lo2 = lo + dist * Math.sin(brg) / Math.max(0.35, Math.cos(la * Math.PI / 180));
-        novoArco(pa, ll(la2, lo2, 1), t0 + 0.3 + rng() * 1.4, 1.6 + rng() * 0.9);
+        novo(ll(la2, lo2, 1), 0.3 + rng() * 1.4, 1.6 + rng() * 0.9, null);
       }
-    }
-    // o Brasil explode de novo logo depois que a cadeia termina (os raios antigos ainda estão apagando)
-    CICLO = Math.max(...arcos.map(x => x.t0 + x.dur)) + 1.0;
-    cabecasPos = new Float32Array(arcos.length * 3);
-    cabecasCor = new Float32Array(arcos.length * 3);
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(cabecasPos, 3));
-    g.setAttribute('color', new THREE.BufferAttribute(cabecasCor, 3));
-    cabecas = new THREE.Points(g, new THREE.PointsMaterial({ map: texturaPonto('rgba(200,240,255,1)', 'rgba(120,200,255,0)'), size: 0.06, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    giro.add(cabecas);
+    });
+    for (let i = 0; i < 10; i++) raiosSol.push(criarRaioSol());
   }
 
-  // estado de um raio no instante d (segundos desde o início do seu ciclo)
-  function estado(a, d) {
-    const p = (d - a.t0) / a.dur;
-    if (p <= 0) return null;
-    const desde = d - (a.t0 + a.dur);
-    const alfa = desde < VIDA ? 1 : Math.max(0, 1 - (desde - VIDA) / SOME);
-    if (alfa <= 0) return null;
-    return { p, cresce: p >= 1 ? 1 : suave(p), alfa, desde };
+  function disparar(cod, seg) {
+    const h = hubs[cod];
+    if (!h || seg - h.ultimo < ESPERA_HUB) return;
+    h.ultimo = seg;
+    h.arcos.forEach(a => { a.inicio = seg + a.atraso; a.chegou = false; });
+  }
+
+  // posição atual (no mundo) de uma cidade, já com o giro da Terra
+  function posMundo(cod, raio) {
+    return giro.localToWorld(ll(...CIDADES[cod], raio));
+  }
+
+  function lancarRaioSol(seg) {
+    const livre = raiosSol.find(r => !r.ativo);
+    if (!livre) return;
+    // cidades-centro visíveis (de frente para a câmera); prefere as que ainda não explodiram
+    const vis = Object.keys(hubs).filter(c => posMundo(c, 1).normalize().z > 0.12);
+    if (!vis.length) return;
+    const frescas = vis.filter(c => seg - hubs[c].ultimo >= ESPERA_HUB);
+    const lista = frescas.length ? frescas : vis;
+    // prefere as cidades mais de frente (onde o investidor está olhando)
+    const pesos = lista.map(c => Math.pow(Math.max(0.05, posMundo(c, 1).normalize().z), 2));
+    let sorteio = Math.random() * pesos.reduce((s, p) => s + p, 0), cod = lista[0];
+    for (let i = 0; i < lista.length; i++) { sorteio -= pesos[i]; if (sorteio <= 0) { cod = lista[i]; break; } }
+    const A = solNucleo.position.clone(); A.z = 0.25; A.setLength(RAIO * 1.06);   // sai do foco de luz, na borda da Terra
+    const B = posMundo(cod, RAIO * 1.005);
+    const om = A.clone().normalize().angleTo(B.clone().normalize());
+    Object.assign(livre, { ativo: true, cod, inicio: seg, dur: 1.7 + om * 1.0, chegou: false });
+    livre.u.uA.value.copy(A);
+    livre.u.uAlt.value = 0.18 + Math.random() * 0.3;
+    livre.u.uTracos.value = 14 + om * 14;
   }
 
   function atualizarArcos(seg) {
-    const tc = seg % CICLO;
-    arcos.forEach((a, i) => {
-      // ciclo atual ou o anterior (que ainda pode estar apagando)
-      let e = estado(a, tc);
-      if (!e && seg >= CICLO) e = estado(a, tc + CICLO);
+    giro.updateMatrixWorld();
+    // novos raios saindo do foco de luz, sem parar
+    if (seg >= proximoRaio) { lancarRaioSol(seg); proximoRaio = seg + 0.55 + Math.random() * 0.7; }
+    raiosSol.forEach(r => {
+      if (!r.ativo) return;
+      const d = seg - r.inicio, p = d / r.dur;
+      r.u.uB.value.copy(posMundo(r.cod, RAIO * 1.005));   // acompanha a cidade enquanto a Terra gira
+      r.u.uCresce.value = p >= 1 ? 1 : suave(Math.max(0, p));
+      r.u.uFluxo.value = seg * 1.2;
+      const desde = d - r.dur;
+      r.u.uAlfa.value = desde < 3 ? 1 : Math.max(0, 1 - (desde - 3) / 1.5);
+      if (p >= 1 && !r.chegou) { r.chegou = true; disparar(r.cod, seg); }
+      if (desde > 4.5) { r.ativo = false; r.u.uAlfa.value = 0; }
+    });
+    // leques das cidades
+    arcos.forEach(a => {
       a.mat.uniforms.uFluxo.value = seg * 1.4;
-      if (!e) { a.mat.uniforms.uAlfa.value = 0; a.chegada.material.opacity = 0; cabecasCor[i * 3] = cabecasCor[i * 3 + 1] = cabecasCor[i * 3 + 2] = 0; return; }
-      a.mat.uniforms.uCresce.value = e.cresce;
-      a.mat.uniforms.uAlfa.value = e.alfa;
-      const k = Math.min(a.pts.length - 1, Math.floor(e.cresce * (a.pts.length - 1)));
-      const pt = a.pts[k];
-      cabecasPos[i * 3] = pt.x; cabecasPos[i * 3 + 1] = pt.y; cabecasPos[i * 3 + 2] = pt.z;
-      const brilho = e.p < 1 ? 0.22 : 0;   // ponta discreta, sem efeito de míssil
-      cabecasCor[i * 3] = cabecasCor[i * 3 + 1] = cabecasCor[i * 3 + 2] = brilho;
-      if (e.p >= 1) {
-        const r = Math.min(1, e.desde / 0.5);
-        const s = 0.012 + 0.02 * r + (e.desde < 0.8 ? Math.sin(e.desde / 0.8 * Math.PI) * 0.03 : 0);
+      const d = seg - a.inicio, p = d / a.dur;
+      const desde = d - a.dur;
+      if (p <= 0 || desde > VIDA + SOME) { a.mat.uniforms.uAlfa.value = 0; a.chegada.material.opacity = 0; return; }
+      const alfa = desde < VIDA ? 1 : Math.max(0, 1 - (desde - VIDA) / SOME);
+      a.mat.uniforms.uCresce.value = p >= 1 ? 1 : suave(p);
+      a.mat.uniforms.uAlfa.value = alfa;
+      if (p >= 1) {
+        if (!a.chegou) { a.chegou = true; if (a.dest) disparar(a.dest, seg); }
+        const r = Math.min(1, desde / 0.5);
+        const s = 0.012 + 0.02 * r + (desde < 0.8 ? Math.sin(desde / 0.8 * Math.PI) * 0.03 : 0);
         a.chegada.scale.set(s, s, s);
-        a.chegada.material.opacity = 0.85 * e.alfa;
+        a.chegada.material.opacity = 0.85 * alfa;
       } else a.chegada.material.opacity = 0;
     });
-    cabecas.geometry.attributes.position.needsUpdate = true;
-    cabecas.geometry.attributes.color.needsUpdate = true;
-    clarões.forEach(c => {
-      let d = tc - c.t0;
-      let dd = d < 0 && seg >= CICLO ? d + CICLO : d;
-      if (dd < 0) { c.sp.material.opacity = 0; return; }
-      if (dd > 1.6) {   // depois do clarão, a cidade fica acesa enquanto a rede está viva
-        const resto = dd < 11 ? 1 : Math.max(0, 1 - (dd - 11) / 2.5);
-        c.sp.material.opacity = 0.42 * resto; c.sp.scale.set(0.2, 0.2, 1); return;
+    // clarão da cidade ao explodir, depois brilho aceso enquanto o leque vive
+    clarões.forEach(h => {
+      const d = seg - h.ultimo;
+      if (d < 0 || d > 14) { h.sp.material.opacity = 0; return; }
+      if (d > 1.6) {
+        const resto = d < 11 ? 1 : Math.max(0, 1 - (d - 11) / 2.5);
+        h.sp.material.opacity = 0.42 * resto; h.sp.scale.set(0.2, 0.2, 1); return;
       }
-      d = dd;
       const sobe = suave(Math.min(1, d / 0.5)), desce = 1 - suave(Math.min(1, Math.max(0, (d - 0.5) / 1.6)));
-      c.sp.material.opacity = sobe * desce * 0.6;
+      h.sp.material.opacity = 0.42 + (sobe * desce) * 0.4;
       const s = 0.14 + 0.28 * Math.min(1, d / 1.2);
-      c.sp.scale.set(s, s, 1);
+      h.sp.scale.set(Math.max(s, 0.2), Math.max(s, 0.2), 1);
     });
   }
 
