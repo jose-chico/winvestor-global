@@ -166,7 +166,7 @@
     const texClarao = texturaPonto('rgba(215,240,255,1)', 'rgba(110,190,255,0)');
     Object.entries(EXPLOSOES).forEach(([cod, cfg]) => {
       const [la, lo] = CIDADES[cod], pa = ll(la, lo, 1);
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao, transparent: true, opacity: 0, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
       sp.position.copy(ll(la, lo, RAIO * 1.01)); giro.add(sp);
       const h = hubs[cod] = { cod, ultimo: -1e9, sp, arcos: [] };
       clarões.push(h);
@@ -230,6 +230,7 @@
     livre.u.uTracos.value = 14 + om * 14;
   }
 
+  const _w = new THREE.Vector3(), _n2 = new THREE.Vector3(), _v2 = new THREE.Vector3();
   function atualizarArcos(seg) {
     giro.updateMatrixWorld();
     // novos raios saindo do foco de luz, sem parar
@@ -259,21 +260,26 @@
         const r = Math.min(1, desde / 0.5);
         const s = 0.012 + 0.02 * r + (desde < 0.8 ? Math.sin(desde / 0.8 * Math.PI) * 0.03 : 0);
         a.chegada.scale.set(s, s, s);
-        a.chegada.material.opacity = 0.85 * alfa;
+        a.chegada.material.opacity = 0.85 * alfa * (intro ? (intro.vel || 0) : 1);   // sem círculos no close da vinheta
       } else a.chegada.material.opacity = 0;
     });
     // clarão da cidade ao explodir, depois brilho aceso enquanto o leque vive
+    // na vinheta a câmera está mais perto: brilhos menores para não virarem manchas
+    const fe = intro ? 0.35 + 0.65 * (intro.vel || 0) : 1;
     clarões.forEach(h => {
       const d = seg - h.ultimo;
       if (d < 0 || d > 14) { h.sp.material.opacity = 0; return; }
+      // some suavemente quando a cidade vai para trás da Terra (sem corte reto no brilho)
+      const w = giro.localToWorld(_w.copy(h.sp.position)), n = _n2.copy(w).normalize();
+      const frente = Math.max(0, Math.min(1, n.dot(_v2.copy(camera.position).sub(w).normalize()) * 4));
       if (d > 1.6) {
         const resto = d < 11 ? 1 : Math.max(0, 1 - (d - 11) / 2.5);
-        h.sp.material.opacity = 0.42 * resto; h.sp.scale.set(0.2, 0.2, 1); return;
+        h.sp.material.opacity = 0.42 * resto * frente; h.sp.scale.set(0.2 * fe, 0.2 * fe, 1); return;
       }
       const sobe = suave(Math.min(1, d / 0.5)), desce = 1 - suave(Math.min(1, Math.max(0, (d - 0.5) / 1.6)));
-      h.sp.material.opacity = 0.42 + (sobe * desce) * 0.4;
-      const s = 0.14 + 0.28 * Math.min(1, d / 1.2);
-      h.sp.scale.set(Math.max(s, 0.2), Math.max(s, 0.2), 1);
+      h.sp.material.opacity = (0.42 + (sobe * desce) * 0.4) * frente;
+      const s = Math.max(0.2, 0.14 + 0.28 * Math.min(1, d / 1.2)) * fe;
+      h.sp.scale.set(s, s, 1);
     });
   }
 
@@ -517,7 +523,7 @@
   // ---------- abertura cinematográfica (estilo vinheta) ----------
   // A câmera começa rente ao horizonte da Terra, com o sol nascendo; vai se afastando,
   // o anel dourado chega voando e se fecha em volta do globo; no fim chama aoFim().
-  const MIX_CHAO = 0.55;
+  const MIX_SOL = 0.5, CAM_INI = new THREE.Vector3(0.5, 0.75, RAIO * 2.05);
   const _ini = new THREE.Vector3(), _fim = new THREE.Vector3(), _alvo = new THREE.Vector3();
   GloboWG.abertura = function (op) {
     intro = { t0: t, dur: (op && op.dur) || 7, aoFim: op && op.aoFim, aoEncaixar: op && op.aoEncaixar, encaixou: false };
@@ -534,13 +540,11 @@
   };
   // começo da vinheta: olha mais para a superfície (lado da noite, cidades acesas) com o sol nascendo no canto
   function alvoInicial(v) {
-    const sol = solNucleo.position.clone().add(new THREE.Vector3(-0.2, 0.35, 0));
-    const chao = new THREE.Vector3(0.35, 0.78, RAIO * 1.42).setLength(RAIO * 0.85);
-    return v.copy(sol).lerp(chao, MIX_CHAO);
+    return v.copy(solNucleo.position).multiplyScalar(MIX_SOL);
   }
   // gira a Terra para que, já no primeiro quadro, os países dos botões estejam na tela (e não o oceano)
   function enquadrarAbertura() {
-    _ini.set(0.35, 0.78, RAIO * 1.42);
+    _ini.copy(CAM_INI);
     camera.position.copy(_ini);
     camera.lookAt(alvoInicial(_alvo));
     camera.updateMatrixWorld(); camera.projectionMatrix && camera.updateProjectionMatrix();
@@ -567,7 +571,7 @@
     // câmera: do horizonte até a posição normal
     const pe = Math.min(1, Math.max(0, (u - 0.03) / 0.8));
     const e = 0.5 - 0.5 * Math.cos(Math.PI * pe);      // aproximação bem suave (seno)
-    _ini.set(0.35, 0.78, RAIO * 1.42); _fim.set(0, 0.3, camDist);
+    _ini.copy(CAM_INI); _fim.set(0, 0.3, camDist);
     intro.vel = e;
     if (intro.xIni !== undefined) mundo.rotation.x = intro.xIni + (INCL_BASE - intro.xIni) * e;   // volta para a inclinação normal junto com a câmera
     camera.position.lerpVectors(_ini, _fim, e);
@@ -714,7 +718,7 @@
     const pis = 1 + Math.sin(t * 2.2) * 0.025; solNucleo.scale.set(0.75 * pis, 0.75 * pis, 1);
     aneisPolo.forEach(a => {
       const p = (t / 3 + a.fase) % 1, s = 0.08 + p * 0.22;
-      a.pulso.scale.set(s, s, s); a.pulso.material.opacity = 0.75 * (1 - p);
+      a.pulso.scale.set(s, s, s); a.pulso.material.opacity = 0.75 * (1 - p) * (intro ? (intro.vel || 0) : 1);
     });
     const pul = 0.11 + Math.sin(t * 2.4) * 0.015;
     pinos.forEach(p => p.ponto.scale.set(pul, pul, 1));
