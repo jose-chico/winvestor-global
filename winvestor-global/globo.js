@@ -12,8 +12,10 @@
   const RAIO_ANEL = RAIO * 1.26;
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
-  const VOLTA_GLOBO = 60;   // segundos por volta (esquerda → direita)
-  const VOLTA_ANEL = 75;    // segundos por volta (sentido contrário)
+  const VAI_VOLTA = 80;     // segundos para o globo ir e voltar (como no vídeo de referência)
+  const AMPLITUDE = 1.15;   // ~66° para cada lado do centro (Atlântico), mantendo o Brasil à vista
+  const CENTRO_LNG = -38;
+  const VOLTA_ANEL = 75;    // segundos por volta do anel (leitura da esquerda para a direita)
   const GELO = new THREE.Color(0.22, 0.60, 1.0);
 
   const CIDADES = {
@@ -42,7 +44,9 @@
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ray = new THREE.Raycaster();
   const ponteiro = new THREE.Vector2();
-  const INCL_BASE = 0.28;
+  const INCL_BASE = -0.02;
+  const EIXO_Z = 0.30;      // eixo inclinado, como o globo do vídeo e da logo
+  let faseAuto = 0;
 
   function ll(lat, lng, r) {
     const phi = (90 - lat) * Math.PI / 180, th = (lng + 180) * Math.PI / 180;
@@ -222,7 +226,7 @@
     gr.addColorStop(0, 'rgba(6,12,24,.78)'); gr.addColorStop(.5, 'rgba(6,12,24,.52)'); gr.addColorStop(1, 'rgba(6,12,24,.78)');
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     // filetes internos
-    g.fillStyle = 'rgba(150,205,255,.35)'; g.fillRect(0, 14, W, 2); g.fillRect(0, H - 16, W, 2);
+    g.fillStyle = 'rgba(232,190,110,.45)'; g.fillRect(0, 14, W, 2); g.fillRect(0, H - 16, W, 2);
     const fonte = 'px "JetBrains Mono", Menlo, monospace';
     g.font = '500 ' + Math.round(H * 0.36) + fonte; g.textBaseline = 'middle';
     const espac = H * 0.11, gap = H * 1.1;
@@ -245,7 +249,7 @@
 
   function montarAnel() {
     anel = new THREE.Group();
-    anel.rotation.x = 0.05; anel.rotation.z = -0.04;
+    anel.rotation.x = 0.36; anel.rotation.z = 0.20;   // inclinação do anel da logo
     scene.add(anel);
     anelCanvas = document.createElement('canvas'); anelCanvas.width = 8192; anelCanvas.height = 170;
     anelTex = new THREE.CanvasTexture(anelCanvas);
@@ -255,7 +259,7 @@
     anel.add(new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ map: anelTex, transparent: true, side: THREE.FrontSide, depthWrite: false })));
     anel.add(new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ color: 0x050b16, transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false })));
     [ALTURA_ANEL / 2, -ALTURA_ANEL / 2].forEach(y => {
-      const borda = new THREE.Mesh(new THREE.TorusGeometry(RAIO_ANEL, 0.009, 6, 320), new THREE.MeshBasicMaterial({ color: 0x9fd4ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const borda = new THREE.Mesh(new THREE.TorusGeometry(RAIO_ANEL, 0.011, 6, 320), new THREE.MeshBasicMaterial({ color: 0xe8b866, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
       borda.rotation.x = Math.PI / 2; borda.position.y = y; anel.add(borda);
     });
   }
@@ -306,8 +310,8 @@
     scene = new THREE.Scene();
     camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
-    mundo = new THREE.Group(); mundo.rotation.x = INCL_BASE; mundo.rotation.z = -0.06; scene.add(mundo);
-    giro = new THREE.Group(); giro.rotation.y = rotacaoPara(-35); mundo.add(giro);
+    mundo = new THREE.Group(); mundo.rotation.x = INCL_BASE; mundo.rotation.z = EIXO_Z; scene.add(mundo);
+    giro = new THREE.Group(); giro.rotation.y = rotacaoPara(CENTRO_LNG); mundo.add(giro);
 
     let faltam = 2;
     const carregou = () => { if (--faltam === 0) { palco.classList.add('pronto'); opcoes.aoPronto && opcoes.aoPronto(); } };
@@ -502,11 +506,18 @@
     } else if (!arrasto) {
       if (Math.abs(velArrasto) > 0.002) { giro.rotation.y += velArrasto * dt; velArrasto *= Math.pow(0.04, dt); }
       if (t > pausaAuto) {
-        giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * k;
+        // vai e volta suave em torno do Atlântico (começa da direita para a esquerda)
+        faseAuto += dt * k * Math.PI * 2 / VAI_VOLTA;
+        const centro = rotacaoPara(CENTRO_LNG);
+        const alvoY = centro - AMPLITUDE * Math.sin(faseAuto);
+        const vel = -AMPLITUDE * Math.cos(faseAuto) * Math.PI * 2 / VAI_VOLTA;
+        let dif = alvoY - giro.rotation.y;
+        dif -= Math.round(dif / (Math.PI * 2)) * Math.PI * 2;
+        giro.rotation.y += vel * dt * k + dif * Math.min(1, dt * 0.35);
         mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
       }
     }
-    anel.rotation.y -= (Math.PI * 2 / VOLTA_ANEL) * dt * k;
+    anel.rotation.y += (Math.PI * 2 / VOLTA_ANEL) * dt * k;
 
     atualizarArcos(t);
     terra.material.uniforms.uTempo.value = t;
