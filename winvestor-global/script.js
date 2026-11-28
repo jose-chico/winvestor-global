@@ -418,7 +418,7 @@
       <li class="camada">
         <div class="camada-nome"><span>0${i + 1}</span>${t(nome)}</div>
         <div class="camada-itens">${itens.map(([k, st]) => `
-          <div class="item"><b>${t(k)}</b><span class="status ${st}"><i></i>${t(rotulo[st])}</span></div>`).join('')}
+          <div class="item"><b>${t(k)}</b></div>`).join('')}
         </div>
       </li>`).join('');
   }
