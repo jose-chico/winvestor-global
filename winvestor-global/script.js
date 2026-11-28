@@ -604,6 +604,10 @@
     document.querySelectorAll('.modo').forEach(b => b.addEventListener('click', () => abrirPainel(b.dataset.modo, b)));
     $('formBusca').addEventListener('submit', e => { e.preventDefault(); buscar(); fecharPainel(); $('oportunidades').scrollIntoView({ behavior: 'smooth' }); });
     $('painelFechar').addEventListener('click', fecharPainel);
+    document.querySelectorAll('[data-abrir]').forEach(b => b.addEventListener('click', () => {
+      $('nav').classList.remove('aberto'); $('btnMenu').setAttribute('aria-expanded', 'false');
+      abrirPainel(b.dataset.abrir, $('btnMenu'));
+    }));
     $('painelBusca').addEventListener('click', e => { if (e.target.id === 'painelBusca') fecharPainel(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('painelBusca').hidden) fecharPainel(); });
     $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); buscar(); });

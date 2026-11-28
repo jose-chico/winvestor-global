@@ -9,8 +9,8 @@
   window.GloboWG = GloboWG;
 
   const RAIO = 2;
-  const RAIO_ANEL = RAIO * 1.035;   // faixa colada no globo
-  const ANEL_X = 0.34, ANEL_Z = 0.42; // posição fixa do anel (aprovada)
+  const RAIO_ANEL = RAIO * 1.3;     // anel por fora do globo, como na logomarca
+  const ANEL_X = 0.38, ANEL_Z = 0.40; // como na logomarca: sobe para o canto superior direito e passa por baixo na frente
   let intro = null, camDist = 10, acompanharTamanho = false;
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
@@ -44,7 +44,7 @@
   const ray = new THREE.Raycaster();
   const ponteiro = new THREE.Vector2();
   const INCL_BASE = -0.20;
-  const EIXO_Z = 0.62;      // eixo bem inclinado: a Terra gira na diagonal, subindo de baixo para cima (como no vídeo)
+  const EIXO_Z = 0;         // a Terra gira na horizontal (pedido da diretoria)
   let faseAuto = 0;
 
   function ll(lat, lng, r) {
@@ -520,7 +520,7 @@
     camera.aspect = w / h;
     camera.fov = 30;
     const meiaAlt = Math.tan(camera.fov * Math.PI / 360);
-    const precisaL = (RAIO_ANEL * 1.1) / (meiaAlt * camera.aspect);
+    const precisaL = (RAIO_ANEL * 1.04) / (meiaAlt * camera.aspect);
     const precisaA = (RAIO * 1.32) / meiaAlt;
     const dist = Math.max(precisaL, precisaA);
     camDist = dist;

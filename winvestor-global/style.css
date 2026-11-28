@@ -770,6 +770,18 @@ body.painel-aberto { overflow: hidden; }
   .anunciar .ctas { grid-template-columns: 1fr; }
 }
 
+/* Comprar / Investir dentro do menu do celular */
+.nav-acoes { display: none; }
+@media (max-width: 1020px) {
+  .nav-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .nav-acao {
+    padding: 13px 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); color: #fff;
+    font-family: var(--f-marca); font-weight: 600; font-size: 13px; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .nav-acao.comprar { background: linear-gradient(180deg, #1d3f8a, #142d66); border-color: rgba(124,170,255,.45); }
+  .nav-acao.investir { background: linear-gradient(180deg, #22a062, #177a49); border-color: rgba(80,220,150,.5); }
+}
+
 /* ---------- RTL (árabe) ---------- */
 [dir="rtl"] .hero h1, [dir="rtl"] .eyebrow { letter-spacing: 0; }
 [dir="rtl"] .nav a, [dir="rtl"] .modo { letter-spacing: 0; }
