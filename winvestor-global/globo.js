@@ -45,7 +45,7 @@
   const ray = new THREE.Raycaster();
   const ponteiro = new THREE.Vector2();
   // a Terra gira na mesma inclinação do anel (mesmo eixo), subindo de baixo para cima
-  const INCL_BASE = ANEL_X;
+  const INCL_BASE = -0.15;   // inclinação que deixa o Brasil acima do anel (pedido do cliente)
   const EIXO_Z = ANEL_Z;
   let faseAuto = 0;
 
@@ -249,7 +249,7 @@
   }
   function atualizarConectores(seg) {
     if (!conectores.length) return;
-    const sc = seg * 70 / VOLTA_GLOBO;   // conectores acompanham a velocidade do giro
+    const sc = seg * 70 / VOLTA_GLOBO * 1.4;   // conectores acompanham a velocidade do giro
     const ct = ((sc % CICLO_CON) + CICLO_CON) % CICLO_CON;
     const apaga = ct < SOME_CON[0] ? 1 : Math.max(0, 1 - (ct - SOME_CON[0]) / (SOME_CON[1] - SOME_CON[0]));
     Object.values(nosCon).forEach(n => { n.aceso = 0; });
