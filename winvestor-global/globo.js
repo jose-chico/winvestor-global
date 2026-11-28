@@ -329,7 +329,8 @@
   };
 
   // ---------- anel ----------
-  let anelTex, anelCanvas;
+  let anelTex, anelCanvas, anelFaixa, faixasRotulo = [];
+  const REGIOES_ANEL = ['brasil', 'eua', 'europa', 'golfo', 'japao'];   // mesma ordem dos rótulos
   GloboWG.definirRotulos = function (rotulos) {
     if (!anelCanvas) return;
     const g = anelCanvas.getContext('2d'), W = anelCanvas.width, H = anelCanvas.height;
@@ -347,6 +348,7 @@
     const rep = Math.max(1, Math.floor(W / bloco));
     const sobra = (W - bloco * rep) / (rotulos.length * rep);
     let x = sobra / 2;
+    faixasRotulo = [];
     for (let k = 0; k < rotulos.length * rep; k++) {
       const r = rotulos[k % rotulos.length];
       g.fillStyle = 'rgba(232,190,110,.95)'; g.beginPath(); g.arc(x + gap * 0.3, H / 2, H * 0.05, 0, Math.PI * 2); g.fill();
@@ -354,6 +356,8 @@
       g.fillStyle = 'rgba(236,242,250,.92)';
       if (/[\u0600-\u06FF]/.test(r)) g.fillText(r, cx, H / 2 + 2);
       else for (const ch of r) { g.fillText(ch, cx, H / 2 + 2); cx += g.measureText(ch).width + espac; }
+      // área clicável de cada nome (em coordenada u da textura, 0..1)
+      faixasRotulo.push({ u0: x / W, u1: (x + larg(r) + gap) / W, regiao: REGIOES_ANEL[k % rotulos.length] });
       x += larg(r) + gap + sobra;
     }
     anelTex.needsUpdate = true;
@@ -369,7 +373,8 @@
     anelTex.wrapS = THREE.RepeatWrapping;
     anelTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
     const faixa = new THREE.CylinderGeometry(RAIO_ANEL, RAIO_ANEL, ALTURA_ANEL, 256, 1, true);
-    anel.add(new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ map: anelTex, transparent: true, side: THREE.FrontSide, depthWrite: false })));
+    anelFaixa = new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ map: anelTex, transparent: true, side: THREE.FrontSide, depthWrite: false }));
+    anel.add(anelFaixa);
     anel.add(new THREE.Mesh(faixa, new THREE.MeshBasicMaterial({ color: 0x050b16, transparent: true, opacity: 0.55, side: THREE.BackSide, depthWrite: false })));
     [ALTURA_ANEL / 2, -ALTURA_ANEL / 2].forEach(y => {
       const borda = new THREE.Mesh(new THREE.TorusGeometry(RAIO_ANEL, 0.011, 6, 320), new THREE.MeshBasicMaterial({ color: 0xe8b866, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -642,10 +647,15 @@
   function acertar(e) {
     lerPonteiro(e);
     ray.setFromCamera(ponteiro, camera);
-    const alvos = [terra].concat(alvosPolo, pinos.map(p => p.alvo));
+    const alvos = [terra].concat(alvosPolo, pinos.map(p => p.alvo), anelFaixa && anel.visible ? [anelFaixa] : []);
     const hits = ray.intersectObjects(alvos, false);
     for (const h of hits) {
       if (h.object === terra) return null;      // atrás do globo
+      if (h.object === anelFaixa) {             // clicou num nome do anel
+        const u = h.uv ? ((h.uv.x % 1) + 1) % 1 : -1;
+        const f = faixasRotulo.find(f => u >= f.u0 && u <= f.u1);
+        return f ? { regiao: f.regiao } : null;
+      }
       return h.object.userData;
     }
     return null;
