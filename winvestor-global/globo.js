@@ -15,13 +15,15 @@
   const VOLTA_GLOBO = 70;   // segundos por volta do globo (esquerda → direita)
   const CENTRO_LNG = -38;
   const VOLTA_ANEL = 75;    // segundos por volta do anel (gira sempre da direita para a esquerda)
-  const GELO = new THREE.Color(0.22, 0.60, 1.0);
+  const GELO = new THREE.Color(0.25, 0.72, 1.0);
 
   const CIDADES = {
     SP: [-23.55, -46.63], RJ: [-22.91, -43.17], BSB: [-15.79, -47.88], FLN: [-27.6, -48.55], FOR: [-3.73, -38.52], PMW: [-10.18, -48.33],
     MIA: [25.76, -80.19], NY: [40.71, -74.0], ORL: [28.54, -81.38], BOS: [42.36, -71.06],
     LIS: [38.72, -9.14], OPO: [41.15, -8.61], LON: [51.5, -0.12], MAD: [40.42, -3.7], MIL: [45.46, 9.19], DUB: [53.35, -6.26],
-    DXB: [25.2, 55.27], AUH: [24.45, 54.38], DOH: [25.29, 51.53], RUH: [24.71, 46.68]
+    DXB: [25.2, 55.27], AUH: [24.45, 54.38], DOH: [25.29, 51.53], RUH: [24.71, 46.68],
+    BUE: [-34.6, -58.38], SCL: [-33.45, -70.67], BOG: [4.71, -74.07], MEX: [19.43, -99.13], LAX: [34.05, -118.24], TOR: [43.65, -79.38],
+    PAR: [48.86, 2.35], FRA: [50.11, 8.68], LAG: [6.52, 3.38], CAI: [30.04, 31.24], JNB: [-26.2, 28.05], IST: [41.01, 28.98], BOM: [19.08, 72.88], LUA: [-8.84, 13.23]
   };
   const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB' };
   const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], golfo: [25, 52] };
@@ -66,9 +68,9 @@
       if (vT > uCresce) discard;
       float traco = step(fract(vT * uTracos - uFluxo), 0.52);
       float ponta = smoothstep(uCresce - 0.18, uCresce, vT);
-      float base = mix(traco, 0.35 + 0.65 * traco, uSolido);
+      float base = mix(traco, 0.55 + 0.45 * traco, uSolido);
       float a = uAlfa * base * (0.6 + 0.4 * ponta);
-      if (uHalo > 0.5) a = uAlfa * (0.08 + 0.12 * ponta);
+      if (uHalo > 0.5) a = uAlfa * (0.10 + 0.14 * ponta);
       if (a < 0.01) discard;
       gl_FragColor = vec4(uCor * (1.6 + ponta * 1.0) * a, a);
     }`;
@@ -101,28 +103,31 @@
     return { pts, mat, chegada };
   }
 
-  // Explosões em cadeia: o Brasil explode em vários raios ao mesmo tempo; cada polo atingido
-  // explode também, soltando novos raios para outros países (como no vídeo de referência).
+  // Explosões em cadeia (como no vídeo): o Brasil solta um leque de raios; cada cidade atingida
+  // vira um novo centro e solta o seu leque. Os raios antigos somem aos poucos enquanto novos nascem.
   const EXPLOSOES = {
-    SP:  { alvos: ['MIA', 'NY', 'LIS', 'LON', 'DXB', 'BSB', 'FOR', 'FLN'], extras: 4 },
-    MIA: { alvos: ['ORL', 'BOS', 'MAD'], extras: 3 },
-    NY:  { alvos: ['BOS', 'LON', 'DUB'], extras: 2 },
-    LIS: { alvos: ['MAD', 'OPO', 'MIL', 'DUB'], extras: 3 },
-    LON: { alvos: ['MIL', 'DXB'], extras: 2 },
-    DXB: { alvos: ['DOH', 'AUH', 'RUH', 'MIL'], extras: 3 }
+    SP:  { alvos: ['MIA', 'NY', 'LIS', 'LON', 'DXB', 'BUE', 'SCL', 'BOG', 'LUA', 'BSB', 'FOR', 'RJ'], extras: 4 },
+    MIA: { alvos: ['ORL', 'MEX', 'BOS', 'TOR', 'MAD', 'BOG'], extras: 3 },
+    NY:  { alvos: ['TOR', 'LAX', 'LON', 'PAR', 'BOS'], extras: 3 },
+    LIS: { alvos: ['MAD', 'OPO', 'PAR', 'LAG', 'MIL', 'CAI'], extras: 3 },
+    LON: { alvos: ['DUB', 'PAR', 'FRA', 'IST'], extras: 3 },
+    DXB: { alvos: ['DOH', 'AUH', 'RUH', 'BOM', 'CAI', 'IST'], extras: 3 },
+    BUE: { alvos: ['SCL', 'FLN'], extras: 3 },
+    LUA: { alvos: ['JNB', 'LAG'], extras: 2 },
+    FRA: { alvos: ['MIL', 'IST'], extras: 2 }
   };
-  const SEGURA = 4.0, SOME = 1.5, PAUSA = 0.8;
+  const VIDA = 7.0, SOME = 1.6;   // cada raio fica aceso ~7 s depois de chegar e apaga suave
   let CICLO = 12, clarões = [];
 
   function montarArcos() {
     const rng = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
     const explodeEm = { SP: 0 };
     const fila = ['SP'];
-    const texClarao = texturaPonto('rgba(210,235,255,1)', 'rgba(110,180,255,0)');
+    const texClarao = texturaPonto('rgba(215,240,255,1)', 'rgba(110,190,255,0)');
     const novoArco = (pa, pb, t0, altura) => {
       const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
-      const arco = criarArco(pa, pb, altura, rng() < 0.5);
-      arco.t0 = t0; arco.dur = 0.5 + om * 1.0;
+      const arco = criarArco(pa, pb, altura, true);
+      arco.t0 = t0; arco.dur = 0.45 + om * 0.9;
       arcos.push(arco);
       return t0 + arco.dur;
     };
@@ -130,66 +135,70 @@
       fila.sort((x, y) => explodeEm[x] - explodeEm[y]);
       const hub = fila.shift(), t0 = explodeEm[hub], cfg = EXPLOSOES[hub];
       const [la, lo] = CIDADES[hub], pa = ll(la, lo, 1);
-      // clarão no momento da explosão
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texClarao, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
       sp.position.copy(ll(la, lo, RAIO * 1.01)); giro.add(sp);
       clarões.push({ sp, t0 });
       cfg.alvos.forEach(dest => {
-        const chega = novoArco(pa, ll(...CIDADES[dest], 1), t0 + rng() * 0.25, 0.9 + rng() * 0.7);
-        if (EXPLOSOES[dest] && explodeEm[dest] === undefined) { explodeEm[dest] = chega + 0.1; fila.push(dest); }
+        const chega = novoArco(pa, ll(...CIDADES[dest], 1), t0 + rng() * 0.3, 1.1 + rng() * 0.7);
+        if (EXPLOSOES[dest] && explodeEm[dest] === undefined) { explodeEm[dest] = chega + 0.05; fila.push(dest); }
       });
-      // raios extras em leque para todos os lados (alguns sobem alto, em laço)
       for (let j = 0; j < cfg.extras; j++) {
-        const brg = rng() * Math.PI * 2, dist = 10 + rng() * 32;
+        const brg = rng() * Math.PI * 2, dist = 8 + rng() * 26;
         const la2 = Math.max(-70, Math.min(70, la + dist * Math.cos(brg)));
         const lo2 = lo + dist * Math.sin(brg) / Math.max(0.35, Math.cos(la * Math.PI / 180));
-        novoArco(pa, ll(la2, lo2, 1), t0 + rng() * 0.3, rng() < 0.35 ? 2.0 + rng() * 0.6 : 1.0 + rng() * 0.6);
+        novoArco(pa, ll(la2, lo2, 1), t0 + rng() * 0.35, rng() < 0.3 ? 2.0 + rng() * 0.5 : 1.2 + rng() * 0.6);
       }
     }
-    CICLO = Math.max(...arcos.map(x => x.t0 + x.dur)) + SEGURA + SOME + PAUSA;
-    // pontas luminosas
+    // o Brasil explode de novo logo depois que a cadeia termina (os raios antigos ainda estão apagando)
+    CICLO = Math.max(...arcos.map(x => x.t0 + x.dur)) + 2.5;
     cabecasPos = new Float32Array(arcos.length * 3);
     cabecasCor = new Float32Array(arcos.length * 3);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(cabecasPos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(cabecasCor, 3));
-    cabecas = new THREE.Points(g, new THREE.PointsMaterial({ map: texturaPonto('rgba(190,230,255,.9)', 'rgba(120,190,255,0)'), size: 0.13, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    cabecas = new THREE.Points(g, new THREE.PointsMaterial({ map: texturaPonto('rgba(200,240,255,1)', 'rgba(120,200,255,0)'), size: 0.11, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     giro.add(cabecas);
+  }
+
+  // estado de um raio no instante d (segundos desde o início do seu ciclo)
+  function estado(a, d) {
+    const p = (d - a.t0) / a.dur;
+    if (p <= 0) return null;
+    const desde = d - (a.t0 + a.dur);
+    const alfa = desde < VIDA ? 1 : Math.max(0, 1 - (desde - VIDA) / SOME);
+    if (alfa <= 0) return null;
+    return { p, cresce: p >= 1 ? 1 : suave(p), alfa, desde };
   }
 
   function atualizarArcos(seg) {
     const tc = seg % CICLO;
-    const inicioSome = CICLO - SOME - PAUSA;
-    const alfaGeral = tc < inicioSome ? 1 : Math.max(0, 1 - suave(Math.min(1, (tc - inicioSome) / SOME)));
     arcos.forEach((a, i) => {
-      const p = (tc - a.t0) / a.dur;
-      const cresce = p <= 0 ? 0 : p >= 1 ? 1 : suave(p);
-      const alfa = p <= 0 ? 0 : alfaGeral;
-      a.mat.uniforms.uCresce.value = cresce;
-      a.mat.uniforms.uAlfa.value = alfa;
+      // ciclo atual ou o anterior (que ainda pode estar apagando)
+      let e = estado(a, tc);
+      if (!e && seg >= CICLO) e = estado(a, tc + CICLO);
       a.mat.uniforms.uFluxo.value = seg * 1.4;
-      const k = Math.min(a.pts.length - 1, Math.floor(cresce * (a.pts.length - 1)));
+      if (!e) { a.mat.uniforms.uAlfa.value = 0; a.chegada.material.opacity = 0; cabecasCor[i * 3] = cabecasCor[i * 3 + 1] = cabecasCor[i * 3 + 2] = 0; return; }
+      a.mat.uniforms.uCresce.value = e.cresce;
+      a.mat.uniforms.uAlfa.value = e.alfa;
+      const k = Math.min(a.pts.length - 1, Math.floor(e.cresce * (a.pts.length - 1)));
       const pt = a.pts[k];
       cabecasPos[i * 3] = pt.x; cabecasPos[i * 3 + 1] = pt.y; cabecasPos[i * 3 + 2] = pt.z;
-      const brilho = p > 0 && p < 1 ? 1 : 0;
+      const brilho = e.p < 1 ? 1 : 0;
       cabecasCor[i * 3] = cabecasCor[i * 3 + 1] = cabecasCor[i * 3 + 2] = brilho;
-      // anel de chegada: pulsa quando o raio chega e fica aceso
-      if (p >= 1 && alfa > 0) {
-        const dc = tc - (a.t0 + a.dur);
-        const r = Math.min(1, dc / 0.5);
-        const s = 0.012 + 0.022 * r + (dc < 0.9 ? Math.sin(Math.min(1, dc / 0.9) * Math.PI) * 0.03 : 0);
+      if (e.p >= 1) {
+        const r = Math.min(1, e.desde / 0.5);
+        const s = 0.012 + 0.02 * r + (e.desde < 0.8 ? Math.sin(e.desde / 0.8 * Math.PI) * 0.03 : 0);
         a.chegada.scale.set(s, s, s);
-        a.chegada.material.opacity = 0.9 * alfa;
+        a.chegada.material.opacity = 0.85 * e.alfa;
       } else a.chegada.material.opacity = 0;
     });
     cabecas.geometry.attributes.position.needsUpdate = true;
     cabecas.geometry.attributes.color.needsUpdate = true;
-    // clarão das explosões: acende forte e apaga em ~1,2 s
     clarões.forEach(c => {
       const d = tc - c.t0;
       if (d < 0 || d > 1.4) { c.sp.material.opacity = 0; return; }
       const sobe = Math.min(1, d / 0.12), desce = 1 - Math.min(1, Math.max(0, (d - 0.12) / 1.2));
-      c.sp.material.opacity = sobe * desce * alfaGeral;
+      c.sp.material.opacity = sobe * desce;
       const s = 0.15 + 0.5 * Math.sqrt(Math.min(1, d / 0.6));
       c.sp.scale.set(s, s, 1);
     });
