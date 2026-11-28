@@ -86,6 +86,7 @@ const TEXTOS = {
     captacao: "Captação",
     yieldMedio: "Yield médio",
     radarTitulo: "Radar regional",
+    voltarGlobo: "Voltar ao globo", satelite: "Satélite", ruas: "Ruas", mapaRotulo: "Mapa do imóvel", camadasMapa: "Camadas do mapa", mapaFalha: "Não foi possível carregar o mapa agora.", naRegiao: "Na mesma região", finalidadeR: "Finalidade", moedaR: "Moeda", moedaForteS: "Moeda forte",
     home: "Home", governanca: "Governança", ecossistema: "Ecossistema", dolar: "Dólar",
     usuario: "Investidor Demo", som: "Som", somLigar: "Ativar trilha sonora", somDesligar: "Desativar trilha sonora",
     eyebrow: "Brasil · EUA · Europa · Arábia Saudita / Dubai · Japão",
@@ -144,6 +145,7 @@ const TEXTOS = {
     captacao: "Volume",
     yieldMedio: "Average yield",
     radarTitulo: "Regional radar",
+    voltarGlobo: "Back to globe", satelite: "Satellite", ruas: "Streets", mapaRotulo: "Property map", camadasMapa: "Map layers", mapaFalha: "The map could not be loaded right now.", naRegiao: "In the same region", finalidadeR: "Purpose", moedaR: "Currency", moedaForteS: "Hard currency",
     home: "Home", governanca: "Governance", ecossistema: "Ecosystem", dolar: "Dollar",
     usuario: "Demo Investor", som: "Sound", somLigar: "Turn soundtrack on", somDesligar: "Turn soundtrack off",
     eyebrow: "Brazil · USA · Europe · Saudi Arabia / Dubai · Japan",
@@ -202,6 +204,7 @@ const TEXTOS = {
     captacao: "Captación",
     yieldMedio: "Yield medio",
     radarTitulo: "Radar regional",
+    voltarGlobo: "Volver al globo", satelite: "Satélite", ruas: "Calles", mapaRotulo: "Mapa del inmueble", camadasMapa: "Capas del mapa", mapaFalha: "No fue posible cargar el mapa ahora.", naRegiao: "En la misma región", finalidadeR: "Finalidad", moedaR: "Moneda", moedaForteS: "Moneda fuerte",
     home: "Inicio", governanca: "Gobernanza", ecossistema: "Ecosistema", dolar: "Dólar",
     usuario: "Inversor Demo", som: "Sonido", somLigar: "Activar banda sonora", somDesligar: "Desactivar banda sonora",
     eyebrow: "Brasil · EE. UU. · Europa · Arabia Saudita / Dubái · Japón",
@@ -260,6 +263,7 @@ const TEXTOS = {
     captacao: "حجم الاستثمار",
     yieldMedio: "متوسط العائد",
     radarTitulo: "الرادار الإقليمي",
+    voltarGlobo: "العودة إلى الكرة الأرضية", satelite: "قمر صناعي", ruas: "شوارع", mapaRotulo: "خريطة العقار", camadasMapa: "طبقات الخريطة", mapaFalha: "تعذّر تحميل الخريطة الآن.", naRegiao: "في المنطقة نفسها", finalidadeR: "الغرض", moedaR: "العملة", moedaForteS: "عملة قوية",
     home: "الرئيسية", governanca: "الحوكمة", ecossistema: "المنظومة", dolar: "الدولار",
     usuario: "مستثمر تجريبي", som: "الصوت", somLigar: "تشغيل الموسيقى", somDesligar: "إيقاف الموسيقى",
     eyebrow: "البرازيل · الولايات المتحدة · أوروبا · السعودية / دبي · اليابان",
@@ -305,3 +309,73 @@ const TEXTOS = {
     legenda4: "بنية مؤسسية تربط رأس المال العالمي والمغتربين والأصول الحقيقية في البرازيل"
   }
 };
+
+// ---------- Jornada de negociação (Camadas 6 a 10) ----------
+Object.assign(TEXTOS.pt, {
+  jTitulo: "Jornada de negociação", jPasso: "Passo", jDe: "de", jVoltar: "Voltar", jContinuar: "Continuar", jConcluir: "Concluir",
+  jP_kyc: "Identidade", jP_dd: "Due diligence", jP_deal: "Deal Room", jP_escrow: "Escrow", jP_cart: "Cartório",
+  kycT: "Verificação de identidade", kycX: "Validação de documento, prova de vida e consulta a listas PEP e de sanções globais.",
+  kycNome: "Nome completo", kycEmail: "E-mail", kycPais: "País de residência", kycBtn: "Verificar identidade", kycErro: "Preencha nome, e-mail válido e país.",
+  kyc1: "Documento de identidade", kyc2: "Prova de vida (biometria facial)", kyc3: "Listas PEP e sanções globais (OFAC/ONU)", kyc4: "Monitoramento COAF", kycOk: "Identidade validada",
+  ddT: "Due diligence do imóvel", ddX: "Varredura de ações, certidões e ônus reais do vendedor e da matrícula, antes de qualquer valor ser liberado.", ddBtn: "Iniciar varredura",
+  dd1: "Ações trabalhistas (TRTs/TST)", dd2: "Certidão de débitos trabalhistas (CNDT)", dd3: "Débitos federais (PGFN)", dd4: "Protestos", dd5: "Matrícula e ônus reais", dd6: "Indisponibilidade de bens (CNIB)", ddNada: "Nada consta", ddOk: "Imóvel liberado para negociação",
+  dealT: "Deal Room", dealX: "Sala de negociação segura: cada proposta fica registrada com data, hora e versão.", dealValorC: "Sua proposta (US$)", dealValorI: "Seu aporte (US$)", dealPedido: "Valor pedido",
+  dealCond: "Condição", dealVista: "À vista", dealFin: "Financiado", dealBtn: "Enviar proposta", dealVoce: "Você", dealVend: "Vendedor", dealProp: "proposta", dealContra: "contraproposta",
+  dealAceitar: "Aceitar contraproposta", dealNova: "Nova proposta", dealOk: "Acordo fechado · assinatura eletrônica ICP-Brasil", dealVersao: "versão",
+  escT: "Conta garantia (escrow)", escX: "O valor fica protegido em conta garantia regulada e é liberado ao vendedor por marcos.", esc1: "Assinatura do compromisso", esc2: "Registro em cartório", esc3: "Entrega das chaves",
+  escBtn: "Depositar em conta garantia", escProt: "Protegido", escLib: "Liberado", escSplit: "Comissões divididas automaticamente (split)", escOk: "Valor protegido · 1º marco liberado na assinatura",
+  cartT: "Cartório digital", cartX: "Protocolo eletrônico da escritura e atualização da matrícula.", cartBtn: "Protocolar escritura",
+  cart1: "Escritura lavrada (e-Notariado)", cart2: "Protocolo ONR / SREI", cart3: "Matrícula atualizada", cartOk: "Negócio concluído",
+  cartTrilha: "Trilha de auditoria (SHA-256)", cartResumo: "Resumo", cartComprador: "Comprador", cartValor: "Valor do acordo", cartProt: "Protocolo"
+});
+Object.assign(TEXTOS.en, {
+  jTitulo: "Deal journey", jPasso: "Step", jDe: "of", jVoltar: "Back", jContinuar: "Continue", jConcluir: "Finish",
+  jP_kyc: "Identity", jP_dd: "Due diligence", jP_deal: "Deal Room", jP_escrow: "Escrow", jP_cart: "Registry",
+  kycT: "Identity verification", kycX: "Document validation, liveness check and screening against PEP and global sanctions lists.",
+  kycNome: "Full name", kycEmail: "E-mail", kycPais: "Country of residence", kycBtn: "Verify identity", kycErro: "Enter your name, a valid e-mail and country.",
+  kyc1: "Identity document", kyc2: "Liveness check (facial biometrics)", kyc3: "PEP and global sanctions lists (OFAC/UN)", kyc4: "COAF monitoring", kycOk: "Identity validated",
+  ddT: "Property due diligence", ddX: "Sweep of lawsuits, certificates and liens on the seller and the title, before any funds are released.", ddBtn: "Start sweep",
+  dd1: "Labor lawsuits (TRTs/TST)", dd2: "Labor debt certificate (CNDT)", dd3: "Federal debts (PGFN)", dd4: "Protests", dd5: "Title and liens", dd6: "Asset freeze (CNIB)", ddNada: "Clear", ddOk: "Property cleared for negotiation",
+  dealT: "Deal Room", dealX: "Secure negotiation room: every offer is recorded with date, time and version.", dealValorC: "Your offer (US$)", dealValorI: "Your investment (US$)", dealPedido: "Asking price",
+  dealCond: "Terms", dealVista: "Cash", dealFin: "Financed", dealBtn: "Send offer", dealVoce: "You", dealVend: "Seller", dealProp: "offer", dealContra: "counteroffer",
+  dealAceitar: "Accept counteroffer", dealNova: "New offer", dealOk: "Deal closed · ICP-Brasil e-signature", dealVersao: "version",
+  escT: "Escrow account", escX: "Funds are protected in a regulated escrow account and released to the seller by milestones.", esc1: "Purchase agreement signed", esc2: "Registry recording", esc3: "Key handover",
+  escBtn: "Deposit into escrow", escProt: "Protected", escLib: "Released", escSplit: "Commissions split automatically", escOk: "Funds protected · 1st milestone released at signing",
+  cartT: "Digital registry", cartX: "Electronic filing of the deed and title update.", cartBtn: "File deed",
+  cart1: "Deed executed (e-Notariado)", cart2: "ONR / SREI filing", cart3: "Title updated", cartOk: "Deal completed",
+  cartTrilha: "Audit trail (SHA-256)", cartResumo: "Summary", cartComprador: "Buyer", cartValor: "Agreed amount", cartProt: "Filing no."
+});
+Object.assign(TEXTOS.es, {
+  jTitulo: "Jornada de negociación", jPasso: "Paso", jDe: "de", jVoltar: "Volver", jContinuar: "Continuar", jConcluir: "Finalizar",
+  jP_kyc: "Identidad", jP_dd: "Due diligence", jP_deal: "Deal Room", jP_escrow: "Escrow", jP_cart: "Registro",
+  kycT: "Verificación de identidad", kycX: "Validación de documento, prueba de vida y consulta a listas PEP y de sanciones globales.",
+  kycNome: "Nombre completo", kycEmail: "Correo electrónico", kycPais: "País de residencia", kycBtn: "Verificar identidad", kycErro: "Complete nombre, correo válido y país.",
+  kyc1: "Documento de identidad", kyc2: "Prueba de vida (biometría facial)", kyc3: "Listas PEP y sanciones globales (OFAC/ONU)", kyc4: "Monitoreo COAF", kycOk: "Identidad validada",
+  ddT: "Due diligence del inmueble", ddX: "Revisión de juicios, certificados y gravámenes del vendedor y de la matrícula, antes de liberar cualquier valor.", ddBtn: "Iniciar revisión",
+  dd1: "Juicios laborales (TRTs/TST)", dd2: "Certificado de deudas laborales (CNDT)", dd3: "Deudas federales (PGFN)", dd4: "Protestos", dd5: "Matrícula y gravámenes", dd6: "Indisponibilidad de bienes (CNIB)", ddNada: "Sin registros", ddOk: "Inmueble liberado para negociar",
+  dealT: "Deal Room", dealX: "Sala de negociación segura: cada propuesta queda registrada con fecha, hora y versión.", dealValorC: "Su propuesta (US$)", dealValorI: "Su aporte (US$)", dealPedido: "Precio pedido",
+  dealCond: "Condición", dealVista: "Al contado", dealFin: "Financiado", dealBtn: "Enviar propuesta", dealVoce: "Usted", dealVend: "Vendedor", dealProp: "propuesta", dealContra: "contrapropuesta",
+  dealAceitar: "Aceptar contrapropuesta", dealNova: "Nueva propuesta", dealOk: "Acuerdo cerrado · firma electrónica ICP-Brasil", dealVersao: "versión",
+  escT: "Cuenta de garantía (escrow)", escX: "El valor queda protegido en una cuenta de garantía regulada y se libera al vendedor por hitos.", esc1: "Firma del compromiso", esc2: "Inscripción en el registro", esc3: "Entrega de llaves",
+  escBtn: "Depositar en garantía", escProt: "Protegido", escLib: "Liberado", escSplit: "Comisiones divididas automáticamente (split)", escOk: "Valor protegido · 1.er hito liberado en la firma",
+  cartT: "Registro digital", cartX: "Protocolo electrónico de la escritura y actualización de la matrícula.", cartBtn: "Protocolizar escritura",
+  cart1: "Escritura otorgada (e-Notariado)", cart2: "Protocolo ONR / SREI", cart3: "Matrícula actualizada", cartOk: "Negocio concluido",
+  cartTrilha: "Pista de auditoría (SHA-256)", cartResumo: "Resumen", cartComprador: "Comprador", cartValor: "Valor del acuerdo", cartProt: "Protocolo"
+});
+Object.assign(TEXTOS.ar, {
+  jTitulo: "مسار التفاوض", jPasso: "الخطوة", jDe: "من", jVoltar: "رجوع", jContinuar: "متابعة", jConcluir: "إنهاء",
+  jP_kyc: "الهوية", jP_dd: "العناية الواجبة", jP_deal: "غرفة الصفقات", jP_escrow: "الضمان", jP_cart: "التسجيل",
+  kycT: "التحقق من الهوية", kycX: "التحقق من المستند وإثبات الحياة والفحص في قوائم الأشخاص المعرّضين سياسياً والعقوبات الدولية.",
+  kycNome: "الاسم الكامل", kycEmail: "البريد الإلكتروني", kycPais: "بلد الإقامة", kycBtn: "تحقق من الهوية", kycErro: "أدخل الاسم وبريداً صالحاً والبلد.",
+  kyc1: "وثيقة الهوية", kyc2: "إثبات الحياة (بصمة الوجه)", kyc3: "قوائم PEP والعقوبات الدولية (OFAC/الأمم المتحدة)", kyc4: "مراقبة COAF", kycOk: "تم التحقق من الهوية",
+  ddT: "العناية الواجبة للعقار", ddX: "فحص الدعاوى والشهادات والأعباء على البائع وسند الملكية قبل الإفراج عن أي مبلغ.", ddBtn: "بدء الفحص",
+  dd1: "دعاوى عمالية (TRTs/TST)", dd2: "شهادة الديون العمالية (CNDT)", dd3: "الديون الفيدرالية (PGFN)", dd4: "الاحتجاجات", dd5: "سند الملكية والأعباء", dd6: "تجميد الأصول (CNIB)", ddNada: "لا يوجد", ddOk: "العقار جاهز للتفاوض",
+  dealT: "غرفة الصفقات", dealX: "غرفة تفاوض آمنة: يُسجَّل كل عرض بالتاريخ والوقت والإصدار.", dealValorC: "عرضك (دولار)", dealValorI: "استثمارك (دولار)", dealPedido: "السعر المطلوب",
+  dealCond: "الشروط", dealVista: "نقداً", dealFin: "تمويل", dealBtn: "إرسال العرض", dealVoce: "أنت", dealVend: "البائع", dealProp: "عرض", dealContra: "عرض مضاد",
+  dealAceitar: "قبول العرض المضاد", dealNova: "عرض جديد", dealOk: "تم الاتفاق · توقيع إلكتروني ICP-Brasil", dealVersao: "إصدار",
+  escT: "حساب الضمان", escX: "يُحفظ المبلغ في حساب ضمان منظَّم ويُفرج عنه للبائع على مراحل.", esc1: "توقيع الاتفاقية", esc2: "التسجيل العقاري", esc3: "تسليم المفاتيح",
+  escBtn: "الإيداع في حساب الضمان", escProt: "محمي", escLib: "مُفرج عنه", escSplit: "تقسيم العمولات تلقائياً", escOk: "المبلغ محمي · أُفرج عن المرحلة الأولى عند التوقيع",
+  cartT: "التسجيل الرقمي", cartX: "إيداع إلكتروني لعقد البيع وتحديث سند الملكية.", cartBtn: "إيداع العقد",
+  cart1: "تحرير العقد (e-Notariado)", cart2: "إيداع ONR / SREI", cart3: "تحديث سند الملكية", cartOk: "اكتملت الصفقة",
+  cartTrilha: "سجل التدقيق (SHA-256)", cartResumo: "الملخص", cartComprador: "المشتري", cartValor: "قيمة الاتفاق", cartProt: "رقم الإيداع"
+});

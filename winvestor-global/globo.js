@@ -530,7 +530,7 @@
     const precisaA = (RAIO * 1.32) / meiaAlt;
     const dist = Math.max(precisaL, precisaA);
     camDist = dist;
-    if (!intro) { camera.position.set(0, 0.3, dist); camera.lookAt(0, 0, 0); }
+    if (!intro && !fatorMerg) { camera.position.set(0, 0.3, dist); camera.lookAt(0, 0, 0); }
     camera.updateProjectionMatrix();
   }
 
@@ -635,6 +635,34 @@
     pausaAuto = t + 7;
   }
   GloboWG.focar = (lat, lng) => irPara(lat, lng);
+
+  // ---------- mergulho: globo → mapa ----------
+  // gira até o ponto e aproxima a câmera até "entrar" na superfície; aoChegar abre o mapa
+  let mergulho = null, fatorMerg = 0;
+  GloboWG.mergulhar = function (lat, lng, aoChegar) {
+    irPara(lat, lng);
+    mergulho = { t0: t + 0.5, dur: 1.6, ida: true, cb: aoChegar };
+    pausaAuto = t + 1e6;
+  };
+  GloboWG.emergir = function () {
+    if (fatorMerg <= 0 && !mergulho) { pausaAuto = t + 2; return; }
+    mergulho = { t0: t, dur: 1.1, ida: false };
+    pausaAuto = t + 3;
+  };
+  function passoMergulho() {
+    if (mergulho) {
+      const p = Math.min(1, Math.max(0, (t - mergulho.t0) / mergulho.dur));
+      fatorMerg = mergulho.ida ? suave(p) : 1 - suave(p);
+      if (mergulho.ida && p >= 0.8 && mergulho.cb) { const cb = mergulho.cb; mergulho.cb = null; cb(); }   // o mapa já começa a aparecer no fim da aproximação
+      if (p >= 1) { const cb = mergulho.cb; mergulho = null; if (cb) cb(); }
+    }
+    if (fatorMerg > 0 || mergulho) {
+      const f = fatorMerg;
+      camera.position.set(0, 0.3 * (1 - f), camDist + (RAIO * 1.85 - camDist) * f);
+      camera.lookAt(0, 0, 0);
+      if (!intro) anel.visible = f < 0.3;
+    }
+  }
   GloboWG.focarRegiao = regiao => { const c = CENTRO_REGIAO[regiao]; if (c) irPara(c[0], c[1]); };
 
   // ---------- interação ----------
@@ -730,6 +758,7 @@
 
     if (acompanharTamanho) ajustar();
     if (intro) passoAbertura(dt * k);
+    passoMergulho();
     atualizarArcos(t);
     terra.material.uniforms.uTempo.value = t;
     solRaios.material.rotation = solRaios.userData.sobre.material.rotation = t * 0.02;

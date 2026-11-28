@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="assets/logo-winvestor.png">
 </head>
@@ -245,6 +246,48 @@
   </div>
 </div>
 
+<!-- ===== EXPLORADOR: Globo → Mapa → Painel lateral ===== -->
+<div class="explorador" id="explorador" hidden>
+  <div class="mapa" id="mapa" role="region" data-i18n-aria="mapaRotulo" aria-label="Mapa do imóvel"></div>
+  <div class="mapa-falha" id="mapaFalha" hidden data-i18n="mapaFalha">Não foi possível carregar o mapa agora.</div>
+  <div class="mapa-topo">
+    <button type="button" class="mapa-voltar" id="mapaVoltar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
+      <span data-i18n="voltarGlobo">Voltar ao globo</span>
+    </button>
+    <div class="mapa-camadas" role="group" data-i18n-aria="camadasMapa" aria-label="Camadas do mapa">
+      <button type="button" class="ativo" data-camada="satelite" data-i18n="satelite">Satélite</button>
+      <button type="button" data-camada="ruas" data-i18n="ruas">Ruas</button>
+    </div>
+  </div>
+  <aside class="mapa-painel" id="mapaPainel" role="dialog" aria-modal="true" aria-labelledby="mpTitulo">
+    <span class="mapa-alca" aria-hidden="true"></span>
+    <div id="mapaPainelConteudo"></div>
+  </aside>
+</div>
+
+<!-- ===== JORNADA DE NEGOCIAÇÃO (Identidade → Due diligence → Deal Room → Escrow → Cartório) ===== -->
+<div class="jornada" id="jornada" hidden>
+  <div class="jornada-caixa" role="dialog" aria-modal="true" aria-labelledby="jTitulo">
+    <header class="j-topo">
+      <div>
+        <p class="j-imovel" id="jImovel"></p>
+        <h2 id="jTitulo" data-i18n="jTitulo">Jornada de negociação</h2>
+      </div>
+      <button type="button" class="j-fechar" id="jFechar" data-i18n-aria="fechar" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <ol class="j-passos" id="jPassos"></ol>
+    <div class="j-corpo" id="jCorpo" aria-live="polite"></div>
+    <footer class="j-rodape">
+      <button type="button" class="j-nav" id="jVoltar" data-i18n="jVoltar">Voltar</button>
+      <span class="j-contador" id="jContador"></span>
+      <button type="button" class="j-nav principal" id="jAvancar">Continuar</button>
+    </footer>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Abertura cinematográfica: cortina preta + botão para pular -->
@@ -254,6 +297,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="dados.js"></script>
 <script src="globo-textura.js"></script>
+<script src="leaflet.js"></script>
 <script src="globo.js"></script>
 <script src="script.js"></script>
 </body>

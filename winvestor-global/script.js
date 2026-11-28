@@ -129,6 +129,8 @@
     renderizarFiltroPolo();
     atualizarCotacoesNaTela();
     renderizarCarrossel(listaAtual);
+    if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
+    if (J) renderizarJornada();
     if (window.GloboWG && GloboWG.definirRotulos) GloboWG.definirRotulos([t('brasil'), novo === 'pt' ? 'ESTADOS UNIDOS' : t('eua'), t('europa'), t('golfo'), t('japao')].map(s => s.toUpperCase()));
     try { localStorage.setItem('wg-idioma', novo); } catch (_) {}
   }
@@ -226,7 +228,7 @@
           </div>
         </button>`;
     }).join('');
-    trilho.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => abrirDetalhes(Number(card.dataset.id))));
+    trilho.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => abrirExplorador(Number(card.dataset.id))));
   }
 
   function rolarCarrossel(direcao) {
@@ -271,6 +273,348 @@
   function fecharDetalhes() {
     $('modal').hidden = true;
     if (focoAntes && focoAntes.focus) focoAntes.focus();
+  }
+
+
+  // ---------- Explorador: Globo → Mapa → Painel lateral ----------
+  let mapa = null, camadaSat = null, camadaRotulos = null, camadaRuas = null, marcadores = {}, imAberto = null, focoExplorador = null, tilesOk = false;
+  const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  const telaEstreita = () => window.matchMedia('(max-width: 760px)').matches;
+
+  const iconePino = ativo => L.divIcon({ className: 'mp-pino' + (ativo ? ' ativo' : ''), html: '<span class="mp-ponto"></span><span class="mp-onda"></span>', iconSize: [26, 26], iconAnchor: [13, 13] });
+  function garantirMapa() {
+    if (mapa || !window.L) return !!mapa;
+    mapa = L.map('mapa', { zoomControl: false, worldCopyJump: true, minZoom: 2, maxZoom: 19, attributionControl: true });
+    mapa.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
+    L.control.zoom({ position: 'bottomleft' }).addTo(mapa);
+    camadaSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19, maxNativeZoom: 18, attribution: 'Imagens &copy; Esri, Maxar, Earthstar Geographics'
+    });
+    camadaRotulos = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, opacity: 0.9 });
+    camadaRuas = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19, subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    });
+    let erros = 0;
+    [camadaSat, camadaRuas].forEach(c => {
+      c.on('tileload', () => { tilesOk = true; $('mapaFalha').hidden = true; });
+      c.on('tileerror', () => { if (!tilesOk && ++erros > 6) $('mapaFalha').hidden = false; });
+    });
+    camadaSat.addTo(mapa); camadaRotulos.addTo(mapa);
+    IMOVEIS.forEach(im => {
+      const m = L.marker([im.lat, im.lng], {
+        icon: iconePino(false),
+        keyboard: true, title: `${tituloDe(im)} · ${im.cidade}`
+      }).addTo(mapa);
+      m.on('click', () => selecionarNoMapa(im.id, true));
+      marcadores[im.id] = m;
+    });
+    return true;
+  }
+
+  function trocarCamada(nome) {
+    if (!mapa) return;
+    document.querySelectorAll('[data-camada]').forEach(b => { const a = b.dataset.camada === nome; b.classList.toggle('ativo', a); b.setAttribute('aria-pressed', a); });
+    if (nome === 'ruas') { mapa.removeLayer(camadaSat); mapa.removeLayer(camadaRotulos); camadaRuas.addTo(mapa); }
+    else { mapa.removeLayer(camadaRuas); camadaSat.addTo(mapa); camadaRotulos.addTo(mapa); }
+  }
+
+  // centro deslocado para o imóvel não ficar escondido atrás do painel
+  function centroLivre(im, zoom) {
+    const p = mapa.project([im.lat, im.lng], zoom), painel = $('mapaPainel').getBoundingClientRect();
+    if (telaEstreita()) p.y += Math.min(painel.height, window.innerHeight * 0.55) / 2;
+    else p.x += (document.documentElement.dir === 'rtl' ? -1 : 1) * (painel.width + 24) / 2;
+    return mapa.unproject(p, zoom);
+  }
+
+  function renderizarPainelMapa(im) {
+    const usd = im.precoBRL / cotacoes.USDBRL.valor, eur = im.precoBRL / cotacoes.EURBRL.valor;
+    const corMatch = im.match >= 90 ? 'alto' : im.match >= 85 ? 'medio' : 'base';
+    const vizinhos = IMOVEIS.filter(o => o.regiao === im.regiao && o.id !== im.id);
+    const fin = im.finalidade === 'ambos' ? `${t('comprar')} · ${t('investir')}` : t(im.finalidade);
+    $('mapaPainelConteudo').innerHTML = `
+      <div class="mp-img">
+        ${arte(im, 'mp' + im.id)}
+        <span class="card-topo"><span class="card-selo"><i></i>${t('validado')}</span><span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span></span>
+        <span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>
+      </div>
+      <div class="mp-corpo">
+        <p class="mp-tipo">${t(im.tipo)}</p>
+        <h2 id="mpTitulo">${esc(tituloDe(im))}</h2>
+        <p class="mp-local">${PIN}${esc(im.cidade)}, ${esc(im.pais)}</p>
+        <p class="mp-coord">${Math.abs(im.lat).toFixed(4)}° ${im.lat < 0 ? 'S' : 'N'} · ${Math.abs(im.lng).toFixed(4)}° ${im.lng < 0 ? 'W' : 'E'}</p>
+        <div class="mp-preco">
+          <b>US$ ${num(usd, 0)}</b>
+          <span>${moeda(im.precoBRL, 'BRL')} · ${moeda(eur, 'EUR')}</span>
+        </div>
+        <dl class="mp-grade">
+          <div class="destaque"><dt>${t('rentab')}</dt><dd>${num(im.rentabilidade, 1)}% ${t('aa')}</dd></div>
+          <div><dt>Match Score</dt><dd>${im.match}%</dd></div>
+          <div><dt>${t('finalidadeR')}</dt><dd>${fin}</dd></div>
+          <div><dt>${t('moedaR')}</dt><dd>${im.moedaForte ? t('moedaForteS') : 'BRL'}</dd></div>
+        </dl>
+        <div class="mp-botoes">
+          <button type="button" class="primario" data-jornada="comprar">${t('comprar')}</button>
+          <button type="button" class="verde" data-jornada="investir">${t('investir')}</button>
+          <button type="button" data-acao>${t('simular')}</button>
+          <button type="button" data-acao>♡ ${t('salvar')}</button>
+        </div>
+        ${vizinhos.length ? `<h3 class="mp-sub">${t('naRegiao')}</h3>
+        <ul class="mp-vizinhos">${vizinhos.map(o => `
+          <li><button type="button" data-vizinho="${o.id}">
+            <span class="mp-viz-arte">${arte(o, 'mv' + o.id)}</span>
+            <span class="mp-viz-txt"><b>${esc(tituloDe(o))}</b><small>${esc(o.cidade)} · Yield ${num(o.rentabilidade, 1)}%</small></span>
+            <span class="mp-viz-valor">${compacto(o.precoBRL / cotacoes.USDBRL.valor, 'USD')}</span>
+          </button></li>`).join('')}</ul>` : ''}
+      </div>`;
+    $('mapaPainelConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
+    $('mapaPainelConteudo').querySelectorAll('[data-jornada]').forEach(b => b.addEventListener('click', () => abrirJornada(im, b.dataset.jornada)));
+    $('mapaPainelConteudo').querySelectorAll('[data-vizinho]').forEach(b => b.addEventListener('click', () => selecionarNoMapa(Number(b.dataset.vizinho), true)));
+    $('mapaPainel').scrollTop = 0;
+  }
+
+  function selecionarNoMapa(id, voar) {
+    const im = IMOVEIS.find(i => i.id === id);
+    if (!im) return;
+    imAberto = im;
+    Object.entries(marcadores).forEach(([k, m]) => { const a = Number(k) === id; m.setIcon(iconePino(a)); m.setZIndexOffset(a ? 1000 : 0); });
+    renderizarPainelMapa(im);
+    if (mapa && voar) mapa.flyTo(centroLivre(im, 16), 16, { duration: 2.2 });
+  }
+
+  function mostrarExplorador(im, veioDoGlobo) {
+    const ex = $('explorador');
+    ex.hidden = false;
+    document.body.classList.add('com-explorador');
+    document.body.classList.remove('mergulhando');
+    requestAnimationFrame(() => ex.classList.add('aberto'));
+    const temMapa = garantirMapa();
+    selecionarNoMapa(im.id, false);
+    if (temMapa) {
+      mapa.invalidateSize();
+      mapa.setView([im.lat, im.lng], veioDoGlobo ? 4 : 3, { animate: false });
+      setTimeout(() => { mapa.invalidateSize(); mapa.flyTo(centroLivre(im, 16), 16, { duration: veioDoGlobo ? 2.6 : 3.4 }); }, 120);
+    } else $('mapaFalha').hidden = false;
+    $('mapaVoltar').focus({ preventScroll: true });
+  }
+
+  function abrirExplorador(id) {
+    const im = IMOVEIS.find(i => i.id === id);
+    if (!im || document.body.classList.contains('mergulhando')) return;
+    focoExplorador = document.activeElement;
+    const palco = $('globo') ? $('globo').getBoundingClientRect() : null;
+    const globoNaTela = palco && palco.bottom > 80 && palco.top < window.innerHeight - 80 && palco.width > 0;
+    const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (window.GloboWG && GloboWG.mergulhar && globoNaTela && !calmo) {
+      document.body.classList.add('mergulhando');
+      let foi = false;
+      const ir = () => { if (!foi) { foi = true; mostrarExplorador(im, true); } };
+      GloboWG.mergulhar(im.lat, im.lng, ir);
+      setTimeout(ir, 4500);   // segurança: abre o mapa mesmo se o globo não terminar
+    } else {
+      if (window.GloboWG && GloboWG.focar) GloboWG.focar(im.lat, im.lng);
+      mostrarExplorador(im, false);
+    }
+  }
+
+  function fecharExplorador() {
+    const ex = $('explorador');
+    if (ex.hidden) return;
+    ex.classList.remove('aberto');
+    document.body.classList.remove('com-explorador');
+    if (window.GloboWG && GloboWG.emergir) GloboWG.emergir();
+    setTimeout(() => { ex.hidden = true; }, 450);
+    if (focoExplorador && focoExplorador.focus) focoExplorador.focus({ preventScroll: true });
+  }
+
+
+  // ---------- Jornada de negociação ----------
+  const PASSOS_J = ['kyc', 'dd', 'deal', 'escrow', 'cart'];
+  const OK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  let J = null, focoJornada = null;
+  const usdDe = im => Math.round(im.precoBRL / cotacoes.USDBRL.valor);
+  const usd = v => `US$ ${num(v, 0)}`;
+  const agoraHora = () => new Date().toLocaleTimeString(LOCALE[idioma] || 'pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+  function abrirJornada(im, m) {
+    J = { im, modo: m, passo: 0, feito: [false, false, false, false, false], kyc: null, checks: {}, rodando: false,
+          deal: { hist: [], acordo: null, cond: 'vista', esperando: false }, escrow: false, cart: 0, prot: null, hash: null, timers: [] };
+    focoJornada = document.activeElement;
+    $('jornada').hidden = false;
+    requestAnimationFrame(() => $('jornada').classList.add('aberto'));
+    renderizarJornada();
+    $('jFechar').focus();
+  }
+  function fecharJornada() {
+    if (!J) return;
+    J.timers.forEach(clearTimeout);
+    J = null;
+    $('jornada').classList.remove('aberto');
+    $('jornada').hidden = true;
+    if (focoJornada && focoJornada.focus) focoJornada.focus({ preventScroll: true });
+  }
+  const depois = (ms, fn) => { const j = J; const id = setTimeout(() => { if (J === j) fn(); }, ms); J.timers.push(id); };
+
+  // roda uma lista de verificações, uma de cada vez
+  function rodarChecks(chave, total, aoFim) {
+    J.rodando = true; J.checks[chave] = 0; renderizarJornada();
+    const passo = () => {
+      J.checks[chave]++;
+      if (J.checks[chave] >= total) { J.rodando = false; aoFim(); }
+      renderizarJornada();
+      if (J.rodando) depois(650, passo); else rolarFim();
+    };
+    depois(700, passo);
+  }
+  function listaChecks(chave, itens, resultado) {
+    const n = J.checks[chave];
+    if (n === undefined) return '';
+    return `<ul class="j-checks">${itens.map((k, i) => {
+      const st = i < n ? 'ok' : i === n && J.rodando ? 'rodando' : 'espera';
+      return `<li class="${st}"><span class="j-ico">${st === 'ok' ? OK_SVG : ''}</span><span>${t(k)}</span>${st === 'ok' && resultado ? `<em>${t(resultado)}</em>` : ''}</li>`;
+    }).join('')}</ul>`;
+  }
+  const rolarFim = () => requestAnimationFrame(() => { const c = $('jCorpo'); if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); });
+  const faixaOk = chave => `<p class="j-ok">${OK_SVG}<span>${t(chave)}</span></p>`;
+
+  function corpoKyc() {
+    const k = J.kyc || {}, travado = !!J.kyc;
+    return `<h3>${t('kycT')}</h3><p class="j-txt">${t('kycX')}</p>
+      <form class="j-form" id="jKyc" novalidate>
+        <label><span>${t('kycNome')}</span><input name="nome" autocomplete="name" value="${esc(k.nome || '')}" ${travado ? 'disabled' : ''} required></label>
+        <label><span>${t('kycEmail')}</span><input name="email" type="email" autocomplete="email" value="${esc(k.email || '')}" ${travado ? 'disabled' : ''} required></label>
+        <label><span>${t('kycPais')}</span><input name="pais" autocomplete="country-name" value="${esc(k.pais || '')}" ${travado ? 'disabled' : ''} required></label>
+        ${travado ? '' : `<button type="submit" class="j-acao">${t('kycBtn')}</button><p class="j-erro" id="jKycErro" hidden>${t('kycErro')}</p>`}
+      </form>
+      ${listaChecks('kyc', ['kyc1', 'kyc2', 'kyc3', 'kyc4'])}
+      ${J.feito[0] ? faixaOk('kycOk') : ''}`;
+  }
+  function corpoDd() {
+    return `<h3>${t('ddT')}</h3><p class="j-txt">${t('ddX')}</p>
+      ${J.checks.dd === undefined ? `<button type="button" class="j-acao" id="jDd">${t('ddBtn')}</button>` : ''}
+      ${listaChecks('dd', ['dd1', 'dd2', 'dd3', 'dd4', 'dd5', 'dd6'], 'ddNada')}
+      ${J.feito[1] ? faixaOk('ddOk') : ''}`;
+  }
+  function corpoDeal() {
+    const D = J.deal, pedido = usdDe(J.im), ultimo = D.hist[D.hist.length - 1];
+    const podeEnviar = !D.acordo && !D.esperando && (!ultimo || ultimo.quem === 'vend');
+    const sugestao = ultimo ? ultimo.valor : Math.round(pedido * 0.94 / 1000) * 1000;
+    return `<h3>${t('dealT')}</h3><p class="j-txt">${t('dealX')}</p>
+      <p class="j-pedido"><span>${t('dealPedido')}</span><b>${usd(pedido)}</b></p>
+      ${podeEnviar ? `<form class="j-form j-deal" id="jDeal">
+        <label><span>${t(J.modo === 'investir' ? 'dealValorI' : 'dealValorC')}</span><input name="valor" type="number" min="1000" step="1000" value="${sugestao}" required></label>
+        <fieldset class="j-cond"><legend>${t('dealCond')}</legend>
+          <button type="button" data-cond="vista" class="${D.cond === 'vista' ? 'ativo' : ''}">${t('dealVista')}</button>
+          <button type="button" data-cond="fin" class="${D.cond === 'fin' ? 'ativo' : ''}">${t('dealFin')}</button>
+        </fieldset>
+        <button type="submit" class="j-acao">${t('dealBtn')}</button>
+      </form>` : ''}
+      ${D.hist.length ? `<ol class="j-hist">${D.hist.map((h, i) => `
+        <li class="${h.quem}"><span class="j-quem">${t(h.quem === 'voce' ? 'dealVoce' : 'dealVend')} · ${t(h.quem === 'voce' ? 'dealProp' : 'dealContra')}</span>
+          <b>${usd(h.valor)}</b><small>${t(h.cond === 'fin' ? 'dealFin' : 'dealVista')} · ${t('dealVersao')} ${i + 1} · ${h.hora}</small></li>`).join('')}
+        ${D.esperando ? '<li class="vend digitando"><span class="j-pontos"><i></i><i></i><i></i></span></li>' : ''}</ol>` : ''}
+      ${ultimo && ultimo.quem === 'vend' && !D.acordo ? `<div class="j-linha"><button type="button" class="j-acao verde" id="jAceitar">${t('dealAceitar')}</button></div>` : ''}
+      ${D.acordo ? faixaOk('dealOk') : ''}`;
+  }
+  function marcos() {
+    const v = J.deal.acordo || usdDe(J.im);
+    const lib = [J.escrow, J.cart >= 2, J.cart >= 3];
+    return `<ol class="j-marcos">${[['esc1', 10], ['esc2', 60], ['esc3', 30]].map(([k, pc], i) => `
+      <li class="${lib[i] ? 'lib' : ''}"><span class="j-pc">${pc}%</span><span class="j-mt">${t(k)}</span><b>${usd(v * pc / 100)}</b><em>${t(lib[i] ? 'escLib' : 'escProt')}</em></li>`).join('')}</ol>`;
+  }
+  function corpoEscrow() {
+    return `<h3>${t('escT')}</h3><p class="j-txt">${t('escX')}</p>
+      <p class="j-pedido"><span>${t('cartValor')}</span><b>${usd(J.deal.acordo)}</b></p>
+      ${J.escrow ? '' : `<button type="button" class="j-acao" id="jEscrow">${t('escBtn')}</button>`}
+      ${J.escrow ? marcos() + `<p class="j-split">${OK_SVG}<span>${t('escSplit')}</span></p>` + faixaOk('escOk') : ''}`;
+  }
+  function corpoCart() {
+    const fim = J.feito[4];
+    return `<h3>${t('cartT')}</h3><p class="j-txt">${t('cartX')}</p>
+      ${J.checks.cart === undefined ? `<button type="button" class="j-acao" id="jCart">${t('cartBtn')}</button>` : ''}
+      ${listaChecks('cart', ['cart1', 'cart2', 'cart3'])}
+      ${J.cart ? marcos() : ''}
+      ${fim ? `${faixaOk('cartOk')}
+        <dl class="j-resumo">
+          <div><dt>${t('cartComprador')}</dt><dd>${esc(J.kyc.nome)}</dd></div>
+          <div><dt>${t('cartValor')}</dt><dd>${usd(J.deal.acordo)}</dd></div>
+          <div><dt>${t('cartProt')}</dt><dd>${J.prot}</dd></div>
+          <div class="larga"><dt>${t('cartTrilha')}</dt><dd class="j-hash">${J.hash || '…'}</dd></div>
+        </dl>` : ''}`;
+  }
+
+  function renderizarJornada() {
+    if (!J) return;
+    const im = J.im;
+    $('jImovel').textContent = `${tituloDe(im)} · ${im.cidade}, ${im.pais}`;
+    $('jPassos').innerHTML = PASSOS_J.map((p, i) => `
+      <li class="${J.feito[i] ? 'feito' : ''} ${i === J.passo ? 'atual' : ''}" ${i === J.passo ? 'aria-current="step"' : ''}>
+        <span class="j-num">${J.feito[i] ? OK_SVG : i + 1}</span><span class="j-rot">${t('jP_' + p)}</span></li>`).join('');
+    $('jCorpo').innerHTML = [corpoKyc, corpoDd, corpoDeal, corpoEscrow, corpoCart][J.passo]();
+    $('jContador').textContent = `${t('jPasso')} ${J.passo + 1} ${t('jDe')} ${PASSOS_J.length}`;
+    $('jVoltar').disabled = J.passo === 0 || J.rodando;
+    const ultimo = J.passo === PASSOS_J.length - 1;
+    $('jAvancar').textContent = t(ultimo ? 'jConcluir' : 'jContinuar');
+    $('jAvancar').disabled = !J.feito[J.passo] || J.rodando;
+    ligarJornada();
+  }
+
+  function ligarJornada() {
+    const c = $('jCorpo');
+    const f = c.querySelector('#jKyc');
+    if (f) f.addEventListener('submit', e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f));
+      if (!d.nome.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()) || !d.pais.trim()) { $('jKycErro').hidden = false; return; }
+      J.kyc = { nome: d.nome.trim(), email: d.email.trim(), pais: d.pais.trim() };
+      rodarChecks('kyc', 4, () => { J.feito[0] = true; });
+    });
+    const bDd = c.querySelector('#jDd');
+    if (bDd) bDd.addEventListener('click', () => rodarChecks('dd', 6, () => { J.feito[1] = true; }));
+    c.querySelectorAll('[data-cond]').forEach(b => b.addEventListener('click', () => {
+      J.deal.cond = b.dataset.cond;
+      c.querySelectorAll('[data-cond]').forEach(x => x.classList.toggle('ativo', x === b));
+    }));
+    const fd = c.querySelector('#jDeal');
+    if (fd) fd.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = Math.round(Number(new FormData(fd).get('valor')));
+      if (!(v > 0)) return;
+      const D = J.deal, pedido = usdDe(J.im);
+      D.hist.push({ quem: 'voce', valor: v, cond: D.cond, hora: agoraHora() });
+      if (v >= pedido) { D.acordo = v; J.feito[2] = true; renderizarJornada(); return; }
+      D.esperando = true; renderizarJornada();
+      depois(1600, () => {
+        const anterior = D.hist.filter(h => h.quem === 'vend').pop();
+        let contra = Math.round(((v + pedido) / 2) / 1000) * 1000;
+        if (anterior) contra = Math.min(contra, anterior.valor);
+        contra = Math.max(contra, v);
+        D.esperando = false;
+        if (contra === v) { D.acordo = v; J.feito[2] = true; }
+        else D.hist.push({ quem: 'vend', valor: contra, cond: D.cond, hora: agoraHora() });
+        renderizarJornada(); rolarFim();
+      });
+    });
+    const ac = c.querySelector('#jAceitar');
+    if (ac) ac.addEventListener('click', () => { const D = J.deal; D.acordo = D.hist[D.hist.length - 1].valor; J.feito[2] = true; renderizarJornada(); rolarFim(); });
+    const be = c.querySelector('#jEscrow');
+    if (be) be.addEventListener('click', () => { J.escrow = true; J.feito[3] = true; renderizarJornada(); });
+    const bc = c.querySelector('#jCart');
+    if (bc) bc.addEventListener('click', () => rodarChecks('cart', 3, () => {
+      J.cart = 1;
+      depois(700, () => { J.cart = 2; renderizarJornada(); });
+      depois(1500, () => { J.cart = 3; J.feito[4] = true; J.prot = 'ONR-' + new Date().getFullYear() + '-' + String(Math.floor(100000 + Math.random() * 900000)); renderizarJornada(); rolarFim(); gerarHash(); });
+    }));
+  }
+
+  async function gerarHash() {
+    const j = J;
+    const resumo = JSON.stringify({ imovel: j.im.id, comprador: j.kyc.nome, valor: j.deal.acordo, cond: j.deal.cond, historico: j.deal.hist, protocolo: j.prot });
+    try {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(resumo));
+      if (J !== j) return;
+      j.hash = Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+    } catch (_) { j.hash = '—'; }
+    renderizarJornada(); rolarFim();
   }
 
   // ---------- Busca ----------
@@ -540,7 +884,7 @@
       texturaDados: window.GLOBO_DADOS || 'assets/globo-dados.jpg',
       aoPronto: () => { if (aberturaAtiva) rodarAbertura(); },
       rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'ARÁBIA SAUDITA / DUBAI', 'JAPÃO'],
-      aoClicarImovel: im => abrirDetalhes(im.id),
+      aoClicarImovel: im => abrirExplorador(im.id),
       aoClicarPolo: regiao => selecionarRegiao(regiaoAtiva === regiao ? null : regiao),
       aoPassarImovel: (im, x, y) => {
         if (!im) { tip.hidden = true; return; }
@@ -622,6 +966,21 @@
     $('modalFechar').addEventListener('click', fecharDetalhes);
     $('modal').addEventListener('click', e => { if (e.target.id === 'modal') fecharDetalhes(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) fecharDetalhes(); });
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (!$('jornada').hidden) fecharJornada();
+      else if (!$('explorador').hidden) fecharExplorador();
+    });
+    $('jFechar').addEventListener('click', fecharJornada);
+    $('jornada').addEventListener('click', e => { if (e.target.id === 'jornada') fecharJornada(); });
+    $('jVoltar').addEventListener('click', () => { if (J && J.passo > 0) { J.passo--; renderizarJornada(); } });
+    $('jAvancar').addEventListener('click', () => {
+      if (!J || !J.feito[J.passo]) return;
+      if (J.passo < PASSOS_J.length - 1) { J.passo++; renderizarJornada(); $('jCorpo').scrollTop = 0; }
+      else { fecharJornada(); toast(t('cartOk')); }
+    });
+    $('mapaVoltar').addEventListener('click', fecharExplorador);
+    document.querySelectorAll('[data-camada]').forEach(b => b.addEventListener('click', () => trocarCamada(b.dataset.camada)));
     $('btnSom').addEventListener('click', alternarSom);
     $('btnMenu').addEventListener('click', () => {
       const aberto = $('nav').classList.toggle('aberto');
