@@ -28,7 +28,7 @@
     PAR: [48.86, 2.35], FRA: [50.11, 8.68], LAG: [6.52, 3.38], CAI: [30.04, 31.24], JNB: [-26.2, 28.05], IST: [41.01, 28.98], BOM: [19.08, 72.88], LUA: [-8.84, 13.23],
     TYO: [35.68, 139.69], OSA: [34.69, 135.5], SEL: [37.57, 126.98], SHA: [31.23, 121.47],
     BH: [-19.92, -43.94], POA: [-30.03, -51.23], SSA: [-12.97, -38.5], REC: [-8.05, -34.9], MAO: [-3.12, -60.02],
-    SIN: [1.35, 103.82], DEL: [28.61, 77.21],
+    SIN: [1.35, 103.82], DEL: [28.61, 77.21], SYD: [-33.87, 151.21], HNL: [21.31, -157.86],
     HOU: [29.76, -95.37], CHI: [41.88, -87.63], JED: [21.49, 39.19], DMM: [26.43, 50.1], FUK: [33.59, 130.4], CTS: [43.06, 141.35], NGO: [35.18, 136.91]
   };
   const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB', japao: 'TYO' };
@@ -205,22 +205,28 @@
       gl_FragColor = vec4(c * a * 1.25, a);
     }`;
   // [origem, destino, fase]  fase 0 = Brasil sai · 2 = Arábia Saudita e EUA saem (as voltas são as fases 1 e 3)
+  // [origem, destino, fase, 'longo' = vai pelo outro lado do globo (cruza o Pacífico)]
   const REDE = [
-    ['SP', 'NY', 0], ['SP', 'LIS', 0], ['SP', 'LON', 0], ['SP', 'MAD', 0], ['SP', 'TYO', 0], ['SP', 'RUH', 0], ['SP', 'DXB', 0], ['SP', 'DEL', 0],
+    ['SP', 'NY', 0], ['SP', 'LIS', 0], ['SP', 'LON', 0], ['SP', 'MAD', 0], ['SP', 'RUH', 0], ['SP', 'DXB', 0], ['SP', 'DEL', 0],
+    ['SP', 'TYO', 0, 'longo'], ['SP', 'LAX', 0], ['SP', 'SYD', 0, 'longo'], ['SP', 'SIN', 0, 'longo'],
     ['RUH', 'DEL', 2], ['RUH', 'CAI', 2], ['RUH', 'SIN', 2], ['RUH', 'SHA', 2], ['RUH', 'BOM', 2],
-    ['NY', 'RUH', 2], ['NY', 'LON', 2], ['NY', 'MAD', 2]
+    ['NY', 'RUH', 2], ['NY', 'LON', 2], ['NY', 'MAD', 2],
+    ['LAX', 'TYO', 2], ['LAX', 'SHA', 2], ['LAX', 'SYD', 2], ['TYO', 'SYD', 2], ['HNL', 'TYO', 2], ['LAX', 'HNL', 2], ['HNL', 'SYD', 2], ['LAX', 'SIN', 2]
   ];
   const INICIO_FASE = [0.6, 3.4, 6.4, 9.2], CICLO_CON = 17, SOME_CON = [14.2, 16.4];
   const conectores = [], nosCon = {};
-  function linhaCon(pa, pb, alturaK) {
-    const om = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
-    const amp = Math.min(0.04 + 0.17 * om, 0.32) * alturaK;
-    const N = 180, pts = [];
+  // lateral: curva a linha para um dos lados (separa as rotas que saem na mesma direção e separa ida de volta)
+  function linhaCon(pa, pb, alturaK, lateral, longo) {
+    const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
+    const eixo = new THREE.Vector3().crossVectors(pa, pb).normalize();
+    const om = longo ? Math.PI * 2 - om0 : om0, giroTotal = longo ? -om : om;
+    const amp = Math.min(0.04 + 0.15 * om, 0.34) * alturaK;
+    const N = 200, pts = [];
     for (let k = 0; k < N; k++) {
-      const s2 = k / (N - 1);
-      const v = pa.clone().multiplyScalar(Math.sin((1 - s2) * om)).add(pb.clone().multiplyScalar(Math.sin(s2 * om))).divideScalar(Math.sin(om));
-      v.normalize().multiplyScalar(RAIO * (1.003 + amp * Math.sin(Math.PI * s2)));
-      pts.push(v);
+      const s2 = k / (N - 1), bojo = Math.sin(Math.PI * s2);
+      const v = pa.clone().applyAxisAngle(eixo, giroTotal * s2);
+      v.addScaledVector(eixo, lateral * bojo).normalize();
+      pts.push(v.multiplyScalar(RAIO * (1.003 + amp * bojo)));
     }
     const curva = new THREE.CatmullRomCurve3(pts);
     const u = { uCresce: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
@@ -233,12 +239,13 @@
   }
   function montarConectores() {
     const tex = texturaPonto('rgba(170,235,255,1)', 'rgba(60,180,255,0)');
-    REDE.forEach(([a, b, fase], i) => {
+    const LADOS = [0.22, -0.16, 0.1, -0.26, 0.3, -0.06, 0.16, -0.22];
+    REDE.forEach(([a, b, fase, longo], i) => {
       const pa = ll(...CIDADES[a], 1), pb = ll(...CIDADES[b], 1);
-      const atraso = (i % 8) * 0.16;
-      // ida e volta são duas linhas: a volta passa um pouco mais alta, como no vídeo
-      conectores.push(Object.assign(linhaCon(pa, pb, 1), { inicio: INICIO_FASE[fase] + atraso, destino: b }));
-      conectores.push(Object.assign(linhaCon(pb, pa, 1.45), { inicio: INICIO_FASE[fase + 1] + atraso, destino: a }));
+      const atraso = (i % 8) * 0.16, lado = LADOS[i % LADOS.length], altura = 0.9 + (i % 3) * 0.3;
+      // ida e volta são duas linhas que curvam para lados opostos (a volta passa mais alta), como no vídeo
+      conectores.push(Object.assign(linhaCon(pa, pb, altura, lado, !!longo), { inicio: INICIO_FASE[fase] + atraso, destino: b }));
+      conectores.push(Object.assign(linhaCon(pb, pa, altura + 0.45, lado + (lado > 0 ? 0.14 : -0.14), !!longo), { inicio: INICIO_FASE[fase + 1] + atraso, destino: a }));
       [a, b].forEach(c => {
         if (nosCon[c]) return;
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -263,7 +270,7 @@
     });
     // as origens acendem quando a sua rede começa
     if (ct > INICIO_FASE[0]) nosCon.SP.aceso = 1;
-    if (ct > INICIO_FASE[2]) { nosCon.RUH.aceso = 1; nosCon.NY.aceso = 1; }
+    if (ct > INICIO_FASE[2]) ['RUH', 'NY', 'LAX', 'TYO', 'HNL'].forEach(c => { nosCon[c].aceso = 1; });
     Object.values(nosCon).forEach(n => {
       const w = giro.localToWorld(_w.copy(n.sp.position)), nn = _n2.copy(w).normalize();
       const frente = Math.max(0, Math.min(1, nn.dot(_v2.copy(camera.position).sub(w).normalize()) * 4));
