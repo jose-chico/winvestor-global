@@ -684,6 +684,92 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
   .radar { padding: 12px 14px; }
 }
 
+/* =====================================================
+   DIRETORIA — primeira dobra limpa, painel de busca, micro-tags, âncoras
+   ===================================================== */
+html { scroll-behavior: smooth; }
+main section[id] { scroll-margin-top: calc(var(--topo-h) + 14px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* selo discreto de ambiente */
+.selo-sandbox {
+  display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px; padding: 4px 11px; border-radius: 999px;
+  border: 1px solid rgba(47,191,113,.28); background: rgba(47,191,113,.06);
+  font-family: var(--f-dado); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(143,227,182,.85);
+}
+.selo-sandbox i { width: 6px; height: 6px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 8px var(--verde); }
+
+/* título fixo: branco puro + subtítulo prata */
+.hero h1 span { color: #fff; }
+.hero h1 em { color: #c3c9d4; }
+
+/* Comprar | Investir compactos */
+.modos { margin-top: 30px; }
+.modo { padding: 13px 26px; }
+
+/* painel de busca (modal no computador, bottom sheet no celular) */
+.painel {
+  position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px;
+  background: rgba(2,4,8,.62); backdrop-filter: blur(6px);
+  animation: painelFundo .25s ease;
+}
+.painel[hidden] { display: none; }
+.painel-caixa {
+  width: min(640px, 100%); max-height: calc(100dvh - 40px); overflow: auto;
+  padding: 22px 22px 20px; border-radius: 18px;
+  background: linear-gradient(180deg, #0f1622, #0a0f18); border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 30px 80px rgba(0,0,0,.6);
+  animation: painelSobe .35s cubic-bezier(.2,.75,.2,1);
+}
+.painel[data-modo="comprar"] .painel-caixa { border-top: 2px solid #3f6fd8; }
+.painel[data-modo="investir"] .painel-caixa { border-top: 2px solid var(--verde); }
+.painel-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.painel-cab h2 { margin: 0; font-weight: 600; font-size: 22px; }
+.painel-sub { margin: 4px 0 0; font-size: 13.5px; color: var(--texto-2); }
+.painel-fechar {
+  flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center;
+  border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: var(--texto-2);
+}
+.painel-fechar:hover { color: #fff; background: rgba(255,255,255,.1); }
+.painel-fechar svg { width: 18px; height: 18px; }
+.painel .busca { margin-top: 0; }
+.painel .sugestoes { margin-top: 14px; }
+body.painel-aberto { overflow: hidden; }
+@keyframes painelFundo { from { opacity: 0; } }
+@keyframes painelSobe { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+
+/* micro-tags macroeconômicas embaixo dos polos */
+.microtag {
+  margin: 2px auto 0; max-width: 100%; text-align: center;
+  font-size: 12.5px; color: var(--texto-2); opacity: 0; transform: translateY(4px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+.microtag.visivel { opacity: 1; transform: none; }
+.microtag b { font-family: var(--f-dado); font-weight: 500; color: var(--ouro-claro); }
+
+/* Oportunidades: botão de leitura preditiva */
+.vitrine-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.preditiva {
+  display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid rgba(47,191,113,.35); background: rgba(47,191,113,.06); color: #8fe3b6; font-size: 12.5px; font-weight: 500;
+  transition: background .2s, border-color .2s, color .2s;
+}
+.preditiva svg { width: 15px; height: 15px; }
+.preditiva:hover { background: rgba(47,191,113,.14); color: #fff; }
+.preditiva.ativo { background: linear-gradient(180deg, #22a062, #177a49); border-color: rgba(80,220,150,.6); color: #fff; }
+
+/* Anunciar */
+.anunciar { padding-block: 72px; border-top: 1px solid var(--linha); }
+.anunciar .ctas { max-width: 760px; }
+
+@media (max-width: 640px) {
+  .painel { place-items: end stretch; padding: 0; }
+  .painel-caixa { width: 100%; border-radius: 18px 18px 0 0; max-height: 88dvh; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); animation-name: painelSobeMob; }
+  @keyframes painelSobeMob { from { transform: translateY(100%); } }
+  .modo { padding: 12px 10px; }
+  .anunciar .ctas { grid-template-columns: 1fr; }
+}
+
 /* ---------- RTL (árabe) ---------- */
 [dir="rtl"] .hero h1, [dir="rtl"] .eyebrow { letter-spacing: 0; }
 [dir="rtl"] .nav a, [dir="rtl"] .modo { letter-spacing: 0; }
@@ -699,11 +785,12 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
 }
 @media (max-width: 1020px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 12px; }
-  .hero-globo { order: 3; width: min(100%, 620px); margin: 0 auto; }
+  .hero-globo { order: 4; width: min(100%, 620px); margin: 0 auto; }
   .hero-copy { display: contents; }
   .hero-copy > * { order: 5; }
-  .hero-copy > .eyebrow { order: 1; margin-bottom: 0; }
-  .hero-copy > .manchete { order: 2; min-height: 200px; }
+  .hero-copy > .selo-sandbox { order: 1; justify-self: start; margin-bottom: 4px; }
+  .hero-copy > h1 { order: 2; }
+  .hero-copy > .modos { order: 3; margin-top: 18px; }
   .camada { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .hamburguer { display: grid; }
   .nav {

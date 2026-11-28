@@ -120,7 +120,9 @@
     document.querySelectorAll('.sug[data-sug]').forEach(b => { b.textContent = t(b.dataset.sug); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('ativo', b.dataset.lang === novo));
     atualizarBotaoSom();
-    escreverManchete();
+    escreverMicrotag();
+    if (!$('painelBusca').hidden) textosPainel();
+    sincronizarModo();
     atualizarRadar();
     preencherFiltros();
     renderizarEcossistema();
@@ -374,7 +376,54 @@
     });
   }
 
-  // ---------- Manchete trocando (título da Home) ----------
+  // ---------- Painel Comprar / Investir (abre ao clicar; a tela inicial fica limpa) ----------
+  let painelOrigem = null;
+  function sincronizarModo() {
+    document.querySelectorAll('.modo').forEach(x => x.classList.toggle('ativo', x.dataset.modo === modo && !$('painelBusca').hidden));
+    const bp = $('btnPreditiva');
+    if (bp) { bp.classList.toggle('ativo', modo === 'investir'); bp.setAttribute('aria-pressed', modo === 'investir'); }
+  }
+  function textosPainel() {
+    $('painelTitulo').textContent = t(modo === 'investir' ? 'painelInvestir' : 'painelComprar');
+    $('painelSub').textContent = t(modo === 'investir' ? 'painelSubI' : 'painelSubC');
+    $('painelBusca').dataset.modo = modo;
+  }
+  function abrirPainel(m, origem) {
+    modo = m; painelOrigem = origem || null;
+    textosPainel();
+    $('painelBusca').hidden = false;
+    document.body.classList.add('painel-aberto');
+    sincronizarModo();
+    buscar();
+    setTimeout(() => $('filtroLocal').focus(), 60);
+  }
+  function fecharPainel() {
+    $('painelBusca').hidden = true;
+    document.body.classList.remove('painel-aberto');
+    sincronizarModo();
+    if (painelOrigem) painelOrigem.focus({ preventScroll: true });
+  }
+
+  // ---------- Micro-tags macroeconômicas (embaixo dos polos, trocando suavemente) ----------
+  let tagIdx = 0, tagTimer = null;
+  const TAGS = () => MANCHETES.filter(m => m.valor);
+  function escreverMicrotag() {
+    const el = $('microtag'); if (!el) return;
+    const lista = TAGS(), m = lista[tagIdx % lista.length];
+    el.querySelector('b').textContent = m.valor;
+    el.querySelector('span').textContent = t(m.sub);
+  }
+  function proximaMicrotag() {
+    const el = $('microtag'); if (!el) return;
+    escreverMicrotag(); el.classList.add('visivel');
+    clearInterval(tagTimer);
+    tagTimer = setInterval(() => {
+      el.classList.remove('visivel');
+      setTimeout(() => { tagIdx++; escreverMicrotag(); el.classList.add('visivel'); }, 600);
+    }, 5200);
+  }
+
+  // ---------- Manchete trocando (título da Home) — desligada pela diretoria (título fixo) ----------
   // cada palavra entra subindo e saindo do desfoque, uma depois da outra; sai desfocando para cima
   let mIdx = 0, mTimer = null;
   const palavras = (txt, base) => txt.split(/\s+/).filter(Boolean)
@@ -552,12 +601,12 @@
     nav.appendChild(mob);
     document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => aplicarIdioma(b.dataset.lang)));
 
-    document.querySelectorAll('.modo').forEach(b => b.addEventListener('click', () => {
-      modo = b.dataset.modo;
-      document.querySelectorAll('.modo').forEach(x => { x.classList.toggle('ativo', x === b); x.setAttribute('aria-selected', x === b); });
-      buscar();
-    }));
-    $('formBusca').addEventListener('submit', e => { e.preventDefault(); buscar(); document.getElementById('vitrine').scrollIntoView({ behavior: 'smooth' }); });
+    document.querySelectorAll('.modo').forEach(b => b.addEventListener('click', () => abrirPainel(b.dataset.modo, b)));
+    $('formBusca').addEventListener('submit', e => { e.preventDefault(); buscar(); fecharPainel(); $('oportunidades').scrollIntoView({ behavior: 'smooth' }); });
+    $('painelFechar').addEventListener('click', fecharPainel);
+    $('painelBusca').addEventListener('click', e => { if (e.target.id === 'painelBusca') fecharPainel(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('painelBusca').hidden) fecharPainel(); });
+    $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); buscar(); });
     $('filtroTipo').addEventListener('change', buscar);
     $('filtroLocal').addEventListener('change', buscar);
     document.querySelectorAll('.sug[data-sug]').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));
@@ -586,7 +635,7 @@
     buscar();
     carregarCotacoes();
     setInterval(carregarCotacoes, 60000);       // atualiza a cada 1 minuto
-    proximaManchete(true);
+    proximaMicrotag();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
