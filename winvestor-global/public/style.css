@@ -1229,8 +1229,43 @@ body.com-explorador { overflow: hidden; }
 .titulo-linha { display: inline-flex; align-items: center; gap: .38em; }
 .hero h1 .bandeira { width: 1.05em; height: .74em; flex: none; border-radius: 1px; stroke: none; }   /* sem contorno: o svg global usa stroke */
 
-/* ===== Mobile — layout da diretoria (headline em linha única e respiro visual) ===== */
-.sub-curto, .hero h1 em.sub-curto, .modos-hero, .ctas-hero { display: none; }   /* só aparecem no celular */
+/* ===== Layout da diretoria — web e mobile com as mesmas características =====
+   título + subtítulo · Comprar / Investir (IA preditiva) logo abaixo · globo · número em destaque · Anunciar / Mapear Demanda */
+.hero h1 em.sub-curto { display: none; }                 /* frase curta: só no celular */
+.vitrine .modos { display: none; }                       /* os botões Comprar / Investir ficam no topo */
+
+.modos-hero { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 12px; margin-top: 26px; }
+.modos-hero .modo {
+  display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 10px 24px;
+  border-radius: 7px; font-size: 13px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; min-width: 0;
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+.modos-hero .modo svg { width: 18px; height: 18px; flex: none; }
+.modos-hero .mh-comprar { background: #13306e; border: 1px solid #2a4f9c; color: #fff; }
+.modos-hero .mh-comprar:hover { background: #1a3d88; transform: translateY(-1px); }
+.modos-hero .mh-investir { background: rgba(56, 200, 255, .06); border: 1px solid rgba(80, 210, 255, .75); color: #bfefff; }
+.modos-hero .mh-investir:hover { background: rgba(56, 200, 255, .13); box-shadow: 0 0 18px rgba(56, 200, 255, .18); transform: translateY(-1px); }
+
+/* número em destaque embaixo do globo */
+.microtag { font-size: 14px; line-height: 1.35; }
+.microtag b { display: block; font-family: var(--f-marca); font-size: 34px; font-weight: 700; letter-spacing: -.01em; color: var(--ouro-claro); margin-bottom: 4px; }
+
+/* Anunciar / Mapear Demanda */
+.ctas-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px auto 0; width: 100%; max-width: 440px; }
+.ctas-hero button {
+  min-height: 48px; border-radius: 7px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+  transition: transform .2s, background .2s, box-shadow .2s;
+}
+.ctas-hero .ch-anunciar { background: #b8650f; border: 1px solid #d98a2b; color: #fff; }
+.ctas-hero .ch-anunciar:hover { background: #c9721a; transform: translateY(-1px); }
+.ctas-hero .ch-mapear { background: transparent; border: 1px solid var(--ouro-claro); color: var(--ouro-claro); }
+.ctas-hero .ch-mapear:hover { background: rgba(242, 205, 132, .08); box-shadow: 0 0 18px rgba(242, 205, 132, .15); transform: translateY(-1px); }
+
+/* tablets: tudo centralizado */
+@media (max-width: 1020px) {
+  .hero-copy > .modos-hero { order: 3; justify-content: center; margin: 18px auto 0; }
+}
+/* celular */
 @media (max-width: 760px) {
   /* cabeçalho: menu hambúrguer dourado, sem moldura */
   .hamburguer { border: 0; color: var(--ouro-claro); width: 40px; height: 40px; }
@@ -1240,25 +1275,12 @@ body.com-explorador { overflow: hidden; }
   .hero h1 .titulo-linha { white-space: nowrap; }
   .hero h1 em[data-i18n="titulo2"] { display: none; }
   .hero h1 em.sub-curto { display: block; margin-top: 6px; white-space: nowrap; font-size: clamp(10.5px, 3.15vw, 13px); letter-spacing: 0; }
-  /* Comprar / Investir (IA preditiva) logo abaixo do título */
-  .hero-copy > .modos-hero { order: 3; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 10px; margin: 14px auto 0; width: 100%; max-width: 420px; }
-  .modos-hero .modo {
-    display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px 10px;
-    border-radius: 6px; font-size: clamp(9.5px, 3vw, 11.5px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; min-width: 0;
-  }
-  .modos-hero .modo svg { width: 16px; height: 16px; flex: none; }
-  .modos-hero .mh-comprar { background: #13306e; border: 1px solid #2a4f9c; color: #fff; }
-  .modos-hero .mh-investir { background: rgba(56, 200, 255, .06); border: 1px solid rgba(80, 210, 255, .75); color: #bfefff; }
+  .hero-copy > .modos-hero { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); justify-content: stretch; gap: 10px; margin: 14px auto 0; width: 100%; max-width: 420px; }
+  .modos-hero .modo { gap: 7px; min-height: 42px; padding: 8px 10px; border-radius: 6px; font-size: clamp(9.5px, 3vw, 11.5px); letter-spacing: .06em; }
+  .modos-hero .modo svg { width: 16px; height: 16px; }
   .modos-hero .mh-investir { font-size: clamp(9px, 2.75vw, 10.5px); letter-spacing: .02em; padding: 8px 6px; }
-  .vitrine .modos { display: none; }                 /* no mobile os botões ficam no topo */
-  /* número em destaque embaixo do globo */
-  .microtag { font-size: 13px; line-height: 1.35; }
-  .microtag b { display: block; font-family: var(--f-marca); font-size: 26px; font-weight: 700; letter-spacing: -.01em; color: var(--ouro-claro); margin-bottom: 2px; }
-  /* Anunciar / Mapear Demanda */
-  .ctas-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px auto 0; width: 100%; max-width: 420px; padding: 0; }
-  .ctas-hero button {
-    min-height: 42px; border-radius: 6px; font-size: 11.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; cursor: pointer;
-  }
-  .ctas-hero .ch-anunciar { background: #b8650f; border: 1px solid #d98a2b; color: #fff; }
-  .ctas-hero .ch-mapear { background: transparent; border: 1px solid var(--ouro-claro); color: var(--ouro-claro); }
+  .microtag { font-size: 13px; }
+  .microtag b { font-size: 26px; margin-bottom: 2px; }
+  .ctas-hero { gap: 10px; margin-top: 16px; max-width: 420px; }
+  .ctas-hero button { min-height: 42px; border-radius: 6px; font-size: 11.5px; letter-spacing: .07em; }
 }
