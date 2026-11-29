@@ -1227,4 +1227,4 @@ body.com-explorador { overflow: hidden; }
 
 /* "Invista no Brasil" com a bandeira */
 .titulo-linha { display: inline-flex; align-items: center; gap: .38em; }
-.hero h1 .bandeira { width: 1.05em; height: .75em; flex: none; border-radius: 3px; }
+.hero h1 .bandeira { width: 1.05em; height: .74em; flex: none; border-radius: 1px; stroke: none; }   /* sem contorno: o svg global usa stroke */
