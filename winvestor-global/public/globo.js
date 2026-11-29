@@ -190,92 +190,148 @@
   }
 
 
-  // ---------- conectores globais (pedido da diretoria) ----------
-  // Linhas finas e contínuas que se desenham de cidade em cidade e ficam acesas, formando uma teia
-  // (referência: vídeo da diretoria). O Brasil liga todos os polos; os polos respondem com a linha de volta;
-  // depois Arábia Saudita e EUA abrem a sua rede, também com ida e volta. A teia some devagar e recomeça.
-  const NEON = new THREE.Color(0.42, 0.85, 1.0);
+  // ---------- conectores globais (pedido da diretoria · vídeo de referência) ----------
+  // Reação em cadeia: o Brasil dispara um leque de linhas finas para vários países AO MESMO TEMPO.
+  // Quando cada linha chega, o destino acende e, no mesmo instante, dispara o seu próprio leque.
+  // As linhas saem bem separadas umas das outras e ficam acesas; no fim do ciclo a teia apaga e recomeça.
+  const NEON = new THREE.Color(0.22, 0.78, 1.0);
   const CON_FS = `uniform float uCresce; uniform float uAlfa; uniform float uHalo; uniform vec3 uCor; varying float vT;
     void main(){
       if (vT > uCresce) discard;
-      float ponta = uCresce < 0.999 ? smoothstep(uCresce - 0.05, uCresce, vT) : 0.0;
-      float a = uAlfa * (uHalo > 0.5 ? 0.16 : 0.8 + 0.2 * ponta);
+      float ponta = uCresce < 0.999 ? smoothstep(uCresce - 0.06, uCresce, vT) : 0.0;
+      float a = uAlfa * (uHalo > 0.5 ? 0.15 + 0.25 * ponta : 0.9 + 0.1 * ponta);
       if (a < 0.006) discard;
-      vec3 c = mix(uCor, vec3(1.0), 0.25 + 0.6 * ponta);
-      gl_FragColor = vec4(c * a * 1.25, a);
+      vec3 c = mix(uCor, vec3(1.0), 0.06 + 0.75 * ponta);
+      gl_FragColor = vec4(c * a * 1.45, a);
     }`;
-  // [origem, destino, fase]  fase 0 = Brasil sai · 2 = Arábia Saudita e EUA saem (as voltas são as fases 1 e 3)
-  // [origem, destino, fase, 'longo' = vai pelo outro lado do globo (cruza o Pacífico)]
-  const REDE = [
-    ['SP', 'NY', 0], ['SP', 'LIS', 0], ['SP', 'LON', 0], ['SP', 'MAD', 0], ['SP', 'RUH', 0], ['SP', 'DXB', 0], ['SP', 'DEL', 0],
-    ['SP', 'TYO', 0, 'longo'], ['SP', 'LAX', 0], ['SP', 'SYD', 0, 'longo'], ['SP', 'SIN', 0, 'longo'],
-    ['RUH', 'DEL', 2], ['RUH', 'CAI', 2], ['RUH', 'SIN', 2], ['RUH', 'SHA', 2], ['RUH', 'BOM', 2],
-    ['NY', 'RUH', 2], ['NY', 'LON', 2], ['NY', 'MAD', 2],
-    ['LAX', 'TYO', 2], ['LAX', 'SHA', 2], ['LAX', 'SYD', 2], ['TYO', 'SYD', 2], ['HNL', 'TYO', 2], ['LAX', 'HNL', 2], ['HNL', 'SYD', 2], ['LAX', 'SIN', 2]
-  ];
-  const INICIO_FASE = [0.6, 3.4, 6.4, 9.2], CICLO_CON = 17, SOME_CON = [14.2, 16.4];
+  // quem cada cidade "chama" quando é alcançada.  'L:XXX' = vai pelo outro lado do globo (cruza o Pacífico)
+  // Regras da diretoria: Brasil → EUA, Portugal, Inglaterra, Espanha, Japão, Arábia Saudita, Dubai e Índia (e todos voltam);
+  // Arábia Saudita → Índia, Egito e Ásia (e voltam); EUA → Arábia Saudita e Europa (e voltam).
+  const LEQUE = {
+    SP:  ['NY', 'LAX', 'LIS', 'LON', 'MAD', 'RUH', 'DXB', 'DEL', 'L:TYO', 'BUE', 'SCL', 'BOG', 'LUA', 'JNB'],
+    NY:  ['SP', 'RUH', 'LON', 'PAR', 'TOR', 'MIA', 'MEX'],
+    LAX: ['SP', 'TYO', 'SYD', 'HNL', 'CHI'],
+    LIS: ['SP', 'NY', 'PAR', 'LAG'],
+    LON: ['SP', 'NY', 'FRA', 'IST'],
+    MAD: ['SP', 'MIL', 'CAI'],
+    RUH: ['SP', 'NY', 'DEL', 'CAI', 'SIN', 'SHA', 'BOM'],
+    DXB: ['SP', 'DOH', 'SIN', 'JNB'],
+    DEL: ['SP', 'RUH', 'SHA', 'TYO'],
+    TYO: ['SP', 'SEL', 'SYD', 'HNL', 'SIN'],
+    BUE: ['SCL', 'JNB'],
+    SCL: ['LAX', 'SYD'],
+    BOG: ['MIA', 'MEX'],
+    LUA: ['LAG', 'JNB'],
+    JNB: ['SYD', 'DXB'],
+    SIN: ['SYD', 'SHA']
+  };
   const conectores = [], nosCon = {};
-  // lateral: curva a linha para um dos lados (separa as rotas que saem na mesma direção e separa ida de volta)
+  let CICLO_TOTAL = 40;
+  const DUR_K = [2.4, 1.35];          // duração de cada linha (s) = 2,4 + 1,35 × distância (rad) → ritmo calmo
+  const SEGURA = 9, APAGA = 2.4;      // depois que a teia inteira chega: fica conectada e então apaga
+
+  function rumo(pa, pb, longo) {     // direção de saída (ângulo a partir do norte) na origem
+    const tg = pb.clone().sub(pa.clone().multiplyScalar(pa.dot(pb))).normalize();
+    if (longo) tg.negate();
+    const norte = new THREE.Vector3(0, 1, 0).sub(pa.clone().multiplyScalar(pa.y)).normalize();
+    const leste = new THREE.Vector3().crossVectors(norte, pa).normalize();
+    return Math.atan2(tg.dot(leste), tg.dot(norte));
+  }
+  // lateral: entorta a linha para um lado já na saída, para que linhas na mesma direção saiam separadas
   function linhaCon(pa, pb, alturaK, lateral, longo) {
     const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
     const eixo = new THREE.Vector3().crossVectors(pa, pb).normalize();
     const om = longo ? Math.PI * 2 - om0 : om0, giroTotal = longo ? -om : om;
-    const amp = Math.min(0.04 + 0.15 * om, 0.34) * alturaK;
-    const N = 200, pts = [];
+    const amp = Math.min(0.035 + 0.16 * om, 0.36) * alturaK;
+    const N = 120, pts = [];
     for (let k = 0; k < N; k++) {
-      const s2 = k / (N - 1), bojo = Math.sin(Math.PI * s2);
+      const s2 = k / (N - 1), bojo = Math.sin(Math.PI * s2), abre = Math.sin(Math.PI * Math.pow(s2, 0.62));
       const v = pa.clone().applyAxisAngle(eixo, giroTotal * s2);
-      v.addScaledVector(eixo, lateral * bojo).normalize();
+      v.addScaledVector(eixo, lateral * abre * Math.min(1, om * 1.4)).normalize();
       pts.push(v.multiplyScalar(RAIO * (1.003 + amp * bojo)));
     }
     const curva = new THREE.CatmullRomCurve3(pts);
     const u = { uCresce: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
-    const mats = [[0.0032, 0], [0.0095, 1]].map(([r, h]) => {
+    const mats = [[0.0032, 0], [0.011, 1]].map(([r, h]) => {
       const m = new THREE.Mesh(new THREE.TubeGeometry(curva, N, r, 4, false),
         new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: h } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-      giro.add(m); return m.material;
+      m.renderOrder = 3; giro.add(m); return m.material;
     });
-    return { mats, dur: 1.5 + om * 0.55 };
+    return { mats, dur: DUR_K[0] + DUR_K[1] * om };
   }
   function montarConectores() {
-    const tex = texturaPonto('rgba(170,235,255,1)', 'rgba(60,180,255,0)');
-    const LADOS = [0.22, -0.16, 0.1, -0.26, 0.3, -0.06, 0.16, -0.22];
-    REDE.forEach(([a, b, fase, longo], i) => {
-      const pa = ll(...CIDADES[a], 1), pb = ll(...CIDADES[b], 1);
-      const atraso = (i % 8) * 0.16, lado = LADOS[i % LADOS.length], altura = 0.9 + (i % 3) * 0.3;
-      // ida e volta são duas linhas que curvam para lados opostos (a volta passa mais alta), como no vídeo
-      conectores.push(Object.assign(linhaCon(pa, pb, altura, lado, !!longo), { inicio: INICIO_FASE[fase] + atraso, destino: b }));
-      conectores.push(Object.assign(linhaCon(pb, pa, altura + 0.45, lado + (lado > 0 ? 0.14 : -0.14), !!longo), { inicio: INICIO_FASE[fase + 1] + atraso, destino: a }));
-      [a, b].forEach(c => {
-        if (nosCon[c]) return;
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-        sp.position.copy(ll(...CIDADES[c], RAIO * 1.006)); sp.scale.set(0.055, 0.055, 1); giro.add(sp);
-        nosCon[c] = { sp, aceso: 0 };
+    const tex = texturaPonto('rgba(150,230,255,1)', 'rgba(40,160,255,0)');
+    const P = c => ll(...CIDADES[c], 1);
+    const no = c => {
+      if (nosCon[c]) return nosCon[c];
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      sp.position.copy(ll(...CIDADES[c], RAIO * 1.006)); sp.scale.set(0.05, 0.05, 1); sp.renderOrder = 4; giro.add(sp);
+      return (nosCon[c] = { sp, chega: Infinity });
+    };
+    // 1) quando cada cidade é alcançada (a primeira linha que chega) — o Brasil começa em 0,6 s
+    const rotas = [];
+    Object.entries(LEQUE).forEach(([a, lista]) => lista.forEach(d => {
+      const longo = d.startsWith('L:'), b = longo ? d.slice(2) : d;
+      const pa = P(a), pb = P(b);
+      const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
+      rotas.push({ a, b, longo, pa, pb, dur: DUR_K[0] + DUR_K[1] * (longo ? Math.PI * 2 - om0 : om0) });
+    }));
+    const chega = { SP: 0.6 };
+    for (let mudou = true; mudou;) {             // propagação (Bellman-Ford simples; o grafo é pequeno)
+      mudou = false;
+      rotas.forEach(r => {
+        if (chega[r.a] === undefined) return;
+        const t2 = chega[r.a] + r.dur;
+        if (chega[r.b] === undefined || t2 < chega[r.b] - 1e-6) { chega[r.b] = t2; mudou = true; }
       });
+    }
+    // 2) separa as linhas de cada leque: as que saem quase na mesma direção ganham desvios laterais diferentes
+    const porOrigem = {};
+    rotas.forEach(r => { r.rumo = rumo(r.pa, r.pb, r.longo); (porOrigem[r.a] = porOrigem[r.a] || []).push(r); });
+    Object.values(porOrigem).forEach(lista => {
+      lista.sort((x, y) => x.rumo - y.rumo);
+      let grupo = [];
+      const fechar = () => { grupo.forEach((r, k) => { r.lado = (k - (grupo.length - 1) / 2) * 0.2; }); grupo = []; };
+      lista.forEach(r => { if (grupo.length && r.rumo - grupo[grupo.length - 1].rumo > 0.42) fechar(); grupo.push(r); });
+      fechar();
     });
+    const chave = r => r.a + '>' + r.b;
+    const existe = new Set(rotas.map(chave));
+    let fim = 0;
+    rotas.forEach((r, i) => {
+      if (chega[r.a] === undefined) return;
+      const volta = existe.has(r.b + '>' + r.a) && r.a > r.b;        // a linha de volta passa por outro caminho
+      const lado = (r.lado || 0) + (volta ? (r.lado >= 0 ? 0.13 : -0.13) : 0);
+      const altura = 0.85 + (i % 4) * 0.18 + (volta ? 0.4 : 0);
+      const inicio = chega[r.a];                                   // todas as linhas do leque saem juntas
+      conectores.push(Object.assign(linhaCon(r.pa, r.pb, altura, lado, r.longo), { inicio, destino: r.b }));
+      no(r.a); no(r.b);
+      fim = Math.max(fim, inicio + r.dur);
+    });
+    Object.entries(chega).forEach(([c, tc]) => { if (nosCon[c]) nosCon[c].chega = tc; });
+    CICLO_TOTAL = fim + SEGURA + APAGA;
   }
   function atualizarConectores(seg) {
     if (!conectores.length) return;
-    // a teia se desenha devagar (cada linha leva uns 5 s para chegar), fica conectada e só no fim do ciclo apaga e recomeça
-    const CICLO_REAL = 45, VEL_DESENHO = 0.5;
-    const real = ((seg % CICLO_REAL) + CICLO_REAL) % CICLO_REAL;
-    const ct = real * VEL_DESENHO;
-    const fimVolta = CICLO_REAL - 2.5;
-    const apaga = real < fimVolta ? 1 : Math.max(0, 1 - (real - fimVolta) / 2.2);
-    Object.values(nosCon).forEach(n => { n.aceso = 0; });
+    if (typeof window.__conT === 'number') seg = window.__conT;   // só para testes
+    const ct = ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL;
+    const fimVolta = CICLO_TOTAL - APAGA;
+    const apaga = ct < fimVolta ? 1 : Math.max(0, 1 - (ct - fimVolta) / APAGA);
     conectores.forEach(c => {
       const p = (ct - c.inicio) / c.dur;
       const cresce = p <= 0 ? 0 : p >= 1 ? 1 : suave(p);
       c.mats.forEach(m => { m.uniforms.uCresce.value = cresce; m.uniforms.uAlfa.value = cresce > 0 ? apaga : 0; });
-      if (p >= 1) nosCon[c.destino].aceso = 1;
     });
-    // as origens acendem quando a sua rede começa
-    if (ct > INICIO_FASE[0]) nosCon.SP.aceso = 1;
-    if (ct > INICIO_FASE[2]) ['RUH', 'NY', 'LAX', 'TYO', 'HNL'].forEach(c => { nosCon[c].aceso = 1; });
+    // cada cidade acende quando é alcançada, com um clarão no momento em que dispara o seu leque
     Object.values(nosCon).forEach(n => {
+      const dt = ct - n.chega;
+      const aceso = dt >= 0 ? 1 : 0;
+      const clarao = dt >= 0 && dt < 1.1 ? Math.pow(1 - dt / 1.1, 2) : 0;
       const w = giro.localToWorld(_w.copy(n.sp.position)), nn = _n2.copy(w).normalize();
       const frente = Math.max(0, Math.min(1, nn.dot(_v2.copy(camera.position).sub(w).normalize()) * 4));
-      n.sp.material.opacity = 0.9 * n.aceso * apaga * frente;
+      const k = 0.05 + 0.11 * clarao;
+      n.sp.scale.set(k, k, 1);
+      n.sp.material.opacity = Math.min(1, 0.85 * aceso + 0.4 * clarao) * apaga * frente;
     });
   }
   // os leques das cidades (efeito "explosão") ficam desligados: a teia de conectores ocupa esse papel
