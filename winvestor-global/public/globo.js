@@ -209,19 +209,26 @@
   // Regras da diretoria: Brasil → EUA, Portugal, Inglaterra, Espanha, Japão, Arábia Saudita, Dubai e Índia (e todos voltam);
   // Arábia Saudita → Índia, Egito e Ásia (e voltam); EUA → Arábia Saudita e Europa (e voltam).
   const LEQUE = {
-    // Brasil: os 8 destinos da diretoria + oeste (Pacífico); o litoral dispara junto por cima do Atlântico
+    // 1ª onda — Brasil: os 8 destinos da diretoria + oeste (Pacífico); o litoral dispara junto por cima do Atlântico
     SP:  ['NY', 'LIS', 'LON', 'MAD', 'RUH', 'DXB', 'DEL', 'L:TYO', 'SCL', 'LIM'],
-    FOR: ['DKR'],
-    REC: ['LAG'],
-    RJ:  ['CPT'],
-    SCL: ['SYD'],                       // cruza o Pacífico Sul
-    LIM: ['HNL'],                       // cruza o Pacífico
-    NY:  ['SP', 'RUH', 'LON'],          // EUA → Arábia Saudita e Europa (e voltam)
-    LIS: ['SP'], LON: ['SP'], MAD: ['SP'], DXB: ['SP'], TYO: ['SP'],
-    RUH: ['SP', 'NY', 'DEL', 'CAI', 'SHA'],   // Arábia Saudita → Índia, Egito e Ásia (e voltam)
-    DEL: ['SP', 'RUH'],
-    CAI: ['RUH'],
-    SHA: ['RUH']
+    FOR: ['DKR'], REC: ['LAG'], RJ: ['CPT'],
+    // 2ª onda — cada país que recebe uma perna dispara o seu próprio leque (e os destinos do Brasil voltam para SP)
+    NY:  ['SP', 'RUH', 'LON', 'LAX', 'MEX'],        // EUA → Arábia Saudita e Europa (e voltam)
+    LIS: ['SP', 'DUB', 'ACC'],
+    LON: ['SP', 'FRA', 'IST'],
+    MAD: ['SP', 'MIL', 'LUA'],
+    RUH: ['SP', 'NY', 'DEL', 'CAI', 'SHA'],         // Arábia Saudita → Índia, Egito e Ásia (e voltam)
+    DXB: ['SP', 'BOM', 'SIN', 'JNB'],
+    DEL: ['SP', 'RUH', 'SEL'],
+    TYO: ['SP', 'SYD', 'HNL'],
+    SCL: ['SYD', 'BUE'],
+    LIM: ['HNL', 'BOG'],
+    DKR: ['MAD', 'LUA'], LAG: ['JNB', 'CAI'], CPT: ['BOM', 'BUE'],
+    // 3ª onda — quem foi alcançado na 2ª onda também dispara
+    CAI: ['RUH', 'IST', 'LAG'], SHA: ['RUH', 'SEL', 'SIN'],
+    LAX: ['HNL', 'MEX'], MEX: ['BOG'], BOG: ['LIM', 'MIA'], BUE: ['SCL', 'CPT'],
+    DUB: ['NY'], FRA: ['IST', 'MIL'], IST: ['DXB'], MIL: ['PAR'], ACC: ['LAG', 'DKR'], LUA: ['JNB'],
+    BOM: ['SIN'], SIN: ['SYD', 'SHA'], JNB: ['CPT', 'DXB'], SEL: ['TYO'], SYD: ['HNL', 'SIN'], HNL: ['LAX', 'TYO']
   };
   const conectores = [], nosCon = {};
   let CICLO_TOTAL = 40;
@@ -321,7 +328,7 @@
   // Ela vive no espaço da cena (o sol não gira com o globo), então a curva é refeita a cada quadro
   // enquanto está visível, sempre presa a São Paulo onde quer que o globo esteja.
   const SOL_INI = 0.4, SOL_DUR = 1.9, SOL_BATE = SOL_INI + SOL_DUR, SOL_FICA = 3.5, SOL_SOME = 1.4;
-  let FIM_TEIA = 30, linhaSol = null;
+  let FIM_TEIA = 30, FIM_GIRO = 12, linhaSol = null;
   const _s1 = new THREE.Vector3(), _s2 = new THREE.Vector3(), _s3 = new THREE.Vector3();
   function montarLinhaSol() {
     const u = { uCresce: { value: 0 }, uApaga: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
@@ -365,6 +372,7 @@
   function montarRoteiro(chega) {
     const ultimoLeque = c => Math.max(...conectores.filter(k => k.origem === c && !k.volta).map(k => k.inicio + k.dur));
     const tRUH = chega.RUH, fimRUH = ultimoLeque('RUH');
+    FIM_GIRO = fimRUH;
     roteiro = [
       [0, LNG_INICIO], [SOL_BATE + 0.2, LNG_INICIO],
       [tRUH, 22],                                     // linhas do Brasil chegando na Europa / Arábia
@@ -382,7 +390,7 @@
     return LNG_INICIO;
   }
   let cicloAtual = 0, velLoop = 0;
-  const inicioLoop = () => FIM_TEIA + 1.5;       // a primeira cascata terminou de chegar: o globo passa a girar em loop
+  const inicioLoop = () => FIM_GIRO;   // o globo chegou na Arábia/Índia: já volta direto para o loop, sem parar
   function atualizarConectores(seg) {
     if (!conectores.length) return;
     if (typeof window.__conT === 'number') seg = window.__conT;   // só para testes
@@ -981,7 +989,7 @@
         // o globo gira junto com os conectores: segue as pontas das linhas em voo, de país em país
         if (cicloAtual >= inicioLoop() && typeof window.__conT !== 'number') {
           // as conexões já apareceram: agora o globo fica girando sem parar, da esquerda para a direita
-          velLoop = Math.min(1, velLoop + dt / 4);                 // acelera devagar, sem tranco
+          velLoop = Math.min(1, velLoop + dt / 1.6);               // retoma rápido, sem tranco
           giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * suave(velLoop);
         } else {
           const alvoY = rotacaoPara(seguirConectores(cicloAtual));
