@@ -1175,3 +1175,7 @@ body.com-explorador { overflow: hidden; }
 .j-checks li.falha em { color: #ffb3ae; }
 .j-falha { margin-top: 12px; }
 .mp-botoes .salvo { border-color: var(--ouro); color: var(--ouro-claro); }
+
+/* botões Comprar / Investir abaixo dos cards (pedido do cliente) */
+.vitrine .modos { display: flex; justify-content: center; margin: 30px auto 0; }
+@media (max-width: 760px) { .vitrine .modos { display: grid; grid-template-columns: 1fr 1fr; } }
