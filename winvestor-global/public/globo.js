@@ -208,22 +208,19 @@
   // Regras da diretoria: Brasil → EUA, Portugal, Inglaterra, Espanha, Japão, Arábia Saudita, Dubai e Índia (e todos voltam);
   // Arábia Saudita → Índia, Egito e Ásia (e voltam); EUA → Arábia Saudita e Europa (e voltam).
   const LEQUE = {
-    SP:  ['NY', 'LAX', 'LIS', 'LON', 'MAD', 'RUH', 'DXB', 'DEL', 'L:TYO', 'BUE', 'SCL', 'BOG', 'LUA', 'JNB'],
-    NY:  ['SP', 'RUH', 'LON', 'PAR', 'TOR', 'MIA', 'MEX'],
-    LAX: ['SP', 'TYO', 'SYD', 'HNL', 'CHI'],
-    LIS: ['SP', 'NY', 'PAR', 'LAG'],
-    LON: ['SP', 'NY', 'FRA', 'IST'],
-    MAD: ['SP', 'MIL', 'CAI'],
-    RUH: ['SP', 'NY', 'DEL', 'CAI', 'SIN', 'SHA', 'BOM'],
-    DXB: ['SP', 'DOH', 'SIN', 'JNB'],
-    DEL: ['SP', 'RUH', 'SHA', 'TYO'],
-    TYO: ['SP', 'SEL', 'SYD', 'HNL', 'SIN'],
-    BUE: ['SCL', 'JNB'],
-    SCL: ['LAX', 'SYD'],
-    BOG: ['MIA', 'MEX'],
-    LUA: ['LAG', 'JNB'],
-    JNB: ['SYD', 'DXB'],
-    SIN: ['SYD', 'SHA']
+    SP:  ['NY', 'LIS', 'LON', 'MAD', 'RUH', 'DXB', 'DEL', 'L:TYO', 'BUE', 'LUA'],
+    NY:  ['SP', 'RUH', 'LON', 'LAX'],
+    LIS: ['SP', 'LAG'],
+    LON: ['SP', 'NY', 'FRA'],
+    MAD: ['SP', 'MIL'],
+    RUH: ['SP', 'NY', 'DEL', 'CAI', 'SHA'],
+    DXB: ['SP', 'BOM', 'SIN'],
+    DEL: ['SP', 'RUH', 'SIN'],
+    TYO: ['SP', 'SYD', 'HNL'],
+    CAI: ['RUH'],
+    SHA: ['RUH'],
+    LAX: ['SYD'],
+    BUE: ['JNB']
   };
   const conectores = [], nosCon = {};
   let CICLO_TOTAL = 40;
@@ -291,8 +288,8 @@
     Object.values(porOrigem).forEach(lista => {
       lista.sort((x, y) => x.rumo - y.rumo);
       let grupo = [];
-      const fechar = () => { grupo.forEach((r, k) => { r.lado = (k - (grupo.length - 1) / 2) * 0.2; }); grupo = []; };
-      lista.forEach(r => { if (grupo.length && r.rumo - grupo[grupo.length - 1].rumo > 0.42) fechar(); grupo.push(r); });
+      const fechar = () => { grupo.forEach((r, k) => { r.lado = (k - (grupo.length - 1) / 2) * 0.34; }); grupo = []; };
+      lista.forEach(r => { if (grupo.length && r.rumo - grupo[grupo.length - 1].rumo > 0.7) fechar(); grupo.push(r); });
       fechar();
     });
     const chave = r => r.a + '>' + r.b;
@@ -301,8 +298,8 @@
     rotas.forEach((r, i) => {
       if (chega[r.a] === undefined) return;
       const volta = existe.has(r.b + '>' + r.a) && r.a > r.b;        // a linha de volta passa por outro caminho
-      const lado = (r.lado || 0) + (volta ? (r.lado >= 0 ? 0.13 : -0.13) : 0);
-      const altura = 0.85 + (i % 4) * 0.18 + (volta ? 0.4 : 0);
+      const lado = (r.lado || 0) + (volta ? (r.lado >= 0 ? 0.2 : -0.2) : 0);
+      const altura = 0.8 + (i % 4) * 0.26 + (volta ? 0.55 : 0);
       const inicio = chega[r.a];                                   // todas as linhas do leque saem juntas
       conectores.push(Object.assign(linhaCon(r.pa, r.pb, altura, lado, r.longo), { inicio, destino: r.b }));
       no(r.a); no(r.b);
