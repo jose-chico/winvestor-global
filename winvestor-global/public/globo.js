@@ -196,9 +196,9 @@
   // Quando cada linha chega, o destino acende e, no mesmo instante, dispara o seu próprio leque.
   // As linhas saem bem separadas umas das outras e ficam acesas; no fim do ciclo a teia apaga e recomeça.
   const NEON = new THREE.Color(0.22, 0.78, 1.0);
-  const CON_FS = `uniform float uCresce; uniform float uAlfa; uniform float uHalo; uniform vec3 uCor; varying float vT;
+  const CON_FS = `uniform float uCresce; uniform float uApaga; uniform float uAlfa; uniform float uHalo; uniform vec3 uCor; varying float vT;
     void main(){
-      if (vT > uCresce) discard;
+      if (vT > uCresce || vT < uApaga) discard;
       float ponta = uCresce < 0.999 ? smoothstep(uCresce - 0.06, uCresce, vT) : 0.0;
       float a = uAlfa * (uHalo > 0.5 ? 0.15 + 0.25 * ponta : 0.9 + 0.1 * ponta);
       if (a < 0.006) discard;
@@ -226,7 +226,10 @@
   const conectores = [], nosCon = {};
   let CICLO_TOTAL = 40;
   const DUR_K = [2.4, 1.35];          // duração de cada linha (s) = 2,4 + 1,35 × distância (rad) → ritmo calmo
-  const SEGURA = 9, APAGA = 2.4;      // depois que a teia inteira chega: fica conectada e então apaga
+  const SEGURA = 9, APAGA = 2.4;      // (usados no roteiro do giro)
+  // cada linha: cresce até o destino, fica acesa um pouco e depois se apaga da origem para o destino,
+  // enquanto as linhas seguintes ainda estão conectando — e a cascata recomeça em ciclo
+  const LINHA_FICA = 1.8, LINHA_SOME = 0.75, RESPIRO = 1.2;
 
   function rumo(pa, pb, longo) {     // direção de saída (ângulo a partir do norte) na origem
     const tg = pb.clone().sub(pa.clone().multiplyScalar(pa.dot(pb))).normalize();
@@ -249,7 +252,7 @@
       pts.push(v.multiplyScalar(RAIO * (1.003 + amp * bojo)));
     }
     const curva = new THREE.CatmullRomCurve3(pts);
-    const u = { uCresce: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
+    const u = { uCresce: { value: 0 }, uApaga: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
     const mats = [[0.0032, 0], [0.011, 1]].map(([r, h]) => {
       const m = new THREE.Mesh(new THREE.TubeGeometry(curva, N, r, 4, false),
         new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: h } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -295,7 +298,7 @@
     });
     const chave = r => r.a + '>' + r.b;
     const existe = new Set(rotas.map(chave));
-    let fim = 0;
+    let fim = 0, fimApaga = 0;
     rotas.forEach((r, i) => {
       if (chega[r.a] === undefined) return;
       const volta = existe.has(r.b + '>' + r.a) && r.a > r.b;        // a linha de volta passa por outro caminho
@@ -305,9 +308,10 @@
       conectores.push(Object.assign(linhaCon(r.pa, r.pb, altura, lado, r.longo), { inicio, origem: r.a, destino: r.b, volta }));
       no(r.a); no(r.b);
       fim = Math.max(fim, inicio + r.dur);
+      fimApaga = Math.max(fimApaga, inicio + r.dur * (1 + LINHA_SOME) + LINHA_FICA);
     });
     Object.entries(chega).forEach(([c, tc]) => { if (nosCon[c]) nosCon[c].chega = tc; });
-    CICLO_TOTAL = fim + SEGURA + APAGA;
+    CICLO_TOTAL = fimApaga + RESPIRO;
     FIM_TEIA = fim;
     montarRoteiro(chega);
     montarLinhaSol();
@@ -320,7 +324,7 @@
   let FIM_TEIA = 30, linhaSol = null;
   const _s1 = new THREE.Vector3(), _s2 = new THREE.Vector3(), _s3 = new THREE.Vector3();
   function montarLinhaSol() {
-    const u = { uCresce: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
+    const u = { uCresce: { value: 0 }, uApaga: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
     const meshes = [[0.0045, 0]].map(([r, h]) => {
       const m = new THREE.Mesh(new THREE.BufferGeometry(),
         new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: h } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
@@ -378,31 +382,34 @@
     return LNG_INICIO;
   }
   let cicloAtual = 0, velLoop = 0;
-  const inicioLoop = () => FIM_TEIA + SEGURA * 0.4;
+  const inicioLoop = () => FIM_TEIA + 1.5;       // a primeira cascata terminou de chegar: o globo passa a girar em loop
   function atualizarConectores(seg) {
     if (!conectores.length) return;
     if (typeof window.__conT === 'number') seg = window.__conT;   // só para testes
-    // a cascata acontece uma vez só, na abertura; depois a teia fica conectada e o globo gira em loop
-    const ct = typeof window.__conT === 'number' ? ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL : Math.min(seg, inicioLoop());
-    const fimVolta = CICLO_TOTAL - APAGA;
-    const apaga = ct < fimVolta ? 1 : Math.max(0, 1 - (ct - fimVolta) / APAGA);
+    cicloAtual = seg;
+    const ct = ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL;
     conectores.forEach(c => {
       const p = (ct - c.inicio) / c.dur;
       const cresce = p <= 0 ? 0 : p >= 1 ? 1 : suave(p);
-      c.mats.forEach(m => { m.uniforms.uCresce.value = cresce; m.uniforms.uAlfa.value = cresce > 0 ? apaga : 0; });
+      const q = (ct - c.inicio - c.dur - LINHA_FICA) / (c.dur * LINHA_SOME);   // apagando: a cauda corre atrás da ponta
+      const apagou = q <= 0 ? 0 : q >= 1 ? 1.01 : suave(q);
+      c.mats.forEach(m => {
+        m.uniforms.uCresce.value = cresce; m.uniforms.uApaga.value = apagou;
+        m.uniforms.uAlfa.value = cresce > 0 && apagou < 1 ? 1 : 0;
+      });
     });
-    atualizarLinhaSol(ct, apaga);
-    cicloAtual = ct;
-    // cada cidade acende quando é alcançada, com um clarão no momento em que dispara o seu leque
+    // a linha do sol só aparece na abertura (depois o globo gira e o Brasil nem sempre está virado para o sol)
+    atualizarLinhaSol(seg < CICLO_TOTAL ? ct : -1, 1);
+    // cada cidade acende quando é alcançada, com um clarão no momento em que dispara o seu leque, e apaga junto com as linhas
     Object.values(nosCon).forEach(n => {
       const dt = ct - n.chega;
-      const aceso = dt >= 0 ? 1 : 0;
+      const aceso = dt < 0 ? 0 : dt < 5 ? 1 : Math.max(0, 1 - (dt - 5) / 1.5);
       const clarao = dt >= 0 && dt < 1.1 ? Math.pow(1 - dt / 1.1, 2) : 0;
       const w = giro.localToWorld(_w.copy(n.sp.position)), nn = _n2.copy(w).normalize();
       const frente = Math.max(0, Math.min(1, nn.dot(_v2.copy(camera.position).sub(w).normalize()) * 4));
       const k = 0.05 + 0.11 * clarao;
       n.sp.scale.set(k, k, 1);
-      n.sp.material.opacity = Math.min(1, 0.85 * aceso + 0.4 * clarao) * apaga * frente;
+      n.sp.material.opacity = Math.min(1, 0.85 * aceso + 0.4 * clarao) * frente;
     });
   }
   // os leques das cidades (efeito "explosão") ficam desligados: a teia de conectores ocupa esse papel
