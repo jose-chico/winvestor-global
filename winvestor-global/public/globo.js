@@ -231,7 +231,6 @@
     BOM: ['SIN'], SIN: ['SYD', 'SHA'], JNB: ['CPT', 'DXB'], SEL: ['TYO'], SYD: ['HNL', 'SIN'], HNL: ['LAX', 'TYO']
   };
   const conectores = [], nosCon = {};
-  let CICLO_TOTAL = 40;
   const DUR_K = [2.4, 1.35];          // duração de cada linha (s) = 2,4 + 1,35 × distância (rad) → ritmo calmo
   const SEGURA = 9, APAGA = 2.4;      // (usados no roteiro do giro)
   // cada linha: cresce até o destino, fica acesa um pouco e depois se apaga da origem para o destino,
@@ -245,82 +244,111 @@
     const leste = new THREE.Vector3().crossVectors(norte, pa).normalize();
     return Math.atan2(tg.dot(leste), tg.dot(norte));
   }
-  // lateral: entorta a linha para um lado já na saída, para que linhas na mesma direção saiam separadas
-  function linhaCon(pa, pb, alturaK, lateral, longo) {
-    const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
-    const eixo = new THREE.Vector3().crossVectors(pa, pb).normalize();
-    const om = longo ? Math.PI * 2 - om0 : om0, giroTotal = longo ? -om : om;
-    const amp = Math.min(0.035 + 0.16 * om, 0.36) * alturaK;
-    const N = 120, pts = [];
-    for (let k = 0; k < N; k++) {
-      const s2 = k / (N - 1), bojo = Math.sin(Math.PI * s2), abre = Math.sin(Math.PI * Math.pow(s2, 0.62));
-      const v = pa.clone().applyAxisAngle(eixo, giroTotal * s2);
-      v.addScaledVector(eixo, lateral * abre * Math.min(1, om * 1.4)).normalize();
-      pts.push(v.multiplyScalar(RAIO * (1.003 + amp * bojo)));
-    }
-    const curva = new THREE.CatmullRomCurve3(pts);
-    const u = { uCresce: { value: 0 }, uApaga: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
-    const mats = [[0.0032, 0], [0.011, 1]].map(([r, h]) => {
-      const m = new THREE.Mesh(new THREE.TubeGeometry(curva, N, r, 4, false),
-        new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: h } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-      m.renderOrder = 3; giro.add(m); return m.material;
-    });
-    return { mats, dur: DUR_K[0] + DUR_K[1] * om, curva, longo: !!longo };
-  }
-  function montarConectores() {
-    const tex = texturaPonto('rgba(150,230,255,1)', 'rgba(40,160,255,0)');
-    const P = c => ll(...CIDADES[c], 1);
-    const no = c => {
-      if (nosCon[c]) return nosCon[c];
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
-      sp.position.copy(ll(...CIDADES[c], RAIO * 1.006)); sp.scale.set(0.05, 0.05, 1); sp.renderOrder = 4; giro.add(sp);
-      return (nosCon[c] = { sp, chega: Infinity });
-    };
-    // 1) quando cada cidade é alcançada (a primeira linha que chega) — o Brasil começa em 0,6 s
-    const rotas = [];
+  // ---------- teia viva ----------
+  // Cada perna cresce até o destino; no instante em que chega, aquele país dispara várias pernas para outros
+  // países (e muitas voltam para o Brasil). A perna que chegou fica acesa um pouco e se apaga da origem para o
+  // destino. Isso nunca para: a teia vai se alastrando, indo e voltando de um país para o outro.
+  // Na primeira vez que um país dispara, ele usa o leque completo do LEQUE (regras da diretoria);
+  // nas próximas, escolhe 2 ou 3 vizinhos. Um teto de pernas acesas evita que a teia vire um emaranhado.
+  const MAX_ATIVAS = 60, MIN_EM_VOO = 8, CHANCE_BRASIL = 0.4;
+  const VIZINHOS = {}, ROTA = {}, LONGOS = new Set();
+  const jaDisparou = new Set();
+  let texNo = null, aberturaFeita = false;
+  function prepararGrafo() {
+    const liga = (a, b) => { (VIZINHOS[a] = VIZINHOS[a] || new Set()).add(b); (VIZINHOS[b] = VIZINHOS[b] || new Set()).add(a); };
     Object.entries(LEQUE).forEach(([a, lista]) => lista.forEach(d => {
       const longo = d.startsWith('L:'), b = longo ? d.slice(2) : d;
-      const pa = P(a), pb = P(b);
-      const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
-      rotas.push({ a, b, longo, pa, pb, dur: DUR_K[0] + DUR_K[1] * (longo ? Math.PI * 2 - om0 : om0) });
+      if (longo) { LONGOS.add(a + '>' + b); LONGOS.add(b + '>' + a); }
+      liga(a, b);
     }));
-    const chega = { SP: SOL_BATE, FOR: SOL_BATE, REC: SOL_BATE, RJ: SOL_BATE };   // o Brasil inteiro sai junto quando a linha do sol bate
-    for (let mudou = true; mudou;) {             // propagação (Bellman-Ford simples; o grafo é pequeno)
-      mudou = false;
-      rotas.forEach(r => {
-        if (chega[r.a] === undefined) return;
-        const t2 = chega[r.a] + r.dur;
-        if (chega[r.b] === undefined || t2 < chega[r.b] - 1e-6) { chega[r.b] = t2; mudou = true; }
-      });
-    }
-    // 2) separa as linhas de cada leque: as que saem quase na mesma direção ganham desvios laterais diferentes
-    const porOrigem = {};
-    rotas.forEach(r => { r.rumo = rumo(r.pa, r.pb, r.longo); (porOrigem[r.a] = porOrigem[r.a] || []).push(r); });
-    Object.values(porOrigem).forEach(lista => {
-      lista.sort((x, y) => x.rumo - y.rumo);
+    // separa as pernas de cada país: as que saem quase na mesma direção ganham desvios laterais diferentes
+    const P = c => ll(...CIDADES[c], 1);
+    Object.entries(VIZINHOS).forEach(([a, viz]) => {
+      const lista = [...viz].map(b => ({ b, rumo: rumo(P(a), P(b), LONGOS.has(a + '>' + b)) })).sort((x, y) => x.rumo - y.rumo);
       let grupo = [];
       const fechar = () => { grupo.forEach((r, k) => { r.lado = (k - (grupo.length - 1) / 2) * 0.34; }); grupo = []; };
       lista.forEach(r => { if (grupo.length && r.rumo - grupo[grupo.length - 1].rumo > 0.7) fechar(); grupo.push(r); });
       fechar();
+      lista.forEach((r, n) => {
+        const volta = a > r.b;                                      // ida e volta passam por caminhos diferentes
+        ROTA[a + '>' + r.b] = { a, b: r.b, longo: LONGOS.has(a + '>' + r.b), volta,
+          lado: r.lado + (volta ? (r.lado >= 0 ? 0.2 : -0.2) : 0), altura: 0.8 + (n % 4) * 0.26 + (volta ? 0.55 : 0) };
+      });
     });
-    const chave = r => r.a + '>' + r.b;
-    const existe = new Set(rotas.map(chave));
-    let fim = 0, fimApaga = 0;
-    rotas.forEach((r, i) => {
-      if (chega[r.a] === undefined) return;
-      const volta = existe.has(r.b + '>' + r.a) && r.a > r.b;        // a linha de volta passa por outro caminho
-      const lado = (r.lado || 0) + (volta ? (r.lado >= 0 ? 0.2 : -0.2) : 0);
-      const altura = 0.8 + (i % 4) * 0.26 + (volta ? 0.55 : 0);
-      const inicio = chega[r.a];                                   // todas as linhas do leque saem juntas
-      conectores.push(Object.assign(linhaCon(r.pa, r.pb, altura, lado, r.longo), { inicio, origem: r.a, destino: r.b, volta }));
-      no(r.a); no(r.b);
-      fim = Math.max(fim, inicio + r.dur);
-      fimApaga = Math.max(fimApaga, inicio + r.dur * (1 + LINHA_SOME) + LINHA_FICA);
+  }
+  // a geometria de cada rota é feita uma vez só e reaproveitada sempre que a perna sai de novo
+  function geometriaRota(r) {
+    if (r.geo) return r;
+    const pa = ll(...CIDADES[r.a], 1), pb = ll(...CIDADES[r.b], 1);
+    const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
+    const eixo = new THREE.Vector3().crossVectors(pa, pb).normalize();
+    const om = r.longo ? Math.PI * 2 - om0 : om0, giroTotal = r.longo ? -om : om;
+    const amp = Math.min(0.035 + 0.16 * om, 0.36) * r.altura;
+    const N = 120, pts = [];
+    for (let k = 0; k < N; k++) {
+      const s2 = k / (N - 1), bojo = Math.sin(Math.PI * s2), abre = Math.sin(Math.PI * Math.pow(s2, 0.62));
+      const v = pa.clone().applyAxisAngle(eixo, giroTotal * s2);
+      v.addScaledVector(eixo, r.lado * abre * Math.min(1, om * 1.4)).normalize();
+      pts.push(v.multiplyScalar(RAIO * (1.003 + amp * bojo)));
+    }
+    const curva = new THREE.CatmullRomCurve3(pts);
+    r.geo = [new THREE.TubeGeometry(curva, N, 0.0032, 4, false), new THREE.TubeGeometry(curva, N, 0.011, 4, false)];
+    r.dur = DUR_K[0] + DUR_K[1] * om;
+    return r;
+  }
+  function durRota(a, b) {
+    const pa = ll(...CIDADES[a], 1), pb = ll(...CIDADES[b], 1);
+    const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
+    return DUR_K[0] + DUR_K[1] * (LONGOS.has(a + '>' + b) ? Math.PI * 2 - om0 : om0);
+  }
+  function no(c) {
+    if (nosCon[c]) return nosCon[c];
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texNo, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sp.position.copy(ll(...CIDADES[c], RAIO * 1.006)); sp.scale.set(0.05, 0.05, 1); sp.renderOrder = 4; giro.add(sp);
+    return (nosCon[c] = { sp, chega: -Infinity });
+  }
+  function lancar(a, b, seg) {
+    const r = ROTA[a + '>' + b]; if (!r) return;
+    geometriaRota(r);
+    const u = { uCresce: { value: 0 }, uApaga: { value: 0 }, uAlfa: { value: 0 }, uCor: { value: NEON } };
+    const meshes = r.geo.map((g, h) => {
+      const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: h } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      mesh.renderOrder = 3; giro.add(mesh); return mesh;
     });
-    Object.entries(chega).forEach(([c, tc]) => { if (nosCon[c]) nosCon[c].chega = tc; });
-    CICLO_TOTAL = fimApaga + RESPIRO;
-    FIM_TEIA = fim;
-    montarRoteiro(chega);
+    no(a); no(b);
+    conectores.push({ chave: a + '>' + b, origem: a, destino: b, inicio: seg, dur: r.dur, meshes, chegou: false });
+  }
+  const embaralhar = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  // um país foi alcançado: dispara o seu leque
+  function disparaPais(c, seg, veioDe) {
+    const n = nosCon[c] || no(c); n.chega = seg;
+    let alvos;
+    if (!jaDisparou.has(c) && LEQUE[c]) {
+      jaDisparou.add(c);
+      alvos = LEQUE[c].map(d => d.replace('L:', ''));
+    } else {
+      const voando = conectores.filter(k => !k.chegou);
+      const emVoo = new Set(voando.map(k => k.chave));
+      const livres = [...(VIZINHOS[c] || [])].filter(b => !emVoo.has(c + '>' + b));
+      if (!livres.length) return;
+      // teia cheia: o país só repassa se houver poucas pernas no ar (assim ela nunca morre nem vira emaranhado)
+      const vaga = MAX_ATIVAS - conectores.length;
+      const quer = 2 + (Math.random() < 0.45 ? 1 : 0);
+      const qtd = Math.min(quer, Math.max(vaga, voando.length < MIN_EM_VOO ? 1 : 0));
+      if (qtd <= 0) return;
+      alvos = [];
+      if (c !== 'SP' && livres.includes('SP') && Math.random() < CHANCE_BRASIL) alvos.push('SP');   // o Brasil também recebe
+      const resto = embaralhar(livres.filter(b => b !== 'SP' && b !== veioDe));
+      const reserva = livres.filter(b => b === veioDe && b !== 'SP');
+      [...resto, ...reserva].forEach(b => { if (alvos.length < qtd) alvos.push(b); });
+    }
+    alvos.forEach(b => lancar(c, b, seg));
+  }
+  function montarConectores() {
+    texNo = texturaPonto('rgba(150,230,255,1)', 'rgba(40,160,255,0)');
+    prepararGrafo();
+    Object.keys(VIZINHOS).forEach(no);
+    montarRoteiro();
     montarLinhaSol();
   }
   // ---------- a linha que vem do sol ----------
@@ -328,7 +356,7 @@
   // Ela vive no espaço da cena (o sol não gira com o globo), então a curva é refeita a cada quadro
   // enquanto está visível, sempre presa a São Paulo onde quer que o globo esteja.
   const SOL_INI = 0.4, SOL_DUR = 1.9, SOL_BATE = SOL_INI + SOL_DUR, SOL_FICA = 3.5, SOL_SOME = 1.4;
-  let FIM_TEIA = 30, FIM_GIRO = 12, linhaSol = null;
+  let linhaSol = null;
   const _s1 = new THREE.Vector3(), _s2 = new THREE.Vector3(), _s3 = new THREE.Vector3();
   function montarLinhaSol() {
     const u = { uCresce: { value: 0 }, uApaga: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
@@ -362,24 +390,16 @@
     });
   }
   // ---------- o giro acompanha os conectores ----------
-  // Roteiro do giro, preso aos tempos reais da cascata:
-  //  1) antes do impacto: o Brasil à esquerda, a linha do sol atravessa até ele;
-  //  2) o Brasil dispara → o globo vai girando junto com as linhas rumo à Europa e ao Oriente Médio;
-  //  3) a Arábia Saudita é alcançada e dispara Índia / Egito / Ásia → o globo segue até lá;
-  //  4) a teia fica conectada e, no fim do ciclo, o globo volta devagar para o Brasil.
+  // Na abertura o globo acompanha a primeira onda: o Brasil à esquerda enquanto a linha do sol chega,
+  // depois gira junto com as pernas rumo à Europa / Arábia e segue o leque da Arábia (Índia, Egito, Ásia).
+  // Quando esse leque chega, o globo já entra direto no loop, girando sem parar.
   const LNG_INICIO = CENTRO_LNG;
-  let roteiro = null;
-  function montarRoteiro(chega) {
-    const ultimoLeque = c => Math.max(...conectores.filter(k => k.origem === c && !k.volta).map(k => k.inicio + k.dur));
-    const tRUH = chega.RUH, fimRUH = ultimoLeque('RUH');
+  let roteiro = null, FIM_GIRO = 12;
+  function montarRoteiro() {
+    const tRUH = SOL_BATE + durRota('SP', 'RUH');
+    const fimRUH = tRUH + Math.max(...LEQUE.RUH.filter(d => d !== 'SP').map(d => durRota('RUH', d.replace('L:', ''))));
     FIM_GIRO = fimRUH;
-    roteiro = [
-      [0, LNG_INICIO], [SOL_BATE + 0.2, LNG_INICIO],
-      [tRUH, 22],                                     // linhas do Brasil chegando na Europa / Arábia
-      [fimRUH, 52],                                   // leque da Arábia: Índia, Egito, Ásia
-      [FIM_TEIA + SEGURA * 0.4, 52],
-      [CICLO_TOTAL - APAGA * 0.3, LNG_INICIO]          // volta para o Brasil para recomeçar
-    ];
+    roteiro = [[0, LNG_INICIO], [SOL_BATE + 0.2, LNG_INICIO], [tRUH, 22], [fimRUH, 52]];
   }
   function seguirConectores(ct) {
     if (!roteiro) return LNG_INICIO;
@@ -387,30 +407,36 @@
       const [t0, a] = roteiro[k - 1], [t1, b] = roteiro[k];
       if (ct <= t1) { const e = suave(Math.max(0, Math.min(1, (ct - t0) / (t1 - t0 || 1)))); return a + (b - a) * e; }
     }
-    return LNG_INICIO;
+    return roteiro[roteiro.length - 1][1];
   }
   let cicloAtual = 0, velLoop = 0;
-  const inicioLoop = () => FIM_GIRO;   // o globo chegou na Arábia/Índia: já volta direto para o loop, sem parar
+  const inicioLoop = () => FIM_GIRO;
   function atualizarConectores(seg) {
-    if (!conectores.length) return;
-    if (typeof window.__conT === 'number') seg = window.__conT;   // só para testes
+    if (!linhaSol) return;
     cicloAtual = seg;
-    const ct = ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL;
-    conectores.forEach(c => {
-      const p = (ct - c.inicio) / c.dur;
+    // abertura: a linha do sol bate no Brasil e o Brasil inteiro (e o litoral) dispara junto
+    if (!aberturaFeita && seg >= SOL_BATE) {
+      aberturaFeita = true;
+      ['SP', 'FOR', 'REC', 'RJ'].forEach(c => disparaPais(c, SOL_BATE, null));
+    }
+    atualizarLinhaSol(seg, 1);
+    // pernas que chegaram disparam o leque do destino; as que terminaram de apagar saem da cena
+    for (let i = 0; i < conectores.length; i++) {
+      const c = conectores[i];
+      if (!c.chegou && seg >= c.inicio + c.dur) { c.chegou = true; disparaPais(c.destino, c.inicio + c.dur, c.origem); }
+    }
+    for (let i = conectores.length - 1; i >= 0; i--) {
+      const c = conectores[i];
+      const p = (seg - c.inicio) / c.dur;
       const cresce = p <= 0 ? 0 : p >= 1 ? 1 : suave(p);
-      const q = (ct - c.inicio - c.dur - LINHA_FICA) / (c.dur * LINHA_SOME);   // apagando: a cauda corre atrás da ponta
-      const apagou = q <= 0 ? 0 : q >= 1 ? 1.01 : suave(q);
-      c.mats.forEach(m => {
-        m.uniforms.uCresce.value = cresce; m.uniforms.uApaga.value = apagou;
-        m.uniforms.uAlfa.value = cresce > 0 && apagou < 1 ? 1 : 0;
-      });
-    });
-    // a linha do sol só aparece na abertura (depois o globo gira e o Brasil nem sempre está virado para o sol)
-    atualizarLinhaSol(seg < CICLO_TOTAL ? ct : -1, 1);
-    // cada cidade acende quando é alcançada, com um clarão no momento em que dispara o seu leque, e apaga junto com as linhas
+      const q = (seg - c.inicio - c.dur - LINHA_FICA) / (c.dur * LINHA_SOME);   // apagando: a cauda corre atrás da ponta
+      if (q >= 1) { c.meshes.forEach(ms => { giro.remove(ms); ms.material.dispose(); }); conectores.splice(i, 1); continue; }
+      const apagou = q <= 0 ? 0 : suave(q);
+      c.meshes.forEach(ms => { const un = ms.material.uniforms; un.uCresce.value = cresce; un.uApaga.value = apagou; un.uAlfa.value = cresce > 0 ? 1 : 0; });
+    }
+    // cada país acende quando é alcançado, com um clarão no instante em que dispara o seu leque
     Object.values(nosCon).forEach(n => {
-      const dt = ct - n.chega;
+      const dt = seg - n.chega;
       const aceso = dt < 0 ? 0 : dt < 5 ? 1 : Math.max(0, 1 - (dt - 5) / 1.5);
       const clarao = dt >= 0 && dt < 1.1 ? Math.pow(1 - dt / 1.1, 2) : 0;
       const w = giro.localToWorld(_w.copy(n.sp.position)), nn = _n2.copy(w).normalize();
