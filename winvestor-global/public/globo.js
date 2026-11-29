@@ -255,7 +255,7 @@
         new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: h } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       m.renderOrder = 3; giro.add(m); return m.material;
     });
-    return { mats, dur: DUR_K[0] + DUR_K[1] * om };
+    return { mats, dur: DUR_K[0] + DUR_K[1] * om, curva, longo: !!longo };
   }
   function montarConectores() {
     const tex = texturaPonto('rgba(150,230,255,1)', 'rgba(40,160,255,0)');
@@ -274,7 +274,7 @@
       const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
       rotas.push({ a, b, longo, pa, pb, dur: DUR_K[0] + DUR_K[1] * (longo ? Math.PI * 2 - om0 : om0) });
     }));
-    const chega = { SP: 0.6, FOR: 0.6, REC: 0.6, RJ: 0.6 };   // o Brasil inteiro sai junto
+    const chega = { SP: SOL_BATE, FOR: SOL_BATE, REC: SOL_BATE, RJ: SOL_BATE };   // o Brasil inteiro sai junto quando a linha do sol bate
     for (let mudou = true; mudou;) {             // propagação (Bellman-Ford simples; o grafo é pequeno)
       mudou = false;
       rotas.forEach(r => {
@@ -302,20 +302,82 @@
       const lado = (r.lado || 0) + (volta ? (r.lado >= 0 ? 0.2 : -0.2) : 0);
       const altura = 0.8 + (i % 4) * 0.26 + (volta ? 0.55 : 0);
       const inicio = chega[r.a];                                   // todas as linhas do leque saem juntas
-      conectores.push(Object.assign(linhaCon(r.pa, r.pb, altura, lado, r.longo), { inicio, destino: r.b }));
+      conectores.push(Object.assign(linhaCon(r.pa, r.pb, altura, lado, r.longo), { inicio, origem: r.a, destino: r.b, volta }));
       no(r.a); no(r.b);
       fim = Math.max(fim, inicio + r.dur);
     });
     Object.entries(chega).forEach(([c, tc]) => { if (nosCon[c]) nosCon[c].chega = tc; });
     CICLO_TOTAL = fim + SEGURA + APAGA;
+    FIM_TEIA = fim;
+    montarRoteiro(chega);
+    montarLinhaSol();
   }
-  // longitude que fica de frente para a câmera no vaivém: começa com o Brasil à esquerda (−17°),
-  // o Brasil vai até perto do sol, na borda direita (−95°), e volta quando a teia recomeça
-  const VAIVEM = { centro: -56, amplitude: -39 };
-  function lngVaivem(seg) {
-    const ct = ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL;
-    return VAIVEM.centro - VAIVEM.amplitude * Math.cos(2 * Math.PI * ct / CICLO_TOTAL);
+  // ---------- a linha que vem do sol ----------
+  // uma única linha sai do sol e bate no Brasil; é nesse instante que o Brasil dispara o seu leque.
+  // Ela vive no espaço da cena (o sol não gira com o globo), então a curva é refeita a cada quadro
+  // enquanto está visível, sempre presa a São Paulo onde quer que o globo esteja.
+  const SOL_INI = 0.4, SOL_DUR = 1.9, SOL_BATE = SOL_INI + SOL_DUR, SOL_FICA = 3.5, SOL_SOME = 1.4;
+  let FIM_TEIA = 30, linhaSol = null;
+  const _s1 = new THREE.Vector3(), _s2 = new THREE.Vector3(), _s3 = new THREE.Vector3();
+  function montarLinhaSol() {
+    const u = { uCresce: { value: 0 }, uAlfa: { value: 0 }, uHalo: { value: 0 }, uCor: { value: NEON } };
+    const meshes = [[0.0045, 0]].map(([r, h]) => {
+      const m = new THREE.Mesh(new THREE.BufferGeometry(),
+        new THREE.ShaderMaterial({ uniforms: Object.assign({}, u, { uHalo: { value: h } }), vertexShader: ARCO_VS, fragmentShader: CON_FS, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+      m.renderOrder = 4; m.frustumCulled = false; m.userData.r = r; m.visible = false; scene.add(m); return m;
+    });
+    linhaSol = { meshes, sp: ll(...CIDADES.SP, RAIO * 1.004) };
   }
+  function atualizarLinhaSol(ct, apaga) {
+    if (!linhaSol) return;
+    const fimSol = SOL_BATE + SOL_FICA;
+    const vis = ct > SOL_INI && ct < fimSol + SOL_SOME;
+    linhaSol.meshes.forEach(m => { m.visible = vis; });
+    if (!vis) return;
+    giro.updateMatrixWorld();
+    const a = _s1.copy(solNucleo.position);                       // o sol (mundo)
+    const b = giro.localToWorld(_s2.copy(linhaSol.sp));           // São Paulo (mundo)
+    // ponto de controle: acima do meio do caminho, para a linha descer em curva sobre o globo
+    const c = _s3.copy(a).add(b).multiplyScalar(0.5);
+    c.setLength(Math.max(c.length(), RAIO) * 1.22);
+    const curva = new THREE.CatmullRomCurve3(new THREE.QuadraticBezierCurve3(a, c, b).getPoints(40));
+    const p = Math.min(1, (ct - SOL_INI) / SOL_DUR);
+    const alfa = (ct < fimSol ? 1 : Math.max(0, 1 - (ct - fimSol) / SOL_SOME)) * apaga;
+    linhaSol.meshes.forEach(m => {
+      m.geometry.dispose();
+      m.geometry = new THREE.TubeGeometry(curva, 80, m.userData.r, 8, false);
+      m.material.uniforms.uCresce.value = suave(p);
+      m.material.uniforms.uAlfa.value = alfa;
+    });
+  }
+  // ---------- o giro acompanha os conectores ----------
+  // Roteiro do giro, preso aos tempos reais da cascata:
+  //  1) antes do impacto: o Brasil à esquerda, a linha do sol atravessa até ele;
+  //  2) o Brasil dispara → o globo vai girando junto com as linhas rumo à Europa e ao Oriente Médio;
+  //  3) a Arábia Saudita é alcançada e dispara Índia / Egito / Ásia → o globo segue até lá;
+  //  4) a teia fica conectada e, no fim do ciclo, o globo volta devagar para o Brasil.
+  const LNG_INICIO = CENTRO_LNG;
+  let roteiro = null;
+  function montarRoteiro(chega) {
+    const ultimoLeque = c => Math.max(...conectores.filter(k => k.origem === c && !k.volta).map(k => k.inicio + k.dur));
+    const tRUH = chega.RUH, fimRUH = ultimoLeque('RUH');
+    roteiro = [
+      [0, LNG_INICIO], [SOL_BATE + 0.2, LNG_INICIO],
+      [tRUH, 22],                                     // linhas do Brasil chegando na Europa / Arábia
+      [fimRUH, 52],                                   // leque da Arábia: Índia, Egito, Ásia
+      [FIM_TEIA + SEGURA * 0.4, 52],
+      [CICLO_TOTAL - APAGA * 0.3, LNG_INICIO]          // volta para o Brasil para recomeçar
+    ];
+  }
+  function seguirConectores(ct) {
+    if (!roteiro) return LNG_INICIO;
+    for (let k = 1; k < roteiro.length; k++) {
+      const [t0, a] = roteiro[k - 1], [t1, b] = roteiro[k];
+      if (ct <= t1) { const e = suave(Math.max(0, Math.min(1, (ct - t0) / (t1 - t0 || 1)))); return a + (b - a) * e; }
+    }
+    return LNG_INICIO;
+  }
+  let cicloAtual = 0;
   function atualizarConectores(seg) {
     if (!conectores.length) return;
     if (typeof window.__conT === 'number') seg = window.__conT;   // só para testes
@@ -327,6 +389,8 @@
       const cresce = p <= 0 ? 0 : p >= 1 ? 1 : suave(p);
       c.mats.forEach(m => { m.uniforms.uCresce.value = cresce; m.uniforms.uAlfa.value = cresce > 0 ? apaga : 0; });
     });
+    atualizarLinhaSol(ct, apaga);
+    cicloAtual = ct;
     // cada cidade acende quando é alcançada, com um clarão no momento em que dispara o seu leque
     Object.values(nosCon).forEach(n => {
       const dt = ct - n.chega;
@@ -905,9 +969,8 @@
     } else if (!arrasto) {
       if (Math.abs(velArrasto) > 0.002) { giro.rotation.y += velArrasto * dt; velArrasto *= Math.pow(0.04, dt); }
       if (t > pausaAuto) {
-        // em vez de dar a volta inteira (e mostrar só oceano), o globo vai e volta devagar: o Brasil sai da esquerda,
-        // vai até perto do sol e volta quando a teia recomeça (o vaivém tem a mesma duração do ciclo dos conectores)
-        const alvoY = rotacaoPara(lngVaivem(t));
+        // o globo gira junto com os conectores: segue as pontas das linhas em voo, de país em país
+        const alvoY = rotacaoPara(seguirConectores(cicloAtual));
         const dif = Math.atan2(Math.sin(alvoY - giro.rotation.y), Math.cos(alvoY - giro.rotation.y));
         giro.rotation.y += dif * Math.min(1, dt * 1.6);
         if (!intro) mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
