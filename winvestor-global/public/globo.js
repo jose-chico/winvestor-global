@@ -29,7 +29,7 @@
     TYO: [35.68, 139.69], OSA: [34.69, 135.5], SEL: [37.57, 126.98], SHA: [31.23, 121.47],
     BH: [-19.92, -43.94], POA: [-30.03, -51.23], SSA: [-12.97, -38.5], REC: [-8.05, -34.9], MAO: [-3.12, -60.02],
     SIN: [1.35, 103.82], DEL: [28.61, 77.21], SYD: [-33.87, 151.21], HNL: [21.31, -157.86],
-    DKR: [14.69, -17.44], CPT: [-33.92, 18.42], ACC: [5.6, -0.19],
+    LIM: [-12.05, -77.04], DKR: [14.69, -17.44], CPT: [-33.92, 18.42], ACC: [5.6, -0.19],
     HOU: [29.76, -95.37], CHI: [41.88, -87.63], JED: [21.49, 39.19], DMM: [26.43, 50.1], FUK: [33.59, 130.4], CTS: [43.06, 141.35], NGO: [35.18, 136.91]
   };
   const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB', japao: 'TYO' };
@@ -209,24 +209,19 @@
   // Regras da diretoria: Brasil → EUA, Portugal, Inglaterra, Espanha, Japão, Arábia Saudita, Dubai e Índia (e todos voltam);
   // Arábia Saudita → Índia, Egito e Ásia (e voltam); EUA → Arábia Saudita e Europa (e voltam).
   const LEQUE = {
-    SP:  ['NY', 'LIS', 'LON', 'MAD', 'RUH', 'DXB', 'DEL', 'L:TYO', 'BUE'],
-    // junto com São Paulo, o litoral do Brasil já dispara por cima do Atlântico (o oceano não fica vazio no começo)
-    FOR: ['LIS', 'DKR'],
-    REC: ['LAG', 'ACC'],
-    SSA: ['LUA'],
+    // Brasil: os 8 destinos da diretoria + oeste (Pacífico); o litoral dispara junto por cima do Atlântico
+    SP:  ['NY', 'LIS', 'LON', 'MAD', 'RUH', 'DXB', 'DEL', 'L:TYO', 'SCL', 'LIM'],
+    FOR: ['DKR'],
+    REC: ['LAG'],
     RJ:  ['CPT'],
-    NY:  ['SP', 'RUH', 'LON', 'LAX'],
-    LIS: ['SP', 'LAG'],
-    LON: ['SP', 'NY', 'FRA'],
-    MAD: ['SP', 'MIL'],
-    RUH: ['SP', 'NY', 'DEL', 'CAI', 'SHA'],
-    DXB: ['SP', 'BOM', 'SIN'],
-    DEL: ['SP', 'RUH', 'SIN'],
-    TYO: ['SP', 'SYD', 'HNL'],
+    SCL: ['SYD'],                       // cruza o Pacífico Sul
+    LIM: ['HNL'],                       // cruza o Pacífico
+    NY:  ['SP', 'RUH', 'LON'],          // EUA → Arábia Saudita e Europa (e voltam)
+    LIS: ['SP'], LON: ['SP'], MAD: ['SP'], DXB: ['SP'], TYO: ['SP'],
+    RUH: ['SP', 'NY', 'DEL', 'CAI', 'SHA'],   // Arábia Saudita → Índia, Egito e Ásia (e voltam)
+    DEL: ['SP', 'RUH'],
     CAI: ['RUH'],
-    SHA: ['RUH'],
-    LAX: ['SYD'],
-    BUE: ['JNB']
+    SHA: ['RUH']
   };
   const conectores = [], nosCon = {};
   let CICLO_TOTAL = 40;
@@ -279,7 +274,7 @@
       const om0 = Math.acos(Math.min(1, Math.max(-1, pa.dot(pb))));
       rotas.push({ a, b, longo, pa, pb, dur: DUR_K[0] + DUR_K[1] * (longo ? Math.PI * 2 - om0 : om0) });
     }));
-    const chega = { SP: 0.6, FOR: 0.6, REC: 0.6, SSA: 0.6, RJ: 0.6 };   // o Brasil inteiro sai junto
+    const chega = { SP: 0.6, FOR: 0.6, REC: 0.6, RJ: 0.6 };   // o Brasil inteiro sai junto
     for (let mudou = true; mudou;) {             // propagação (Bellman-Ford simples; o grafo é pequeno)
       mudou = false;
       rotas.forEach(r => {
