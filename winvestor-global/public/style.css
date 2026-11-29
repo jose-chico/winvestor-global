@@ -1230,7 +1230,7 @@ body.com-explorador { overflow: hidden; }
 .hero h1 .bandeira { width: 1.05em; height: .74em; flex: none; border-radius: 1px; stroke: none; }   /* sem contorno: o svg global usa stroke */
 
 /* ===== Mobile — layout da diretoria (headline em linha única e respiro visual) ===== */
-.sub-curto, .modos-hero, .ctas-hero { display: none; }
+.sub-curto, .hero h1 em.sub-curto, .modos-hero, .ctas-hero { display: none; }   /* só aparecem no celular */
 @media (max-width: 760px) {
   /* cabeçalho: menu hambúrguer dourado, sem moldura */
   .hamburguer { border: 0; color: var(--ouro-claro); width: 40px; height: 40px; }
@@ -1239,7 +1239,7 @@ body.com-explorador { overflow: hidden; }
   .hero h1 { font-size: clamp(24px, 7.6vw, 30px); }
   .hero h1 .titulo-linha { white-space: nowrap; }
   .hero h1 em[data-i18n="titulo2"] { display: none; }
-  .hero h1 .sub-curto { display: block; margin-top: 6px; white-space: nowrap; font-size: clamp(10.5px, 3.15vw, 13px); letter-spacing: 0; }
+  .hero h1 em.sub-curto { display: block; margin-top: 6px; white-space: nowrap; font-size: clamp(10.5px, 3.15vw, 13px); letter-spacing: 0; }
   /* Comprar / Investir (IA preditiva) logo abaixo do título */
   .hero-copy > .modos-hero { order: 3; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 10px; margin: 14px auto 0; width: 100%; max-width: 420px; }
   .modos-hero .modo {
