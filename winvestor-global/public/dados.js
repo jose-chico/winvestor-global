@@ -405,3 +405,65 @@ Object.assign(TEXTOS.ar, {
   kycNegado: "ملاحظة", kycErroConta: "أدخل الاسم وبريداً صالحاً والبلد وكلمة مرور من 6 أحرف على الأقل.",
   salvo: "محفوظ", entreParaSalvar: "أنشئ حسابك من شراء أو استثمار لحفظ العقارات.", erroRede: "تعذّر الاتصال بالخادم."
 });
+
+// Ecossistema: descrição de cada módulo (abre ao clicar no pilar)
+Object.assign(TEXTOS.pt, {
+  c1a_d: "Imóveis validados no Brasil e no exterior, com preço em real e em dólar, rentabilidade e Match Score.",
+  c1b_d: "Escreva ou fale o que procura — “moeda forte com rentabilidade acima de 8%” — e a IA filtra os ativos.",
+  c1c_d: "Imobiliárias e proprietários cadastram imóveis, que passam pelo Filtro de Confiança antes de serem publicados.",
+  c2a_d: "Verificação de identidade, prova de vida e checagem em listas PEP, sanções globais (OFAC/ONU) e COAF.",
+  c2b_d: "Protocolo eletrônico de registro, com trilha de auditoria imutável de cada etapa da negociação.",
+  c2c_d: "Monitora padrões de uso e de transações para identificar riscos e fraudes em tempo real.",
+  c3a_d: "Contratos que executam sozinhos as condições combinadas, como liberar pagamentos a cada marco.",
+  c3b_d: "Conta garantia (escrow) que só libera o dinheiro ao vendedor quando cada etapa é cumprida.",
+  c3c_d: "Cotações em tempo real e conversão entre real, dólar, euro, libra, dirham, rial e iene.",
+  c4a_d: "Carteira com todos os imóveis, documentos e a valorização do patrimônio em um só lugar.",
+  c4b_d: "Acompanhamento de aluguéis e dividendos, com repasse na moeda escolhida pelo investidor.",
+  c4c_d: "Revenda de participações entre investidores, com a mesma segurança da compra original.",
+  ecoAbrir: "Ver detalhes"
+});
+Object.assign(TEXTOS.en, {
+  c1a_d: "Validated properties in Brazil and abroad, priced in reais and dollars, with yield and Match Score.",
+  c1b_d: "Type or say what you want — “strong currency with yield above 8%” — and the AI filters the assets.",
+  c1c_d: "Agencies and owners list properties, which go through the Trust Filter before being published.",
+  c2a_d: "Identity verification, liveness check and screening against PEP lists, global sanctions (OFAC/UN) and COAF.",
+  c2b_d: "Electronic registry filing, with an immutable audit trail of every step of the deal.",
+  c2c_d: "Monitors usage and transaction patterns to detect risk and fraud in real time.",
+  c3a_d: "Contracts that execute the agreed terms on their own, such as releasing payments at each milestone.",
+  c3b_d: "Escrow account that only releases funds to the seller as each step is completed.",
+  c3c_d: "Real-time quotes and conversion between real, dollar, euro, pound, dirham, riyal and yen.",
+  c4a_d: "A wallet with every property, document and the growth of your portfolio in one place.",
+  c4b_d: "Track rent and dividends, paid out in the currency the investor chooses.",
+  c4c_d: "Resale of stakes between investors, with the same security as the original purchase.",
+  ecoAbrir: "See details"
+});
+Object.assign(TEXTOS.es, {
+  c1a_d: "Inmuebles validados en Brasil y en el exterior, con precio en reales y dólares, rentabilidad y Match Score.",
+  c1b_d: "Escriba o diga lo que busca — “moneda fuerte con rentabilidad superior al 8%” — y la IA filtra los activos.",
+  c1c_d: "Inmobiliarias y propietarios publican inmuebles, que pasan por el Filtro de Confianza antes de publicarse.",
+  c2a_d: "Verificación de identidad, prueba de vida y control en listas PEP, sanciones globales (OFAC/ONU) y COAF.",
+  c2b_d: "Protocolo electrónico de registro, con trazabilidad inmutable de cada etapa de la negociación.",
+  c2c_d: "Monitorea patrones de uso y de transacciones para detectar riesgos y fraudes en tiempo real.",
+  c3a_d: "Contratos que ejecutan solos las condiciones acordadas, como liberar pagos en cada hito.",
+  c3b_d: "Cuenta de garantía (escrow) que solo libera el dinero al vendedor cuando se cumple cada etapa.",
+  c3c_d: "Cotizaciones en tiempo real y conversión entre real, dólar, euro, libra, dírham, riyal y yen.",
+  c4a_d: "Una cartera con todos los inmuebles, documentos y la valorización del patrimonio en un solo lugar.",
+  c4b_d: "Seguimiento de alquileres y dividendos, con pago en la moneda elegida por el inversor.",
+  c4c_d: "Reventa de participaciones entre inversores, con la misma seguridad de la compra original.",
+  ecoAbrir: "Ver detalles"
+});
+Object.assign(TEXTOS.ar, {
+  c1a_d: "عقارات موثّقة في البرازيل والخارج، بأسعار بالريال البرازيلي والدولار، مع العائد ومؤشر التوافق.",
+  c1b_d: "اكتب أو قل ما تبحث عنه — «عملة قوية بعائد يزيد على 8%» — ويقوم الذكاء الاصطناعي بتصفية الأصول.",
+  c1c_d: "تُدرج الوكالات والمُلّاك عقاراتهم، وتمرّ عبر فلتر الثقة قبل نشرها.",
+  c2a_d: "التحقق من الهوية وإثبات الحياة والفحص في قوائم الأشخاص المعرّضين سياسياً والعقوبات الدولية وCOAF.",
+  c2b_d: "تسجيل إلكتروني لدى السجل العقاري، مع سجل تدقيق غير قابل للتعديل لكل مرحلة.",
+  c2c_d: "يراقب أنماط الاستخدام والمعاملات لاكتشاف المخاطر والاحتيال في الوقت الفعلي.",
+  c3a_d: "عقود تنفّذ الشروط المتفق عليها تلقائياً، مثل صرف الدفعات عند كل مرحلة.",
+  c3b_d: "حساب ضمان لا يحرّر الأموال للبائع إلا عند إتمام كل مرحلة.",
+  c3c_d: "أسعار صرف فورية وتحويل بين الريال البرازيلي والدولار واليورو والجنيه والدرهم والريال والين.",
+  c4a_d: "محفظة تضم كل العقارات والمستندات ونمو الثروة في مكان واحد.",
+  c4b_d: "متابعة الإيجارات والأرباح، مع التحويل بالعملة التي يختارها المستثمر.",
+  c4c_d: "إعادة بيع الحصص بين المستثمرين بنفس أمان عملية الشراء الأصلية.",
+  ecoAbrir: "عرض التفاصيل"
+});

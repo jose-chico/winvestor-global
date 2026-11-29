@@ -957,6 +957,7 @@
   }
 
   // ---------- Ecossistema ----------
+  let camadaAberta = -1;
   function renderizarEcossistema() {
     const camadas = [
       ['c1', [['c1a', 'ativo'], ['c1b', 'ativo'], ['c1c', 'demo']]],
@@ -965,13 +966,30 @@
       ['c4', [['c4a', 'demo'], ['c4b', 'demo'], ['c4c', 'fase2']]]
     ];
     const rotulo = { ativo: 'st_ativo', sandbox: 'st_sandbox', demo: 'st_demo', fase2: 'st_fase2' };
+    const CHEV = '<svg class="camada-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
     $('camadas').innerHTML = camadas.map(([nome, itens], i) => `
-      <li class="camada">
-        <div class="camada-nome"><span>0${i + 1}</span>${t(nome)}</div>
-        <div class="camada-itens">${itens.map(([k, st]) => `
-          <div class="item"><b>${t(k)}</b></div>`).join('')}
+      <li class="camada${camadaAberta === i ? ' aberta' : ''}">
+        <button type="button" class="camada-cab" aria-expanded="${camadaAberta === i}" aria-controls="camada${i}" data-camada-i="${i}">
+          <span class="camada-num">0${i + 1}</span>
+          <span class="camada-titulo">${t(nome)}</span>
+          <span class="camada-prev">${itens.map(([k]) => esc(t(k))).join('<i>·</i>')}</span>
+          ${CHEV}
+        </button>
+        <div class="camada-corpo" id="camada${i}" role="region" aria-label="${esc(t(nome))}">
+          <div class="camada-dentro"><div class="camada-itens">${itens.map(([k]) => `
+            <div class="item"><b>${t(k)}</b><p>${t(k + '_d')}</p></div>`).join('')}
+          </div></div>
         </div>
       </li>`).join('');
+  }
+  // abre um pilar por vez (menu sanfona)
+  function alternarCamada(i) {
+    camadaAberta = camadaAberta === i ? -1 : i;
+    document.querySelectorAll('#camadas .camada').forEach((li, k) => {
+      const ab = k === camadaAberta;
+      li.classList.toggle('aberta', ab);
+      li.querySelector('.camada-cab').setAttribute('aria-expanded', ab);
+    });
   }
 
   // ---------- Trilha sonora (desligada por padrão, sem autoplay) ----------
@@ -1117,6 +1135,7 @@
     });
     $('mapaVoltar').addEventListener('click', fecharExplorador);
     document.querySelectorAll('[data-camada]').forEach(b => b.addEventListener('click', () => trocarCamada(b.dataset.camada)));
+    $('camadas').addEventListener('click', e => { const b = e.target.closest('[data-camada-i]'); if (b) alternarCamada(Number(b.dataset.camadaI)); });
     $('btnSom').addEventListener('click', alternarSom);
     $('btnMenu').addEventListener('click', () => {
       const aberto = $('nav').classList.toggle('aberto');

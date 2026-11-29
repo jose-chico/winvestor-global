@@ -1193,3 +1193,34 @@ body.com-explorador { overflow: hidden; }
   .hero h1 { font-size: 24px; }
   .hero h1 em { font-size: 13px; }
 }
+
+/* Ecossistema em menu sanfona (clica no pilar para abrir) */
+.camada { display: block; padding: 0; overflow: hidden; transition: border-color .25s, background .25s; }
+.camada:hover { border-color: var(--linha-forte); }
+.camada.aberta { border-color: rgba(217, 174, 98, .35); }
+.camada-cab {
+  all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  padding: 18px 20px; font-family: var(--f-marca); font-weight: 600; font-size: 15px; letter-spacing: .03em; color: var(--texto);
+}
+.camada-cab:focus-visible { outline: 2px solid var(--ouro); outline-offset: -2px; border-radius: 14px; }
+.camada-num { font-family: var(--f-dado); font-weight: 500; font-size: 11px; color: var(--ouro); }
+.camada-prev { justify-self: end; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--f-texto); font-weight: 400; font-size: 12.5px; letter-spacing: 0; color: var(--suave); transition: opacity .25s; }
+.camada-prev i { font-style: normal; margin: 0 8px; opacity: .5; }
+.camada.aberta .camada-prev { opacity: 0; }
+.camada-seta { width: 18px; height: 18px; fill: none; stroke: var(--ouro-claro); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s; }
+.camada.aberta .camada-seta { transform: rotate(180deg); }
+.camada-corpo { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+.camada.aberta .camada-corpo { grid-template-rows: 1fr; }
+.camada-dentro { min-height: 0; overflow: hidden; }
+.camada-corpo .camada-itens { padding: 0 20px 20px; }
+.camada-corpo .item { padding: 14px 16px; gap: 8px; }
+.camada-corpo .item b { font-size: 14px; color: var(--texto); }
+.camada-corpo .item p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--texto-2); }
+@media (max-width: 760px) {
+  .camada-cab { grid-template-columns: auto minmax(0, 1fr) auto; padding: 16px; }
+  .camada-prev { display: none; }
+  .camada-corpo .camada-itens { grid-template-columns: minmax(0, 1fr); padding: 0 16px 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .camada-corpo, .camada-seta { transition: none; } }
