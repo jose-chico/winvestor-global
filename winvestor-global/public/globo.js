@@ -410,7 +410,7 @@
     return roteiro[roteiro.length - 1][1];
   }
   let cicloAtual = 0, velLoop = 0;
-  const inicioLoop = () => FIM_GIRO;
+  const inicioLoop = () => 0;        // sem vaivém: o globo gira em loop (esquerda → direita) desde o começo
   function atualizarConectores(seg) {
     if (!linhaSol) return;
     cicloAtual = seg;
