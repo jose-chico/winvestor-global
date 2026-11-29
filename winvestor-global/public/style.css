@@ -1224,3 +1224,7 @@ body.com-explorador { overflow: hidden; }
   .camada-corpo .camada-itens { grid-template-columns: minmax(0, 1fr); padding: 0 16px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .camada-corpo, .camada-seta { transition: none; } }
+
+/* "Invista no Brasil" com a bandeira */
+.titulo-linha { display: inline-flex; align-items: center; gap: .38em; }
+.hero h1 .bandeira { width: 1.05em; height: .75em; flex: none; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
