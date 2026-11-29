@@ -309,8 +309,9 @@
     Object.entries(chega).forEach(([c, tc]) => { if (nosCon[c]) nosCon[c].chega = tc; });
     CICLO_TOTAL = fim + SEGURA + APAGA;
   }
-  // longitude que fica de frente para a câmera no vaivém (oeste = Brasil · leste = Oriente Médio/Índia)
-  const VAIVEM = { centro: 20, amplitude: 37 };
+  // longitude que fica de frente para a câmera no vaivém: começa com o Brasil à esquerda (−17°),
+  // o Brasil vai até perto do sol, na borda direita (−95°), e volta quando a teia recomeça
+  const VAIVEM = { centro: -56, amplitude: -39 };
   function lngVaivem(seg) {
     const ct = ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL;
     return VAIVEM.centro - VAIVEM.amplitude * Math.cos(2 * Math.PI * ct / CICLO_TOTAL);
@@ -904,9 +905,8 @@
     } else if (!arrasto) {
       if (Math.abs(velArrasto) > 0.002) { giro.rotation.y += velArrasto * dt; velArrasto *= Math.pow(0.04, dt); }
       if (t > pausaAuto) {
-        // em vez de dar a volta inteira (e mostrar só oceano), o globo vai e volta devagar sobre os continentes
-        // da rede: começa com o Brasil à esquerda, acompanha a onda até a Europa, o Oriente Médio e a Índia,
-        // e volta para o Brasil quando a teia recomeça (o vaivém tem a mesma duração do ciclo dos conectores)
+        // em vez de dar a volta inteira (e mostrar só oceano), o globo vai e volta devagar: o Brasil sai da esquerda,
+        // vai até perto do sol e volta quando a teia recomeça (o vaivém tem a mesma duração do ciclo dos conectores)
         const alvoY = rotacaoPara(lngVaivem(t));
         const dif = Math.atan2(Math.sin(alvoY - giro.rotation.y), Math.cos(alvoY - giro.rotation.y));
         giro.rotation.y += dif * Math.min(1, dt * 1.6);
