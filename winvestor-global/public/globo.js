@@ -377,11 +377,13 @@
     }
     return LNG_INICIO;
   }
-  let cicloAtual = 0;
+  let cicloAtual = 0, velLoop = 0;
+  const inicioLoop = () => FIM_TEIA + SEGURA * 0.4;
   function atualizarConectores(seg) {
     if (!conectores.length) return;
     if (typeof window.__conT === 'number') seg = window.__conT;   // só para testes
-    const ct = ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL;
+    // a cascata acontece uma vez só, na abertura; depois a teia fica conectada e o globo gira em loop
+    const ct = typeof window.__conT === 'number' ? ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL : Math.min(seg, inicioLoop());
     const fimVolta = CICLO_TOTAL - APAGA;
     const apaga = ct < fimVolta ? 1 : Math.max(0, 1 - (ct - fimVolta) / APAGA);
     conectores.forEach(c => {
@@ -970,9 +972,15 @@
       if (Math.abs(velArrasto) > 0.002) { giro.rotation.y += velArrasto * dt; velArrasto *= Math.pow(0.04, dt); }
       if (t > pausaAuto) {
         // o globo gira junto com os conectores: segue as pontas das linhas em voo, de país em país
-        const alvoY = rotacaoPara(seguirConectores(cicloAtual));
-        const dif = Math.atan2(Math.sin(alvoY - giro.rotation.y), Math.cos(alvoY - giro.rotation.y));
-        giro.rotation.y += dif * Math.min(1, dt * 1.6);
+        if (cicloAtual >= inicioLoop() && typeof window.__conT !== 'number') {
+          // as conexões já apareceram: agora o globo fica girando sem parar, da esquerda para a direita
+          velLoop = Math.min(1, velLoop + dt / 4);                 // acelera devagar, sem tranco
+          giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * suave(velLoop);
+        } else {
+          const alvoY = rotacaoPara(seguirConectores(cicloAtual));
+          const dif = Math.atan2(Math.sin(alvoY - giro.rotation.y), Math.cos(alvoY - giro.rotation.y));
+          giro.rotation.y += dif * Math.min(1, dt * 1.6);
+        }
         if (!intro) mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
       }
     }
