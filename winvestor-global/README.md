@@ -4,7 +4,9 @@ Este repositório tem **o site e a API juntos**, prontos para a **Vercel** via G
 
 ```
 public/        → o site (globo, mapa, jornada). A Vercel serve direto pela CDN.
-server.js      → a API em Express. Na Vercel vira uma função (serverless) sozinha.
+server.js      → a API em Express
+api/index.js   → porta de entrada da API na Vercel (todas as rotas /api/*)
+vercel.json    → diz à Vercel: site em public/, API em api/
 src/           → rotas, login, banco e provedores simulados de cada camada
 data/          → imoveis.json (vitrine inicial)
 test/          → testes automáticos (npm test)
@@ -20,9 +22,8 @@ test/          → testes automáticos (npm test)
    A Vercel cria a variável `DATABASE_URL` sozinha.
 3. **Crie o segredo do login:** **Settings → Environment Variables** → adicione
    `JWT_SEGREDO` com um texto longo e aleatório (por exemplo, 40 letras e números).
-4. **Confira o framework:** em **Settings → Build and Deployment**, o *Framework Preset* deve
-   ficar **Express** (a Vercel costuma detectar sozinha). Deixe *Build Command* e
-   *Output Directory* vazios / padrão.
+4. **Configuração da Vercel:** já vem no `vercel.json` (site em `public/`, API em `api/index.js`).
+   Não precisa mexer em *Framework Preset*, *Build Command* nem *Output Directory*.
 5. **Envie pelo Git:**
    ```bash
    git add -A
@@ -33,6 +34,9 @@ test/          → testes automáticos (npm test)
 6. **Teste:** abra `https://SEU-SITE.vercel.app/api/saude`. Deve aparecer
    `"armazenamento":"postgres"`. Se aparecer `"temporario"`, o banco não está conectado
    (o site funciona, mas contas e favoritos somem de tempos em tempos).
+
+**Se `/api/saude` der 404:** o deploy ainda é o antigo ou falhou. Em **Deployments**, confira se o último
+deploy tem o seu commit mais recente e status *Ready*; se tiver erro, abra o log de build.
 
 A tabela do banco é criada sozinha no primeiro acesso, com os imóveis de `data/imoveis.json`.
 
