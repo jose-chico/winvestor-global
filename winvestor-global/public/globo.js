@@ -15,7 +15,7 @@
   const ALTURA_ANEL = 0.34;
   const SOL = new THREE.Vector3(0.70, 0.56, -0.42).normalize(); // luz vinda de trás, canto superior direito
   const VOLTA_GLOBO = 25;   // segundos por volta do globo (esquerda → direita)
-  const CENTRO_LNG = -8;    // começa com o Brasil à esquerda (ele vai girando para o centro enquanto os conectores saem)
+  const CENTRO_LNG = -17;   // começa com o Brasil à esquerda (início do vaivém)
   const VOLTA_ANEL = 75;    // segundos por volta do anel (gira sempre da direita para a esquerda)
   const GELO = new THREE.Color(0.30, 0.82, 1.0);
 
@@ -308,6 +308,12 @@
     });
     Object.entries(chega).forEach(([c, tc]) => { if (nosCon[c]) nosCon[c].chega = tc; });
     CICLO_TOTAL = fim + SEGURA + APAGA;
+  }
+  // longitude que fica de frente para a câmera no vaivém (oeste = Brasil · leste = Oriente Médio/Índia)
+  const VAIVEM = { centro: 20, amplitude: 37 };
+  function lngVaivem(seg) {
+    const ct = ((seg % CICLO_TOTAL) + CICLO_TOTAL) % CICLO_TOTAL;
+    return VAIVEM.centro - VAIVEM.amplitude * Math.cos(2 * Math.PI * ct / CICLO_TOTAL);
   }
   function atualizarConectores(seg) {
     if (!conectores.length) return;
@@ -898,8 +904,12 @@
     } else if (!arrasto) {
       if (Math.abs(velArrasto) > 0.002) { giro.rotation.y += velArrasto * dt; velArrasto *= Math.pow(0.04, dt); }
       if (t > pausaAuto) {
-        // giro contínuo da esquerda para a direita
-        giro.rotation.y += (Math.PI * 2 / VOLTA_GLOBO) * dt * k * (intro ? 0.12 + 0.88 * (intro.vel || 0) : 1);   // na vinheta quase parada, para os países ficarem na tela
+        // em vez de dar a volta inteira (e mostrar só oceano), o globo vai e volta devagar sobre os continentes
+        // da rede: começa com o Brasil à esquerda, acompanha a onda até a Europa, o Oriente Médio e a Índia,
+        // e volta para o Brasil quando a teia recomeça (o vaivém tem a mesma duração do ciclo dos conectores)
+        const alvoY = rotacaoPara(lngVaivem(t));
+        const dif = Math.atan2(Math.sin(alvoY - giro.rotation.y), Math.cos(alvoY - giro.rotation.y));
+        giro.rotation.y += dif * Math.min(1, dt * 1.6);
         if (!intro) mundo.rotation.x += (INCL_BASE - mundo.rotation.x) * Math.min(1, dt * 0.4);
       }
     }
