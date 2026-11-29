@@ -1,0 +1,55 @@
+// Winvestor.Global — API do MVP (provedores simulados)
+// npm install && npm start  →  http://localhost:3000  (site + API no mesmo endereço)
+const path = require('path');
+// lê o arquivo .env, se existir (Node 20.12+ / 21.7+)
+try { process.loadEnvFile(path.join(__dirname, '.env')); } catch (_) { /* sem .env: usa os padrões */ }
+const express = require('express');
+const cors = require('cors');
+const fs = require('fs');
+const prov = require('./src/provedores');
+
+const app = express();
+const PORTA = Number(process.env.PORTA || process.env.PORT || 3000);
+const SITE_DIR = process.env.SITE_DIR || path.join(__dirname, 'public');
+const armazenamento = require('./src/db');
+const crypto = require('crypto');
+// segredo do login: use JWT_SEGREDO nas variáveis da Vercel; sem ele, deriva um do endereço do banco
+if (!process.env.JWT_SEGREDO && (process.env.DATABASE_URL || process.env.POSTGRES_URL)) process.env.JWT_SEGREDO = crypto.createHash('sha256').update(process.env.DATABASE_URL || process.env.POSTGRES_URL).digest('hex');
+
+app.disable('x-powered-by');
+app.use(cors({ origin: process.env.CORS_ORIGEM ? process.env.CORS_ORIGEM.split(',') : true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(require('./src/auth').lerUsuario);
+
+app.get('/api/saude', (_req, res) => res.json({ ok: true, versao: require('./package.json').version, modo: 'mvp', armazenamento: armazenamento.tipo, camadas: prov.situacao() }));
+app.get('/api/cotacoes', async (_req, res, next) => { try { res.json(await prov.cambio.cotacoes()); } catch (e) { next(e); } });
+// cada requisição das rotas abaixo recebe req.store (banco)
+for (const p of ['/api/auth', '/api/imoveis', '/api/favoritos', '/api/interesses', '/api/anuncios', '/api/jornadas']) app.use(p, armazenamento.middleware);
+app.use('/api/auth', require('./src/rotas/auth'));
+app.use('/api/imoveis', require('./src/rotas/imoveis'));
+app.use('/api/favoritos', require('./src/rotas/favoritos'));
+app.use('/api/interesses', require('./src/rotas/interesses'));
+app.use('/api/anuncios', require('./src/rotas/anuncios'));
+app.use('/api/jornadas', require('./src/rotas/jornadas'));
+app.use('/api', (_req, res) => res.status(404).json({ erro: 'rota_nao_encontrada', mensagem: 'Rota não encontrada.' }));
+
+// serve o site localmente (na Vercel, a pasta public/ é servida direto pela CDN)
+if (fs.existsSync(SITE_DIR)) app.use(express.static(SITE_DIR, { extensions: ['html'] }));
+
+// tratador central de erros
+app.use((err, _req, res, _next) => {
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ erro: 'json_invalido', mensagem: 'Corpo da requisição inválido.' });
+  console.error(err);
+  res.status(500).json({ erro: 'erro_interno', mensagem: 'Erro interno no servidor.' });
+});
+
+if (require.main === module) {
+  // grava o que estiver pendente antes de desligar
+  const desligar = () => { armazenamento.fechar().finally(() => process.exit(0)); };
+  process.on('SIGINT', desligar); process.on('SIGTERM', desligar);
+  app.listen(PORTA, () => {
+    console.log(`Winvestor API (MVP) rodando em http://localhost:${PORTA}`);
+    console.log(fs.existsSync(SITE_DIR) ? `Site servido de ${SITE_DIR}` : 'Site não encontrado — só a API está ativa.');
+  });
+}
+module.exports = app;

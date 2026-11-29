@@ -1,0 +1,49 @@
+// Cliente da API da Winvestor. Quando o site roda pelo servidor Node (npm start), usa a API;
+// aberto direto do arquivo ou na prévia, segue com os dados locais (modo demonstração).
+// Se a API estiver em outro domínio, defina antes deste arquivo: <script>window.WINVESTOR_API_URL = 'https://api.seudominio.com'</script>
+window.WinAPI = (() => {
+  const BASE = (window.WINVESTOR_API_URL || '').replace(/\/$/, '');
+  let online = false, token = null, usuario = null;
+  try { token = localStorage.getItem('winv_token'); } catch (_) { /* sem armazenamento */ }
+
+  async function req(metodo, rota, corpo) {
+    let r;
+    try {
+      r = await fetch(BASE + rota, {
+        method: metodo,
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+        body: corpo ? JSON.stringify(corpo) : undefined
+      });
+    } catch (_) { throw { status: 0, erro: 'rede', mensagem: '' }; }
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) throw { status: r.status, ...json };
+    return json;
+  }
+  function guardar(t, u) {
+    token = t; usuario = u;
+    try { t ? localStorage.setItem('winv_token', t) : localStorage.removeItem('winv_token'); } catch (_) { /* ok */ }
+  }
+
+  async function iniciar() {
+    if (location.protocol === 'file:' && !BASE) return false;
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 1800);
+      const r = await fetch(BASE + '/api/saude', { signal: ctl.signal }); clearTimeout(tm);
+      online = r.ok && !!(await r.json()).ok;
+    } catch (_) { online = false; }
+    if (online && token) {
+      try { usuario = (await req('GET', '/api/auth/eu')).usuario; } catch (_) { guardar(null, null); }
+    }
+    return online;
+  }
+
+  return {
+    iniciar, req,
+    get online() { return online; },
+    get usuario() { return usuario; },
+    async cadastrar(d) { const r = await req('POST', '/api/auth/cadastro', d); guardar(r.token, r.usuario); return r.usuario; },
+    async entrar(email, senha) { const r = await req('POST', '/api/auth/login', { email, senha }); guardar(r.token, r.usuario); return r.usuario; },
+    sair() { guardar(null, null); },
+    atualizarUsuario(u) { if (u) usuario = u; }
+  };
+})();

@@ -379,3 +379,29 @@ Object.assign(TEXTOS.ar, {
   cart1: "تحرير العقد (e-Notariado)", cart2: "إيداع ONR / SREI", cart3: "تحديث سند الملكية", cartOk: "اكتملت الصفقة",
   cartTrilha: "سجل التدقيق (SHA-256)", cartResumo: "الملخص", cartComprador: "المشتري", cartValor: "قيمة الاتفاق", cartProt: "رقم الإيداع"
 });
+
+// ---------- Conta e API ----------
+Object.assign(TEXTOS.pt, {
+  kycSenha: "Senha (mín. 6 caracteres)", kycEntrar: "Entrar", kycCriarConta: "Criar uma conta", kycTenhoConta: "Já tenho conta",
+  kycConectado: "Conectado como", kycSair: "Sair", kycReprovado: "Verificação não aprovada. Nossa equipe de compliance entrará em contato.",
+  kycNegado: "Pendência", kycErroConta: "Preencha nome, e-mail válido, país e uma senha de pelo menos 6 caracteres.",
+  salvo: "Salvo", entreParaSalvar: "Crie sua conta em Comprar ou Investir para salvar imóveis.", erroRede: "Não foi possível falar com o servidor."
+});
+Object.assign(TEXTOS.en, {
+  kycSenha: "Password (min. 6 characters)", kycEntrar: "Sign in", kycCriarConta: "Create an account", kycTenhoConta: "I already have an account",
+  kycConectado: "Signed in as", kycSair: "Sign out", kycReprovado: "Verification not approved. Our compliance team will contact you.",
+  kycNegado: "Issue found", kycErroConta: "Enter name, a valid e-mail, country and a password of at least 6 characters.",
+  salvo: "Saved", entreParaSalvar: "Create your account under Buy or Invest to save properties.", erroRede: "Could not reach the server."
+});
+Object.assign(TEXTOS.es, {
+  kycSenha: "Contraseña (mín. 6 caracteres)", kycEntrar: "Entrar", kycCriarConta: "Crear una cuenta", kycTenhoConta: "Ya tengo cuenta",
+  kycConectado: "Conectado como", kycSair: "Salir", kycReprovado: "Verificación no aprobada. Nuestro equipo de cumplimiento se pondrá en contacto.",
+  kycNegado: "Pendiente", kycErroConta: "Complete nombre, correo válido, país y una contraseña de al menos 6 caracteres.",
+  salvo: "Guardado", entreParaSalvar: "Cree su cuenta en Comprar o Invertir para guardar inmuebles.", erroRede: "No fue posible comunicarse con el servidor."
+});
+Object.assign(TEXTOS.ar, {
+  kycSenha: "كلمة المرور (6 أحرف على الأقل)", kycEntrar: "تسجيل الدخول", kycCriarConta: "إنشاء حساب", kycTenhoConta: "لدي حساب بالفعل",
+  kycConectado: "متصل باسم", kycSair: "تسجيل الخروج", kycReprovado: "لم تتم الموافقة على التحقق. سيتواصل معك فريق الامتثال.",
+  kycNegado: "ملاحظة", kycErroConta: "أدخل الاسم وبريداً صالحاً والبلد وكلمة مرور من 6 أحرف على الأقل.",
+  salvo: "محفوظ", entreParaSalvar: "أنشئ حسابك من شراء أو استثمار لحفظ العقارات.", erroRede: "تعذّر الاتصال بالخادم."
+});

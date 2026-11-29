@@ -1,0 +1,35 @@
+const r = require('express').Router();
+const ia = require('../provedores').ia;
+const { erro } = require('../util');
+
+const num = v => (v === undefined || v === '' ? undefined : Number(v));
+const sim = v => v === 'true' || v === '1';
+
+// GET /api/imoveis?regiao=&tipo=&finalidade=&moedaForte=&matchMin=&rentMin=&q=&precoMaxUSD=
+r.get('/', (req, res) => {
+  const q = req.query;
+  let lista = req.store.imoveis.filter(im => im.status === 'publicado');
+  if (q.regiao) lista = lista.filter(im => im.regiao === q.regiao);
+  if (q.tipo) lista = lista.filter(im => im.tipo.toLowerCase() === String(q.tipo).toLowerCase());
+  if (q.finalidade) lista = lista.filter(im => im.finalidade === q.finalidade || im.finalidade === 'ambos');
+  if (q.moedaForte !== undefined) lista = lista.filter(im => im.moedaForte === sim(q.moedaForte));
+  if (num(q.matchMin) !== undefined) lista = lista.filter(im => im.match >= num(q.matchMin));
+  if (num(q.rentMin) !== undefined) lista = lista.filter(im => im.rentabilidade >= num(q.rentMin));
+  if (q.q) {
+    const t = String(q.q).toLowerCase();
+    lista = lista.filter(im => [im.cidade, im.pais, im.tipo, ...Object.values(im.titulo)].some(s => String(s).toLowerCase().includes(t)));
+  }
+  // Match Score personalizado pela IA (Camada 4) quando o investidor está logado
+  const u = req.usuario && req.store.db.usuarios.find(x => x.id === req.usuario.id);
+  const resultado = lista.map(im => ({ ...im, match: ia.matchScore(im, (u && u.preferencias) || {}) }));
+  res.json({ total: resultado.length, imoveis: resultado });
+});
+
+// GET /api/imoveis/:id
+r.get('/:id', (req, res) => {
+  const im = req.store.imoveis.find(x => x.id === Number(req.params.id) && x.status === 'publicado');
+  if (!im) return erro(res, 404, 'imovel_nao_encontrado', 'Imóvel não encontrado.');
+  res.json({ imovel: im });
+});
+
+module.exports = r;

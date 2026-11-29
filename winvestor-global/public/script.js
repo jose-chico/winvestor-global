@@ -356,7 +356,7 @@
           <button type="button" class="primario" data-jornada="comprar">${t('comprar')}</button>
           <button type="button" class="verde" data-jornada="investir">${t('investir')}</button>
           <button type="button" data-acao>${t('simular')}</button>
-          <button type="button" data-acao>♡ ${t('salvar')}</button>
+          <button type="button" data-salvar class="${favoritos.has(im.id) ? 'salvo' : ''}">${favoritos.has(im.id) ? '♥ ' + t('salvo') : '♡ ' + t('salvar')}</button>
         </div>
         ${vizinhos.length ? `<h3 class="mp-sub">${t('naRegiao')}</h3>
         <ul class="mp-vizinhos">${vizinhos.map(o => `
@@ -367,9 +367,22 @@
           </button></li>`).join('')}</ul>` : ''}
       </div>`;
     $('mapaPainelConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
+    const bSalvar = $('mapaPainelConteudo').querySelector('[data-salvar]');
+    if (bSalvar) bSalvar.addEventListener('click', () => alternarFavorito(im));
     $('mapaPainelConteudo').querySelectorAll('[data-jornada]').forEach(b => b.addEventListener('click', () => abrirJornada(im, b.dataset.jornada)));
     $('mapaPainelConteudo').querySelectorAll('[data-vizinho]').forEach(b => b.addEventListener('click', () => selecionarNoMapa(Number(b.dataset.vizinho), true)));
     $('mapaPainel').scrollTop = 0;
+  }
+
+  async function alternarFavorito(im) {
+    if (!(window.WinAPI && WinAPI.online)) return avisoDemo(t('salvar'));
+    if (!WinAPI.usuario) return toast(t('entreParaSalvar'));
+    const tinha = favoritos.has(im.id);
+    try {
+      await WinAPI.req(tinha ? 'DELETE' : 'PUT', '/api/favoritos/' + im.id);
+      tinha ? favoritos.delete(im.id) : favoritos.add(im.id);
+      if (imAberto && imAberto.id === im.id) renderizarPainelMapa(im);
+    } catch (e) { toast(e.mensagem || t('erroRede')); }
   }
 
   function selecionarNoMapa(id, voar) {
@@ -437,13 +450,36 @@
 
   function abrirJornada(im, m) {
     J = { im, modo: m, passo: 0, feito: [false, false, false, false, false], kyc: null, checks: {}, rodando: false,
-          deal: { hist: [], acordo: null, cond: 'vista', esperando: false }, escrow: false, cart: 0, prot: null, hash: null, timers: [] };
+          deal: { hist: [], acordo: null, cond: 'vista', esperando: false }, escrow: false, cart: 0, prot: null, hash: null, timers: [],
+          api: !!(window.WinAPI && WinAPI.online), jid: null, pedido: null, modoLogin: false, kycRes: null, ocupado: false };
     focoJornada = document.activeElement;
     $('jornada').hidden = false;
     requestAnimationFrame(() => $('jornada').classList.add('aberto'));
     renderizarJornada();
     $('jFechar').focus();
+    if (J.api && WinAPI.usuario) criarJornadaServidor().catch(e => toast(e.mensagem || t('erroRede')));
   }
+
+  // ---- ligação da jornada com a API (quando o servidor Node está rodando)
+  const horaDe = iso => new Date(iso).toLocaleTimeString(LOCALE[idioma] || 'pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  function aplicarServidor(j) {
+    if (!J) return;
+    J.jid = j.id; J.pedido = j.pedidoUSD;
+    J.deal.hist = j.propostas.map(p => ({ quem: p.autor === 'vendedor' ? 'vend' : 'voce', valor: p.valorUSD, cond: p.condicao === 'financiado' ? 'fin' : 'vista', hora: horaDe(p.em) }));
+    if (j.acordo) { J.deal.acordo = j.acordo.valorUSD; J.feito[2] = true; }
+  }
+  async function criarJornadaServidor() {
+    const j0 = J;
+    const r = await WinAPI.req('POST', '/api/jornadas', { imovelId: J.im.id, modo: J.modo });
+    if (J !== j0) return;
+    aplicarServidor(r.jornada);
+    if (r.jornada.concluidas.includes('kyc')) {
+      const u = WinAPI.usuario;
+      J.kyc = { nome: u.nome, email: u.email, pais: u.pais }; J.checks.kyc = 4; J.feito[0] = true;
+    }
+    renderizarJornada();
+  }
+  const falhaJ = e => { if (J) { J.ocupado = false; J.deal.esperando = false; renderizarJornada(); } toast((e && e.mensagem) || t('erroRede')); };
   function fecharJornada() {
     if (!J) return;
     J.timers.forEach(clearTimeout);
@@ -469,23 +505,35 @@
     const n = J.checks[chave];
     if (n === undefined) return '';
     return `<ul class="j-checks">${itens.map((k, i) => {
-      const st = i < n ? 'ok' : i === n && J.rodando ? 'rodando' : 'espera';
-      return `<li class="${st}"><span class="j-ico">${st === 'ok' ? OK_SVG : ''}</span><span>${t(k)}</span>${st === 'ok' && resultado ? `<em>${t(resultado)}</em>` : ''}</li>`;
+      let st = i < n ? 'ok' : i === n && J.rodando ? 'rodando' : 'espera';
+      const negado = st === 'ok' && chave === 'kyc' && J.kycRes && J.kycRes.checks[i] && J.kycRes.checks[i].status === 'reprovado';
+      if (negado) st = 'falha';
+      return `<li class="${st}"><span class="j-ico">${st === 'ok' ? OK_SVG : st === 'falha' ? '✕' : ''}</span><span>${t(k)}</span>${st === 'ok' && resultado ? `<em>${t(resultado)}</em>` : ''}${negado ? `<em>${t('kycNegado')}</em>` : ''}</li>`;
     }).join('')}</ul>`;
   }
   const rolarFim = () => requestAnimationFrame(() => { const c = $('jCorpo'); if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); });
   const faixaOk = chave => `<p class="j-ok">${OK_SVG}<span>${t(chave)}</span></p>`;
 
   function corpoKyc() {
-    const k = J.kyc || {}, travado = !!J.kyc;
+    const u = J.api && WinAPI.usuario;
+    const k = J.kyc || (u ? { nome: u.nome, email: u.email, pais: u.pais } : {});
+    const travado = !!J.kyc && !J.kycFalhou;
+    const conta = J.api && !u;                 // precisa criar conta (ou entrar) antes de verificar
+    const login = conta && J.modoLogin;
+    const campo = (nome, rot, tipo, ac, valor, fixo) => `<label><span>${t(rot)}</span><input name="${nome}" type="${tipo}" autocomplete="${ac}" value="${esc(valor || '')}" ${travado || fixo ? 'disabled' : ''} required></label>`;
     return `<h3>${t('kycT')}</h3><p class="j-txt">${t('kycX')}</p>
+      ${u ? `<p class="j-conta">${t('kycConectado')} <b>${esc(u.nome)}</b> · <button type="button" class="j-link" id="jSair">${t('kycSair')}</button></p>` : ''}
       <form class="j-form" id="jKyc" novalidate>
-        <label><span>${t('kycNome')}</span><input name="nome" autocomplete="name" value="${esc(k.nome || '')}" ${travado ? 'disabled' : ''} required></label>
-        <label><span>${t('kycEmail')}</span><input name="email" type="email" autocomplete="email" value="${esc(k.email || '')}" ${travado ? 'disabled' : ''} required></label>
-        <label><span>${t('kycPais')}</span><input name="pais" autocomplete="country-name" value="${esc(k.pais || '')}" ${travado ? 'disabled' : ''} required></label>
-        ${travado ? '' : `<button type="submit" class="j-acao">${t('kycBtn')}</button><p class="j-erro" id="jKycErro" hidden>${t('kycErro')}</p>`}
+        ${login ? '' : campo('nome', 'kycNome', 'text', 'name', k.nome, !!u)}
+        ${campo('email', 'kycEmail', 'email', 'email', k.email, !!u)}
+        ${login ? '' : campo('pais', 'kycPais', 'text', 'country-name', k.pais)}
+        ${conta ? campo('senha', 'kycSenha', 'password', login ? 'current-password' : 'new-password', '') : ''}
+        ${travado ? '' : `<button type="submit" class="j-acao" ${J.ocupado ? 'disabled' : ''}>${t(login ? 'kycEntrar' : 'kycBtn')}</button>
+          ${conta ? `<button type="button" class="j-link j-alterna" id="jAlterna">${t(login ? 'kycCriarConta' : 'kycTenhoConta')}</button>` : ''}
+          <p class="j-erro" id="jKycErro" ${J.erroKyc ? '' : 'hidden'}>${esc(J.erroKyc || t('kycErro'))}</p>`}
       </form>
       ${listaChecks('kyc', ['kyc1', 'kyc2', 'kyc3', 'kyc4'])}
+      ${J.kycFalhou && !J.rodando ? `<p class="j-erro j-falha">${t('kycReprovado')}</p>` : ''}
       ${J.feito[0] ? faixaOk('kycOk') : ''}`;
   }
   function corpoDd() {
@@ -495,7 +543,7 @@
       ${J.feito[1] ? faixaOk('ddOk') : ''}`;
   }
   function corpoDeal() {
-    const D = J.deal, pedido = usdDe(J.im), ultimo = D.hist[D.hist.length - 1];
+    const D = J.deal, pedido = J.pedido || usdDe(J.im), ultimo = D.hist[D.hist.length - 1];
     const podeEnviar = !D.acordo && !D.esperando && (!ultimo || ultimo.quem === 'vend');
     const sugestao = ultimo ? ultimo.valor : Math.round(pedido * 0.94 / 1000) * 1000;
     return `<h3>${t('dealT')}</h3><p class="j-txt">${t('dealX')}</p>
@@ -560,26 +608,80 @@
 
   function ligarJornada() {
     const c = $('jCorpo');
+    const API = J.api;
     const f = c.querySelector('#jKyc');
-    if (f) f.addEventListener('submit', e => {
+    if (f) f.addEventListener('submit', async e => {
       e.preventDefault();
+      if (J.ocupado) return;
       const d = Object.fromEntries(new FormData(f));
-      if (!d.nome.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim()) || !d.pais.trim()) { $('jKycErro').hidden = false; return; }
-      J.kyc = { nome: d.nome.trim(), email: d.email.trim(), pais: d.pais.trim() };
-      rodarChecks('kyc', 4, () => { J.feito[0] = true; });
+      const u = API && WinAPI.usuario;
+      const nome = (d.nome || (u && u.nome) || '').trim(), email = (d.email || (u && u.email) || '').trim(), pais = (d.pais || (u && u.pais) || '').trim();
+      const login = API && !u && J.modoLogin;
+      const valido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (login || (nome && pais)) && (!API || u || (d.senha || '').length >= 6);
+      if (!valido) { J.erroKyc = t(API && !u ? 'kycErroConta' : 'kycErro'); renderizarJornada(); return; }
+      J.erroKyc = null;
+      if (!API) {
+        J.kyc = { nome, email, pais };
+        rodarChecks('kyc', 4, () => { J.feito[0] = true; });
+        return;
+      }
+      J.ocupado = true; renderizarJornada();
+      try {
+        if (!WinAPI.usuario) {
+          if (login) await WinAPI.entrar(email, d.senha);
+          else await WinAPI.cadastrar({ nome, email, senha: d.senha, pais, perfil: 'investidor' });
+          try { favoritos = new Set((await WinAPI.req('GET', '/api/favoritos')).favoritos); } catch (_) { /* ok */ }
+        }
+        if (!J.jid) await criarJornadaServidor();
+        if (!J || J.feito[0]) { if (J) { J.ocupado = false; renderizarJornada(); } return; }
+        const r = await WinAPI.req('POST', `/api/jornadas/${J.jid}/kyc`, { nome: WinAPI.usuario.nome, email: WinAPI.usuario.email, pais: pais || WinAPI.usuario.pais });
+        WinAPI.atualizarUsuario(r.usuario);
+        J.ocupado = false; J.kycFalhou = false;
+        J.kyc = { nome: WinAPI.usuario.nome, email: WinAPI.usuario.email, pais: WinAPI.usuario.pais };
+        J.kycRes = r.jornada.kyc;
+        rodarChecks('kyc', 4, () => { if (r.jornada.kyc.aprovado) J.feito[0] = true; else J.kycFalhou = true; });
+      } catch (err) {
+        J.ocupado = false; J.erroKyc = err.mensagem || t('erroRede'); renderizarJornada();
+      }
+    });
+    const alt = c.querySelector('#jAlterna');
+    if (alt) alt.addEventListener('click', () => { J.modoLogin = !J.modoLogin; J.erroKyc = null; renderizarJornada(); });
+    const sair = c.querySelector('#jSair');
+    if (sair) sair.addEventListener('click', () => {
+      WinAPI.sair(); favoritos = new Set();
+      const im = J.im, m = J.modo; fecharJornada(); abrirJornada(im, m);
     });
     const bDd = c.querySelector('#jDd');
-    if (bDd) bDd.addEventListener('click', () => rodarChecks('dd', 6, () => { J.feito[1] = true; }));
+    if (bDd) bDd.addEventListener('click', async () => {
+      if (API) {
+        if (J.ocupado) return; J.ocupado = true; bDd.disabled = true;
+        try { await WinAPI.req('POST', `/api/jornadas/${J.jid}/due-diligence`); } catch (e) { return falhaJ(e); }
+        J.ocupado = false;
+      }
+      rodarChecks('dd', 6, () => { J.feito[1] = true; });
+    });
     c.querySelectorAll('[data-cond]').forEach(b => b.addEventListener('click', () => {
       J.deal.cond = b.dataset.cond;
       c.querySelectorAll('[data-cond]').forEach(x => x.classList.toggle('ativo', x === b));
     }));
     const fd = c.querySelector('#jDeal');
-    if (fd) fd.addEventListener('submit', e => {
+    if (fd) fd.addEventListener('submit', async e => {
       e.preventDefault();
       const v = Math.round(Number(new FormData(fd).get('valor')));
-      if (!(v > 0)) return;
-      const D = J.deal, pedido = usdDe(J.im);
+      if (!(v > 0) || J.deal.esperando) return;
+      const D = J.deal, pedido = J.pedido || usdDe(J.im);
+      if (API) {
+        D.hist.push({ quem: 'voce', valor: v, cond: D.cond, hora: agoraHora() });
+        D.esperando = true; renderizarJornada(); rolarFim();
+        const j0 = J;
+        try {
+          const r = await WinAPI.req('POST', `/api/jornadas/${J.jid}/propostas`, { valorUSD: v, condicao: D.cond === 'fin' ? 'financiado' : 'vista' });
+          if (J !== j0) return;
+          D.esperando = false; aplicarServidor(r.jornada);
+        } catch (err) { D.hist.pop(); return falhaJ(err); }
+        renderizarJornada(); rolarFim();
+        return;
+      }
       D.hist.push({ quem: 'voce', valor: v, cond: D.cond, hora: agoraHora() });
       if (v >= pedido) { D.acordo = v; J.feito[2] = true; renderizarJornada(); return; }
       D.esperando = true; renderizarJornada();
@@ -595,15 +697,41 @@
       });
     });
     const ac = c.querySelector('#jAceitar');
-    if (ac) ac.addEventListener('click', () => { const D = J.deal; D.acordo = D.hist[D.hist.length - 1].valor; J.feito[2] = true; renderizarJornada(); rolarFim(); });
+    if (ac) ac.addEventListener('click', async () => {
+      const D = J.deal;
+      if (API) {
+        ac.disabled = true;
+        try { aplicarServidor((await WinAPI.req('POST', `/api/jornadas/${J.jid}/aceitar`)).jornada); } catch (e) { return falhaJ(e); }
+      } else { D.acordo = D.hist[D.hist.length - 1].valor; J.feito[2] = true; }
+      renderizarJornada(); rolarFim();
+    });
     const be = c.querySelector('#jEscrow');
-    if (be) be.addEventListener('click', () => { J.escrow = true; J.feito[3] = true; renderizarJornada(); });
+    if (be) be.addEventListener('click', async () => {
+      if (API) {
+        be.disabled = true;
+        try { await WinAPI.req('POST', `/api/jornadas/${J.jid}/escrow`); } catch (e) { return falhaJ(e); }
+      }
+      J.escrow = true; J.feito[3] = true; renderizarJornada();
+    });
     const bc = c.querySelector('#jCart');
-    if (bc) bc.addEventListener('click', () => rodarChecks('cart', 3, () => {
-      J.cart = 1;
-      depois(700, () => { J.cart = 2; renderizarJornada(); });
-      depois(1500, () => { J.cart = 3; J.feito[4] = true; J.prot = 'ONR-' + new Date().getFullYear() + '-' + String(Math.floor(100000 + Math.random() * 900000)); renderizarJornada(); rolarFim(); gerarHash(); });
-    }));
+    if (bc) bc.addEventListener('click', async () => {
+      let srv = null;
+      if (API) {
+        bc.disabled = true;
+        try { srv = (await WinAPI.req('POST', `/api/jornadas/${J.jid}/cartorio`)).jornada; } catch (e) { return falhaJ(e); }
+      }
+      rodarChecks('cart', 3, () => {
+        J.cart = 1;
+        depois(700, () => { J.cart = 2; renderizarJornada(); });
+        depois(1500, () => {
+          J.cart = 3; J.feito[4] = true;
+          if (srv) { J.prot = srv.cartorio.protocolo; J.hash = srv.trilha; }
+          else J.prot = 'ONR-' + new Date().getFullYear() + '-' + String(Math.floor(100000 + Math.random() * 900000));
+          renderizarJornada(); rolarFim();
+          if (!srv) gerarHash();
+        });
+      });
+    });
   }
 
   async function gerarHash() {
@@ -1001,6 +1129,18 @@
     proximaMicrotag();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
-  else iniciar();
+  // Com o servidor Node rodando, os imóveis e favoritos vêm da API; sem ele, ficam os dados locais.
+  let favoritos = new Set();
+  async function partida() {
+    try {
+      if (window.WinAPI && await WinAPI.iniciar()) {
+        const d = await WinAPI.req('GET', '/api/imoveis');
+        if (d.imoveis && d.imoveis.length) { IMOVEIS.splice(0, IMOVEIS.length, ...d.imoveis); listaAtual = [...IMOVEIS]; }
+        if (WinAPI.usuario) favoritos = new Set((await WinAPI.req('GET', '/api/favoritos')).favoritos);
+      }
+    } catch (_) { /* segue com os dados locais */ }
+    iniciar();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', partida);
+  else partida();
 })();
