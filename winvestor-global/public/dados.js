@@ -467,3 +467,9 @@ Object.assign(TEXTOS.ar, {
   c4c_d: "إعادة بيع الحصص بين المستثمرين بنفس أمان عملية الشراء الأصلية.",
   ecoAbrir: "عرض التفاصيل"
 });
+
+// subtítulo curto (mobile, em uma linha só)
+Object.assign(TEXTOS.pt, { titulo2c: "com segurança institucional & inteligência preditiva" });
+Object.assign(TEXTOS.en, { titulo2c: "with institutional security & predictive intelligence" });
+Object.assign(TEXTOS.es, { titulo2c: "con seguridad institucional e inteligencia predictiva" });
+Object.assign(TEXTOS.ar, { titulo2c: "بأمان مؤسسي وذكاء تنبؤي" });
