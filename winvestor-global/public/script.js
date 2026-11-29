@@ -41,8 +41,16 @@
     golfo:  ['#2b1a0b', '#6b4113', '#ffd38a'],
     japao:  ['#2a0f18', '#5c1f33', '#ffb3c1']
   };
-  // Cena noturna gerada por tipo de imóvel (determinística pelo id)
+  // Imagem do imóvel: foto real (quando a API trouxer) → ilustração exclusiva → cena gerada por tipo
+  const CENAS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
   function arte(im, id) {
+    const foto = Array.isArray(im.fotos) && im.fotos[0];
+    if (foto) return `<img class="arte" src="${esc(typeof foto === 'string' ? foto : foto.url)}" alt="" loading="lazy">`;
+    if (CENAS.has(im.id) && !im.anuncianteId) return `<img class="arte" src="assets/cenas/${im.id}.svg" alt="" loading="lazy" decoding="async">`;
+    return arteGerada(im, id);
+  }
+  // Cena noturna gerada por tipo de imóvel (determinística pelo id) — usada em anúncios novos sem foto
+  function arteGerada(im, id) {
     const [a, b, c] = PALETA[im.regiao] || PALETA.brasil;
     let s = (im.id * 9301 + 49297) % 233280;
     const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
