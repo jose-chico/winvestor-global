@@ -34,17 +34,17 @@ r.get('/anuncios/:id', (req, res) => {
   const im = achar(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
   const u = dono(req, im);
   res.json({ anuncio: { ...resumo(im), dados: im.dados, faltam: F.completude(im.dados), auditoria: im.auditoria || null,
-    anunciante: u ? { ...anunciante(u), qualificacao: publico(u).qualificacao } : null }, checklist: F.CHECKLIST_COMITE });
+    anunciante: u ? { ...anunciante(u), qualificacao: publico(u).qualificacao } : null, contratoAceite: im.contrato || null }, checklist: F.checklistPara(im.dados) });
 });
 
-const lerChecklist = b => { const c = {}; F.CHECKLIST_COMITE.forEach(i => { c[i.id] = !!(b && b.checklist && b.checklist[i.id]); }); return c; };
+const lerChecklist = (b, d) => { const c = {}; F.checklistPara(d).forEach(i => { c[i.id] = !!(b && b.checklist && b.checklist[i.id]); }); return c; };
 
 // POST /api/governanca/anuncios/:id/aprovar  { checklist: {kyc,titularidade,...}, nota? }
 r.post('/anuncios/:id/aprovar', rota(async (req, res) => {
   const im = achar(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
   if (im.status !== 'em_auditoria') return erro(res, 409, 'fora_da_auditoria', 'O anúncio não está em auditoria.');
-  const checklist = lerChecklist(req.body);
-  if (!F.checklistCompleto(checklist)) return erro(res, 400, 'checklist_incompleto', 'Para aprovar, todos os itens do checklist do comitê precisam estar conferidos.');
+  const checklist = lerChecklist(req.body, im.dados);
+  if (!F.checklistCompleto(checklist, im.dados)) return erro(res, 400, 'checklist_incompleto', 'Para aprovar, todos os itens do checklist do comitê precisam estar conferidos.');
   if ((anunciante(dono(req, im)) || {}).nivel < 2) return erro(res, 409, 'anunciante_sem_kyc', 'O anunciante ainda não concluiu a qualificação Nível 2.');
   await publicar(req, im, { checklist, nota: String((req.body || {}).nota || ''), por: 'Comitê de Auditoria', em: agora() });
   await req.store.salvar();
@@ -58,7 +58,7 @@ r.post('/anuncios/:id/ajuste', rota(async (req, res) => {
   const nota = String((req.body || {}).nota || '').trim();
   if (nota.length < 5) return erro(res, 400, 'nota_obrigatoria', 'Explique ao anunciante o que precisa ser ajustado.');
   im.status = 'ajuste_solicitado'; im.nota = nota;
-  im.auditoria = { checklist: lerChecklist(req.body), nota, por: 'Comitê de Auditoria', em: agora() };
+  im.auditoria = { checklist: lerChecklist(req.body, im.dados), nota, por: 'Comitê de Auditoria', em: agora() };
   historico(im, 'ajuste_solicitado', nota); await req.store.salvar();
   res.json({ anuncio: resumo(im) });
 }));

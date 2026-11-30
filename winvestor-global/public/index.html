@@ -92,6 +92,7 @@
           </div>
           <div class="vw-match"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor" stroke="none"/><path d="M12 4v8l5 3" stroke="#fff" stroke-width="2"/></svg>MATCH SCORE <b id="vwMatch"></b></div>
         </div>
+        <p class="hero-selo hs-web"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span data-i18n="heroSelo">Chancela documental obrigatória para publicação · Segurança para investidores locais e no exterior</span></p>
       </div>
 
       <div class="hero-globo">
@@ -108,6 +109,7 @@
           <button type="button" class="ch-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
           <button type="button" class="ch-mapear" data-demo="mapear"><span data-i18n="mapear">Mapear Demanda</span></button>
         </div>
+        <p class="hero-selo hs-mob"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span data-i18n="heroSelo">Chancela documental obrigatória para publicação · Segurança para investidores locais e no exterior</span></p>
       </div>
     </div>
   </section>
@@ -239,6 +241,12 @@
         <p data-i18n="rodape">Infraestrutura de transações imobiliárias internacionais.</p>
       </div>
     </div>
+    <nav class="rodape-juridico" aria-labelledby="jurT">
+      <b id="jurT" data-i18n="jurT">Área jurídica</b>
+      <button type="button" data-juridico="anunciantes" data-i18n="jurAnunc">Contrato de Anunciantes</button>
+      <button type="button" data-juridico="empreendedores" data-i18n="jurEmp">Contrato de Empreendedores</button>
+      <button type="button" data-juridico="privacidade" data-i18n="jurPriv">Política de Privacidade</button>
+    </nav>
   </div>
 </footer>
 
@@ -393,6 +401,25 @@
     </footer>
   </div>
 </div>
+<div class="jornada jr-ov" id="jrOverlay" hidden>
+  <div class="jornada-caixa" role="dialog" aria-modal="true" aria-labelledby="jrTitulo">
+    <header class="j-topo">
+      <div>
+        <p class="j-imovel" id="jrArea"></p>
+        <h2 id="jrTitulo"></h2>
+      </div>
+      <button type="button" class="j-fechar" id="jrFechar" data-i18n-aria="fechar" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="an-abas gov-abas md-abas" id="jrAbas" role="tablist"></div>
+    <div class="j-corpo an-corpo" id="jrCorpo"></div>
+    <footer class="j-rodape">
+      <button type="button" class="j-nav" id="jrFecharRod">Fechar</button>
+    </footer>
+  </div>
+</div>
+
 <div class="jornada md-ov" id="mdOverlay" hidden>
   <div class="jornada-caixa" role="dialog" aria-modal="true" aria-labelledby="mdTitulo">
     <header class="j-topo">
@@ -470,10 +497,12 @@
 <script src="api.js"></script>
 <script src="globo.js"></script>
 <script src="script.js"></script>
+  <script src="contratos.js"></script>
   <script src="regras.js"></script>
   <script src="anunciar.js"></script>
 <script src="dataroom.js"></script>
 <script src="governanca.js"></script>
 <script src="mapear.js"></script>
+  <script src="juridico.js"></script>
 </body>
 </html>

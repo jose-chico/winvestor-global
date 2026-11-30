@@ -592,3 +592,21 @@ Object.assign(TEXTOS.ar, {
   corrOk: 'تم تسجيل رغبتك. سنبلغك عند افتتاح {p}.', corrSug: 'فرص مدققة مماثلة في البرازيل', corrFechar: 'الخروج من الممر',
   sbIlustr: 'أصل تجريبي: القيم والمستندات توضيحية.'
 });
+
+// área jurídica (rodapé) e selos de verificação
+Object.assign(TEXTOS.pt, { jurT: 'Área jurídica', jurAnunc: 'Contrato de Anunciantes', jurEmp: 'Contrato de Empreendedores', jurPriv: 'Política de Privacidade',
+  heroSelo: 'Chancela documental obrigatória para publicação · Segurança para investidores locais e no exterior',
+  sl_docs: 'Documentação obrigatória verificada', sl_docsC: 'Compliance da plataforma', sl_matricula: 'Matrícula conferida', sl_mandato: 'Autorização do proprietário confirmada', sl_creci: 'CRECI conferido', sl_projeto: 'Documentação do projeto conferida',
+  slT: 'Verificação documental', slNota: 'Arquivos sigilosos ficam no cofre: a matrícula só é liberada no Data Room, sob NDA.' });
+Object.assign(TEXTOS.en, { jurT: 'Legal', jurAnunc: 'Advertiser Agreement', jurEmp: 'Entrepreneur Agreement', jurPriv: 'Privacy Policy',
+  heroSelo: 'Mandatory document seal before publication · Security for local and overseas investors',
+  sl_docs: 'Required documents verified', sl_docsC: 'Platform compliance', sl_matricula: 'Title deed checked', sl_mandato: 'Owner authorization confirmed', sl_creci: 'CRECI checked', sl_projeto: 'Project documents checked',
+  slT: 'Document verification', slNota: 'Confidential files stay in the vault: the deed is released only in the Data Room, under NDA.' });
+Object.assign(TEXTOS.es, { jurT: 'Área jurídica', jurAnunc: 'Contrato de Anunciantes', jurEmp: 'Contrato de Emprendedores', jurPriv: 'Política de Privacidad',
+  heroSelo: 'Sello documental obligatorio para publicar · Seguridad para inversores locales y del exterior',
+  sl_docs: 'Documentación obligatoria verificada', sl_docsC: 'Compliance de la plataforma', sl_matricula: 'Matrícula verificada', sl_mandato: 'Autorización del propietario confirmada', sl_creci: 'CRECI verificado', sl_projeto: 'Documentación del proyecto verificada',
+  slT: 'Verificación documental', slNota: 'Los archivos confidenciales quedan en la bóveda: la matrícula solo se libera en el Data Room, bajo NDA.' });
+Object.assign(TEXTOS.ar, { jurT: 'الشؤون القانونية', jurAnunc: 'عقد المعلنين', jurEmp: 'عقد روّاد الأعمال', jurPriv: 'سياسة الخصوصية',
+  heroSelo: 'ختم المستندات إلزامي قبل النشر · أمان للمستثمرين المحليين والدوليين',
+  sl_docs: 'المستندات الإلزامية موثّقة', sl_docsC: 'امتثال المنصة', sl_matricula: 'سند الملكية مُراجَع', sl_mandato: 'تفويض المالك مؤكَّد', sl_creci: 'CRECI مُراجَع', sl_projeto: 'مستندات المشروع مُراجَعة',
+  slT: 'التحقق من المستندات', slNota: 'الملفات السرية في الخزنة: يُتاح السند فقط في غرفة البيانات بموجب اتفاقية سرية.' });

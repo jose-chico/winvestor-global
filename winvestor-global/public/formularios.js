@@ -216,9 +216,23 @@
     { id: 'onus', rotulo: 'Sem ônus impeditivos (certidão de ônus reais)' },
     { id: 'valores', rotulo: 'Valores coerentes com o mercado da região' },
     { id: 'localizacao', rotulo: 'Localização confere (mapa e endereço)' },
-    { id: 'midia', rotulo: 'Fotos e descrição adequadas' }
+    { id: 'midia', rotulo: 'Fotos e descrição adequadas' },
+    // itens que só valem para alguns perfis (contratos separados)
+    { id: 'mandato', rotulo: 'Mandato escrito conferido: quem assina é o proprietário da matrícula', quando: d => intermediado(d) },
+    { id: 'creci', rotulo: 'CRECI ativo conferido no CRECI / COFECI (consulta manual até a Fase 2)', quando: d => intermediado(d) },
+    { id: 'projeto', rotulo: 'Documentação do projeto compatível com a modalidade e o estágio declarado', quando: d => ehEmpreendedor(d) }
   ];
-  const checklistCompleto = c => CHECKLIST_COMITE.every(i => c && c[i.id] === true);
+  const checklistPara = d => CHECKLIST_COMITE.filter(i => !i.quando || i.quando(d || {}));
+  const checklistCompleto = (c, d) => checklistPara(d).every(i => c && c[i.id] === true);
+  // selos públicos de verificação: só o que o comitê efetivamente conferiu (Guia do Desenvolvedor, item 1)
+  function selosDe(d, checklist) {
+    const c = checklist || {}, s = ['docs'];
+    if (c.titularidade) s.push('matricula');
+    if (intermediado(d) && c.mandato) s.push('mandato');
+    if (intermediado(d) && c.creci) s.push('creci');
+    if (ehEmpreendedor(d) && c.projeto) s.push('projeto');
+    return s;
+  }
 
   // ---------- conteúdo do Data Room (só depois de KYC + NDA) ----------
   // im: imóvel publicado. Anúncios do ANUNCIAR trazem os dados reais; os da vitrine de demonstração vêm simulados.
@@ -230,7 +244,7 @@
         documentos: LASTRO.filter(c => c.id !== 'projeto' || im.frente === 'investimento').map(c => ({ id: c.id, rotulo: c.rotulo, status: 'conferido', arquivo: c.id + '-' + im.id + '.pdf' })),
         endereco: { cidade: im.cidade, uf: im.uf || '', pais: im.pais, lat: im.lat, lng: im.lng },
         caracteristicas: {}, financeiro: im.frente === 'investimento' ? { yield: im.rentabilidade } : null,
-        auditoria: { em: null, checklist: CHECKLIST_COMITE.map(i => ({ ...i, ok: true })) }
+        auditoria: { em: null, checklist: checklistPara({}).map(i => ({ ...i, ok: true })) }
       };
     }
     const lastro = d.lastro || {};
@@ -241,13 +255,13 @@
       caracteristicas: d.esp || {}, financeiro: d.frente === 'investimento' ? (d.fin || {}) : null,
       descricao: d.descricao || '', fotos: d.fotos || [], video: d.video || '',
       condicoes: { moeda: d.moeda, valor: d.valor, iptu: d.iptu, condominio: d.condominio, permuta: d.permuta, permutaPerfil: d.permutaPerfil, financiamento: d.financiamento, posse: d.posse },
-      auditoria: { em: im.auditoria && im.auditoria.em, checklist: CHECKLIST_COMITE.map(i => ({ ...i, ok: !!(im.auditoria && im.auditoria.checklist && im.auditoria.checklist[i.id]) })) }
+      auditoria: { em: im.auditoria && im.auditoria.em, checklist: checklistPara(d).map(i => ({ ...i, ok: !!(im.auditoria && im.auditoria.checklist && im.auditoria.checklist[i.id]) })) }
     };
   }
 
   const CONDICOES_LOI = ['À vista', 'Financiado', 'Permuta', 'Estruturada'];
 
-  const FORMULARIOS = { PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
+  const FORMULARIOS = { checklistPara, selosDe, PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
   if (typeof module !== 'undefined' && module.exports) module.exports = FORMULARIOS;
   else raiz.FORMULARIOS = FORMULARIOS;
 })(typeof window !== 'undefined' ? window : globalThis);

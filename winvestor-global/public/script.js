@@ -244,6 +244,7 @@
           <div class="card-corpo">
             <h3>${esc(tituloDe(im))}</h3>
             <span class="card-local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(im.cidade)}${im.uf && im.pais === 'Brasil' ? ' · ' + esc(im.uf) : ''} · ${esc(im.pais)}</span>
+            <span class="card-docs">${ESCUDO()}${t('sl_docs')}</span>
             <span class="card-rodape">
               <span class="card-tipo" title="${esc(txSub(im))}">${esc(txSub(im))}</span>
               <span class="card-valor"><b>${compacto(usd, 'USD')}</b><small>${compacto(im.precoBRL, 'BRL')}</small></span>
@@ -283,6 +284,16 @@
     trilho.scrollBy({ left: direcao * trilho.clientWidth * 0.8 * rtl, behavior: 'smooth' });
   }
 
+  // ---------- Selos de verificação (só o que o comitê conferiu) ----------
+  function ESCUDO() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>'; }
+  function selosDe(im) { return Array.isArray(im.selos) && im.selos.length ? im.selos : ['docs', 'matricula']; }
+  function htmlSelos(im) {
+    const s = selosDe(im);
+    return `<div class="selos-verif" aria-label="${t('slT')}"><p class="sv-t">${ESCUDO()}<b>${t('sl_docs')}</b><span>· ${t('sl_docsC')}</span></p>
+      <ul>${s.filter(x => x !== 'docs').map(x => `<li>✓ ${x === 'creci' && im.creci ? 'CRECI ' + esc(im.creci) + ' · ' + t('sl_creci').replace('CRECI ', '') : t('sl_' + x)}</li>`).join('')}</ul>
+      <small>${t('slNota')}</small></div>`;
+  }
+
   // ---------- Detalhes (modal) ----------
   let focoAntes = null;
   const CADEADO = '<svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -297,6 +308,7 @@
         ${simulado(im) ? `<p class="selo-sb"><i></i>${t('sandbox')}</p>` : ''}
         <h2 id="modalTitulo">${esc(tituloDe(im))}</h2>
         <p class="modal-local">${esc(localDe(im))} · ${esc(txSub(im))}</p>
+        ${htmlSelos(im)}
         <div class="modal-grade">
           <div><small>BRL · ${t('origem')}</small><b>${moeda(im.precoBRL, 'BRL')}</b></div>
           <div><small>USD</small><b>${moeda(usd, 'USD')}</b></div>
@@ -393,6 +405,7 @@
         <p class="mp-tipo">${esc(txSub(im))}</p>
         <h2 id="mpTitulo">${esc(tituloDe(im))}</h2>
         <p class="mp-local">${PIN}${esc(im.cidade)}, ${esc(im.pais)}</p>
+        ${htmlSelos(im)}
         <p class="mp-coord">${Math.abs(im.lat).toFixed(4)}° ${im.lat < 0 ? 'S' : 'N'} · ${Math.abs(im.lng).toFixed(4)}° ${im.lng < 0 ? 'W' : 'E'}</p>
         <div class="mp-preco">
           <b>US$ ${num(usd, 0)}</b>

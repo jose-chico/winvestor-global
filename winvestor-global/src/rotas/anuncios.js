@@ -6,6 +6,8 @@ const { erro, agora, rota } = require('../util');
 const prov = require('../provedores');
 const TX = require('../taxonomia');
 const F = require('../formularios');
+const CT = require('../contratos');
+const crypto = require('crypto');
 
 const EDITAVEIS = ['rascunho', 'ajuste_solicitado'];
 // campos do anúncio que o anunciante pode gravar
@@ -30,7 +32,11 @@ function limpar(b) {
 // resumo leve para listas (sem as fotos em base64)
 const resumo = im => ({ id: im.id, codigo: im.codigo, status: im.status, titulo: im.dados.titulo || '', frente: im.dados.frente, categoria: im.dados.categoria,
   subcategoria: im.dados.subcategoria, cidade: im.dados.cidade || '', pais: im.dados.pais || '', moeda: im.dados.moeda, valor: im.dados.valor,
-  completude: F.completude(im.dados).pct, nota: im.nota || null, fotos: (im.dados.fotos || []).length, criadoEm: im.criadoEm, atualizadoEm: im.atualizadoEm, historico: im.historico || [] });
+  completude: F.completude(im.dados).pct, nota: im.nota || null, contrato: im.contrato ? { tipo: im.contrato.tipo, versao: im.contrato.versao, perfil: im.contrato.perfil, modalidade: im.contrato.modalidade || null, em: im.contrato.em, hash: im.contrato.hash } : null, fotos: (im.dados.fotos || []).length, criadoEm: im.criadoEm, atualizadoEm: im.atualizadoEm, historico: im.historico || [] });
+
+// o aceite vale enquanto a versão do contrato, o perfil e a modalidade forem os mesmos
+const contratoValido = im => { const c = im.contrato, d = im.dados || {}; return !!c && c.versao === CT.VERSOES[CT.tipoDoPerfil(d.perfilAnuncio)] && c.perfil === d.perfilAnuncio && (d.perfilAnuncio !== 'empreendedor' || c.modalidade === d.modalidade); };
+const ipDe = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '';
 
 // GET /api/anuncios → anúncios do anunciante logado
 r.get('/', exigirLogin('anunciante'), (req, res) => {
@@ -84,7 +90,27 @@ r.post('/:id/enviar', exigirLogin('anunciante'), rota(async (req, res) => {
   if (im.dados.perfilAnuncio && !perfisUs.includes(im.dados.perfilAnuncio)) return erro(res, 400, 'perfil_anuncio', 'Este anúncio está em um perfil que a sua conta não tem. Escolha em "Anunciar como".');
   const c = F.completude(im.dados);
   if (c.faltamObrig.length) return res.status(400).json({ erro: 'campos_obrigatorios', mensagem: 'Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), faltam: c.faltamObrig });
+  if (!contratoValido(im)) return erro(res, 400, 'contrato_pendente', 'Leia e aceite o contrato do seu perfil antes de enviar para a chancela.');
   im.status = 'em_auditoria'; im.nota = null; im.enviadoEm = agora(); historico(im, 'em_auditoria');
+  await req.store.salvar();
+  res.json({ anuncio: resumo(im) });
+}));
+
+// POST /api/anuncios/:id/contrato  { aceite: true, versao } → aceite eletrônico com IP, data/hora, ID do usuário e hash do texto
+r.post('/:id/contrato', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (!EDITAVEIS.includes(im.status)) return erro(res, 409, 'nao_editavel', 'Este anúncio já foi enviado.');
+  const u = usuarioDe(req), d = im.dados || {};
+  if ((u.nivel || 1) < 2) return erro(res, 403, 'qualificacao_pendente', 'O contrato é apresentado depois da qualificação (KYC).');
+  if (!d.perfilAnuncio || !(u.perfis || []).includes(d.perfilAnuncio)) return erro(res, 400, 'perfil_anuncio', 'Escolha em "Anunciar como" um perfil da sua conta.');
+  if (d.perfilAnuncio === 'empreendedor' && !F.MODALIDADES.some(m => m.id === d.modalidade)) return erro(res, 400, 'modalidade', 'Escolha a modalidade do projeto antes do contrato.');
+  const tipo = CT.tipoDoPerfil(d.perfilAnuncio), versao = CT.VERSOES[tipo];
+  const b = req.body || {};
+  if (b.aceite !== true) return erro(res, 400, 'aceite_obrigatorio', 'Marque o aceite do contrato.');
+  if (b.versao && b.versao !== versao) return erro(res, 409, 'versao_desatualizada', 'O contrato foi atualizado. Recarregue a página e leia a nova versão.');
+  const quadro = CT.quadro({ nome: u.nome, tipoPessoa: u.tipoPessoa, qualificacao: u.qualificacao }, im);
+  const hash = crypto.createHash('sha256').update(CT.canonico(tipo, quadro)).digest('hex');
+  im.contrato = { tipo, versao, perfil: d.perfilAnuncio, modalidade: d.modalidade || null, quadro, hash, em: agora(), ip: ipDe(req), usuarioId: u.id, usuarioEmail: u.email, agente: String(req.headers['user-agent'] || '').slice(0, 200) };
   await req.store.salvar();
   res.json({ anuncio: resumo(im) });
 }));
@@ -94,6 +120,9 @@ async function publicar(req, im, auditoria) {
   let cot = {};
   try { const c = (await prov.cambio.cotacoes()).cotacoes; cot = { USDBRL: c.USDBRL && c.USDBRL.valor, EURBRL: c.EURBRL && c.EURBRL.valor }; } catch (_) { /* usa a taxa padrão */ }
   const d = im.dados;
+  const dono = req.store.db.usuarios.find(u => u.id === im.anuncianteId) || {};
+  im.selos = F.selosDe(d, auditoria && auditoria.checklist);
+  im.creci = F.intermediado(d) && auditoria && auditoria.checklist && auditoria.checklist.creci ? ((dono.qualificacao || {}).creci || null) : null;
   Object.assign(im, F.paraVitrine(d, cot), { frente: d.frente, categoria: d.categoria, subcategoria: d.subcategoria, situacao: d.situacao || 'pronto',
     cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', publicadoEm: agora(), nota: null, auditoria });
   historico(im, 'publicado');
@@ -131,5 +160,6 @@ r.post('/:id/concluir', exigirLogin('anunciante'), rota(async (req, res) => {
 
 module.exports = r;
 module.exports.publicar = publicar;
+module.exports.contratoValido = contratoValido;
 module.exports.resumo = resumo;
 module.exports.historico = historico;

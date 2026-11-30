@@ -24,6 +24,9 @@
       contaT: 'Sua conta', contaTxt: 'Crie sua conta de anunciante (Nível 1). A qualificação completa (Nível 2) vem no próximo passo.',
       criar: 'Criar conta', entrar: 'Já tenho conta', pf: 'Pessoa física', pj: 'Pessoa jurídica', perfis: 'Perfis (pode marcar mais de um)',
       p_investidor: 'Investidor', p_proprietario: 'Proprietário', p_incorporador: 'Incorporadora', p_corretor: 'Corretor de imóveis', p_imobiliaria: 'Imobiliária', p_empreendedor: 'Empreendedor / projeto',
+      ctT: 'Contrato do seu perfil', ctQuadro: 'Quadro Resumo (preenchido automaticamente com o seu cadastro)', ctLer: 'Ler o contrato completo', ctAceite: 'Li e concordo com este contrato e com a Política de Privacidade.', ctBtn: 'Aceitar e assinar eletronicamente',
+      ctOk: 'Contrato aceito em {d}', ctReg: 'Registro', ctPend: 'Falta o aceite eletrônico do contrato do seu perfil para enviar à chancela.', ctKyc: 'O contrato é apresentado depois da qualificação (KYC).', ctPerfil: 'Escolha "Anunciar como" (e a modalidade, se for projeto) para ver o contrato.',
+      ctLei: 'O aceite fica registrado com data, hora, IP e ID do usuário (MP nº 2.200-2/2001 e Lei nº 14.063/2020).', ctMarque: 'Marque o aceite do contrato.',
       anunciarComo: 'Anunciar como', anunciarComoTxt: 'O perfil define o contrato, a remuneração no êxito e os documentos exigidos.', modalidadeT: 'Modalidade do projeto',
       chancelaPend: 'Sem chancela por enquanto: faltam {n} itens obrigatórios (*). Sem eles o anúncio não vai ao ar.', chancelaOk: 'Itens obrigatórios completos: pronto para a chancela do comitê.',
       docPergunta: 'Você compraria um imóvel à distância sem documentação?', docAlerta: 'Investidores no Brasil e no exterior só compram com segurança jurídica. Sem os documentos obrigatórios (*), o anúncio não recebe chancela. Os arquivos ficam no cofre: a matrícula só é liberada no Data Room, sob NDA, e o mandato nunca é exibido.',
@@ -60,6 +63,9 @@
       contaT: 'Your account', contaTxt: 'Create your advertiser account (Level 1). Full qualification (Level 2) is the next step.',
       criar: 'Create account', entrar: 'I have an account', pf: 'Individual', pj: 'Company', perfis: 'Profiles (choose one or more)',
       p_investidor: 'Investor', p_proprietario: 'Owner', p_incorporador: 'Developer', p_corretor: 'Real estate broker', p_imobiliaria: 'Real estate agency', p_empreendedor: 'Entrepreneur / project',
+      ctT: 'Contract for your profile', ctQuadro: 'Summary Table (filled in automatically from your sign-up)', ctLer: 'Read the full contract', ctAceite: 'I have read and agree to this contract and the Privacy Policy.', ctBtn: 'Accept and sign electronically',
+      ctOk: 'Contract accepted on {d}', ctReg: 'Record', ctPend: 'Electronic acceptance of your profile’s contract is required before sending for the seal.', ctKyc: 'The contract is shown after qualification (KYC).', ctPerfil: 'Choose "List as" (and the project type, for projects) to see the contract.',
+      ctLei: 'Acceptance is recorded with date, time, IP and user ID (MP 2.200-2/2001 and Law 14.063/2020).', ctMarque: 'Tick the contract acceptance.',
       anunciarComo: 'List as', anunciarComoTxt: 'Your profile sets the contract, the success fee and the required documents.', modalidadeT: 'Project type',
       chancelaPend: 'No seal yet: {n} required items (*) are missing. Without them the listing does not go live.', chancelaOk: 'Required items complete: ready for the committee seal.',
       docPergunta: 'Would you buy a property from abroad without its documents?', docAlerta: 'Investors in Brazil and abroad only buy with legal certainty. Without the required documents (*), the listing gets no seal. Files stay in the vault: the deed is released only in the Data Room under NDA, and the mandate is never shown.',
@@ -96,6 +102,9 @@
       contaT: 'Su cuenta', contaTxt: 'Cree su cuenta de anunciante (Nivel 1). La calificación completa (Nivel 2) es el siguiente paso.',
       criar: 'Crear cuenta', entrar: 'Ya tengo cuenta', pf: 'Persona física', pj: 'Persona jurídica', perfis: 'Perfiles (puede elegir más de uno)',
       p_investidor: 'Inversor', p_proprietario: 'Propietario', p_incorporador: 'Promotora', p_corretor: 'Corredor de inmuebles', p_imobiliaria: 'Inmobiliaria', p_empreendedor: 'Emprendedor / proyecto',
+      ctT: 'Contrato de su perfil', ctQuadro: 'Cuadro Resumen (completado automáticamente con su registro)', ctLer: 'Leer el contrato completo', ctAceite: 'He leído y acepto este contrato y la Política de Privacidad.', ctBtn: 'Aceptar y firmar electrónicamente',
+      ctOk: 'Contrato aceptado el {d}', ctReg: 'Registro', ctPend: 'Falta la aceptación electrónica del contrato de su perfil para enviar al sello.', ctKyc: 'El contrato se presenta después de la calificación (KYC).', ctPerfil: 'Elija "Anunciar como" (y la modalidad, si es proyecto) para ver el contrato.',
+      ctLei: 'La aceptación queda registrada con fecha, hora, IP e ID del usuario (MP 2.200-2/2001 y Ley 14.063/2020).', ctMarque: 'Marque la aceptación del contrato.',
       anunciarComo: 'Anunciar como', anunciarComoTxt: 'El perfil define el contrato, la remuneración por éxito y los documentos exigidos.', modalidadeT: 'Modalidad del proyecto',
       chancelaPend: 'Aún sin sello: faltan {n} ítems obligatorios (*). Sin ellos el anuncio no se publica.', chancelaOk: 'Ítems obligatorios completos: listo para el sello del comité.',
       docPergunta: '¿Compraría un inmueble a distancia sin documentación?', docAlerta: 'Los inversores en Brasil y en el exterior solo compran con seguridad jurídica. Sin los documentos obligatorios (*), el anuncio no recibe el sello. Los archivos quedan en la bóveda: la matrícula solo se libera en el Data Room, bajo NDA, y el mandato nunca se muestra.',
@@ -132,6 +141,9 @@
       contaT: 'حسابك', contaTxt: 'أنشئ حساب المعلن (المستوى 1). التأهيل الكامل (المستوى 2) في الخطوة التالية.',
       criar: 'إنشاء حساب', entrar: 'لدي حساب', pf: 'شخص طبيعي', pj: 'شركة', perfis: 'الملفات (يمكن اختيار أكثر من واحد)',
       p_investidor: 'مستثمر', p_proprietario: 'مالك', p_incorporador: 'مطوّر عقاري', p_corretor: 'وسيط عقاري', p_imobiliaria: 'وكالة عقارية', p_empreendedor: 'رائد أعمال / مشروع',
+      ctT: 'عقد ملفك', ctQuadro: 'جدول الملخص (يُملأ تلقائيًا من تسجيلك)', ctLer: 'قراءة العقد كاملًا', ctAceite: 'قرأت وأوافق على هذا العقد وعلى سياسة الخصوصية.', ctBtn: 'القبول والتوقيع إلكترونيًا',
+      ctOk: 'تم قبول العقد في {d}', ctReg: 'السجل', ctPend: 'يلزم القبول الإلكتروني لعقد ملفك قبل الإرسال للختم.', ctKyc: 'يُعرض العقد بعد التأهيل (KYC).', ctPerfil: 'اختر «الإعلان بصفة» (ونوع المشروع للمشاريع) لعرض العقد.',
+      ctLei: 'يُسجَّل القبول بالتاريخ والوقت وعنوان IP ومعرّف المستخدم (MP 2.200-2/2001 والقانون 14.063/2020).', ctMarque: 'ضع علامة على قبول العقد.',
       anunciarComo: 'الإعلان بصفة', anunciarComoTxt: 'يحدد الملف العقد وعمولة النجاح والمستندات المطلوبة.', modalidadeT: 'نوع المشروع',
       chancelaPend: 'بلا ختم حتى الآن: تنقص {n} عناصر إلزامية (*). بدونها لا يُنشر الإعلان.', chancelaOk: 'العناصر الإلزامية مكتملة: جاهز لختم اللجنة.',
       docPergunta: 'هل تشتري عقارًا عن بُعد دون مستندات؟', docAlerta: 'المستثمرون في البرازيل وخارجها لا يشترون إلا مع أمان قانوني. دون المستندات الإلزامية (*) لا يحصل الإعلان على الختم. تبقى الملفات في الخزنة: يُتاح السند فقط في غرفة البيانات بموجب اتفاقية سرية، ولا يُعرض التفويض أبدًا.',
@@ -187,9 +199,10 @@
     const hist = (a, status, nota) => { a.historico = [...(a.historico || []), { status, em: agora(), ...(nota ? { nota } : {}) }]; };
     const resumo = a => ({ id: a.id, codigo: a.codigo, status: a.status, titulo: a.dados.titulo || '', frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
       cidade: a.dados.cidade || '', pais: a.dados.pais || '', moeda: a.dados.moeda, valor: a.dados.valor, completude: F.completude(a.dados).pct, nota: a.nota || null,
-      fotos: (a.dados.fotos || []).length, criadoEm: a.criadoEm, atualizadoEm: a.atualizadoEm, historico: a.historico || [] });
+      fotos: (a.dados.fotos || []).length, criadoEm: a.criadoEm, atualizadoEm: a.atualizadoEm, historico: a.historico || [], contrato: a.contrato || null });
     const vitrine = a => ({ id: a.id, ...F.paraVitrine(a.dados, W().cotacoes ? W().cotacoes() : {}), frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
-      situacao: a.dados.situacao || 'pronto', cidade: a.dados.cidade, pais: a.dados.pais, uf: a.dados.uf || null, status: 'publicado', selo: 'auditado', anuncianteId: 'demo' });
+      situacao: a.dados.situacao || 'pronto', cidade: a.dados.cidade, pais: a.dados.pais, uf: a.dados.uf || null, status: 'publicado', selo: 'auditado', anuncianteId: 'demo',
+      selos: F.selosDe(a.dados, a.auditoria && a.auditoria.checklist), creci: F.intermediado(a.dados) && a.auditoria && a.auditoria.checklist && a.auditoria.checklist.creci ? ((st.usuarios.find(x => x.email === a.dono) || {}).qualificacao || {}).creci || null : null });
     return {
       usuario: () => { const x = eu(); if (!x) return null; const { senha, ...pub } = x; return pub; },
       async cadastrar(d) {
@@ -225,7 +238,15 @@
         const a = meu(id); if ((eu().nivel || 1) < 2) erro(u('nivelPend'), { erro: 'qualificacao_pendente' });
         if (a.dados.perfilAnuncio && !(eu().perfis || []).includes(a.dados.perfilAnuncio)) erro('Este anúncio está em um perfil que a sua conta não tem. Escolha em "Anunciar como".');
         const c = F.completude(a.dados); if (c.faltamObrig.length) erro('Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), { faltam: c.faltamObrig });
+        if (!contratoValido(a.contrato, a.dados)) erro(u('ctPend'), { erro: 'contrato_pendente' });
         a.status = 'em_auditoria'; a.nota = null; a.enviadoEm = agora(); hist(a, 'em_auditoria'); gravar(); return resumo(a);
+      },
+      async contrato(id) {
+        const a = meu(id), x = eu(), d = a.dados; if ((x.nivel || 1) < 2) erro(u('ctKyc'));
+        if (!d.perfilAnuncio || !(x.perfis || []).includes(d.perfilAnuncio)) erro(u('ctPerfil'));
+        const tipo = CT().tipoDoPerfil(d.perfilAnuncio), quadro = CT().quadro(x, a);
+        a.contrato = { tipo, versao: CT().VERSOES[tipo], perfil: d.perfilAnuncio, modalidade: d.modalidade || null, quadro, hash: hashDemo(CT().canonico(tipo, quadro)) + hashDemo(agora()), em: agora(), ip: 'demonstração (sem servidor)', usuarioId: x.email, usuarioEmail: x.email };
+        gravar(); return resumo(a);
       },
       async concluir(id) { const a = meu(id); a.status = 'concluido'; hist(a, 'concluido'); gravar(); W().retirar && W().retirar(id); return resumo(a); },
       // anúncios aprovados na demonstração voltam para a vitrine ao recarregar a página
@@ -274,11 +295,11 @@
           const d = st.usuarios.find(x => x.email === a.dono) || {};
           const q = d.qualificacao ? { ...d.qualificacao, documento: String(d.qualificacao.documento || '').replace(/\d(?=\d{2})/g, '•') } : null;
           return { anuncio: { ...resumo(a), dados: a.dados, faltam: F.completude(a.dados), auditoria: a.auditoria || null,
-            anunciante: { nome: d.nome, email: d.email, tipoPessoa: d.tipoPessoa || 'pf', perfis: d.perfis || [], nivel: d.nivel || 1, pais: d.pais || '', qualificacao: q } }, checklist: F.CHECKLIST_COMITE };
+            anunciante: { nome: d.nome, email: d.email, tipoPessoa: d.tipoPessoa || 'pf', perfis: d.perfis || [], nivel: d.nivel || 1, pais: d.pais || '', qualificacao: q }, contratoAceite: a.contrato || null }, checklist: F.checklistPara(a.dados) };
         },
         async aprovar(id, checklist, nota) {
           const a = st.anuncios.find(x => x.id === id); if (!a || a.status !== 'em_auditoria') erro('O anúncio não está em auditoria.');
-          if (!F.checklistCompleto(checklist)) erro('Para aprovar, todos os itens do checklist do comitê precisam estar conferidos.');
+          if (!F.checklistCompleto(checklist, a.dados)) erro('Para aprovar, todos os itens do checklist do comitê precisam estar conferidos.');
           const d = st.usuarios.find(x => x.email === a.dono) || {}; if ((d.nivel || 1) < 2) erro('O anunciante ainda não concluiu a qualificação Nível 2.');
           a.status = 'publicado'; a.nota = null; a.auditoria = { checklist, nota: nota || '', por: 'Comitê de Auditoria', em: agora() }; hist(a, 'publicado'); gravar();
           W().publicar && W().publicar(vitrine(a)); return resumo(a);
@@ -315,6 +336,7 @@
     async salvar(id, d) { return (await WinAPI.req('PUT', '/api/anuncios/' + id, d)).anuncio; },
     async descartar(id) { await WinAPI.req('DELETE', '/api/anuncios/' + id); },
     async enviar(id) { return (await WinAPI.req('POST', `/api/anuncios/${id}/enviar`)).anuncio; },
+    async contrato(id) { const d = S.d; return (await WinAPI.req('POST', `/api/anuncios/${id}/contrato`, { aceite: true, versao: CT().VERSOES[CT().tipoDoPerfil(d.perfilAnuncio)] })).anuncio; },
     async loisDe(id) { return (await WinAPI.req('GET', `/api/anuncios/${id}/lois`)).lois; },
     async responder(id, loiId, decisao) { return (await WinAPI.req('POST', `/api/anuncios/${id}/lois/${loiId}/responder`, { decisao })).loi; },
     dataroom: id => WinAPI.req('GET', '/api/dataroom/' + id),
@@ -346,13 +368,16 @@
   // =====================================================
   const PASSOS = 7;
   const S = { modo: 'wizard', passo: 0, id: null, codigo: '', status: 'rascunho', nota: null, d: {}, q: {}, conta: { criar: true, tipoPessoa: 'pf', perfis: ['proprietario'], pais: 'Brasil' },
-    lista: [], erro: '', ocupado: false, sujo: false, foco: null, msgCep: '', lois: {}, loisAbertas: null, acesso: null, regraPerfil: 'proprietario' };
+    lista: [], erro: '', ocupado: false, sujo: false, foco: null, msgCep: '', lois: {}, loisAbertas: null, acesso: null, regraPerfil: 'proprietario', contrato: null, ctMarcado: false };
   const RG = () => { const r = window.REGRAS_ANUNCIO || {}; return r[idi()] || r.pt; };
+  const CT = () => window.CONTRATOS;
+  // o aceite vale enquanto versão, perfil e modalidade forem os mesmos (mesma regra do servidor)
+  const contratoValido = (c, d) => !!c && !!CT() && c.versao === CT().VERSOES[CT().tipoDoPerfil(d.perfilAnuncio)] && c.perfil === d.perfilAnuncio && (d.perfilAnuncio !== 'empreendedor' || c.modalidade === d.modalidade);
   const perfisAnuncio = us => ((us && us.perfis) || []).filter(p => ANUNCIANTES.includes(p));
   let mapaMini = null, marcadorMini = null;
 
   function novoAnuncio() {
-    S.id = null; S.codigo = ''; S.status = 'rascunho'; S.nota = null; S.sujo = false;
+    S.id = null; S.codigo = ''; S.status = 'rascunho'; S.nota = null; S.sujo = false; S.contrato = null; S.ctMarcado = false;
     S.d = { pais: 'Brasil', moeda: 'BRL', pino: 'Exato', situacao: 'pronto', esp: {}, fin: {}, lastro: {}, fotos: [] };
   }
 
@@ -674,6 +699,7 @@
       <div><dt>${esc(base('situacao').rotulo)}</dt><dd>${esc(nomeTx(TX.STATUS.find(s => s.id === d.situacao)) || '—')}</dd></div>
       <div><dt>Fotos</dt><dd>${(d.fotos || []).length}</dd></div>
     </dl>`;
+    h += htmlContrato(editavel);
     if (editavel) h += `<p class="an-acoes-l"><button type="button" class="j-nav" data-acao="salvar">${esc(u('salvar'))}</button></p>`;
     return h + erroHtml();
   }
@@ -681,6 +707,30 @@
   function barraCompl() {
     const p = F.completude(S.d).pct;
     return `<div class="an-barra" title="${esc(u('completude'))}"><span>${esc(u('completude'))}</span><i><b style="width:${p}%"></b></i><em>${p}%</em></div>${avisoChancela()}`;
+  }
+
+  // contrato do perfil + Quadro Resumo + aceite eletrônico (Guia do Desenvolvedor, item 3)
+  function htmlContrato(editavel) {
+    const d = S.d, us = B().usuario() || {};
+    if (!CT() || !window.Juridico) return '';
+    const valido = contratoValido(S.contrato, d);
+    let h = `<div class="ct-bloco" id="anContrato"><h4>${esc(u('ctT'))}</h4>`;
+    if (!nivel2()) return h + `<p class="an-dica">${esc(u('ctKyc'))}</p></div>`;
+    if (!d.perfilAnuncio || (F.ehEmpreendedor(d) && !d.modalidade)) return h + `<p class="an-dica">${esc(u('ctPerfil'))} <button type="button" class="j-link" data-ir="2">${esc(u('irPara'))} →</button></p></div>`;
+    const tipo = CT().tipoDoPerfil(d.perfilAnuncio);
+    const quadro = valido && S.contrato.quadro ? S.contrato.quadro : CT().quadro(us, { codigo: S.codigo, dados: d });
+    h += `<p class="ct-nome">${esc(CT().TEXTOS[tipo].titulo)} <small>${esc(CT().VERSOES[tipo])}</small></p>
+      <p class="an-sub">${esc(u('ctQuadro'))}</p><dl class="j-resumo ct-dl">${quadro.map(([k, v]) => `<div class="larga"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+      <details class="ct-det"><summary>${esc(u('ctLer'))}</summary>${Juridico.html(tipo, quadro)}</details>`;
+    if (valido) {
+      const em = new Date(S.contrato.em).toLocaleString({ pt: 'pt-BR', en: 'en-US', es: 'es-ES', ar: 'ar-AE' }[idi()] || 'pt-BR');
+      h += `<p class="an-chancela ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>${esc(u('ctOk').replace('{d}', em))} · ${esc(u('ctReg'))} <code>${esc(String(S.contrato.hash || '').slice(0, 12))}…</code></span></p>`;
+    } else if (editavel) {
+      h += `<p class="an-chancela pend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg><span>${esc(u('ctPend'))}</span></p>
+        <label class="an-aceite ct-ck"><input type="checkbox" id="ctAceite" ${S.ctMarcado ? 'checked' : ''}><span>${esc(CT().TEXTOS[tipo].aceite)}</span></label>
+        <p class="ct-acoes"><button type="button" class="j-acao" data-acao="contrato" ${S.ocupado ? 'disabled' : ''}>${esc(u('ctBtn'))}</button></p><p class="an-dica">${esc(u('ctLei'))}</p>`;
+    }
+    return h + '</div>';
   }
 
   // aviso permanente: sem os obrigatórios não há chancela (Guia do Desenvolvedor, item 2)
@@ -820,6 +870,7 @@
     // navegação e ações
     corpo.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.foco) { const fid = b.dataset.foco.split('-').slice(1).join('-'); S.foco = `[data-bloco="${b.dataset.foco.split('-')[0]}"][data-campo="${fid}"], [data-lastro="${fid}"], [data-dono="${fid}"], [data-dono="${fid === 'mandatoConfere' ? 'donoMandato' : fid}"], ${fid === 'perfilAnuncio' ? '[data-pa]' : fid === 'modalidade' ? '[data-mod]' : '[data-campo="' + fid + '"]'}`; } irPara(Number(b.dataset.ir)); });
     corpo.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => acao(b.dataset.acao));
+    const cta = $('ctAceite'); if (cta) cta.onchange = () => { S.ctMarcado = cta.checked; if (S.erro === u('ctMarque')) { S.erro = ''; render(); } };
     corpo.querySelectorAll('[data-item]').forEach(b => b.onclick = () => acaoItem(b.dataset.item, Number(b.dataset.id)));
     corpo.querySelectorAll('[data-loi]').forEach(b => b.onclick = async () => {
       const id = Number(b.dataset.id);
@@ -917,10 +968,10 @@
     const d = { ...S.d };
     if (!S.id) {
       const r = await B().criar(d);
-      S.id = r.id; S.codigo = r.codigo; S.status = r.status;
+      S.id = r.id; S.codigo = r.codigo; S.status = r.status; S.contrato = r.contrato || null;
     } else {
       const r = await B().salvar(S.id, d);
-      S.status = r.status;
+      S.status = r.status; S.contrato = r.contrato || null;
     }
     S.sujo = false;
     if (!silencioso) toast(u('salvo'));
@@ -937,6 +988,13 @@
     if (nome === 'depois') { S.passo = 2; S.erro = ''; return render(); }
     if (nome === 'salvar') { try { await salvarRascunho(false); render(); } catch (e) { S.erro = e.mensagem || ''; render(); } return; }
     if (nome === 'geo') return geocodificar();
+    if (nome === 'contrato') {
+      if (!S.ctMarcado) { S.erro = u('ctMarque'); return render(); }
+      S.ocupado = true; rodape();
+      try { await salvarRascunho(true); const r = await B().contrato(S.id); S.contrato = r.contrato || null; S.erro = ''; toast(u('ctOk').replace('{d}', new Date().toLocaleDateString({ pt: 'pt-BR', en: 'en-US', es: 'es-ES', ar: 'ar-AE' }[idi()] || 'pt-BR'))); }
+      catch (e) { S.erro = e.mensagem || 'Erro'; }
+      S.ocupado = false; render(); const b = $('anContrato'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest' }); return;
+    }
     if (nome === 'regras') { S.modo = 'regras'; S.regraPerfil = perfisAnuncio(B().usuario())[0] || S.conta.perfis.find(p => ANUNCIANTES.includes(p)) || 'proprietario'; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return; }
   }
 
@@ -944,7 +1002,7 @@
     try {
       if (nome === 'editar') {
         const a = await B().obter(id);
-        S.id = a.id; S.codigo = a.codigo; S.status = a.status; S.nota = a.nota; S.sujo = false;
+        S.id = a.id; S.codigo = a.codigo; S.status = a.status; S.nota = a.nota; S.sujo = false; S.contrato = a.contrato || null; S.ctMarcado = false;
         S.d = { esp: {}, fin: {}, lastro: {}, fotos: [], ...a.dados };
         if (!S.d.perfilAnuncio) S.d.perfilAnuncio = perfisAnuncio(B().usuario())[0];
         S.modo = 'wizard'; S.passo = a.status === 'ajuste_solicitado' ? 6 : 3; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return;

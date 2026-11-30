@@ -159,6 +159,9 @@
     h += `<p class="an-sub">Perfil e contrato</p>` + dl([['Anunciar como', nomeP[d.perfilAnuncio] || '— não informado'], ['Modalidade', F.ehEmpreendedor(d) ? ((F.MODALIDADES.find(m => m.id === d.modalidade) || {}).rotulo || '— não informada') : ''],
       ['Proprietário na matrícula', F.intermediado(d) ? d.donoMatricula || '—' : ''], ['Assina o mandato', F.intermediado(d) ? d.donoMandato || '—' : ''],
       ['Conferência do mandato', F.intermediado(d) ? (F.nomesConferem(d.donoMatricula, d.donoMandato) ? '✓ Nomes conferem' : '✗ Nomes não conferem') : '']]);
+    const ac = a.contratoAceite;
+    h += ac ? dl([['Contrato aceito', `${ac.versao} · ${new Date(ac.em).toLocaleString('pt-BR')}`], ['IP do aceite', ac.ip], ['Usuário', ac.usuarioEmail || ac.usuarioId], ['Hash (SHA-256)', ac.hash, true]])
+      : `<p class="an-nota">Contrato ainda não aceito pelo anunciante.</p>`;
     // imóvel
     h += `<p class="an-sub">${esc(u('imovel'))}</p>` + dl([['Endereço', [d.endereco, d.bairro, d.cidade, d.uf, d.pais].filter(Boolean).join(', '), true], ['CEP', d.cep], ['GPS', d.lat !== undefined && d.lat !== '' ? `${Number(d.lat).toFixed(5)}, ${Number(d.lng).toFixed(5)} · ${d.pino || ''}` : ''],
       ['Valor pedido', d.valor ? W().moeda(Number(d.valor), moedaD) : ''], ['IPTU / ITR', d.iptu ? W().moeda(Number(d.iptu), moedaD) : ''], ['Condomínio', d.condominio ? W().moeda(Number(d.condominio), moedaD) : ''],

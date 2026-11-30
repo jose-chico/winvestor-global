@@ -8,7 +8,7 @@ const sim = v => v === 'true' || v === '1';
 // visão pública: anúncios vindos do ANUNCIAR mostram só a ficha (sem lastro, histórico nem dados internos)
 function publico(im) {
   if (!im.dados) return im;
-  const { dados, historico, nota, enviadoEm, ...resto } = im;
+  const { dados, historico, nota, enviadoEm, contrato, ...resto } = im;
   const fin = dados.fin || {};
   return { ...resto, completude: F.completude(dados).pct, ficha: { descricao: dados.descricao || '', bairro: dados.bairro || '', esp: dados.esp || {}, video: dados.video || '',
     fin: dados.frente === 'investimento' ? { modalidade: fin.modalidade, estagio: fin.estagio, aporteMinimo: fin.aporteMinimo, tir: fin.tir, yield: fin.yield, prazo: fin.prazo } : null } };

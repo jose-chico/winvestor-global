@@ -131,6 +131,12 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
     esp: { areaPrivativa: 120, quartos: 3, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA', 'javascript:alert(1)'] };
   const s = (await chamar('PUT', `/api/anuncios/${a.id}`, dados, ta)).json.anuncio;
   assert.equal(s.fotos, 1); assert.ok(s.completude > 40 && s.completude < 100);
+  // contrato do perfil: sem aceite registrado não envia
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.erro, 'contrato_pendente');
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: false }, ta)).json.erro, 'aceite_obrigatorio');
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true, versao: 'velha' }, ta)).json.erro, 'versao_desatualizada');
+  const ct = (await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true, versao: 'CA-WG-1.0-2026-11' }, ta)).json.anuncio.contrato;
+  assert.equal(ct.tipo, 'anunciantes'); assert.equal(ct.perfil, 'proprietario'); assert.match(ct.hash, /^[0-9a-f]{64}$/);
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.anuncio.status, 'em_auditoria');
   assert.equal((await chamar('PUT', `/api/anuncios/${a.id}`, { titulo: 'x' }, ta)).status, 409);
   // decisão do comitê (Painel de Governança)
@@ -142,6 +148,8 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   assert.equal(fila[0].id, a.id); assert.equal(fila[0].anunciante.nivel, 2);
   const dossie = (await chamar('GET', `/api/governanca/anuncios/${a.id}`, null, tc)).json;
   assert.ok(dossie.anuncio.dados.lastro.matricula); assert.equal(dossie.checklist.length, 6);
+  const ac = dossie.anuncio.contratoAceite;
+  assert.ok(ac.ip && ac.em && ac.usuarioId); assert.ok(ac.quadro.some(l => l[0] === 'Percentual Variável no Fechamento' && l[1].startsWith('3,0%')));
   assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/ajuste`, { nota: '' }, tc)).json.erro, 'nota_obrigatoria');
   assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/ajuste`, { nota: 'Matrícula vencida' }, tc)).json.anuncio.status, 'ajuste_solicitado');
   await chamar('PUT', `/api/anuncios/${a.id}`, { lastro: { matricula: true, onus: true, escritura: true } }, ta);
@@ -152,7 +160,7 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   idPublicado = a.id; tokenAnunciante = ta;
   const pub = (await chamar('GET', `/api/imoveis/${a.id}`)).json.imovel;
   assert.equal(pub.selo, 'auditado'); assert.equal(pub.regiao, 'europa'); assert.equal(pub.tipo, 'Apartamento'); assert.equal(pub.lat, 38.71);
-  assert.ok(pub.precoBRL > 850000); assert.equal(pub.dados, undefined); assert.equal(pub.historico, undefined); assert.equal(pub.ficha.esp.quartos, 3);
+  assert.ok(pub.precoBRL > 850000); assert.equal(pub.dados, undefined); assert.equal(pub.contrato, undefined); assert.deepEqual(pub.selos, ['docs', 'matricula']); assert.equal(pub.historico, undefined); assert.equal(pub.ficha.esp.quartos, 3);
   const lista = (await chamar('GET', '/api/anuncios', null, ta)).json.anuncios;
   assert.deepEqual(lista[0].historico.map(h => h.status), ['rascunho', 'em_auditoria', 'ajuste_solicitado', 'em_auditoria', 'publicado']);
   // rascunho descartável
@@ -308,7 +316,18 @@ test('Contratos separados: perfil do anúncio, mandato escrito do proprietário 
   e = (await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, tk)).json;
   assert.deepEqual(e.faltam.map(x => x.id), ['mandatoConfere']);
   await chamar('PUT', `/api/anuncios/${a.id}`, { donoMandato: 'Jose Carlos Silva' }, tk);
+  const ctc = (await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true }, tk)).json.anuncio.contrato;
+  assert.equal(ctc.perfil, 'corretor');
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, tk)).json.anuncio.status, 'em_auditoria');
+  // comitê: corretor tem itens extras (mandato e CRECI); os selos públicos refletem o que foi conferido
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  const dz = (await chamar('GET', `/api/governanca/anuncios/${a.id}`, null, tc)).json;
+  assert.deepEqual(dz.checklist.map(i => i.id), ['kyc', 'titularidade', 'onus', 'valores', 'localizacao', 'midia', 'mandato', 'creci']);
+  const ck = { kyc: true, titularidade: true, onus: true, valores: true, localizacao: true, midia: true };
+  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: ck }, tc)).json.erro, 'checklist_incompleto');
+  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: { ...ck, mandato: true, creci: true } }, tc)).json.anuncio.status, 'publicado');
+  const pub = (await chamar('GET', `/api/imoveis/${a.id}`)).json.imovel;
+  assert.deepEqual(pub.selos, ['docs', 'matricula', 'mandato', 'creci']); assert.equal(pub.creci, '12345-F/SP'); assert.equal(pub.contrato, undefined);
   // o mandato é sigiloso: nunca aparece na lista de documentos do Data Room
   const F = require('../src/formularios');
   assert.ok(!F.dataRoom({ dados: { ...base, perfilAnuncio: 'corretor', lastro: { mandato: true } } }).documentos.some(d => d.id === 'mandato'));
