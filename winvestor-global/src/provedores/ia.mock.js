@@ -1,12 +1,10 @@
 // Camada 4 · IA preditiva — simulado. Real: Vertex AI / OpenAI / Anthropic + Pinecone.
-// Ajusta o Match Score do imóvel conforme o perfil declarado do investidor.
+// Match Score pela regra da diretoria (src/match.js, o mesmo arquivo do site): ticket e moeda, tipologia e
+// localização, completude do anúncio e risco-retorno frente à microrregião. Na Fase 2 os pesos são recalibrados pela IA.
+const MATCH = require('../match');
 module.exports = {
   nome: 'mock', simulado: true,
-  matchScore(imovel, perfil = {}) {
-    let m = imovel.match;
-    if (perfil.moedaForte && imovel.moedaForte) m += 2;
-    if (perfil.finalidade && (imovel.finalidade === perfil.finalidade || imovel.finalidade === 'ambos')) m += 1;
-    if (perfil.rentabilidadeMin && imovel.rentabilidade < perfil.rentabilidadeMin) m -= 6;
-    return Math.max(50, Math.min(99, m));
-  }
+  // ctx: { cot: { USDBRL, EURBRL }, universo: [imóveis publicados] }
+  matchScore(imovel, perfil = {}, ctx = {}) { return MATCH.calcular(imovel, MATCH.limparPerfil(perfil), ctx).total; },
+  matchDetalhado(imovel, perfil = {}, ctx = {}) { return MATCH.calcular(imovel, MATCH.limparPerfil(perfil), ctx); }
 };

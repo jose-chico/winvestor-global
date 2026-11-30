@@ -128,6 +128,32 @@
           </button>
         </div>
       </div>
+      <div class="vf" id="vf">
+        <div class="vf-topo">
+          <button type="button" class="vf-abrir" id="vfAbrir" aria-expanded="false" aria-controls="vfCampos">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span data-i18n="vfFiltros">Filtros</span><i id="vfN" hidden></i>
+          </button>
+          <button type="button" class="vf-perfil" id="vfPerfil">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
+            <span data-i18n="mtPerfil">Meu perfil de Match</span><em id="vfPessoal" hidden></em>
+          </button>
+        </div>
+        <div class="vf-campos" id="vfCampos">
+          <label class="vf-campo"><span data-i18n="vfFrente">Frente</span><select id="vfFrente"></select></label>
+          <label class="vf-campo"><span data-i18n="vfTipo">Tipologia</span><select id="vfTipo"></select></label>
+          <label class="vf-campo"><span data-i18n="vfLocal">Localização</span><select id="vfLocal"></select></label>
+          <div class="vf-campo vf-valor"><span id="vfFaixaRot" data-i18n="vfFaixa">Faixa de valor</span>
+            <div class="vf-dupla">
+              <select id="vfMoeda" aria-label="Moeda"><option>BRL</option><option>USD</option><option>EUR</option></select>
+              <select id="vfFaixa" aria-labelledby="vfFaixaRot"></select>
+            </div>
+          </div>
+          <label class="vf-campo"><span data-i18n="vfMatch">Match mínimo</span><select id="vfMatch"></select></label>
+          <label class="vf-campo"><span data-i18n="vfOrdem">Ordenar</span><select id="vfOrdem"></select></label>
+          <button type="button" class="vf-limpar" id="vfLimpar" data-i18n="vfLimpar">Limpar</button>
+        </div>
+      </div>
       <div class="trilho-moldura">
         <button type="button" class="seta seta-esq" id="setaEsq" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="trilho" id="trilho"></div>
@@ -347,6 +373,24 @@
 </div>
 
 <!-- ===== DATA ROOM (KYC + NDA → documentos → LOI) ===== -->
+<div class="jornada dr-ov" id="mtOverlay" hidden>
+  <div class="jornada-caixa" role="dialog" aria-modal="true" aria-labelledby="mtTitulo">
+    <header class="j-topo">
+      <div>
+        <p class="j-imovel" data-i18n="mtArea">Match Score</p>
+        <h2 id="mtTitulo" data-i18n="mtTitulo">Seu perfil de investimento</h2>
+      </div>
+      <button type="button" class="j-fechar" id="mtFechar" data-i18n-aria="fechar" aria-label="Fechar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="j-corpo an-corpo" id="mtCorpo"></div>
+    <footer class="j-rodape">
+      <button type="button" class="j-nav" id="mtLimpar" data-i18n="mtLimpar">Limpar perfil</button>
+      <button type="button" class="j-nav principal" id="mtSalvar" data-i18n="mtSalvar">Salvar perfil</button>
+    </footer>
+  </div>
+</div>
 <div class="jornada dr-ov" id="drOverlay" hidden>
   <div class="jornada-caixa" role="dialog" aria-modal="true" aria-labelledby="drTitulo">
     <header class="j-topo">
@@ -397,6 +441,7 @@
 <script src="taxonomia.js"></script>
 <script src="validacao.js"></script>
 <script src="formularios.js"></script>
+<script src="match.js"></script>
 <script src="dados.js"></script>
 <script src="globo-textura.js"></script>
 <script src="leaflet.js"></script>

@@ -219,3 +219,43 @@ test('interesses (leads)', async () => {
   assert.equal((await chamar('POST', '/api/interesses', { tipo: 'mapear_demanda' })).status, 400);
   assert.equal((await chamar('POST', '/api/interesses', { tipo: 'mapear_demanda', email: 'lead@exemplo.com' })).status, 201);
 });
+
+test('Match Score: regra da diretoria (ticket/moeda 30 · tipologia/local 30 · completude 20 · risco-retorno 20)', () => {
+  const M = require('../src/match');
+  assert.deepEqual(Object.values(M.PESOS).reduce((s, v) => s + v, 0), 100);
+  const universo = [
+    { id: 1, tipo: 'Apartamento', regiao: 'europa', pais: 'Portugal', precoBRL: 2300000, rentabilidade: 6.4, selo: 'ouro', finalidade: 'comprar' },
+    { id: 2, tipo: 'Terreno', regiao: 'brasil', pais: 'Brasil', precoBRL: 24000000, rentabilidade: 12.5, selo: 'auditado', finalidade: 'investir' },
+    { id: 3, tipo: 'Casa', regiao: 'brasil', pais: 'Brasil', precoBRL: 2850000, rentabilidade: 7.2, selo: 'auditado', finalidade: 'comprar' }
+  ];
+  const ctx = { cot: { USDBRL: 5, EURBRL: 6 }, universo };
+  const geral = M.calcular(universo[0], {}, ctx);
+  assert.equal(geral.personalizado, false);
+  assert.ok(geral.total > 0 && geral.total <= 100);
+  const perfilEuropa = { moeda: 'EUR', faixa: 'ate1', tipos: ['Apartamento'], regioes: ['europa'] };
+  const perfilBrasil = { moeda: 'BRL', faixa: '20mais', tipos: ['Terreno'], regioes: ['brasil'] };
+  // o mesmo ativo pontua mais para quem tem o perfil compatível
+  assert.ok(M.calcular(universo[0], perfilEuropa, ctx).total > M.calcular(universo[0], perfilBrasil, ctx).total);
+  assert.ok(M.calcular(universo[1], perfilBrasil, ctx).total > M.calcular(universo[1], perfilEuropa, ctx).total);
+  // completude maior → Match maior (gamificação do anúncio)
+  const base = { ...universo[2] };
+  assert.ok(M.calcular({ ...base, completude: 100 }, {}, ctx).total > M.calcular({ ...base, completude: 40 }, {}, ctx).total);
+  // perfil inválido é limpo
+  assert.deepEqual(M.limparPerfil({ moeda: 'JPY', tipos: ['Casa', 'Nave'], objetivo: 'x' }), { moeda: '', faixa: '', tipos: ['Casa'], regioes: [], objetivo: '' });
+  assert.equal(M.nivel(90), 'alto'); assert.equal(M.nivel(75), 'medio'); assert.equal(M.nivel(50), 'base');
+});
+
+test('preferências do investidor personalizam o Match na API', async () => {
+  const c = await chamar('POST', '/api/auth/cadastro', { nome: 'Ana Perfil', email: 'ana.perfil@exemplo.com', senha: 'segura123', pais: 'Portugal', telefone: '+351912345678' });
+  const tk = c.json.token;
+  const antes = (await chamar('GET', '/api/imoveis', null, tk)).json.imoveis;
+  assert.equal((await chamar('PUT', '/api/auth/preferencias', { moeda: 'EUR' })).status, 401);
+  const p = await chamar('PUT', '/api/auth/preferencias', { moeda: 'EUR', faixa: '1a5', tipos: ['Apartamento'], regioes: ['europa'], objetivo: 'renda' }, tk);
+  assert.equal(p.status, 200); assert.equal(p.json.usuario.preferencias.moeda, 'EUR');
+  const depois = (await chamar('GET', '/api/imoveis', null, tk)).json.imoveis;
+  const europa = depois.filter(i => i.regiao === 'europa' && i.tipo === 'Apartamento');
+  assert.ok(europa.length > 0);
+  europa.forEach(i => assert.ok(i.match > antes.find(a => a.id === i.id).match));
+  const min = (await chamar('GET', '/api/imoveis?matchMin=85', null, tk)).json.imoveis;
+  assert.ok(min.every(i => i.match >= 85));
+});

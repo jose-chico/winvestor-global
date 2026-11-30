@@ -151,6 +151,7 @@
     const cidades = [...new Set(IMOVEIS.map(i => i.cidade))].sort((a, b) => a.localeCompare(b));
     localSel.innerHTML = `<option value="">${t('localizacao')}</option>` + cidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
     tipoSel.value = tipoAtual; localSel.value = localAtual;
+    preencherVitrineFiltros();
   }
 
   // ---------- Cotações (API pública e gratuita) ----------
@@ -210,7 +211,7 @@
 
   // ---------- Carrossel ----------
   function anelMatch(pct) {
-    const r = 19, c = 2 * Math.PI * r, cor = pct >= 90 ? '#2fbf71' : pct >= 85 ? '#d9ae62' : '#7cc8ff';
+    const r = 19, c = 2 * Math.PI * r, cor = pct >= 85 ? '#2fbf71' : pct >= 70 ? '#d9ae62' : '#7cc8ff';
     return `<svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="${r}" stroke="rgba(255,255,255,.14)" stroke-width="3" fill="rgba(3,5,9,.65)"/>
       <circle cx="23" cy="23" r="${r}" stroke="${cor}" stroke-width="3" fill="none" stroke-dasharray="${c * pct / 100} ${c}" stroke-linecap="round"/></svg>`;
   }
@@ -226,7 +227,7 @@
     info.textContent = `${lista.length} ${t('ativosN')}`;
     trilho.innerHTML = lista.map(im => {
       const usd = im.precoBRL / cotacoes.USDBRL.valor;
-      const corMatch = im.match >= 90 ? 'alto' : im.match >= 85 ? 'medio' : 'base';
+      const corMatch = MT.nivel(im.match);
       return `
         <button type="button" class="card" data-id="${im.id}">
           <span class="card-topo">
@@ -300,6 +301,7 @@
           <div><small>Match Score</small><b>${im.match}%</b></div>
           ${txFicha(im) || `<div><small>${t('selo')}</small><b>${t('validado')}</b></div>`}
         </div>
+        ${htmlComoMatch(im)}
         <div class="modal-botoes">
           <button type="button" class="primario" data-acao="comprar">${t('comprar')}</button>
           <button type="button" class="verde" data-acao="investir">${t('investir')}</button>
@@ -373,7 +375,7 @@
 
   function renderizarPainelMapa(im) {
     const usd = im.precoBRL / cotacoes.USDBRL.valor, eur = im.precoBRL / cotacoes.EURBRL.valor;
-    const corMatch = im.match >= 90 ? 'alto' : im.match >= 85 ? 'medio' : 'base';
+    const corMatch = MT.nivel(im.match);
     const vizinhos = IMOVEIS.filter(o => o.regiao === im.regiao && o.id !== im.id);
     const fin = im.finalidade === 'ambos' ? `${t('comprar')} · ${t('investir')}` : t(im.finalidade);
     $('mapaPainelConteudo').innerHTML = `
@@ -398,6 +400,7 @@
           <div><dt>${t('moedaR')}</dt><dd>${im.moedaForte ? t('moedaForteS') : 'BRL'}</dd></div>
           ${txFicha(im, 'dl')}
         </dl>
+        ${htmlComoMatch(im)}
         <div class="mp-botoes">
           <button type="button" class="primario" data-jornada="comprar">${t('comprar')}</button>
           <button type="button" class="verde" data-jornada="investir">${t('investir')}</button>
@@ -793,6 +796,143 @@
     renderizarJornada(); rolarFim();
   }
 
+
+  // ---------- Match Score (regra da diretoria · match.js) ----------
+  const MT = window.MATCH;
+  const CHAVE_PERFIL = 'winv_perfil_match';
+  let perfilMatch = (() => { try { return MT.limparPerfil(JSON.parse(localStorage.getItem(CHAVE_PERFIL) || '{}')); } catch (_) { return MT.limparPerfil({}); } })();
+  function recalcularMatch() {
+    const ctx = { cot: { USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor }, universo: IMOVEIS };
+    IMOVEIS.forEach(im => { const r = MT.calcular(im, perfilMatch, ctx); im.match = r.total; im._mt = r; });
+  }
+  function htmlComoMatch(im) {
+    const r = im._mt; if (!r) return '';
+    const g = r.grupos, linha = (k, rot, extra) => `
+      <li><span class="mt-rot">${rot}${extra ? ` <small>${extra}</small>` : ''}</span>
+        <span class="mt-barra"><i style="width:${Math.round(100 * g[k].pts / g[k].max)}%"></i></span>
+        <b>${g[k].pts}<small>/${g[k].max}</small></b></li>`;
+    return `<div class="mt-como">
+      <div class="mt-cab"><h3>${t('mtComo')}</h3><span class="card-match ${MT.nivel(r.total)}">${r.personalizado ? t('mtSeu') : t('mtGeral')} <b>${r.total}%</b></span></div>
+      <ul>
+        ${linha('a', '(a) ' + t('mtA'))}
+        ${linha('b', '(b) ' + t('mtB'))}
+        ${linha('c', '(c) ' + t('mtC'), g.c.completude + '% ' + t('mtCompl'))}
+        ${linha('d', '(d) ' + t('mtD'), g.d.media ? t('mtMedia') + ' ' + num(g.d.media, 1) + '% ' + t('aa') : '')}
+      </ul>
+      ${r.personalizado ? '' : `<p class="mt-neutro">${t('mtNeutro')}</p>`}
+      <button type="button" class="mt-personalizar" data-perfil-match>${t(r.personalizado ? 'mtPerfil' : 'mtPersonalizar')}</button>
+    </div>`;
+  }
+
+  // ---------- Filtros da vitrine: frente, tipologia, localização, faixa de valor (BRL/USD/EUR) e Match ----------
+  const vf = { frente: '', tipo: '', local: '', moeda: 'BRL', faixa: '', match: '', ordem: '' };
+  function preencherVitrineFiltros() {
+    if (!$('vfFrente')) return;
+    const opc = (sel, itens, vazio) => {
+      const k = { vfFrente: 'frente', vfTipo: 'tipo', vfLocal: 'local', vfFaixa: 'faixa', vfMatch: 'match', vfOrdem: 'ordem' }[sel.id];
+      sel.innerHTML = `<option value="">${vazio}</option>` + itens.map(([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`).join('');
+      if (!itens.some(([v]) => String(v) === String(vf[k]))) vf[k] = '';
+      sel.value = vf[k];
+    };
+    const frentes = [...new Set(IMOVEIS.map(i => i.frente).filter(Boolean))];
+    opc($('vfFrente'), frentes.map(f => { const fr = TX && TX.frente(f); return [f, fr ? txNome(fr) : f]; }), t('vfTodas'));
+    opc($('vfTipo'), MT.TIPOS.map(v => [v, t(v)]), t('todos'));
+    const paises = [...new Set(IMOVEIS.map(i => i.pais))].sort((a, b) => a.localeCompare(b));
+    const locais = paises.flatMap(p => [['p:' + p, p], ...[...new Set(IMOVEIS.filter(i => i.pais === p).map(i => i.cidade))].sort().map(c => ['c:' + c, '  · ' + c])]);
+    opc($('vfLocal'), locais, t('todos'));
+    const simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[vf.moeda];
+    opc($('vfFaixa'), MT.FAIXAS.map(f => [f.id, simb + ' ' + t('fx_' + f.id)]), t('vfQualquer'));
+    opc($('vfMatch'), [[90, '90%+'], [80, '80%+'], [70, '70%+']], t('vfQualquer'));
+    opc($('vfOrdem'), [['match', t('vfOMatch')], ['rent', t('vfORent')], ['menor', t('vfOMenor')], ['maior', t('vfOMaior')]], t('vfRelev'));
+    $('vfMoeda').value = vf.moeda;
+    atualizarVfInfo();
+  }
+  function atualizarVfInfo() {
+    const n = ['frente', 'tipo', 'local', 'faixa', 'match'].filter(k => vf[k]).length;
+    $('vfN').hidden = !n; $('vfN').textContent = n;
+    $('vfLimpar').hidden = !n && !vf.ordem;
+    $('vfPessoal').hidden = MT.perfilVazio(perfilMatch); $('vfPessoal').textContent = t('mtPessoal');
+    $('vfPerfil').classList.toggle('ativo', !MT.perfilVazio(perfilMatch));
+  }
+  function passaVitrine(im) {
+    if (vf.frente && im.frente !== vf.frente) return false;
+    if (vf.tipo && im.tipo !== vf.tipo) return false;
+    if (vf.local) { const [k, v] = [vf.local.slice(0, 1), vf.local.slice(2)]; if (k === 'p' ? im.pais !== v : im.cidade !== v) return false; }
+    if (vf.faixa) {
+      const f = MT.FAIXAS.find(x => x.id === vf.faixa), v = MT.precoEm(im, vf.moeda, { USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor });
+      if (f && (v < f.min || v > f.max)) return false;
+    }
+    if (vf.match && im.match < Number(vf.match)) return false;
+    return true;
+  }
+  function iniciarFiltrosVitrine() {
+    if (!$('vf')) return;
+    const mapa = { vfFrente: 'frente', vfTipo: 'tipo', vfLocal: 'local', vfFaixa: 'faixa', vfMatch: 'match', vfOrdem: 'ordem' };
+    Object.entries(mapa).forEach(([id, k]) => $(id).addEventListener('change', () => { vf[k] = $(id).value; atualizarVfInfo(); buscar(); }));
+    $('vfMoeda').addEventListener('change', () => { vf.moeda = $('vfMoeda').value; preencherVitrineFiltros(); buscar(); });
+    $('vfLimpar').addEventListener('click', () => { Object.assign(vf, { frente: '', tipo: '', local: '', faixa: '', match: '', ordem: '' }); preencherVitrineFiltros(); buscar(); });
+    $('vfAbrir').addEventListener('click', () => { const ab = $('vf').classList.toggle('aberto'); $('vfAbrir').setAttribute('aria-expanded', ab); });
+    $('vfPerfil').addEventListener('click', () => abrirPerfilMatch($('vfPerfil')));
+    document.addEventListener('click', e => { const b = e.target.closest('[data-perfil-match]'); if (b) abrirPerfilMatch(b); });
+    $('mtFechar').addEventListener('click', fecharPerfilMatch);
+    $('mtOverlay').addEventListener('click', e => { if (e.target.id === 'mtOverlay') fecharPerfilMatch(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mtOverlay').hidden) fecharPerfilMatch(); });
+    $('mtSalvar').addEventListener('click', () => salvarPerfilMatch(rascunhoPerfil));
+    $('mtLimpar').addEventListener('click', () => salvarPerfilMatch(MT.limparPerfil({})));
+    $('mtCorpo').addEventListener('click', e => {
+      const b = e.target.closest('[data-mt]'); if (!b) return;
+      const [campo, valor] = b.dataset.mt.split(':');
+      if (campo === 'tipos' || campo === 'regioes') {
+        const l = rascunhoPerfil[campo], i = l.indexOf(valor); if (i >= 0) l.splice(i, 1); else l.push(valor);
+      } else rascunhoPerfil[campo] = rascunhoPerfil[campo] === valor ? '' : valor;
+      renderizarPerfilMatch();
+    });
+  }
+
+  // ---------- Perfil do investidor (personaliza o Match) ----------
+  let rascunhoPerfil = null, focoPerfil = null;
+  function abrirPerfilMatch(origem) {
+    rascunhoPerfil = JSON.parse(JSON.stringify(perfilMatch));
+    focoPerfil = origem || document.activeElement;
+    renderizarPerfilMatch();
+    const ov = $('mtOverlay'); ov.hidden = false;
+    requestAnimationFrame(() => ov.classList.add('aberto'));
+    document.body.style.overflow = 'hidden';
+    $('mtFechar').focus();
+  }
+  function fecharPerfilMatch() {
+    const ov = $('mtOverlay'); ov.classList.remove('aberto');
+    setTimeout(() => { if (!ov.classList.contains('aberto')) ov.hidden = true; }, 280);
+    document.body.style.overflow = '';
+    if (focoPerfil && focoPerfil.focus && document.contains(focoPerfil)) focoPerfil.focus();
+  }
+  function renderizarPerfilMatch() {
+    const p = rascunhoPerfil, simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[p.moeda || 'BRL'];
+    const chip = (campo, v, rot, on) => `<button type="button" class="${on ? 'ativo' : ''}" aria-pressed="${on}" data-mt="${campo}:${v}">${esc(rot)}</button>`;
+    const grupo = (tit, html) => `<div class="mt-grupo"><h4>${tit}</h4><div class="an-chips">${html}</div></div>`;
+    $('mtCorpo').innerHTML = `<p class="j-txt">${t('mtIntro')}</p>
+      ${grupo(t('mtMoeda'), MT.MOEDAS.map(m => chip('moeda', m, m, p.moeda === m)).join(''))}
+      ${grupo(t('mtTicket'), MT.FAIXAS.map(f => chip('faixa', f.id, simb + ' ' + t('fx_' + f.id), p.faixa === f.id)).join(''))}
+      ${grupo(t('mtTipos'), MT.TIPOS.map(v => chip('tipos', v, t(v), p.tipos.includes(v))).join(''))}
+      ${grupo(t('mtRegioes'), MT.REGIOES.map(v => chip('regioes', v, t(v), p.regioes.includes(v))).join(''))}
+      ${grupo(t('mtObjetivo'), MT.OBJETIVOS.map(v => chip('objetivo', v, t('ob_' + v), p.objetivo === v)).join(''))}
+      <p class="mt-nota">(a) ${t('mtA')} 30 · (b) ${t('mtB')} 30 · (c) ${t('mtC')} 20 · (d) ${t('mtD')} 20</p>`;
+  }
+  async function salvarPerfilMatch(p) {
+    perfilMatch = MT.limparPerfil(p);
+    try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfilMatch)); } catch (_) {}
+    try {
+      if (window.WinAPI && WinAPI.online && WinAPI.usuario && WinAPI.usuario.perfil !== 'auditor') {
+        const r = await WinAPI.req('PUT', '/api/auth/preferencias', perfilMatch);
+        if (r && r.usuario) WinAPI.atualizarUsuario(r.usuario);
+      }
+    } catch (_) { /* fica salvo neste navegador */ }
+    fecharPerfilMatch();
+    toast(t(MT.perfilVazio(perfilMatch) ? 'mtLimpo' : 'mtSalvo'));
+    atualizarVfInfo(); buscar();
+    if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
+  }
+
   // ---------- Busca ----------
   // Entende frases como: "Ativos em moeda forte com rentabilidade > 8% e Match 90%"
   function interpretarTexto(texto) {
@@ -819,7 +959,9 @@
     if ($('filtroTipo').value) f.tipo = $('filtroTipo').value;
     if ($('filtroLocal').value) f.local = $('filtroLocal').value;
 
+    recalcularMatch();
     listaAtual = IMOVEIS.filter(im => {
+      if (!passaVitrine(im)) return false;
       if (modo === 'comprar' && im.finalidade === 'investir') return false;
       if (modo === 'investir' && im.finalidade === 'comprar') return false;
       if (regiaoAtiva && im.regiao !== regiaoAtiva) return false;
@@ -831,7 +973,11 @@
       return true;
     });
     // No modo investir, ordena por rentabilidade; no comprar, por Match Score
-    listaAtual.sort((a, b) => modo === 'investir' ? b.rentabilidade - a.rentabilidade : b.match - a.match);
+    const ord = vf.ordem || (modo === 'investir' ? 'rent' : 'match');
+    const cmp = { match: (a, b) => b.match - a.match || b.rentabilidade - a.rentabilidade, rent: (a, b) => b.rentabilidade - a.rentabilidade || b.match - a.match,
+      menor: (a, b) => a.precoBRL - b.precoBRL, maior: (a, b) => b.precoBRL - a.precoBRL }[ord];
+    listaAtual.sort(cmp);
+    if ($('vf')) atualizarVfInfo();
     renderizarCarrossel(listaAtual);
     if (window.GloboWG && GloboWG.definirImoveis) GloboWG.definirImoveis(listaAtual);
     $('trilho').scrollTo({ left: 0 });
@@ -839,6 +985,7 @@
 
   function limparFiltros() {
     $('buscaTexto').value = ''; $('filtroTipo').value = ''; $('filtroLocal').value = '';
+    Object.assign(vf, { frente: '', tipo: '', local: '', faixa: '', match: '', ordem: '' }); preencherVitrineFiltros();
     selecionarRegiao(null);
   }
 
@@ -1188,6 +1335,7 @@
     window.addEventListener('scroll', () => $('topo').classList.toggle('rolado', window.scrollY > 8), { passive: true });
 
     configurarMicrofone();
+    iniciarFiltrosVitrine();
     if (querAbertura()) comecarAbertura();
     iniciarGlobo();
     let salvo = 'pt';
@@ -1231,6 +1379,7 @@
         const d = await WinAPI.req('GET', '/api/imoveis');
         if (d.imoveis && d.imoveis.length) { IMOVEIS.splice(0, IMOVEIS.length, ...d.imoveis); listaAtual = [...IMOVEIS]; }
         if (WinAPI.usuario) favoritos = new Set((await WinAPI.req('GET', '/api/favoritos')).favoritos);
+        if (WinAPI.usuario && WinAPI.usuario.preferencias && !MT.perfilVazio(WinAPI.usuario.preferencias)) perfilMatch = MT.limparPerfil(WinAPI.usuario.preferencias);
       }
     } catch (_) { /* segue com os dados locais */ }
     iniciar();

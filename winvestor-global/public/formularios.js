@@ -168,7 +168,7 @@
     return {
       tipo: tipoDe(a), regiao: regiaoDe(a.pais, num(a.lat), num(a.lng)), lat: pos(a.lat), lng: pos(a.lng),
       precoBRL: Math.round(num(a.valor) * taxa), moeda: a.moeda || 'BRL', valor: num(a.valor),
-      rentabilidade: Math.round(rent * 10) / 10, match: Math.min(98, Math.round(60 + c * 0.38)),
+      rentabilidade: Math.round(rent * 10) / 10, match: Math.min(98, Math.round(60 + c * 0.38)), completude: c,
       moedaForte: a.moeda === 'USD' || a.moeda === 'EUR',
       finalidade: a.frente === 'investimento' ? 'investir' : 'comprar',
       titulo: typeof a.titulo === 'string' ? { pt: a.titulo } : a.titulo, fotos: a.fotos || []

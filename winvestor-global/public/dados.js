@@ -504,3 +504,61 @@ Object.assign(TEXTOS.pt, { painelComite: 'Painel do comitê de auditoria' });
 Object.assign(TEXTOS.en, { painelComite: 'Audit committee panel' });
 Object.assign(TEXTOS.es, { painelComite: 'Panel del comité de auditoría' });
 Object.assign(TEXTOS.ar, { painelComite: 'لوحة لجنة التدقيق' });
+
+// Match Score (regra da diretoria) e filtros da vitrine
+Object.assign(TEXTOS.pt, {
+  vfFiltros: 'Filtros', vfFrente: 'Frente', vfTodas: 'Todas', vfTipo: 'Tipologia', vfLocal: 'Localização', vfFaixa: 'Faixa de valor',
+  vfMatch: 'Match mínimo', vfOrdem: 'Ordenar', vfRelev: 'Relevância', vfOMatch: 'Maior Match', vfORent: 'Maior rentabilidade',
+  vfOMenor: 'Menor preço', vfOMaior: 'Maior preço', vfQualquer: 'Qualquer', vfLimpar: 'Limpar', vfMoeda: 'Moeda',
+  fx_ate1: 'Até 1 mi', fx_1a5: '1 a 5 mi', fx_5a20: '5 a 20 mi', fx_20mais: 'Acima de 20 mi',
+  mtPerfil: 'Meu perfil de Match', mtPessoal: 'personalizado', mtTitulo: 'Seu perfil de investimento', mtArea: 'Match Score',
+  mtIntro: 'O Match Score cruza o seu perfil com cada ativo. Preencha o que fizer sentido — cada critério deixa o percentual mais preciso para você.',
+  mtMoeda: 'Moeda do seu capital', mtTicket: 'Ticket (valor que pretende investir)', mtTipos: 'Tipologias de interesse', mtRegioes: 'Regiões de interesse',
+  mtObjetivo: 'Objetivo principal', ob_renda: 'Renda', ob_valorizacao: 'Valorização', ob_moradia: 'Moradia / uso próprio',
+  mtSalvar: 'Salvar perfil', mtLimpar: 'Limpar perfil', mtSalvo: 'Perfil salvo — Match Score atualizado.', mtLimpo: 'Perfil limpo — Match geral.',
+  mtComo: 'Como este Match foi calculado', mtA: 'Ticket e moeda', mtB: 'Tipologia e localização', mtC: 'Completude do anúncio', mtD: 'Risco-retorno na microrregião',
+  mtCompl: 'completude', mtMedia: 'média da região', mtNeutro: 'Sem perfil declarado: ticket, moeda, tipologia e região contam como neutros (75%).',
+  mtPersonalizar: 'Personalizar meu Match', mtGeral: 'Match geral', mtSeu: 'Seu Match'
+});
+Object.assign(TEXTOS.en, {
+  vfFiltros: 'Filters', vfFrente: 'Track', vfTodas: 'All', vfTipo: 'Type', vfLocal: 'Location', vfFaixa: 'Price range',
+  vfMatch: 'Minimum Match', vfOrdem: 'Sort', vfRelev: 'Relevance', vfOMatch: 'Highest Match', vfORent: 'Highest yield',
+  vfOMenor: 'Lowest price', vfOMaior: 'Highest price', vfQualquer: 'Any', vfLimpar: 'Clear', vfMoeda: 'Currency',
+  fx_ate1: 'Up to 1M', fx_1a5: '1 to 5M', fx_5a20: '5 to 20M', fx_20mais: 'Over 20M',
+  mtPerfil: 'My Match profile', mtPessoal: 'personalized', mtTitulo: 'Your investment profile', mtArea: 'Match Score',
+  mtIntro: 'The Match Score crosses your profile with each asset. Fill in what applies — each criterion makes the percentage more precise for you.',
+  mtMoeda: 'Currency of your capital', mtTicket: 'Ticket (amount you plan to invest)', mtTipos: 'Types of interest', mtRegioes: 'Regions of interest',
+  mtObjetivo: 'Main goal', ob_renda: 'Income', ob_valorizacao: 'Appreciation', ob_moradia: 'Home / own use',
+  mtSalvar: 'Save profile', mtLimpar: 'Clear profile', mtSalvo: 'Profile saved — Match Score updated.', mtLimpo: 'Profile cleared — general Match.',
+  mtComo: 'How this Match was calculated', mtA: 'Ticket and currency', mtB: 'Type and location', mtC: 'Listing completeness', mtD: 'Risk-return in the micro-region',
+  mtCompl: 'completeness', mtMedia: 'regional average', mtNeutro: 'No declared profile: ticket, currency, type and region count as neutral (75%).',
+  mtPersonalizar: 'Personalize my Match', mtGeral: 'General Match', mtSeu: 'Your Match'
+});
+Object.assign(TEXTOS.es, {
+  vfFiltros: 'Filtros', vfFrente: 'Frente', vfTodas: 'Todas', vfTipo: 'Tipología', vfLocal: 'Ubicación', vfFaixa: 'Rango de valor',
+  vfMatch: 'Match mínimo', vfOrdem: 'Ordenar', vfRelev: 'Relevancia', vfOMatch: 'Mayor Match', vfORent: 'Mayor rentabilidad',
+  vfOMenor: 'Menor precio', vfOMaior: 'Mayor precio', vfQualquer: 'Cualquiera', vfLimpar: 'Limpiar', vfMoeda: 'Moneda',
+  fx_ate1: 'Hasta 1 M', fx_1a5: '1 a 5 M', fx_5a20: '5 a 20 M', fx_20mais: 'Más de 20 M',
+  mtPerfil: 'Mi perfil de Match', mtPessoal: 'personalizado', mtTitulo: 'Su perfil de inversión', mtArea: 'Match Score',
+  mtIntro: 'El Match Score cruza su perfil con cada activo. Complete lo que aplique: cada criterio hace el porcentaje más preciso para usted.',
+  mtMoeda: 'Moneda de su capital', mtTicket: 'Ticket (monto que pretende invertir)', mtTipos: 'Tipologías de interés', mtRegioes: 'Regiones de interés',
+  mtObjetivo: 'Objetivo principal', ob_renda: 'Renta', ob_valorizacao: 'Valorización', ob_moradia: 'Vivienda / uso propio',
+  mtSalvar: 'Guardar perfil', mtLimpar: 'Limpiar perfil', mtSalvo: 'Perfil guardado: Match Score actualizado.', mtLimpo: 'Perfil limpio: Match general.',
+  mtComo: 'Cómo se calculó este Match', mtA: 'Ticket y moneda', mtB: 'Tipología y ubicación', mtC: 'Completitud del anuncio', mtD: 'Riesgo-retorno en la microrregión',
+  mtCompl: 'completitud', mtMedia: 'promedio regional', mtNeutro: 'Sin perfil declarado: ticket, moneda, tipología y región cuentan como neutros (75%).',
+  mtPersonalizar: 'Personalizar mi Match', mtGeral: 'Match general', mtSeu: 'Su Match'
+});
+Object.assign(TEXTOS.ar, {
+  vfFiltros: 'الفلاتر', vfFrente: 'المسار', vfTodas: 'الكل', vfTipo: 'النوع', vfLocal: 'الموقع', vfFaixa: 'نطاق السعر',
+  vfMatch: 'الحد الأدنى للتطابق', vfOrdem: 'الترتيب', vfRelev: 'الأهمية', vfOMatch: 'أعلى تطابق', vfORent: 'أعلى عائد',
+  vfOMenor: 'أقل سعر', vfOMaior: 'أعلى سعر', vfQualquer: 'أي', vfLimpar: 'مسح', vfMoeda: 'العملة',
+  fx_ate1: 'حتى مليون', fx_1a5: '1 إلى 5 ملايين', fx_5a20: '5 إلى 20 مليونًا', fx_20mais: 'أكثر من 20 مليونًا',
+  mtPerfil: 'ملف التطابق الخاص بي', mtPessoal: 'مخصص', mtTitulo: 'ملفك الاستثماري', mtArea: 'نسبة التطابق',
+  mtIntro: 'تقارن نسبة التطابق ملفك بكل أصل. املأ ما ينطبق عليك — كل معيار يجعل النسبة أدق لك.',
+  mtMoeda: 'عملة رأس مالك', mtTicket: 'قيمة الاستثمار المستهدفة', mtTipos: 'الأنواع المهتم بها', mtRegioes: 'المناطق المهتم بها',
+  mtObjetivo: 'الهدف الرئيسي', ob_renda: 'دخل', ob_valorizacao: 'ارتفاع القيمة', ob_moradia: 'سكن / استخدام شخصي',
+  mtSalvar: 'حفظ الملف', mtLimpar: 'مسح الملف', mtSalvo: 'تم حفظ الملف — تم تحديث نسبة التطابق.', mtLimpo: 'تم مسح الملف — تطابق عام.',
+  mtComo: 'كيف حُسبت نسبة التطابق', mtA: 'القيمة والعملة', mtB: 'النوع والموقع', mtC: 'اكتمال الإعلان', mtD: 'العائد مقابل المخاطر في المنطقة',
+  mtCompl: 'الاكتمال', mtMedia: 'متوسط المنطقة', mtNeutro: 'بدون ملف: تُحتسب القيمة والعملة والنوع والمنطقة كمحايدة (75%).',
+  mtPersonalizar: 'خصّص التطابق', mtGeral: 'تطابق عام', mtSeu: 'تطابقك'
+});

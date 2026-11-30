@@ -2,13 +2,15 @@ const r = require('express').Router();
 const { gerarToken, hashSenha, conferirSenha, exigirLogin, PERFIS, ANUNCIANTES, perfisDe } = require('../auth');
 const { erro, rota, agora } = require('../util');
 const V = require('../validacao');
+const MATCH = require('../match');
 
 // dados públicos do usuário (nunca devolve senha; documentos saem mascarados)
 const mascara = d => (d ? String(d).replace(/\d(?=\d{2})/g, '•') : null);
 const publico = u => ({
   id: u.id, nome: u.nome, email: u.email, perfil: u.perfil, perfis: perfisDe(u), tipoPessoa: u.tipoPessoa || 'pf',
   telefone: u.telefone || '', pais: u.pais, nivel: u.nivel || 1, kyc: u.kyc || null, criadoEm: u.criadoEm,
-  qualificacao: u.qualificacao ? { ...u.qualificacao, documento: mascara(u.qualificacao.documento) } : null
+  qualificacao: u.qualificacao ? { ...u.qualificacao, documento: mascara(u.qualificacao.documento) } : null,
+  preferencias: u.preferencias || null
 });
 
 // POST /api/auth/cadastro — Nível 1
@@ -95,6 +97,16 @@ r.put('/perfis', exigirLogin(), rota(async (req, res) => {
   u.perfis = perfis; u.perfil = perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor';
   await req.store.salvar();
   res.json({ token: gerarToken(u), usuario: publico(u) });
+}));
+
+// PUT /api/auth/preferencias — perfil de investimento que personaliza o Match Score
+// { moeda: BRL|USD|EUR, faixa, tipos[], regioes[], objetivo: renda|valorizacao|moradia }
+r.put('/preferencias', exigirLogin(), rota(async (req, res) => {
+  const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
+  if (!u) return erro(res, 404, 'usuario_nao_encontrado', 'Usuário não encontrado.');
+  u.preferencias = MATCH.limparPerfil(req.body || {});
+  await req.store.salvar();
+  res.json({ usuario: publico(u) });
 }));
 
 module.exports = r;
