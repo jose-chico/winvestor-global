@@ -68,18 +68,18 @@ const COTACOES_PADRAO = {
 
 // Micro-legendas (briefing da diretoria). Fontes informadas pela diretoria.
 const LEGENDAS = [
-  { valor: "US$ 654,5 bi", texto: "legenda1", fonte: "fonte1" },
-  { valor: "US$ 79,2 bi",  texto: "legenda2", fonte: "fonte2" },
-  { valor: "5 milhões",   texto: "legenda3", fonte: "fonte3" },
+  { valor: "US$ 654,5 bi", vk: "v_cbe", texto: "legenda1", fonte: "fonte1" },
+  { valor: "US$ 79,2 bi", vk: "v_ied", texto: "legenda2", fonte: "fonte2" },
+  { valor: "5 milhões", vk: "v_5m", texto: "legenda3", fonte: "fonte3" },
   { valor: "",             texto: "legenda4", fonte: "" }
 ];
 
 // Manchete da Home: o título fica trocando entre a chamada principal e os números (antes ficavam embaixo do globo)
 const MANCHETES = [
   { titulo: "titulo1", sub: "titulo2" },
-  { valor: "5 milhões", sub: "legenda3" },
-  { valor: "US$ 654,5 bi", sub: "legenda1" },
-  { valor: "US$ 79,2 bi", sub: "legenda2" },
+  { valor: "5 milhões", vk: "v_5m", sub: "legenda3" },
+  { valor: "US$ 654,5 bi", vk: "v_cbe", sub: "legenda1" },
+  { valor: "US$ 79,2 bi", vk: "v_ied", sub: "legenda2" },
   { titulo: "legenda4", pequeno: true }
 ];
 
@@ -610,3 +610,9 @@ Object.assign(TEXTOS.ar, { jurT: 'الشؤون القانونية', jurAnunc: '�
   heroSelo: 'ختم المستندات إلزامي قبل النشر · أمان للمستثمرين المحليين والدوليين',
   sl_docs: 'المستندات الإلزامية موثّقة', sl_docsC: 'امتثال المنصة', sl_matricula: 'سند الملكية مُراجَع', sl_mandato: 'تفويض المالك مؤكَّد', sl_creci: 'CRECI مُراجَع', sl_projeto: 'مستندات المشروع مُراجَعة',
   slT: 'التحقق من المستندات', slNota: 'الملفات السرية في الخزنة: يُتاح السند فقط في غرفة البيانات بموجب اتفاقية سرية.' });
+
+// números no formato de cada idioma + cotação do topo conforme o país do idioma
+Object.assign(TEXTOS.pt, { v_cbe: 'US$ 654,5 bi', v_ied: 'US$ 79,2 bi', v_5m: '5 milhões', cotDolar: 'Dólar', cotReal: 'Real' });
+Object.assign(TEXTOS.en, { v_cbe: 'US$ 654.5 bn', v_ied: 'US$ 79.2 bn', v_5m: '5 million', cotDolar: 'Dollar', cotReal: 'Real' });
+Object.assign(TEXTOS.es, { v_cbe: 'US$ 654.500 M', v_ied: 'US$ 79.200 M', v_5m: '5 millones', cotDolar: 'Dólar', cotReal: 'Real' });
+Object.assign(TEXTOS.ar, { v_cbe: '654.5 مليار دولار', v_ied: '79.2 مليار دولار', v_5m: '5 ملايين', cotDolar: 'الدولار', cotReal: 'الريال البرازيلي' });

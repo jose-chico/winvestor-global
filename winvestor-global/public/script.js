@@ -172,12 +172,34 @@
     atualizarCotacoesNaTela();
   }
 
+  // cotação do topo conforme o país do idioma (diretoria, áudio 30/11): "o dólar está X" na moeda local de cada país.
+  //   PT (Brasil) → Dólar em Real · ES (Europa) → Dólar em Euro
+  //   AR (Golfo) → Dólar em dirham dos Emirados (AED) e em riyal saudita (SAR), separados — moedas atreladas ao dólar por câmbio fixo
+  //   EN (EUA) → a moeda local já é o dólar, então mostra o Real em Dólar
+  // A plataforma segue operando só em BRL, USD e EUR: AED/SAR aparecem só como referência no topo.
+  const PARIDADE = { AED: 3.6725, SAR: 3.75 };   // câmbio fixo oficial (Banco Central dos EAU e SAMA)
+  const COT_CHIP = {
+    pt: c => ({ band: 'us', rotulo: 'cotDolar', valor: 'R$ ' + num(c.USDBRL.valor, 2), va: c.USDBRL.variacao, title: `US$ 1 = R$ ${num(c.USDBRL.valor, 2)}` }),
+    en: c => ({ band: 'br', rotulo: 'cotReal', valor: 'US$ ' + num(1 / c.USDBRL.valor, 4), va: -c.USDBRL.variacao, title: `R$ 1 = US$ ${num(1 / c.USDBRL.valor, 4)} · US$ 1 = R$ ${num(c.USDBRL.valor, 2)}` }),
+    es: c => ({ band: 'us', rotulo: 'cotDolar', valor: num(1 / c.EURUSD.valor, 4) + ' €', va: -c.EURUSD.variacao, title: `US$ 1 = ${num(1 / c.EURUSD.valor, 4)} € · € 1 = US$ ${num(c.EURUSD.valor, 4)}` }),
+    ar: c => ({ band: 'us', rotulo: 'cotDolar', valor: `${num(PARIDADE.AED, 2)} AED · ${num(PARIDADE.SAR, 2)} SAR`, va: null, title: `US$ 1 = ${num(PARIDADE.AED, 4)} AED (الإمارات) · US$ 1 = ${num(PARIDADE.SAR, 2)} SAR (السعودية)` })
+  };
+  let BANDEIRAS = null;
   function atualizarCotacoesNaTela() {
+    if (!BANDEIRAS) BANDEIRAS = {
+      us: $('cotBandeira').innerHTML,
+      br: '<rect width="38" height="20" fill="#009c3b"/><path d="M19 1.8 35.5 10 19 18.2 2.5 10z" fill="#ffdf00"/><circle cx="19" cy="10" r="4.9" fill="#002776"/><path d="M14.3 9.2c3.1-1 6.6-.6 9.4 1l-.2.8c-2.6-1.5-5.9-1.8-8.9-.9z" fill="#fff"/>'
+    };
     const { USDBRL, EURBRL, EURUSD } = cotacoes;
-    $('dolarValor').textContent = 'R$ ' + num(USDBRL.valor, 2);
+    const chip = (COT_CHIP[idioma] || COT_CHIP.pt)(cotacoes), va = chip.va;
+    $('cotRotulo').textContent = t(chip.rotulo);
+    $('dolarValor').textContent = chip.valor;
+    $('dolarValor').dir = 'ltr';
+    $('cotBandeira').innerHTML = BANDEIRAS[chip.band];
+    $('cotBandeira').parentElement.title = chip.title;
     const dv = $('dolarVar');
-    dv.textContent = cotacoesAoVivo ? sinal(USDBRL.variacao) : '';
-    dv.className = classeVar(USDBRL.variacao);
+    dv.textContent = cotacoesAoVivo && va != null ? sinal(va) : '';
+    dv.className = va != null ? classeVar(va) : '';
 
     // diretriz de moedas e câmbio: a plataforma opera exclusivamente em Real, Dólar e Euro
     const pares = [['US', 'USD', 'BR', 'BRL', USDBRL], ['EU', 'EUR', 'BR', 'BRL', EURBRL], ['EU', 'EUR', 'US', 'USD', EURUSD]];
@@ -1163,7 +1185,7 @@
   function escreverMicrotag() {
     const el = $('microtag'); if (!el) return;
     const lista = TAGS(), m = lista[tagIdx % lista.length];
-    el.querySelector('b').textContent = m.valor;
+    el.querySelector('b').textContent = m.vk ? t(m.vk) : m.valor;
     el.querySelector('span').textContent = t(m.sub);
   }
   function proximaMicrotag() {
@@ -1184,7 +1206,7 @@
   function escreverManchete() {
     const el = $('manchete'); if (!el) return;
     const m = MANCHETES[mIdx % MANCHETES.length];
-    const tit = m.valor || t(m.titulo), sub = m.sub ? t(m.sub) : '';
+    const tit = (m.vk ? t(m.vk) : m.valor) || t(m.titulo), sub = m.sub ? t(m.sub) : '';
     const nTit = tit.split(/\s+/).length;
     el.querySelector('.m-titulo').innerHTML = palavras(tit, 0);
     el.querySelector('.m-sub').innerHTML = sub ? palavras(sub, 180 + nTit * 70) : '';
@@ -1216,7 +1238,7 @@
     const el = $('legenda'), item = legendaAtual;
     if (!el || !item) return;
     el.querySelector('.legenda-valor').innerHTML = item.valor
-      ? `<strong>${item.valor}</strong> ${t(item.texto)}` : t(item.texto);
+      ? `<strong>${item.vk ? t(item.vk) : item.valor}</strong> ${t(item.texto)}` : t(item.texto);
     el.querySelector('.legenda-fonte').textContent = item.fonte ? t(item.fonte) : '';
   }
   function proximaLegenda() {
