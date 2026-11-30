@@ -131,6 +131,11 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
     esp: { areaPrivativa: 120, quartos: 3, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA', 'javascript:alert(1)'] };
   const s = (await chamar('PUT', `/api/anuncios/${a.id}`, dados, ta)).json.anuncio;
   assert.equal(s.fotos, 1); assert.ok(s.completude > 40 && s.completude < 100);
+  // Etapa 1: sem pacote confirmado não envia; pacote fora da tabela é descartado
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.erro, 'plano_pendente');
+  await chamar('PUT', `/api/anuncios/${a.id}`, { plano: { grupo: 'proprietario', pacote: 'c4', prazo: 24, ok: true } }, ta);
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.erro, 'plano_pendente');
+  await chamar('PUT', `/api/anuncios/${a.id}`, { plano: { grupo: 'proprietario', perfil: 'proprietario', pacote: 'avulso', prazo: 3, acel: 'm1', ok: true, okEm: '2026-11-30T12:00:00Z' } }, ta);
   // contrato do perfil: sem aceite registrado não envia
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.erro, 'contrato_pendente');
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: false }, ta)).json.erro, 'aceite_obrigatorio');
@@ -236,6 +241,21 @@ test('taxonomia: 5 categorias da diretoria, mobiliário, estágio, migração, f
   assert.deepEqual(Object.keys(c).sort(), ['EURBRL', 'EURUSD', 'USDBRL']);
 });
 
+test('Pacotes do Anunciar: tabela da diretoria, prazos, Aceleração e demonstrativo', () => {
+  const PL = require('../src/planos');
+  assert.deepEqual(PL.PACOTES.corretor.map(p => p.mensal), [380, 1280, 1560, 2200]);
+  assert.deepEqual(PL.PACOTES.imobiliaria.map(p => p.mensal), [3450, 7125, 12000, 21000, 33750]);
+  assert.deepEqual(PL.ACELERACAO.empreendedor, { d15: 2500, m1: 4500, m3: 11000 });
+  const c = PL.calcular({ grupo: 'corretor', pacote: 'c2', prazo: 6, acel: 'm1', ok: true });
+  assert.equal(c.agora, 1280 + 350); assert.equal(c.contrato, 1280 * 6);
+  const e = PL.calcular({ grupo: 'empreendedor', pacote: 'cotas', prazo: 3, acel: 'd15', ok: true });
+  assert.equal(e.entrada, 3000); assert.equal(e.agora, 3000 + 2500); assert.equal(e.mensalAConfirmar, true);
+  assert.equal(PL.limpar({ grupo: 'imobiliaria', perfil: 'incorporador', pacote: 'i3', prazo: 36, ok: true }).ok, true);
+  assert.equal(PL.completo({ grupo: 'proprietario', pacote: 'avulso', prazo: 12, ok: true }), false);
+  assert.deepEqual(PL.pagamentosDe('proprietario').map(p => p.id), ['pix', 'cartao', 'boleto']);
+  assert.deepEqual(PL.pagamentosDe('imobiliaria').map(p => p.id), ['pix', 'cartao', 'boleto', 'ted']);
+});
+
 test('interesses (leads)', async () => {
   assert.equal((await chamar('POST', '/api/interesses', { tipo: 'mapear_demanda' })).status, 400);
   assert.equal((await chamar('POST', '/api/interesses', { tipo: 'mapear_demanda', email: 'lead@exemplo.com' })).status, 201);
@@ -312,7 +332,7 @@ test('Contratos separados: perfil do anúncio, mandato escrito do proprietário 
   await chamar('PUT', '/api/auth/qualificacao', { documento: '529.982.247-25', nacionalidade: 'Brasileira', nascimento: '1980-05-10', estadoCivil: 'Solteiro(a)', profissao: 'Corretora',
     cep: '01310-100', cidade: 'São Paulo', endereco: 'Av. Paulista', pep: 'Não', origemRecursos: 'Comissões', aceite: true, creci: '12345-F/SP' }, tk);
   const a = (await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apto_padrao', titulo: 'Apto Paulista', perfilAnuncio: 'hacker' }, tk)).json.anuncio;
-  const base = { pais: 'Brasil', uf: 'SP', cidade: 'São Paulo', pino: 'Exato', lat: -23.56, lng: -46.65, moeda: 'BRL', valor: 900000, situacao: 'pronto', mobiliario: 'vazio',
+  const base = { pais: 'Brasil', uf: 'SP', cidade: 'São Paulo', pino: 'Exato', lat: -23.56, lng: -46.65, moeda: 'BRL', valor: 900000, situacao: 'pronto', mobiliario: 'vazio', plano: { grupo: 'corretor', perfil: 'corretor', pacote: 'c2', prazo: 6, acel: '', ok: true },
     esp: { areaPrivativa: 80, quartos: 2, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA'] };
   // perfil inválido é descartado → falta "Anunciar como"
   let r = (await chamar('PUT', `/api/anuncios/${a.id}`, base, tk)).json.anuncio;

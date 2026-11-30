@@ -12,17 +12,17 @@
       alerta: 'Nossos investidores estão no Brasil e no exterior: ganham em dólar e euro e compram à distância. Eles só fecham negócio com segurança jurídica. Por isso, sem os campos obrigatórios e os documentos exigidos, o anúncio não recebe chancela e não vai ao ar. Sem exceção.',
       alertaFim: 'Preferimos não publicar a expor um investidor a risco. Quem anuncia com a documentação em dia ganha a confiança de quem compra.',
       fluxoT: 'Como funciona',
-      fluxo: [['Cadastro e verificação (KYC)', 'Identidade, CPF/CNPJ e, para corretores e imobiliárias, CRECI ativo.'], ['Pacote e contrato', 'Pacote com desconto por quantidade e aceite eletrônico do contrato do seu perfil.'], ['Anúncio com documentos', 'Campos obrigatórios e documentos do imóvel ou do projeto.'], ['Chancela e vitrine', 'O comitê confere tudo; só então o anúncio vai ao ar como Validado.']],
+      fluxo: [['Pacote e regras', 'Perfil, pacote ou modalidade, prazo e Aceleração opcional. Você confirma as regras com um OK.'], ['Dados e varredura KYC', 'Cadastro completo, campos do imóvel ou projeto e verificação de identidade e regularidade.'], ['Resumo e pagamento', 'Demonstrativo do valor e formas de pagamento: PIX, cartão, boleto ou TED.'], ['Chancela e vitrine', 'O comitê confere tudo; só então o anúncio vai ao ar como Validado.']],
       emBreve: 'em breve',
       perfilT: 'Escolha o seu perfil', remT: 'Remuneração no êxito', docsT: 'Documentos obrigatórios',
       todosT: 'Vale para todos os perfis',
       todos: [
         'Vitrine ativa com busca inteligente no Brasil e nos polos internacionais, sem promessa de venda em prazo certo.',
-        'Impulsionar é opcional: 15 dias, 1 mês ou até 3 meses de mais exposição na vitrine, cobrado à parte e sem abater a remuneração no êxito.',
+        'Busca ativa inclusa: não existe taxa básica para ligar o motor da plataforma. A Aceleração é opcional (15 dias, 1 mês ou até 3 meses), cobrada à parte e sem duplicar comissões nem os 0,5% do VGV.',
         'Não-circunvenção de 24 meses: fechar por fora com quem a plataforma apresentou gera a remuneração integral, mais multa de 10%.',
         'Sigilo (LGPD): matrícula e mandato ficam no cofre de verificação e nunca aparecem abertos na internet. A matrícula só é liberada no Data Room, para investidor qualificado e sob NDA. O mandato do proprietário é sempre confidencial.'
       ],
-      pacotesT: 'Pacotes', pacotes: 'Os pacotes têm desconto conforme a quantidade de imóveis e a opção de Impulsionar. Eles são apresentados depois da aprovação do seu cadastro (KYC).',
+      pacotesT: 'Pacotes', pacotes: 'Proprietário: R$ 250/mês por imóvel. Corretor: de R$ 380 a R$ 2.200/mês conforme a faixa de imóveis. Imobiliária / Incorporadora: de R$ 3.450 a partir de R$ 33.750/mês. Empreendedor: entrada a partir de R$ 3.000 + mensalidade. O pacote é escolhido na Etapa 1 do Anunciar.',
       botao: 'Entendi, quero anunciar', voltarRegras: 'Regras de negócio',
       perfis: {
         proprietario: { nome: 'Proprietário', rem: ['3% sobre a venda concluída (referência)', '+ 1% sobre o valor financiado, quando houver financiamento bancário'], docs: ['Matrícula atualizada do imóvel', 'Certidão de ônus reais', 'Documento pessoal (KYC)'] },
@@ -38,17 +38,17 @@
       alerta: 'Our investors are in Brazil and abroad: they earn in dollars and euros and buy from a distance. They only close deals with legal certainty. That is why, without the required fields and documents, a listing gets no seal and does not go live. No exceptions.',
       alertaFim: 'We would rather not publish than put an investor at risk. Advertisers with documents in order earn buyers’ trust.',
       fluxoT: 'How it works',
-      fluxo: [['Sign-up and verification (KYC)', 'Identity, tax ID and, for brokers and agencies, an active CRECI.'], ['Package and contract', 'Package with volume discount and e-acceptance of the contract for your profile.'], ['Listing with documents', 'Required fields and documents for the property or project.'], ['Seal and showcase', 'The committee checks everything; only then does the listing go live as Validated.']],
+      fluxo: [['Package and rules', 'Profile, package or model, term and optional Acceleration. You confirm the rules with an OK.'], ['Details and KYC screening', 'Full sign-up, property or project fields and identity and compliance check.'], ['Summary and payment', 'Price breakdown and payment methods: PIX, card, bank slip or transfer.'], ['Seal and showcase', 'The committee checks everything; only then does the listing go live as Validated.']],
       emBreve: 'coming soon',
       perfilT: 'Choose your profile', remT: 'Success fee', docsT: 'Required documents',
       todosT: 'Applies to every profile',
       todos: [
         'Active showcase with smart search in Brazil and the international hubs, with no promise of a sale within a set time.',
-        'Boost is optional: 15 days, 1 month or up to 3 months of extra exposure, charged separately and not deducted from the success fee.',
+        'Active search included: there is no basic fee to switch the platform engine on. Acceleration is optional (15 days, 1 month or up to 3 months), charged separately, without duplicating fees or the 0.5% of GDV.',
         '24-month non-circumvention: closing directly with someone the platform introduced triggers the full fee plus a 10% penalty.',
         'Confidentiality (LGPD): the title deed and the owner’s mandate stay in the verification vault and are never open on the internet. The deed is released only in the Data Room, to qualified investors under NDA. The owner’s mandate is always confidential.'
       ],
-      pacotesT: 'Packages', pacotes: 'Packages get a discount by number of properties and include the Boost option. They are shown after your sign-up (KYC) is approved.',
+      pacotesT: 'Packages', pacotes: 'Owner: R$ 250/month per property. Broker: R$ 380 to R$ 2,200/month by number of properties. Agency / Developer: R$ 3,450 up to from R$ 33,750/month. Entrepreneur: entry from R$ 3,000 + monthly fee. The package is chosen in Stage 1 of listing.',
       botao: 'Got it, I want to list', voltarRegras: 'Business rules',
       perfis: {
         proprietario: { nome: 'Owner', rem: ['3% of the completed sale (reference)', '+ 1% of the financed amount, when there is bank financing'], docs: ['Updated title deed (matrícula)', 'Liens certificate', 'Personal ID (KYC)'] },
@@ -64,17 +64,17 @@
       alerta: 'Nuestros inversores están en Brasil y en el exterior: ganan en dólares y euros y compran a distancia. Solo cierran negocios con seguridad jurídica. Por eso, sin los campos obligatorios y los documentos exigidos, el anuncio no recibe el sello y no se publica. Sin excepciones.',
       alertaFim: 'Preferimos no publicar antes que exponer a un inversor a riesgos. Quien anuncia con la documentación al día gana la confianza de quien compra.',
       fluxoT: 'Cómo funciona',
-      fluxo: [['Registro y verificación (KYC)', 'Identidad, CPF/CNPJ y, para corredores e inmobiliarias, CRECI activo.'], ['Paquete y contrato', 'Paquete con descuento por cantidad y aceptación electrónica del contrato de su perfil.'], ['Anuncio con documentos', 'Campos obligatorios y documentos del inmueble o del proyecto.'], ['Sello y vitrina', 'El comité lo revisa todo; solo entonces el anuncio se publica como Validado.']],
+      fluxo: [['Paquete y reglas', 'Perfil, paquete o modalidad, plazo y Aceleración opcional. Usted confirma las reglas con un OK.'], ['Datos y verificación KYC', 'Registro completo, campos del inmueble o proyecto y verificación de identidad y regularidad.'], ['Resumen y pago', 'Detalle del valor y formas de pago: PIX, tarjeta, boleto o TED.'], ['Validación y vitrina', 'El comité revisa todo; solo entonces el anuncio sale al aire como Validado.']],
       emBreve: 'próximamente',
       perfilT: 'Elija su perfil', remT: 'Remuneración por éxito', docsT: 'Documentos obligatorios',
       todosT: 'Vale para todos los perfiles',
       todos: [
         'Vitrina activa con búsqueda inteligente en Brasil y en los polos internacionales, sin promesa de venta en un plazo determinado.',
-        'Impulsar es opcional: 15 días, 1 mes o hasta 3 meses de mayor exposición, cobrado aparte y sin descontar la remuneración por éxito.',
+        'Búsqueda activa incluida: no existe tarifa básica para encender el motor de la plataforma. La Aceleración es opcional (15 días, 1 mes o hasta 3 meses), se cobra aparte y no duplica comisiones ni el 0,5% del VGV.',
         'No elusión de 24 meses: cerrar por fuera con quien la plataforma presentó genera la remuneración íntegra más una multa del 10%.',
         'Confidencialidad (LGPD): la escritura registral y el mandato quedan en la bóveda de verificación y nunca se publican abiertos en internet. La escritura solo se libera en el Data Room, a inversores calificados y bajo NDA. El mandato del propietario es siempre confidencial.'
       ],
-      pacotesT: 'Paquetes', pacotes: 'Los paquetes tienen descuento según la cantidad de inmuebles y la opción de Impulsar. Se presentan después de aprobar su registro (KYC).',
+      pacotesT: 'Paquetes', pacotes: 'Propietario: R$ 250/mes por inmueble. Corredor: de R$ 380 a R$ 2.200/mes según el rango de inmuebles. Inmobiliaria / Promotora: de R$ 3.450 a desde R$ 33.750/mes. Emprendedor: entrada desde R$ 3.000 + mensualidad. El paquete se elige en la Etapa 1 del anuncio.',
       botao: 'Entendido, quiero anunciar', voltarRegras: 'Reglas de negocio',
       perfis: {
         proprietario: { nome: 'Propietario', rem: ['3% sobre la venta concluida (referencia)', '+ 1% sobre el monto financiado, cuando haya financiación bancaria'], docs: ['Matrícula registral actualizada', 'Certificado de gravámenes', 'Documento personal (KYC)'] },
@@ -90,17 +90,17 @@
       alerta: 'مستثمرونا في البرازيل وخارجها: يكسبون بالدولار واليورو ويشترون عن بُعد، ولا يُتمّون الصفقات إلا مع أمان قانوني. لذلك، دون الحقول الإلزامية والمستندات المطلوبة لا يحصل الإعلان على الختم ولا يُنشر. بلا استثناء.',
       alertaFim: 'نفضّل عدم النشر على تعريض المستثمر للمخاطر. من يعلن بمستندات مكتملة يكسب ثقة المشترين.',
       fluxoT: 'كيف تعمل',
-      fluxo: [['التسجيل والتحقق (KYC)', 'الهوية والرقم الضريبي، و CRECI ساري للوسطاء والوكالات.'], ['الباقة والعقد', 'باقة بخصم حسب الكمية وقبول إلكتروني لعقد ملفك.'], ['إعلان مع المستندات', 'الحقول الإلزامية ومستندات العقار أو المشروع.'], ['الختم والواجهة', 'تراجع اللجنة كل شيء، وبعدها فقط يُنشر الإعلان كـ «موثّق».']],
+      fluxo: [['الباقة والقواعد', 'الملف والباقة أو النموذج والمدة والتسريع الاختياري. تؤكد القواعد بالموافقة.'], ['البيانات وفحص اعرف عميلك', 'التسجيل الكامل وحقول العقار أو المشروع والتحقق من الهوية والانتظام.'], ['الملخص والدفع', 'تفصيل القيمة وطرق الدفع: PIX أو البطاقة أو القسيمة أو التحويل.'], ['الاعتماد والواجهة', 'تراجع اللجنة كل شيء؛ وعندها فقط يُنشر الإعلان كـ "موثّق".']],
       emBreve: 'قريبًا',
       perfilT: 'اختر ملفك', remT: 'عمولة النجاح', docsT: 'المستندات الإلزامية',
       todosT: 'تسري على جميع الملفات',
       todos: [
         'واجهة نشطة مع بحث ذكي في البرازيل والمراكز الدولية، دون وعد بالبيع في مدة محددة.',
-        'التعزيز اختياري: 15 يومًا أو شهر أو حتى 3 أشهر من الظهور الإضافي، يُدفع بشكل منفصل ولا يُخصم من عمولة النجاح.',
+        'البحث النشط مشمول: لا توجد رسوم أساسية لتشغيل محرك المنصة. التسريع اختياري (15 يوماً أو شهر أو حتى 3 أشهر)، يُحتسب منفصلاً دون تكرار العمولات أو نسبة 0.5% من إجمالي المبيعات.',
         'عدم الالتفاف لمدة 24 شهرًا: الإغلاق المباشر مع من قدّمته المنصة يوجب العمولة كاملة مع غرامة 10%.',
         'السرية (LGPD): سند الملكية وتفويض المالك يبقيان في خزنة التحقق ولا يُعرضان علنًا على الإنترنت. يُتاح السند فقط في غرفة البيانات لمستثمر مؤهل بموجب اتفاقية سرية، ويبقى تفويض المالك سريًا دائمًا.'
       ],
-      pacotesT: 'الباقات', pacotes: 'للباقات خصم حسب عدد العقارات مع خيار التعزيز، وتُعرض بعد الموافقة على تسجيلك (KYC).',
+      pacotesT: 'الباقات', pacotes: 'المالك: 250 ريال برازيلي شهرياً لكل عقار. الوسيط: من 380 إلى 2,200 شهرياً حسب عدد العقارات. الوكالة / المطوّر: من 3,450 إلى ابتداءً من 33,750 شهرياً. رائد الأعمال: دفعة أولى من 3,000 + اشتراك شهري. تُختار الباقة في المرحلة 1 من الإعلان.',
       botao: 'فهمت، أريد الإعلان', voltarRegras: 'قواعد العمل',
       perfis: {
         proprietario: { nome: 'مالك', rem: ['3% من البيع المكتمل (مرجعي)', '+ 1% من المبلغ المموَّل عند وجود تمويل بنكي'], docs: ['سند ملكية محدّث', 'شهادة الرهون', 'وثيقة شخصية (KYC)'] },

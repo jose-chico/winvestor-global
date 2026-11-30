@@ -5,13 +5,14 @@ const { exigirLogin } = require('../auth');
 const { erro, agora, rota } = require('../util');
 const prov = require('../provedores');
 const TX = require('../taxonomia');
+const PL = require('../planos');
 const F = require('../formularios');
 const CT = require('../contratos');
 const crypto = require('crypto');
 
 const EDITAVEIS = ['rascunho', 'ajuste_solicitado'];
 // campos do anúncio que o anunciante pode gravar
-const CAMPOS = ['frente', 'categoria', 'subcategoria', ...F.BASE.map(c => c.id), 'lng', 'esp', 'fin', 'lastro', 'fotos', 'video', 'planta', 'perfilAnuncio', 'modalidade', 'donoMatricula', 'donoMandato'];
+const CAMPOS = ['frente', 'categoria', 'subcategoria', ...F.BASE.map(c => c.id), 'lng', 'esp', 'fin', 'lastro', 'fotos', 'video', 'planta', 'perfilAnuncio', 'modalidade', 'donoMatricula', 'donoMandato', 'plano'];
 const MAX_FOTOS = 6;
 
 const meu = req => req.store.imoveis.find(i => i.id === Number(req.params.id) && i.anuncianteId === req.usuario.id && i.dados);
@@ -26,6 +27,8 @@ function limpar(b) {
   if (d.situacao && !TX.STATUS.some(s => s.id === d.situacao)) delete d.situacao;
   if (d.mobiliario !== undefined && !TX.mobiliario(d.mobiliario)) delete d.mobiliario;
   if (d.moeda && !TX.MOEDAS.includes(d.moeda)) delete d.moeda;
+  // Etapa 1 do Anunciar: pacote, prazo e Aceleração (validados pela tabela da diretoria)
+  if (d.plano !== undefined) { d.plano = PL.limpar(d.plano); if (!d.plano) delete d.plano; }
   if (d.perfilAnuncio !== undefined && !F.PERFIS_ANUNCIO.includes(d.perfilAnuncio)) delete d.perfilAnuncio;
   if (d.modalidade !== undefined && !F.MODALIDADES.some(m => m.id === d.modalidade)) delete d.modalidade;
   ['donoMatricula', 'donoMandato'].forEach(k => { if (d[k] !== undefined) d[k] = String(d[k]).trim().slice(0, 160); });
@@ -92,6 +95,7 @@ r.post('/:id/enviar', exigirLogin('anunciante'), rota(async (req, res) => {
   if (im.dados.perfilAnuncio && !perfisUs.includes(im.dados.perfilAnuncio)) return erro(res, 400, 'perfil_anuncio', 'Este anúncio está em um perfil que a sua conta não tem. Escolha em "Anunciar como".');
   const c = F.completude(im.dados);
   if (c.faltamObrig.length) return res.status(400).json({ erro: 'campos_obrigatorios', mensagem: 'Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), faltam: c.faltamObrig });
+  if (!PL.completo(im.dados.plano)) return erro(res, 400, 'plano_pendente', 'Escolha e confirme o pacote (Etapa 1) antes de enviar o anúncio.');
   if (!contratoValido(im)) return erro(res, 400, 'contrato_pendente', 'Leia e aceite o contrato do seu perfil antes de enviar para a chancela.');
   im.status = 'em_auditoria'; im.nota = null; im.enviadoEm = agora(); historico(im, 'em_auditoria');
   await req.store.salvar();

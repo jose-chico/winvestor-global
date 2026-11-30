@@ -172,6 +172,79 @@
       notaAjuste: 'أرسل سند الملكية المحدّث (صادر منذ أقل من 30 يومًا).', sim: 'نعم', nao: 'لا', selecione: 'اختر…', obrig: 'إلزامي'
     }
   };
+  // ---------- Bloco C: Anunciar em 3 etapas (Pacote → Dados e KYC → Pagamento) ----------
+  Object.assign(UI.pt, {
+    passos: ['Conta', 'KYC', 'Tipo', 'Dados', 'Detalhes', 'Lastro e mídia', 'Resumo'],
+    etapas: ['Pacote', 'Dados e KYC', 'Pagamento'], etapaDe: 'Etapa {a} de 3',
+    pkT: 'Escolha o seu pacote', pkTese: 'Todo anúncio já conta com inteligência preditiva e comportamental e busca ativa de compradores, investidores e parceiros no Brasil e nos polos internacionais. Não existe taxa básica para ligar o motor da plataforma.',
+    pkPerfil: 'Seu perfil', pkSouImob: 'Você é', pkFaixa: 'Pacote / faixa', pkModal: 'Modalidade', pkPrazo: 'Prazo do contrato', pkAcel: 'Aceleração (opcional)', pkSemAcel: 'Sem aceleração',
+    pkAcelTxt: 'Mais visibilidade e pressão de campanha por uma janela de tempo. Cobrada à parte, sem duplicar comissões de fechamento nem os 0,5% do VGV.',
+    pkMes: '/mês', pkMeses: '{n} meses', pkMensal: 'Mensal', pkTrimestral: 'Trimestral', pkLongo: 'longo prazo', pkPorImovel: '≈ {v} por imóvel', pkXml: 'Integração XML / feed', pkAPartir: 'a partir de',
+    pkRegras: 'Regras de fechamento do seu perfil', pkDocs: 'Documentos que serão exigidos', pkValor: 'Demonstrativo', pkEntrada: 'Entrada / curadoria', pkMensalidade: 'Mensalidade', pkMensalCur: 'conforme o porte do projeto (definida na curadoria)',
+    pkAcelV: 'Aceleração', pkAgora: 'Primeira cobrança', pkContrato: 'Total do contrato ({n} meses)', pkRef: 'Valores de referência do Modelo Comercial 2026. A cobrança só começa quando o pagamento online estiver ativo.',
+    pkOkChk: 'Li as regras do meu perfil e confirmo este pacote.', pkOkBtn: 'OK, confirmar pacote', pkFaltaPacote: 'Escolha o pacote ou a modalidade.', pkFaltaPrazo: 'Escolha o prazo do contrato.', pkFaltaOk: 'Marque a confirmação das regras para continuar.',
+    pkAlterar: 'Alterar pacote', pkConfirmado: 'Pacote confirmado', pkPendente: 'Escolha e confirme o pacote (Etapa 1) para enviar o anúncio.', pkIr: 'Escolher pacote',
+    kycT: 'Varredura KYC', kycTxt: 'Verificação de identidade e regularidade, exigida antes do pagamento.', kycDoc: 'Documento (CPF/CNPJ) válido: dígito verificador conferido', kycCad: 'Dados cadastrais e endereço completos',
+    kycPep: 'PEP e origem dos recursos declarados', kycCreci: 'CRECI informado: consulta no CRECI / COFECI feita pelo comitê', kycListas: 'Listas restritivas, sanções e biometria', kycFase2: 'em breve',
+    regioes: 'Regiões de atuação', cargo: 'Cargo do representante',
+    pgT: 'Formas de pagamento', pgBreve: 'Em breve', pgTxt: 'O pagamento online entra na próxima fase da plataforma. Nada é cobrado agora: o anúncio segue para a chancela do comitê e a cobrança começa quando o pagamento estiver ativo.',
+    pg_pix: 'QR Code e código copia e cola, com confirmação automática', pg_cartao: 'À vista ou parcelado, conforme o plano', pg_boleto: 'Com vencimento e baixa automática na compensação', pg_ted: 'Para pacotes corporativos e empreendimentos',
+    pgKyc: 'Conclua a varredura KYC para liberar o pagamento.', pgQr: 'QR Code disponível em breve'
+  });
+  Object.assign(UI.en, {
+    passos: ['Account', 'KYC', 'Type', 'Details', 'Features', 'Documents & media', 'Summary'],
+    etapas: ['Package', 'Details & KYC', 'Payment'], etapaDe: 'Stage {a} of 3',
+    pkT: 'Choose your package', pkTese: 'Every listing already includes predictive and behavioural intelligence and active search for buyers, investors and partners in Brazil and the international hubs. There is no basic fee to switch the platform engine on.',
+    pkPerfil: 'Your profile', pkSouImob: 'You are', pkFaixa: 'Package / tier', pkModal: 'Model', pkPrazo: 'Contract term', pkAcel: 'Acceleration (optional)', pkSemAcel: 'No acceleration',
+    pkAcelTxt: 'More visibility and campaign pressure for a time window. Charged separately, without duplicating closing fees or the 0.5% of GDV.',
+    pkMes: '/month', pkMeses: '{n} months', pkMensal: 'Monthly', pkTrimestral: 'Quarterly', pkLongo: 'long term', pkPorImovel: '≈ {v} per property', pkXml: 'XML / feed integration', pkAPartir: 'from',
+    pkRegras: 'Closing rules for your profile', pkDocs: 'Documents that will be required', pkValor: 'Breakdown', pkEntrada: 'Entry / curation', pkMensalidade: 'Monthly fee', pkMensalCur: 'according to project size (set at curation)',
+    pkAcelV: 'Acceleration', pkAgora: 'First charge', pkContrato: 'Contract total ({n} months)', pkRef: 'Reference values from the 2026 Commercial Model. Charging starts only when online payment is live.',
+    pkOkChk: 'I have read the rules for my profile and confirm this package.', pkOkBtn: 'OK, confirm package', pkFaltaPacote: 'Choose the package or model.', pkFaltaPrazo: 'Choose the contract term.', pkFaltaOk: 'Tick the confirmation of the rules to continue.',
+    pkAlterar: 'Change package', pkConfirmado: 'Package confirmed', pkPendente: 'Choose and confirm the package (Stage 1) to submit the listing.', pkIr: 'Choose package',
+    kycT: 'KYC screening', kycTxt: 'Identity and compliance check, required before payment.', kycDoc: 'Valid ID (CPF/CNPJ): check digit verified', kycCad: 'Registration data and address complete',
+    kycPep: 'PEP status and source of funds declared', kycCreci: 'CRECI provided: CRECI / COFECI check done by the committee', kycListas: 'Restricted lists, sanctions and biometrics', kycFase2: 'coming soon',
+    regioes: 'Areas of operation', cargo: 'Representative’s position',
+    pgT: 'Payment methods', pgBreve: 'Coming soon', pgTxt: 'Online payment arrives in the next phase of the platform. Nothing is charged now: the listing goes to the committee for its seal and charging starts when payment is live.',
+    pg_pix: 'QR code and copy-and-paste code, with automatic confirmation', pg_cartao: 'Single payment or instalments, per plan', pg_boleto: 'With due date and automatic settlement', pg_ted: 'For corporate packages and developments',
+    pgKyc: 'Complete the KYC screening to unlock payment.', pgQr: 'QR code available soon'
+  });
+  Object.assign(UI.es, {
+    passos: ['Cuenta', 'KYC', 'Tipo', 'Datos', 'Detalles', 'Documentos y medios', 'Resumen'],
+    etapas: ['Paquete', 'Datos y KYC', 'Pago'], etapaDe: 'Etapa {a} de 3',
+    pkT: 'Elija su paquete', pkTese: 'Todo anuncio ya cuenta con inteligencia predictiva y conductual y búsqueda activa de compradores, inversores y socios en Brasil y en los polos internacionales. No existe una tarifa básica para encender el motor de la plataforma.',
+    pkPerfil: 'Su perfil', pkSouImob: 'Usted es', pkFaixa: 'Paquete / rango', pkModal: 'Modalidad', pkPrazo: 'Plazo del contrato', pkAcel: 'Aceleración (opcional)', pkSemAcel: 'Sin aceleración',
+    pkAcelTxt: 'Más visibilidad y presión de campaña durante una ventana de tiempo. Se cobra aparte, sin duplicar comisiones de cierre ni el 0,5% del VGV.',
+    pkMes: '/mes', pkMeses: '{n} meses', pkMensal: 'Mensual', pkTrimestral: 'Trimestral', pkLongo: 'largo plazo', pkPorImovel: '≈ {v} por inmueble', pkXml: 'Integración XML / feed', pkAPartir: 'desde',
+    pkRegras: 'Reglas de cierre de su perfil', pkDocs: 'Documentos que se exigirán', pkValor: 'Detalle', pkEntrada: 'Entrada / curaduría', pkMensalidade: 'Mensualidad', pkMensalCur: 'según el tamaño del proyecto (definida en la curaduría)',
+    pkAcelV: 'Aceleración', pkAgora: 'Primer cobro', pkContrato: 'Total del contrato ({n} meses)', pkRef: 'Valores de referencia del Modelo Comercial 2026. El cobro empieza solo cuando el pago en línea esté activo.',
+    pkOkChk: 'He leído las reglas de mi perfil y confirmo este paquete.', pkOkBtn: 'OK, confirmar paquete', pkFaltaPacote: 'Elija el paquete o la modalidad.', pkFaltaPrazo: 'Elija el plazo del contrato.', pkFaltaOk: 'Marque la confirmación de las reglas para continuar.',
+    pkAlterar: 'Cambiar paquete', pkConfirmado: 'Paquete confirmado', pkPendente: 'Elija y confirme el paquete (Etapa 1) para enviar el anuncio.', pkIr: 'Elegir paquete',
+    kycT: 'Verificación KYC', kycTxt: 'Verificación de identidad y regularidad, exigida antes del pago.', kycDoc: 'Documento (CPF/CNPJ) válido: dígito verificador comprobado', kycCad: 'Datos de registro y dirección completos',
+    kycPep: 'PEP y origen de los fondos declarados', kycCreci: 'CRECI informado: consulta en CRECI / COFECI hecha por el comité', kycListas: 'Listas restrictivas, sanciones y biometría', kycFase2: 'próximamente',
+    regioes: 'Regiones de actuación', cargo: 'Cargo del representante',
+    pgT: 'Formas de pago', pgBreve: 'Próximamente', pgTxt: 'El pago en línea llega en la próxima fase de la plataforma. No se cobra nada ahora: el anuncio pasa a la validación del comité y el cobro empieza cuando el pago esté activo.',
+    pg_pix: 'Código QR y código copia y pega, con confirmación automática', pg_cartao: 'Al contado o a plazos, según el plan', pg_boleto: 'Con vencimiento y conciliación automática', pg_ted: 'Para paquetes corporativos y emprendimientos',
+    pgKyc: 'Complete la verificación KYC para habilitar el pago.', pgQr: 'Código QR disponible próximamente'
+  });
+  Object.assign(UI.ar, {
+    passos: ['الحساب', 'اعرف عميلك', 'النوع', 'البيانات', 'التفاصيل', 'المستندات والوسائط', 'الملخص'],
+    etapas: ['الباقة', 'البيانات والتحقق', 'الدفع'], etapaDe: 'المرحلة {a} من 3',
+    pkT: 'اختر باقتك', pkTese: 'كل إعلان يتضمن مسبقاً الذكاء التنبؤي والسلوكي والبحث النشط عن المشترين والمستثمرين والشركاء في البرازيل والمراكز الدولية. لا توجد رسوم أساسية لتشغيل محرك المنصة.',
+    pkPerfil: 'ملفك', pkSouImob: 'أنت', pkFaixa: 'الباقة / الشريحة', pkModal: 'النموذج', pkPrazo: 'مدة العقد', pkAcel: 'التسريع (اختياري)', pkSemAcel: 'بدون تسريع',
+    pkAcelTxt: 'ظهور أكبر وضغط حملة لفترة زمنية. يُحتسب منفصلاً، دون تكرار عمولات الإغلاق أو نسبة 0.5% من إجمالي المبيعات.',
+    pkMes: '/شهر', pkMeses: '{n} أشهر', pkMensal: 'شهري', pkTrimestral: 'ربع سنوي', pkLongo: 'طويل الأجل', pkPorImovel: '≈ {v} لكل عقار', pkXml: 'تكامل XML / تغذية', pkAPartir: 'ابتداءً من',
+    pkRegras: 'قواعد الإغلاق لملفك', pkDocs: 'المستندات المطلوبة', pkValor: 'التفصيل', pkEntrada: 'الدفعة الأولى / التقييم', pkMensalidade: 'الاشتراك الشهري', pkMensalCur: 'حسب حجم المشروع (يُحدد عند التقييم)',
+    pkAcelV: 'التسريع', pkAgora: 'أول دفعة', pkContrato: 'إجمالي العقد ({n} أشهر)', pkRef: 'قيم مرجعية من النموذج التجاري 2026. يبدأ التحصيل فقط عند تفعيل الدفع الإلكتروني.',
+    pkOkChk: 'قرأت قواعد ملفي وأؤكد هذه الباقة.', pkOkBtn: 'موافق، تأكيد الباقة', pkFaltaPacote: 'اختر الباقة أو النموذج.', pkFaltaPrazo: 'اختر مدة العقد.', pkFaltaOk: 'ضع علامة تأكيد القواعد للمتابعة.',
+    pkAlterar: 'تغيير الباقة', pkConfirmado: 'تم تأكيد الباقة', pkPendente: 'اختر الباقة وأكدها (المرحلة 1) لإرسال الإعلان.', pkIr: 'اختيار الباقة',
+    kycT: 'فحص اعرف عميلك', kycTxt: 'التحقق من الهوية والانتظام، مطلوب قبل الدفع.', kycDoc: 'وثيقة (CPF/CNPJ) صالحة: تم التحقق من رقم التحقق', kycCad: 'بيانات التسجيل والعنوان مكتملة',
+    kycPep: 'تم الإقرار بوضع الشخص المعرض سياسياً ومصدر الأموال', kycCreci: 'تم تقديم CRECI: تتحقق اللجنة في CRECI / COFECI', kycListas: 'القوائم المقيدة والعقوبات والقياسات الحيوية', kycFase2: 'قريباً',
+    regioes: 'مناطق العمل', cargo: 'منصب الممثل',
+    pgT: 'طرق الدفع', pgBreve: 'قريباً', pgTxt: 'يصل الدفع الإلكتروني في المرحلة القادمة من المنصة. لا يُحتسب أي مبلغ الآن: يذهب الإعلان إلى اعتماد اللجنة ويبدأ التحصيل عند تفعيل الدفع.',
+    pg_pix: 'رمز QR ورمز نسخ ولصق مع تأكيد تلقائي', pg_cartao: 'دفعة واحدة أو أقساط حسب الخطة', pg_boleto: 'بتاريخ استحقاق وتسوية تلقائية', pg_ted: 'للباقات المؤسسية والمشاريع',
+    pgKyc: 'أكمل فحص اعرف عميلك لتفعيل الدفع.', pgQr: 'رمز QR متاح قريباً'
+  });
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
   const ANUNCIANTES = ['proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
@@ -240,6 +313,7 @@
         const a = meu(id); if ((eu().nivel || 1) < 2) erro(u('nivelPend'), { erro: 'qualificacao_pendente' });
         if (a.dados.perfilAnuncio && !(eu().perfis || []).includes(a.dados.perfilAnuncio)) erro('Este anúncio está em um perfil que a sua conta não tem. Escolha em "Anunciar como".');
         const c = F.completude(a.dados); if (c.faltamObrig.length) erro('Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), { faltam: c.faltamObrig });
+        if (window.PLANOS && !PLANOS.completo(a.dados.plano)) erro(u('pkPendente'), { erro: 'plano_pendente' });
         if (!contratoValido(a.contrato, a.dados)) erro(u('ctPend'), { erro: 'contrato_pendente' });
         a.status = 'em_auditoria'; a.nota = null; a.enviadoEm = agora(); hist(a, 'em_auditoria'); gravar(); return resumo(a);
       },
@@ -416,8 +490,8 @@
       if (S.lista.length) S.modo = 'painel';
       else S.passo = (us.nivel || 1) < 2 ? 1 : 2;
     }
-    // Regras de negócio primeiro (diretoria): quem ainda não anuncia vê as regras antes do cadastro
-    if (S.modo === 'wizard' && RG()) { S.modo = 'regras'; S.regraPerfil = perfisAnuncio(us)[0] || 'proprietario'; }
+    // Etapa 1 (diretoria): perfil, pacote, prazo, Aceleração e regras, com OK antes do cadastro completo
+    if (S.modo === 'wizard' && PL) { S.modo = 'pacote'; iniciarPk(); }
     const ov = $('anOverlay'); ov.hidden = false;
     requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden';
@@ -439,13 +513,15 @@
   function render() {
     const us = B().usuario();
     $('anArea').textContent = u('area') + (S.codigo && S.modo === 'wizard' ? ' · ' + S.codigo : '');
-    $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : S.modo === 'regras' ? RG().titulo : u('titulo');
+    $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : S.modo === 'regras' ? RG().titulo : S.modo === 'pacote' ? u('pkT') : u('titulo');
     if (S.acesso) $('anArea').textContent = 'Data Room';
     if (S.modo === 'regras') $('anArea').textContent = RG().area;
     $('anMeus').hidden = !(us && anunciaReal(us)) || S.modo === 'painel' || S.modo === 'regras' || !!S.acesso;
+    const et = $('anEtapas');
+    if (et) { et.hidden = !!S.acesso || !['wizard', 'pacote'].includes(S.modo); if (!et.hidden) et.innerHTML = htmlEtapas(); }
     $('anMeus').textContent = u('meus');
     const passos = $('anPassos');
-    passos.hidden = S.modo !== 'wizard';
+    passos.hidden = S.modo !== 'wizard' || (!S.acesso && S.passo >= 6);
     if (S.modo === 'wizard') {
       passos.classList.toggle('an-passos-2', !!S.acesso);
       passos.innerHTML = u('passos').slice(0, S.acesso ? 2 : 7).map((n, i) => `<li class="${i < S.passo ? 'feito' : ''} ${i === S.passo ? 'atual' : ''}"><button type="button" data-ir="${i}" ${podeIr(i) ? '' : 'disabled'}><span class="j-num">${i < S.passo ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : i + 1}</span><span class="an-pn">${esc(n)}</span></button></li>`).join('');
@@ -454,7 +530,7 @@
     destruirMapa();
     const corpo = $('anCorpo');
     const rolagem = corpo.scrollTop;
-    corpo.innerHTML = (online() ? '' : `<p class="an-demo">${esc(u('demo'))}</p>`) + (S.modo === 'painel' ? htmlPainel() : S.modo === 'regras' ? htmlRegras() : [htmlConta, htmlQual, htmlTipo, htmlDados, htmlDetalhes, htmlLastro, htmlRevisao][S.passo]());
+    corpo.innerHTML = (online() ? '' : `<p class="an-demo">${esc(u('demo'))}</p>`) + (S.modo === 'painel' ? htmlPainel() : S.modo === 'regras' ? htmlRegras() : S.modo === 'pacote' ? htmlPacote() : [htmlConta, htmlQual, htmlTipo, htmlDados, htmlDetalhes, htmlLastro, htmlRevisao][S.passo]());
     corpo.scrollTop = rolagem;
     ligar();
     rodape();
@@ -478,8 +554,9 @@
       a.textContent = '+ ' + u('novo'); a.disabled = false; return;
     }
     if (S.modo === 'regras') { v.hidden = true; c.textContent = ''; a.textContent = RG().botao; a.disabled = false; return; }
+    if (S.modo === 'pacote') { v.hidden = true; c.textContent = u('etapaDe').replace('{a}', 1); a.textContent = u('pkOkBtn'); a.disabled = !!S.ocupado; return; }
     v.hidden = false; v.disabled = S.passo === 0 || S.ocupado;
-    c.textContent = u('passoDe').replace('{a}', S.passo + 1).replace('{b}', S.acesso ? 2 : PASSOS);
+    c.textContent = S.acesso ? u('passoDe').replace('{a}', S.passo + 1).replace('{b}', 2) : u('etapaDe').replace('{a}', etapaAtual() + 1) + (S.passo < 6 ? ' · ' + u('passoDe').replace('{a}', S.passo + 1).replace('{b}', PASSOS - 1) : '');
     const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
     a.disabled = S.ocupado;
     a.textContent = S.passo === 6 ? (editavel ? u('enviar') : u('meus')) : S.passo === 0 && !B().usuario() ? (S.conta.criar ? u('criarBtn') : u('entrarBtn')) : S.passo === 1 && !nivel2() ? u('qualBtn') : u('continuar');
@@ -555,7 +632,7 @@
   function htmlQual() {
     const us = B().usuario() || {};
     if (nivel2()) {
-      return `<h3>${esc(u('qualT'))}</h3><div class="j-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>${esc(u('qualOk'))}</span></div>`;
+      return `<h3>${esc(u('qualT'))}</h3><div class="j-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>${esc(u('qualOk'))}</span></div>` + (S.acesso ? '' : htmlVarredura());
     }
     const q = S.q, pj = us.tipoPessoa === 'pj';
     const sel = (nome, rot, ops) => `<label><span>${esc(rot)}</span><select data-q="${nome}"><option value="">${esc(u('selecione'))}</option>${ops.map(o => `<option ${q[nome] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
@@ -564,7 +641,7 @@
       h += campoTxt('razaoSocial', 'Razão social *', q.razaoSocial || us.nome) + campoTxt('nomeFantasia', 'Nome fantasia', q.nomeFantasia);
       h += campoTxt('documento', 'CNPJ *', q.documento, 'inputmode="numeric" data-mask="cnpj" placeholder="00.000.000/0000-00"');
       h += sel('naturezaJuridica', 'Natureza jurídica', ['LTDA', 'S.A.', 'SLU', 'MEI', 'Outra']);
-      h += campoTxt('representante', 'Representante legal *', q.representante) + campoTxt('representanteCpf', 'CPF do representante *', q.representanteCpf, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
+      h += campoTxt('representante', 'Representante legal *', q.representante) + campoTxt('representanteCargo', u('cargo'), q.representanteCargo) + campoTxt('representanteCpf', 'CPF do representante *', q.representanteCpf, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
       h += `<label class="larga"><span>Beneficiários finais (≥ 25%) *</span><textarea data-q="beneficiarios" rows="2" placeholder="Nome — participação %">${esc(q.beneficiarios || '')}</textarea></label>`;
     } else {
       h += campoTxt('documento', 'CPF *', q.documento, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
@@ -583,7 +660,7 @@
     h += `<label class="larga"><span>Endereço *</span><input data-q="endereco" value="${esc(q.endereco || '')}" autocomplete="street-address"></label>`;
     h += campoTxt('numero', 'Número', q.numero) + campoTxt('complemento', 'Complemento', q.complemento);
     if (S.msgCep) h += `<p class="an-dica larga">${esc(S.msgCep)}</p>`;
-    if ((us.perfis || []).some(p => p === 'corretor' || p === 'imobiliaria')) h += campoTxt('creci', (us.perfis || []).includes('imobiliaria') && pj ? 'CRECI jurídico *' : 'CRECI *', q.creci, 'placeholder="Nº / UF"');
+    if ((us.perfis || []).some(p => p === 'corretor' || p === 'imobiliaria')) h += campoTxt('creci', (us.perfis || []).includes('imobiliaria') && pj ? 'CRECI jurídico *' : 'CRECI *', q.creci, 'placeholder="Nº / UF"') + campoTxt('regioesAtuacao', u('regioes'), q.regioesAtuacao, 'placeholder="Ex.: Grande SP, litoral norte"');
     h += `<div class="an-campo"><span>Pessoa politicamente exposta (PEP) *</span><div class="an-chips">${['Sim', 'Não'].map(v => `<button type="button" data-qtg="pep" data-v="${v}" class="${q.pep === v ? 'ativo' : ''}">${v === 'Sim' ? esc(u('sim')) : esc(u('nao'))}</button>`).join('')}</div></div>`;
     h += sel('origemRecursos', 'Origem dos recursos *', ['Atividade profissional', 'Atividade empresarial', 'Venda de bens', 'Herança / doação', 'Investimentos', 'Outra']);
     h += `<label class="larga an-arq"><span>${pj ? 'Contrato social e documento do representante' : 'Documento com foto (RG, CNH ou passaporte)'}</span><input type="file" data-qarq="documentos" accept="image/*,application/pdf" multiple>${q.documentos && q.documentos.length ? `<small>${esc(q.documentos.join(', '))}</small>` : ''}</label>`;
@@ -604,8 +681,9 @@
   function htmlTipo() {
     const d = S.d, meus = perfisAnuncio(B().usuario());
     if (!meus.includes(d.perfilAnuncio) && meus.length) d.perfilAnuncio = meus[0];
-    let h = `<div class="an-campo an-como"><span>${esc(u('anunciarComo'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${meus.map(p => `<button type="button" data-pa="${p}" class="${d.perfilAnuncio === p ? 'ativo' : ''}" aria-pressed="${d.perfilAnuncio === p}">${esc(u('p_' + p))}</button>`).join('')}</div><small class="an-dica">${esc(u('anunciarComoTxt'))} ${linkRegras()}</small></div>`;
-    if (F.ehEmpreendedor(d)) h += `<div class="an-campo an-como"><span>${esc(u('modalidadeT'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${F.MODALIDADES.map(m => `<button type="button" data-mod="${m.id}" class="${d.modalidade === m.id ? 'ativo' : ''}" aria-pressed="${d.modalidade === m.id}">${esc(m.rotulo)}</button>`).join('')}</div></div>`;
+    if (PL && PL.completo(d.plano) && meus.includes(d.plano.perfil)) { d.perfilAnuncio = d.plano.perfil; if (d.plano.grupo === 'empreendedor') d.modalidade = d.plano.pacote; }
+    let h = PL && PL.completo(d.plano) && meus.includes(d.plano.perfil) ? htmlPacoteResumo() : `<div class="an-campo an-como"><span>${esc(u('anunciarComo'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${meus.map(p => `<button type="button" data-pa="${p}" class="${d.perfilAnuncio === p ? 'ativo' : ''}" aria-pressed="${d.perfilAnuncio === p}">${esc(u('p_' + p))}</button>`).join('')}</div><small class="an-dica">${esc(u('anunciarComoTxt'))} ${linkRegras()}</small></div>`;
+    if (F.ehEmpreendedor(d) && !(PL && PL.completo(d.plano))) h += `<div class="an-campo an-como"><span>${esc(u('modalidadeT'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${F.MODALIDADES.map(m => `<button type="button" data-mod="${m.id}" class="${d.modalidade === m.id ? 'ativo' : ''}" aria-pressed="${d.modalidade === m.id}">${esc(m.rotulo)}</button>`).join('')}</div></div>`;
     h += `<h3>${esc(u('tipoT'))}</h3><div class="an-trilhas">`;
     TX.FRENTES.forEach((f, i) => {
       h += `<button type="button" class="an-trilha ${d.frente === f.id ? 'ativo' : ''}" data-frente="${f.id}" aria-pressed="${d.frente === f.id}"><small>${esc(i ? u('trilhaB') : u('trilhaA'))}</small><b>${esc(nomeTx(f))}</b><span>${esc((f.descricao && (f.descricao[idi()] || f.descricao.pt)) || '')}</span></button>`;
@@ -697,6 +775,7 @@
     const passoDoBloco = { base: 3, tipo: 2, esp: 4, fin: 4, lastro: 5, midia: 5 };
     const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
     let h = `<h3>${esc(u('revT'))}</h3>`;
+    if (PL && !PL.completo(S.d.plano)) h += htmlPacoteResumo();
     if (S.nota && S.status === 'ajuste_solicitado') h += `<p class="an-nota"><b>${esc(u('st_ajuste_solicitado'))}:</b> ${esc(S.nota)}</p>`;
     h += `<div class="an-indice"><div class="an-anel" style="--p:${c.pct}"><b>${c.pct}%</b></div><div><span>${esc(u('completude'))}</span><p>${c.faltamObrig.length ? esc(u('faltam')) + ': ' + c.faltamObrig.length : esc(u('tudoOk'))}${c.faltamComp.length ? ' · ' + esc(u('compl')) + ': ' + c.faltamComp.length : ''}</p>${!editavel ? `<em class="an-st st-${S.status}">${esc(u('st_' + S.status))}</em>` : ''}</div></div>`;
     h += avisoChancela();
@@ -717,6 +796,7 @@
       <div><dt>Fotos</dt><dd>${(d.fotos || []).length}</dd></div>
     </dl>`;
     h += htmlContrato(editavel);
+    if (PL) h += htmlPagamento();
     if (editavel) h += `<p class="an-acoes-l"><button type="button" class="j-nav" data-acao="salvar">${esc(u('salvar'))}</button></p>`;
     return h + erroHtml();
   }
@@ -757,11 +837,126 @@
   }
   const linkRegras = () => `<button type="button" class="j-link an-link-regras" data-acao="regras">${esc((RG() || {}).voltarRegras || '')} →</button>`;
 
+  // =====================================================
+  // ETAPA 1 — PACOTE (perfil → pacote/faixa/modalidade → prazo → Aceleração → regras → OK)
+  // =====================================================
+  const PL = window.PLANOS;
+  const brl = v => (W().moeda ? W().moeda(v, 'BRL') : 'R$ ' + Number(v).toLocaleString('pt-BR'));
+  const plNome = o => (PL ? PL.nome(o, idi()) : (o && o.pt) || '');
+  function iniciarPk(perfil) {
+    const us = B().usuario(), pl = S.d && S.d.plano;
+    if (pl && pl.grupo) { S.pk = { ...pl, marcado: !!pl.ok }; return; }
+    const p = perfil || perfisAnuncio(us)[0] || (S.conta.perfis || []).find(x => ANUNCIANTES.includes(x)) || 'proprietario';
+    const grupo = PL.grupoDoPerfil(p) || 'proprietario';
+    S.pk = { grupo, perfil: p, pacote: grupo === 'proprietario' ? 'avulso' : '', prazo: grupo === 'proprietario' ? 1 : 0, acel: '', marcado: false };
+  }
+  const etapaAtual = () => (S.modo === 'pacote' ? 0 : S.passo >= 6 ? 2 : 1);
+  function htmlEtapas() {
+    const e = etapaAtual(), ok = PL && PL.completo(S.d.plano);
+    // ✓ só quando a etapa está de fato completa: pacote confirmado; dados completos + KYC (Nível 2)
+    const completa = i => (i === 0 ? ok : i === 1 ? nivel2() && !!S.d.subcategoria && !F.completude(S.d).faltamObrig.length : false);
+    return `<ol class="an-etapas" aria-label="${esc(u('etapas').join(' → '))}">${u('etapas').map((n, i) => `<li class="${i < e && completa(i) ? 'feito' : ''} ${i < e && !completa(i) ? 'pendente' : ''} ${i === e ? 'atual' : ''}"><button type="button" data-etapa="${i}" ${i === 0 || ok || i === e ? '' : 'disabled'} ${i === e ? 'aria-current="step"' : ''}><span>${i < e && completa(i) ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : i + 1}</span><b>${esc(n)}</b></button></li>`).join('')}</ol>`;
+  }
+  function htmlPacote() {
+    const k = S.pk, r = RG(), g = k.grupo, pacotes = PL.PACOTES[g], emp = g === 'empreendedor';
+    let h = `<div class="pk"><p class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${esc(u('pkTese'))}</span></p>`;
+    // 1. perfil
+    h += `<p class="an-sub"><i class="pk-n">1</i>${esc(u('pkPerfil'))}</p><div class="pk-perfis" role="radiogroup">${PL.GRUPOS.map(x => `<button type="button" role="radio" data-pkg="${x.id}" class="${g === x.id ? 'ativo' : ''}" aria-checked="${g === x.id}"><b>${esc(plNome(x.nome))}</b><small>${esc(plNome(x.resumo))}</small></button>`).join('')}</div>`;
+    if (g === 'imobiliaria') h += `<div class="an-campo pk-imob"><span>${esc(u('pkSouImob'))}</span><div class="an-chips" role="group">${['imobiliaria', 'incorporador'].map(p => `<button type="button" data-pkp="${p}" class="${k.perfil === p ? 'ativo' : ''}" aria-pressed="${k.perfil === p}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;
+    // 2. pacote / faixa / modalidade
+    h += `<p class="an-sub"><i class="pk-n">2</i>${esc(emp ? u('pkModal') : u('pkFaixa'))}</p><div class="pk-pacotes ${emp ? 'pk-modal' : ''}" role="radiogroup">${pacotes.map(pc => {
+      const preco = pc.mensal ? `<em>${pc.aPartirDe ? `<small>${esc(u('pkAPartir'))}</small> ` : ''}${esc(brl(pc.mensal))}<small>${esc(u('pkMes'))}</small></em>` : '';
+      const det = emp ? `<span>${esc(plNome(pc.regra))}</span>` : `${pc.porImovel && pacotes.length > 1 ? `<span>${esc(u('pkPorImovel').replace('{v}', brl(pc.porImovel)))}</span>` : ''}${pc.xml ? `<span class="pk-xml">${esc(u('pkXml'))}</span>` : ''}`;
+      return `<button type="button" role="radio" data-pkpc="${pc.id}" class="${k.pacote === pc.id ? 'ativo' : ''}" aria-checked="${k.pacote === pc.id}">${pc.nome ? `<small class="pk-nome">${esc(plNome(pc.nome))}</small>` : ''}<b>${esc(plNome(pc.faixa))}</b>${preco}${det}</button>`;
+    }).join('')}</div>`;
+    if (emp) h += `<p class="an-dica">${esc(u('pkEntrada'))}: ${esc(u('pkAPartir'))} ${esc(brl(PL.ENTRADA_EMPREENDEDOR))} + ${esc(u('pkMensalidade').toLowerCase())} ${esc(u('pkMensalCur'))}.</p>`;
+    // 3. prazo
+    h += `<p class="an-sub"><i class="pk-n">3</i>${esc(u('pkPrazo'))}</p><div class="an-chips" role="group">${PL.PRAZOS[g].map(m => `<button type="button" data-pkpr="${m}" class="${Number(k.prazo) === m ? 'ativo' : ''}" aria-pressed="${Number(k.prazo) === m}">${esc(g === 'proprietario' ? (m === 1 ? u('pkMensal') : u('pkTrimestral')) : u('pkMeses').replace('{n}', m))}${m === PL.LONGO_PRAZO ? ` <i>${esc(u('pkLongo'))}</i>` : ''}</button>`).join('')}</div>`;
+    // 4. aceleração
+    const ac = PL.ACELERACAO[g];
+    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><div class="pk-acel" role="radiogroup">`;
+    h += `<button type="button" role="radio" data-pkac="" class="${!k.acel ? 'ativo' : ''}" aria-checked="${!k.acel}"><b>${esc(u('pkSemAcel'))}</b><em>—</em></button>`;
+    h += PL.JANELAS.map(j => `<button type="button" role="radio" data-pkac="${j.id}" class="${k.acel === j.id ? 'ativo' : ''}" aria-checked="${k.acel === j.id}"><b>${esc(plNome(j.nome))}</b><em>+ ${esc(brl(ac[j.id]))}</em></button>`).join('') + '</div>';
+    // regras do perfil (fechamento e documentos)
+    const rp = r && r.perfis[k.perfil];
+    if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(u('pkRegras'))}</h4><ul>${rp.rem.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
+    // demonstrativo + OK
+    h += htmlDemonstrativo(k);
+    h += `<label class="an-aceite pk-ok"><input type="checkbox" id="pkOk" ${k.marcado ? 'checked' : ''}><span>${esc(u('pkOkChk'))}</span></label>`;
+    return h + erroHtml() + `<p class="an-acoes-l">${linkRegras()}</p></div>`;
+  }
+  function htmlDemonstrativo(pl) {
+    const c = PL.calcular(pl), linhas = [];
+    if (c.entrada) linhas.push([u('pkEntrada'), u('pkAPartir') + ' ' + brl(c.entrada)]);
+    linhas.push([u('pkMensalidade'), c.mensal ? (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.mensal) + u('pkMes') : c.mensalAConfirmar ? u('pkMensalCur') : '—']);
+    if (c.prazo) linhas.push([u('pkPrazo'), u('pkMeses').replace('{n}', c.prazo)]);
+    if (c.acel) linhas.push([u('pkAcelV') + ' · ' + plNome((PL.JANELAS.find(j => j.id === pl.acel) || {}).nome), '+ ' + brl(c.acel)]);
+    if (c.contrato) linhas.push([u('pkContrato').replace('{n}', c.prazo), (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.contrato)]);
+    return `<div class="pk-demo"><h4>${esc(u('pkValor'))}</h4><dl>${linhas.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}<div class="pk-total"><dt>${esc(u('pkAgora'))}</dt><dd>${c.agora ? (c.aPartirDe || c.mensalAConfirmar ? esc(u('pkAPartir')) + ' ' : '') + esc(brl(c.agora)) : '—'}</dd></div></dl><p class="an-dica">${esc(u('pkRef'))}</p></div>`;
+  }
+  // resumo do pacote confirmado (Etapa 2 e 3)
+  function htmlPacoteResumo() {
+    const pl = S.d.plano;
+    if (!PL || !PL.completo(pl)) return `<p class="an-nota pk-pend">${esc(u('pkPendente'))} <button type="button" class="j-link" data-acao="pacote">${esc(u('pkIr'))} →</button></p>`;
+    const g = PL.GRUPOS.find(x => x.id === pl.grupo), pc = PL.pacote(pl.grupo, pl.pacote), j = PL.JANELAS.find(x => x.id === pl.acel);
+    return `<div class="pk-resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><small>${esc(u('pkConfirmado'))}</small><b>${esc(u('p_' + pl.perfil))} · ${esc(plNome(pc.faixa))}</b><span>${esc(u('pkMeses').replace('{n}', pl.prazo))}${j ? ' · ' + esc(u('pkAcelV')) + ' ' + esc(plNome(j.nome)) : ''}</span></div><button type="button" class="j-link" data-acao="pacote">${esc(u('pkAlterar'))}</button></div>`;
+  }
+  async function confirmarPacote() {
+    const k = S.pk;
+    if (!k.pacote) { S.erro = u('pkFaltaPacote'); return render(); }
+    if (!k.prazo) { S.erro = u('pkFaltaPrazo'); return render(); }
+    if (!k.marcado) { S.erro = u('pkFaltaOk'); return render(); }
+    const antes = S.d.plano;
+    S.d.plano = PL.limpar({ ...k, ok: true, okEm: new Date().toISOString() });
+    if (!antes || antes.perfil !== S.d.plano.perfil || antes.pacote !== S.d.plano.pacote) S.sujo = true;
+    if (!antes || JSON.stringify({ ...antes, okEm: 0 }) !== JSON.stringify({ ...S.d.plano, okEm: 0 })) S.sujo = true;
+    S.d.perfilAnuncio = S.d.plano.perfil;
+    if (S.d.plano.grupo === 'empreendedor') S.d.modalidade = S.d.plano.pacote;
+    const us = B().usuario();
+    S.erro = ''; S.modo = 'wizard';
+    if (!us) { S.conta.perfis = [S.d.plano.perfil]; if (['imobiliaria', 'incorporador'].includes(S.d.plano.perfil)) S.conta.tipoPessoa = 'pj'; S.passo = 0; }
+    else {
+      // a conta passa a ter o perfil escolhido no pacote
+      if (!(us.perfis || []).includes(S.d.plano.perfil)) { try { await B().perfis([...new Set([...(us.perfis || []), S.d.plano.perfil])]); } catch (e) { S.erro = e.mensagem || ''; } }
+      S.passo = S.id ? Math.max(S.passo, 2) : nivel2() ? 2 : 1;
+    }
+    render(); $('anCorpo').scrollTop = 0;
+  }
+
+  // =====================================================
+  // ETAPA 3 — RESUMO DO VALOR E FORMAS DE PAGAMENTO (cobrança na Fase 2)
+  // =====================================================
+  const ICO_PG = {
+    pix: '<path d="M12 3l4 4-4 4-4-4z"/><path d="M12 13l4 4-4 4-4-4z"/><path d="M3 12l4-4 4 4-4 4z"/><path d="M13 12l4-4 4 4-4 4z"/>',
+    cartao: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    boleto: '<path d="M4 5v14M7 5v14M10 5v14M12 5v14M15 5v14M17 5v14M20 5v14"/>',
+    ted: '<path d="M4 9h13l-3-3M20 15H7l3 3"/>'
+  };
+  function htmlPagamento() {
+    const pl = S.d.plano;
+    let h = `<div class="pg"><h3>${esc(u('pgT'))} <em class="rg-breve">${esc(u('pgBreve'))}</em></h3>`;
+    h += htmlPacoteResumo();
+    if (!PL || !PL.completo(pl)) return h + '</div>';
+    h += htmlDemonstrativo(pl);
+    if (!nivel2()) h += `<p class="an-nota">${esc(u('pgKyc'))} <button type="button" class="j-link" data-ir="1">${esc(u('irPara'))} →</button></p>`;
+    const opcoes = PL.pagamentosDe(pl.grupo), sel = S.pg && opcoes.some(o => o.id === S.pg) ? S.pg : opcoes[0].id;
+    h += `<div class="pg-opcoes" role="radiogroup">${opcoes.map(o => `<button type="button" role="radio" data-pg="${o.id}" class="${sel === o.id ? 'ativo' : ''}" aria-checked="${sel === o.id}" ${nivel2() ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_PG[o.id]}</svg><b>${esc(plNome(o.nome))}</b><small>${esc(u('pg_' + o.id))}</small></button>`).join('')}</div>`;
+    if (sel === 'pix' && nivel2()) h += `<div class="pg-pix"><div class="pg-qr" aria-hidden="true"><span>${esc(u('pgBreve'))}</span></div><p>${esc(u('pgQr'))}</p></div>`;
+    h += `<p class="pg-aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>${esc(u('pgTxt'))}</span></p>`;
+    return h + '</div>';
+  }
+  // resultado da varredura KYC (depois da qualificação Nível 2)
+  function htmlVarredura() {
+    const us = B().usuario() || {}, broker = (us.perfis || []).some(p => p === 'corretor' || p === 'imobiliaria');
+    const ok = t => `<li class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>${esc(t)}</span></li>`;
+    return `<div class="kyc"><h4>${esc(u('kycT'))}</h4><p class="an-dica">${esc(u('kycTxt'))}</p><ul>${ok(u('kycDoc'))}${ok(u('kycCad'))}${ok(u('kycPep'))}${broker ? ok(u('kycCreci')) : ''}<li class="breve"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg><span>${esc(u('kycListas'))} <em class="rg-breve">${esc(u('kycFase2'))}</em></span></li></ul></div>`;
+  }
+
   // ---------- regras de negócio (antes de anunciar) ----------
   function htmlRegras() {
     const r = RG(), p = r.perfis[S.regraPerfil] || r.perfis.proprietario;
     let h = `<div class="rg"><div class="rg-alerta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b class="rg-q">${esc(r.pergunta)}</b><p>${esc(r.alerta)}</p><p class="rg-fim">${esc(r.alertaFim)}</p></div></div>`;
-    h += `<p class="an-sub">${esc(r.fluxoT)}</p><ol class="rg-fluxo">${r.fluxo.map(([t, d], i) => `<li><span class="j-num">${i + 1}</span><div><b>${esc(t)}${i === 1 ? ` <em class="rg-breve">${esc(r.emBreve)}</em>` : ''}</b><small>${esc(d)}</small></div></li>`).join('')}</ol>`;
+    h += `<p class="an-sub">${esc(r.fluxoT)}</p><ol class="rg-fluxo">${r.fluxo.map(([t, d], i) => `<li><span class="j-num">${i + 1}</span><div><b>${esc(t)}${i === 2 ? ` <em class="rg-breve">${esc(r.emBreve)}</em>` : ''}</b><small>${esc(d)}</small></div></li>`).join('')}</ol>`;
     h += `<p class="an-sub">${esc(r.perfilT)}</p><div class="an-chips rg-perfis" role="group">${ANUNCIANTES.map(k => `<button type="button" data-rgp="${k}" class="${S.regraPerfil === k ? 'ativo' : ''}" aria-pressed="${S.regraPerfil === k}">${esc(r.perfis[k].nome)}</button>`).join('')}</div>`;
     h += `<div class="rg-card"><div><h4>${esc(r.remT)}</h4><ul>${p.rem.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(r.docsT)}</h4><ul class="rg-docs">${p.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${p.nota ? `<p class="rg-nota">${esc(p.nota)}</p>` : ''}</div>`;
     h += `<p class="an-sub">${esc(r.todosT)}</p><ul class="rg-todos">${r.todos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -889,6 +1084,15 @@
     // navegação e ações
     corpo.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.foco) { const fid = b.dataset.foco.split('-').slice(1).join('-'); S.foco = `[data-bloco="${b.dataset.foco.split('-')[0]}"][data-campo="${fid}"], [data-lastro="${fid}"], [data-dono="${fid}"], [data-dono="${fid === 'mandatoConfere' ? 'donoMandato' : fid}"], ${fid === 'perfilAnuncio' ? '[data-pa]' : fid === 'modalidade' ? '[data-mod]' : '[data-campo="' + fid + '"]'}`; } irPara(Number(b.dataset.ir)); });
     corpo.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => acao(b.dataset.acao));
+    // Etapa 1 — pacote
+    const pkSet = o => { Object.assign(S.pk, o); S.erro = ''; render(); };
+    corpo.querySelectorAll('[data-pkg]').forEach(b => b.onclick = () => { const g = b.dataset.pkg; if (g === S.pk.grupo) return; const gp = PL.GRUPOS.find(x => x.id === g); pkSet({ grupo: g, perfil: gp.perfis[0], pacote: g === 'proprietario' ? 'avulso' : '', prazo: g === 'proprietario' ? 1 : 0, acel: '', marcado: false }); });
+    corpo.querySelectorAll('[data-pkp]').forEach(b => b.onclick = () => pkSet({ perfil: b.dataset.pkp, marcado: false }));
+    corpo.querySelectorAll('[data-pkpc]').forEach(b => b.onclick = () => pkSet({ pacote: b.dataset.pkpc }));
+    corpo.querySelectorAll('[data-pkpr]').forEach(b => b.onclick = () => pkSet({ prazo: Number(b.dataset.pkpr) }));
+    corpo.querySelectorAll('[data-pkac]').forEach(b => b.onclick = () => pkSet({ acel: b.dataset.pkac }));
+    const pkOk = $('pkOk'); if (pkOk) pkOk.onchange = () => { S.pk.marcado = pkOk.checked; if (S.erro === u('pkFaltaOk')) { S.erro = ''; render(); } };
+    corpo.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { S.pg = b.dataset.pg; render(); });
     const cta = $('ctAceite'); if (cta) cta.onchange = () => { S.ctMarcado = cta.checked; if (S.erro === u('ctMarque')) { S.erro = ''; render(); } };
     corpo.querySelectorAll('[data-item]').forEach(b => b.onclick = () => acaoItem(b.dataset.item, Number(b.dataset.id)));
     corpo.querySelectorAll('[data-loi]').forEach(b => b.onclick = async () => {
@@ -916,14 +1120,17 @@
   // ---------- botão principal ----------
   async function avancar() {
     if (S.ocupado) return;
-    if (S.modo === 'painel') { novoAnuncio(); S.modo = 'wizard'; S.passo = nivel2() ? 2 : 1; S.erro = ''; render(); return; }
+    if (S.modo === 'painel') { novoAnuncio(); S.modo = PL ? 'pacote' : 'wizard'; S.passo = nivel2() ? 2 : 1; S.erro = ''; if (PL) iniciarPk(); render(); $('anCorpo').scrollTop = 0; return; }
+    if (S.modo === 'pacote') return confirmarPacote();
     if (S.modo === 'regras') {
       const us = B().usuario();
       if (!us) { S.conta.perfis = [S.regraPerfil]; S.passo = 0; }
       else if (!anuncia(us)) { S.conta.perfis = [S.regraPerfil]; S.passo = 0; }
       else if (S.passo < 1) S.passo = nivel2() ? 2 : 1;
       if (us && perfisAnuncio(us).includes(S.regraPerfil) && !S.id) S.d.perfilAnuncio = S.regraPerfil;
-      S.modo = 'wizard'; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return;
+      S.modo = 'wizard'; S.erro = '';
+      if (PL && !PL.completo(S.d.plano)) { S.modo = 'pacote'; S.pk = null; iniciarPk(S.regraPerfil); }
+      render(); $('anCorpo').scrollTop = 0; return;
     }
     S.erro = '';
     const ocupar = v => { S.ocupado = v; rodape(); };
@@ -1008,6 +1215,7 @@
   async function acao(nome) {
     if (nome === 'sair') { B().sair(); S.lista = []; novoAnuncio(); S.passo = 0; S.erro = ''; return render(); }
     if (nome === 'depois') { S.passo = 2; S.erro = ''; return render(); }
+    if (nome === 'pacote') { if (S.sujo && S.id) { try { await salvarRascunho(true); } catch (_) { /* segue */ } } S.modo = 'pacote'; iniciarPk(); S.erro = ''; render(); $('anCorpo').scrollTop = 0; return; }
     if (nome === 'salvar') { try { await salvarRascunho(false); render(); } catch (e) { S.erro = e.mensagem || ''; render(); } return; }
     if (nome === 'geo') return geocodificar();
     if (nome === 'contrato') {
@@ -1131,6 +1339,13 @@
     $('anAvancar').onclick = avancar;
     $('anMeus').onclick = async () => { if (S.sujo && S.id) { try { await salvarRascunho(true); } catch (_) { /* ok */ } } mostrarPainel(); };
     $('anPassos').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b && !b.disabled) irPara(Number(b.dataset.ir)); });
+    if ($('anEtapas')) $('anEtapas').addEventListener('click', e => {
+      const b = e.target.closest('[data-etapa]'); if (!b || b.disabled) return;
+      const i = Number(b.dataset.etapa);
+      if (i === 0) return acao('pacote');
+      if (i === 1) return irPara(B().usuario() && anuncia(B().usuario()) ? (S.d.subcategoria ? 2 : nivel2() ? 2 : 1) : 0);
+      if (i === 2 && podeIr(6)) return irPara(6);
+    });
     // troca de idioma com a tela aberta
     new MutationObserver(() => { if (!ov.hidden) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
