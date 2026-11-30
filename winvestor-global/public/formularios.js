@@ -175,7 +175,45 @@
     };
   }
 
-  const FORMULARIOS = { BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
+  // ---------- checklist do comitê de auditoria (Painel de Governança) ----------
+  const CHECKLIST_COMITE = [
+    { id: 'kyc', rotulo: 'Anunciante qualificado (Nível 2 / KYC)' },
+    { id: 'titularidade', rotulo: 'Titularidade confere com a matrícula' },
+    { id: 'onus', rotulo: 'Sem ônus impeditivos (certidão de ônus reais)' },
+    { id: 'valores', rotulo: 'Valores coerentes com o mercado da região' },
+    { id: 'localizacao', rotulo: 'Localização confere (mapa e endereço)' },
+    { id: 'midia', rotulo: 'Fotos e descrição adequadas' }
+  ];
+  const checklistCompleto = c => CHECKLIST_COMITE.every(i => c && c[i.id] === true);
+
+  // ---------- conteúdo do Data Room (só depois de KYC + NDA) ----------
+  // im: imóvel publicado. Anúncios do ANUNCIAR trazem os dados reais; os da vitrine de demonstração vêm simulados.
+  function dataRoom(im) {
+    const d = im.dados;
+    if (!d) {
+      return {
+        simulado: true,
+        documentos: LASTRO.filter(c => c.id !== 'projeto' || im.frente === 'investimento').map(c => ({ id: c.id, rotulo: c.rotulo, status: 'conferido', arquivo: c.id + '-' + im.id + '.pdf' })),
+        endereco: { cidade: im.cidade, uf: im.uf || '', pais: im.pais, lat: im.lat, lng: im.lng },
+        caracteristicas: {}, financeiro: im.frente === 'investimento' ? { yield: im.rentabilidade } : null,
+        auditoria: { em: null, checklist: CHECKLIST_COMITE.map(i => ({ ...i, ok: true })) }
+      };
+    }
+    const lastro = d.lastro || {};
+    return {
+      simulado: false,
+      documentos: LASTRO.filter(c => !c.quando || c.quando(d)).map(c => ({ id: c.id, rotulo: c.rotulo, status: lastro[c.id] ? 'conferido' : 'nao_enviado', arquivo: lastro[c.id] && lastro[c.id].arquivo ? lastro[c.id].arquivo : null })),
+      endereco: { cep: d.cep || '', endereco: d.endereco || '', bairro: d.bairro || '', cidade: d.cidade, uf: d.uf || '', pais: d.pais, lat: Number(d.lat), lng: Number(d.lng) },
+      caracteristicas: d.esp || {}, financeiro: d.frente === 'investimento' ? (d.fin || {}) : null,
+      descricao: d.descricao || '', fotos: d.fotos || [], video: d.video || '',
+      condicoes: { moeda: d.moeda, valor: d.valor, iptu: d.iptu, condominio: d.condominio, permuta: d.permuta, permutaPerfil: d.permutaPerfil, financiamento: d.financiamento, posse: d.posse },
+      auditoria: { em: im.auditoria && im.auditoria.em, checklist: CHECKLIST_COMITE.map(i => ({ ...i, ok: !!(im.auditoria && im.auditoria.checklist && im.auditoria.checklist[i.id]) })) }
+    };
+  }
+
+  const CONDICOES_LOI = ['À vista', 'Financiado', 'Permuta', 'Estruturada'];
+
+  const FORMULARIOS = { CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
   if (typeof module !== 'undefined' && module.exports) module.exports = FORMULARIOS;
   else raiz.FORMULARIOS = FORMULARIOS;
 })(typeof window !== 'undefined' ? window : globalThis);

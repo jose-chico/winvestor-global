@@ -31,7 +31,8 @@ const resumo = im => ({ id: im.id, codigo: im.codigo, status: im.status, titulo:
 
 // GET /api/anuncios → anúncios do anunciante logado
 r.get('/', exigirLogin('anunciante'), (req, res) => {
-  res.json({ anuncios: req.store.imoveis.filter(i => i.anuncianteId === req.usuario.id && i.dados).map(resumo).reverse() });
+  const lois = req.store.db.lois || [];
+  res.json({ anuncios: req.store.imoveis.filter(i => i.anuncianteId === req.usuario.id && i.dados).map(im => ({ ...resumo(im), lois: lois.filter(l => l.imovelId === im.id).length, loisNovas: lois.filter(l => l.imovelId === im.id && l.status === 'enviada').length })).reverse() });
 });
 
 // GET /api/anuncios/:id → anúncio completo para continuar editando
@@ -83,27 +84,36 @@ r.post('/:id/enviar', exigirLogin('anunciante'), rota(async (req, res) => {
   res.json({ anuncio: resumo(im) });
 }));
 
-// Atalhos da demonstração: simulam a decisão do comitê de auditoria (no produto real ficam no painel de governança)
-// POST /api/anuncios/:id/ajuste  { nota }
-r.post('/:id/ajuste', exigirLogin('anunciante'), rota(async (req, res) => {
-  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
-  if (im.status !== 'em_auditoria') return erro(res, 409, 'fora_da_auditoria', 'O anúncio não está em auditoria.');
-  im.status = 'ajuste_solicitado'; im.nota = String((req.body || {}).nota || 'Envie a matrícula atualizada (emitida há menos de 30 dias).');
-  historico(im, 'ajuste_solicitado', im.nota); await req.store.salvar();
-  res.json({ anuncio: resumo(im) });
-}));
-
-// POST /api/anuncios/:id/aprovar → Publicado: entra na vitrine, no mapa e no globo como "Validado"
-r.post('/:id/aprovar', exigirLogin('anunciante'), rota(async (req, res) => {
-  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
-  if (im.status !== 'em_auditoria') return erro(res, 409, 'fora_da_auditoria', 'Envie o anúncio para auditoria antes da aprovação.');
+// Publicação (chamada pelo Painel de Governança): entra na vitrine, no mapa e no globo como "Validado"
+async function publicar(req, im, auditoria) {
   let cot = {};
   try { const c = (await prov.cambio.cotacoes()).cotacoes; cot = { USDBRL: c.USDBRL && c.USDBRL.valor, EURBRL: c.EURBRL && c.EURBRL.valor }; } catch (_) { /* usa a taxa padrão */ }
   const d = im.dados;
   Object.assign(im, F.paraVitrine(d, cot), { frente: d.frente, categoria: d.categoria, subcategoria: d.subcategoria, situacao: d.situacao || 'pronto',
-    cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', publicadoEm: agora(), nota: null });
-  historico(im, 'publicado'); await req.store.salvar();
-  res.json({ anuncio: resumo(im) });
+    cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', publicadoEm: agora(), nota: null, auditoria });
+  historico(im, 'publicado');
+}
+
+// GET /api/anuncios/:id/lois → propostas (LOI) recebidas por este anúncio
+r.get('/:id/lois', exigirLogin('anunciante'), (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  const lois = (req.store.db.lois || []).filter(l => l.imovelId === im.id).map(l => {
+    const inv = req.store.db.usuarios.find(u => u.id === l.investidorId) || {};
+    return { ...l, investidor: { nome: String(inv.nome || '').split(' ')[0], pais: inv.pais || '', nivel: inv.nivel || 1 } };
+  }).reverse();
+  res.json({ lois });
+});
+
+// POST /api/anuncios/:id/lois/:loiId/responder  { decisao: aceita | recusada }
+r.post('/:id/lois/:loiId/responder', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  const l = (req.store.db.lois || []).find(x => x.id === Number(req.params.loiId) && x.imovelId === im.id);
+  if (!l) return erro(res, 404, 'loi_nao_encontrada', 'Proposta não encontrada.');
+  const dec = (req.body || {}).decisao;
+  if (!['aceita', 'recusada'].includes(dec)) return erro(res, 400, 'decisao_invalida', 'Decisão deve ser aceita ou recusada.');
+  if (l.status !== 'enviada') return erro(res, 409, 'loi_respondida', 'Esta proposta já foi respondida.');
+  l.status = dec; l.respondidaEm = agora(); await req.store.salvar();
+  res.json({ loi: l });
 }));
 
 // POST /api/anuncios/:id/concluir → negócio fechado: sai da vitrine
@@ -115,3 +125,6 @@ r.post('/:id/concluir', exigirLogin('anunciante'), rota(async (req, res) => {
 }));
 
 module.exports = r;
+module.exports.publicar = publicar;
+module.exports.resumo = resumo;
+module.exports.historico = historico;

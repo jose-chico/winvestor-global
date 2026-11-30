@@ -281,6 +281,7 @@
 
   // ---------- Detalhes (modal) ----------
   let focoAntes = null;
+  const CADEADO = '<svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   function abrirDetalhes(id) {
     const im = IMOVEIS.find(i => i.id === id);
     if (!im) return;
@@ -304,9 +305,11 @@
           <button type="button" class="verde" data-acao="investir">${t('investir')}</button>
           <button type="button" data-acao="simular">${t('simular')}</button>
           <button type="button" data-acao="salvar">♡ ${t('salvar')}</button>
+          <button type="button" class="dr-btn" data-dataroom>${CADEADO}Data Room</button>
         </div>
       </div>`;
     $('modalConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
+    $('modalConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => { fecharDetalhes(); window.DataRoom && DataRoom.abrir(im); }));
     focoAntes = document.activeElement;
     $('modal').hidden = false;
     $('modalFechar').focus();
@@ -400,6 +403,7 @@
           <button type="button" class="verde" data-jornada="investir">${t('investir')}</button>
           <button type="button" data-acao>${t('simular')}</button>
           <button type="button" data-salvar class="${favoritos.has(im.id) ? 'salvo' : ''}">${favoritos.has(im.id) ? '♥ ' + t('salvo') : '♡ ' + t('salvar')}</button>
+          <button type="button" class="dr-btn" data-dataroom>${CADEADO}Data Room</button>
         </div>
         ${vizinhos.length ? `<h3 class="mp-sub">${t('naRegiao')}</h3>
         <ul class="mp-vizinhos">${vizinhos.map(o => `
@@ -412,6 +416,7 @@
     $('mapaPainelConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
     const bSalvar = $('mapaPainelConteudo').querySelector('[data-salvar]');
     if (bSalvar) bSalvar.addEventListener('click', () => alternarFavorito(im));
+    $('mapaPainelConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => window.DataRoom && DataRoom.abrir(im)));
     $('mapaPainelConteudo').querySelectorAll('[data-jornada]').forEach(b => b.addEventListener('click', () => abrirJornada(im, b.dataset.jornada)));
     $('mapaPainelConteudo').querySelectorAll('[data-vizinho]').forEach(b => b.addEventListener('click', () => selecionarNoMapa(Number(b.dataset.vizinho), true)));
     $('mapaPainel').scrollTop = 0;

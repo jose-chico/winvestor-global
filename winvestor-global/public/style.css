@@ -1561,3 +1561,84 @@ body.com-explorador { overflow: hidden; }
   .anunciar-ov .j-contador { display: none; }
   .anunciar-ov .j-imovel { font-size: 11px; }
 }
+
+/* =========================================================
+   DATA ROOM + PAINEL DE GOVERNANÇA (web e mobile)
+   ========================================================= */
+.dr-btn { grid-column: 1 / -1; display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; border-color: rgba(217,174,98,.45) !important; color: var(--ouro-claro) !important; }
+.dr-btn .cadeado { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+.dr-ov .jornada-caixa, .gov-ov .jornada-caixa { width: min(860px, 100%); }
+.dr-trilha { list-style: none; margin: 6px 0 18px; padding: 0; display: grid; gap: 8px; }
+.dr-trilha li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha); background: var(--painel); color: var(--texto-2); font-size: 14px; }
+.dr-trilha li span { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,.16); font: 500 13px var(--f-dado); }
+.dr-trilha li.feito { color: #8fe3b6; border-color: rgba(47,191,113,.35); }
+.dr-trilha li.feito span { background: var(--verde-escuro); border-color: var(--verde); color: #fff; }
+.dr-trilha li.atual { color: var(--ouro-claro); border-color: rgba(217,174,98,.45); }
+.dr-trilha li.atual span { border-color: var(--ouro); }
+.dr-nda { margin: 12px 0; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--linha); background: var(--painel); max-height: 280px; overflow-y: auto; }
+.dr-nda-v { margin: 0 0 8px; font: 500 12px var(--f-dado); color: var(--suave); }
+.dr-nda ol { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; color: var(--texto-2); font-size: 13.5px; line-height: 1.55; }
+.dr-aceite { margin-top: 6px; }
+.dr-selo { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; font-size: 13px; color: #8fe3b6; background: rgba(47,191,113,.07); border: 1px solid rgba(47,191,113,.3); }
+.dr-selo svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.dr-sandbox { margin: 0 0 14px; padding: 8px 12px; border-radius: 8px; font: 600 11px var(--f-marca); letter-spacing: .1em; text-transform: uppercase; color: #ffcf8a; background: rgba(255,190,100,.07); border: 1px dashed rgba(255,190,100,.45); }
+.dr-docs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.dr-docs li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: var(--painel); }
+.dr-docs li > span:nth-child(2) { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.dr-docs b { font: 600 14px var(--f-marca); }
+.dr-docs small { font-size: 12px; color: var(--suave); overflow-wrap: anywhere; }
+.dr-docs li.ok small { color: #8fe3b6; }
+.dr-doc-ico { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; border: 1.5px solid rgba(255,255,255,.15); color: var(--suave); }
+.dr-docs li.ok .dr-doc-ico { background: var(--verde-escuro); border-color: var(--verde); color: #fff; }
+.dr-docs .j-link { font-size: 13px; }
+.dr-check { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; font-size: 13.5px; color: var(--texto-2); }
+.dr-check li.ok { color: #8fe3b6; }
+.dr-mono { font-family: var(--f-dado) !important; font-weight: 400 !important; }
+.dr-desc { margin-top: 16px; }
+.dr-fotos { margin-top: 14px; }
+.dr-loi { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--linha); }
+.an-lois { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.an-lois li { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--linha); background: rgba(255,255,255,.02); font-size: 13.5px; }
+.an-lois b { font: 500 16px var(--f-dado); color: var(--ouro-claro); }
+.an-lois small { color: var(--suave); }
+.an-lois p { margin: 6px 0 0; color: var(--texto-2); font-size: 13px; }
+.an-lois-acoes { display: flex; gap: 8px; }
+.an-lois-acoes .j-nav { height: 38px; padding: 0 14px; font-size: 13px; }
+.loi-enviada { color: var(--gelo); border-color: rgba(124,200,255,.4); }
+.loi-aceita { color: #8fe3b6; border-color: rgba(47,191,113,.45); background: rgba(47,191,113,.08); }
+.loi-recusada { color: var(--suave); border-color: rgba(255,255,255,.14); }
+.an-novas { justify-self: start; font-style: normal; padding: 3px 10px; border-radius: 99px; font: 600 11px var(--f-marca); letter-spacing: .06em; text-transform: uppercase; color: #1a1306; background: var(--ouro-claro); }
+.an-aguarda { color: var(--gelo); }
+.an-passos-2 { grid-template-columns: repeat(2, minmax(90px, 160px)); justify-content: center; }
+/* painel de governança */
+.painel-comite { margin: 26px auto 0; display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(217,174,98,.45); background: rgba(217,174,98,.06); color: var(--ouro-claro); font: 600 13px var(--f-marca); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.painel-comite:hover { background: rgba(217,174,98,.12); }
+.painel-comite svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.gov-abas { margin: 4px 22px 0; display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; border-radius: 14px; }
+.gov-abas::-webkit-scrollbar { display: none; }
+.gov-abas button { flex: none; white-space: nowrap; }
+.gov-abas i { font-style: normal; font: 500 11px var(--f-dado); padding: 1px 7px; border-radius: 99px; background: rgba(255,255,255,.08); margin-inline-start: 4px; }
+.gov-abas button.ativo i { background: rgba(217,174,98,.2); }
+.gov-ov .j-rodape { justify-content: flex-end; }
+.gov-topo { margin: 8px 0 6px; }
+.gov-hash { display: block; margin-top: 4px; font: 400 11px var(--f-dado); color: var(--suave); overflow-wrap: anywhere; }
+.gov-decisao { margin-top: 26px; padding: 18px; border-radius: 14px; border: 1px solid rgba(217,174,98,.35); background: rgba(217,174,98,.04); }
+.gov-check { list-style: none; margin: 12px 0 14px; padding: 0; display: grid; gap: 8px; }
+.gov-check .an-ck { align-items: flex-start; }
+.gov-check .an-ck input { margin-top: 2px; flex: none; }
+.gov-alerta { display: block; color: #ffb3ae; font-size: 12px; }
+.gov-nota { display: grid; gap: 6px; }
+.gov-nota span { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.gov-nota textarea { min-height: 80px; padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: var(--painel); color: var(--texto); font: 400 15px var(--f-texto); resize: vertical; }
+.gov-nota textarea:focus { outline: none; border-color: var(--ouro); }
+.gov-decisao .an-item-acoes { justify-content: flex-end; margin-top: 14px; }
+.gov-decisao .j-acao { grid-column: auto; justify-self: auto; }
+@media (max-width: 640px) {
+  .gov-abas { margin: 4px 16px 0; }
+  .dr-check { grid-template-columns: 1fr; }
+  .gov-decisao { padding: 14px; }
+  .gov-decisao .an-item-acoes { flex-direction: column-reverse; }
+  .gov-decisao .an-item-acoes > * { width: 100%; }
+  .an-lois-acoes { width: 100%; } .an-lois-acoes .j-nav { flex: 1; }
+  .painel-comite { width: 100%; justify-content: center; }
+}

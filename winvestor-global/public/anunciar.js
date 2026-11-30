@@ -16,6 +16,7 @@
   // ---------- textos da tela (4 idiomas; os rótulos técnicos dos campos ficam em português) ----------
   const UI = {
     pt: {
+      aguardando: 'Aguardando decisão do comitê de auditoria.', propostas: 'Propostas (LOI)', semPropostas: 'Nenhuma proposta ainda.', aceitar: 'Aceitar', recusar: 'Recusar', loi_enviada: 'Nova', loi_aceita: 'Aceita', loi_recusada: 'Recusada', acessoT: 'Acesso do investidor', acessoTxt: 'Crie sua conta (Nível 1) e faça a qualificação (Nível 2) para abrir o Data Room.', 
       area: 'Área do anunciante', titulo: 'Anunciar imóvel', meus: 'Meus anúncios', novo: 'Novo anúncio',
       passos: ['Conta', 'Qualificação', 'Tipo', 'Dados', 'Detalhes', 'Lastro e mídia', 'Revisão'],
       voltar: 'Voltar', continuar: 'Continuar', salvar: 'Salvar rascunho', enviar: 'Enviar para auditoria', fechar: 'Fechar', passoDe: 'Passo {a} de {b}',
@@ -46,6 +47,7 @@
       notaAjuste: 'Envie a matrícula atualizada (emitida há menos de 30 dias).', sim: 'Sim', nao: 'Não', selecione: 'Selecione…', obrig: 'obrigatório'
     },
     en: {
+      aguardando: 'Awaiting the audit committee decision.', propostas: 'Offers (LOI)', semPropostas: 'No offers yet.', aceitar: 'Accept', recusar: 'Decline', loi_enviada: 'New', loi_aceita: 'Accepted', loi_recusada: 'Declined', acessoT: 'Investor access', acessoTxt: 'Create your account (Level 1) and complete qualification (Level 2) to open the Data Room.', 
       area: 'Advertiser area', titulo: 'List a property', meus: 'My listings', novo: 'New listing',
       passos: ['Account', 'Qualification', 'Type', 'Details', 'Features', 'Documents & media', 'Review'],
       voltar: 'Back', continuar: 'Continue', salvar: 'Save draft', enviar: 'Submit for audit', fechar: 'Close', passoDe: 'Step {a} of {b}',
@@ -76,6 +78,7 @@
       notaAjuste: 'Send the updated title deed (issued less than 30 days ago).', sim: 'Yes', nao: 'No', selecione: 'Select…', obrig: 'required'
     },
     es: {
+      aguardando: 'Esperando la decisión del comité de auditoría.', propostas: 'Propuestas (LOI)', semPropostas: 'Aún no hay propuestas.', aceitar: 'Aceptar', recusar: 'Rechazar', loi_enviada: 'Nueva', loi_aceita: 'Aceptada', loi_recusada: 'Rechazada', acessoT: 'Acceso del inversor', acessoTxt: 'Cree su cuenta (Nivel 1) y complete la calificación (Nivel 2) para abrir el Data Room.', 
       area: 'Área del anunciante', titulo: 'Anunciar inmueble', meus: 'Mis anuncios', novo: 'Nuevo anuncio',
       passos: ['Cuenta', 'Calificación', 'Tipo', 'Datos', 'Detalles', 'Documentos y medios', 'Revisión'],
       voltar: 'Volver', continuar: 'Continuar', salvar: 'Guardar borrador', enviar: 'Enviar a auditoría', fechar: 'Cerrar', passoDe: 'Paso {a} de {b}',
@@ -106,6 +109,7 @@
       notaAjuste: 'Envíe la matrícula actualizada (emitida hace menos de 30 días).', sim: 'Sí', nao: 'No', selecione: 'Seleccione…', obrig: 'obligatorio'
     },
     ar: {
+      aguardando: 'بانتظار قرار لجنة التدقيق.', propostas: 'العروض (LOI)', semPropostas: 'لا توجد عروض بعد.', aceitar: 'قبول', recusar: 'رفض', loi_enviada: 'جديد', loi_aceita: 'مقبول', loi_recusada: 'مرفوض', acessoT: 'وصول المستثمر', acessoTxt: 'أنشئ حسابك (المستوى 1) وأكمل التأهيل (المستوى 2) لفتح غرفة البيانات.', 
       area: 'منطقة المعلن', titulo: 'أعلن عن عقار', meus: 'إعلاناتي', novo: 'إعلان جديد',
       passos: ['الحساب', 'التأهيل', 'النوع', 'البيانات', 'التفاصيل', 'المستندات والوسائط', 'المراجعة'],
       voltar: 'رجوع', continuar: 'متابعة', salvar: 'حفظ المسودة', enviar: 'إرسال للتدقيق', fechar: 'إغلاق', passoDe: 'الخطوة {a} من {b}',
@@ -139,14 +143,16 @@
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
   const ANUNCIANTES = ['proprietario', 'incorporador', 'corretor'];
-  const anuncia = us => !!us && (us.perfil === 'anunciante' || (us.perfis || []).some(p => ANUNCIANTES.includes(p)));
+  const anunciaReal = us => !!us && (us.perfil === 'anunciante' || (us.perfis || []).some(p => ANUNCIANTES.includes(p)));
+  // no modo acesso (Data Room), qualquer conta serve: o investidor não precisa de perfil de anunciante
+  const anuncia = us => !!us && (S.acesso ? true : anunciaReal(us));
 
   // =====================================================
   // BACK-END: API real ou simulação local (mesmas regras de validacao.js / formularios.js)
   // =====================================================
   const Local = (() => {
     const CH = 'winv_anunciante_demo';
-    let st = { usuarios: [], sessao: null, anuncios: [], seq: 9001 };
+    let st = { usuarios: [], sessao: null, anuncios: [], ndas: [], lois: [], comite: false, seq: 9001, seqLoi: 1 };
     try { const s = JSON.parse(localStorage.getItem(CH) || 'null'); if (s) st = Object.assign(st, s); } catch (_) { /* sem armazenamento */ }
     const gravar = () => {
       try { localStorage.setItem(CH, JSON.stringify(st)); }
@@ -155,6 +161,7 @@
     const agora = () => new Date().toISOString();
     const erro = (mensagem, extra) => { throw { mensagem, ...(extra || {}) }; };
     const eu = () => st.usuarios.find(x => x.email === st.sessao) || null;
+    const hashDemo = t => { let h = 2166136261; const out = []; for (let k = 0; k < 8; k++) { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i) + k; h = Math.imul(h, 16777619); } out.push((h >>> 0).toString(16).padStart(8, '0')); } return out.join(''); };
     const meu = id => { const a = st.anuncios.find(x => x.id === id && x.dono === st.sessao); if (!a) erro('Anúncio não encontrado.'); return a; };
     const hist = (a, status, nota) => { a.historico = [...(a.historico || []), { status, em: agora(), ...(nota ? { nota } : {}) }]; };
     const resumo = a => ({ id: a.id, codigo: a.codigo, status: a.status, titulo: a.dados.titulo || '', frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
@@ -181,7 +188,7 @@
         const x = eu(); const p = V.qualificacao(q, x); if (p) erro(p);
         x.qualificacao = { ...q, documento: V.soDigitos(q.documento) }; x.nivel = 2; gravar(); return this.usuario();
       },
-      async listar() { return st.anuncios.filter(a => a.dono === st.sessao).map(resumo).reverse(); },
+      async listar() { return st.anuncios.filter(a => a.dono === st.sessao).map(a => ({ ...resumo(a), lois: st.lois.filter(l => l.imovelId === a.id).length, loisNovas: st.lois.filter(l => l.imovelId === a.id && l.status === 'enviada').length })).reverse(); },
       async obter(id) { const a = meu(id); return { ...resumo(a), dados: JSON.parse(JSON.stringify(a.dados)) }; },
       async criar(d) {
         const id = st.seq++;
@@ -196,13 +203,79 @@
       async enviar(id) {
         const a = meu(id); if ((eu().nivel || 1) < 2) erro(u('nivelPend'), { erro: 'qualificacao_pendente' });
         const c = F.completude(a.dados); if (c.faltamObrig.length) erro('Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), { faltam: c.faltamObrig });
-        a.status = 'em_auditoria'; a.nota = null; hist(a, 'em_auditoria'); gravar(); return resumo(a);
+        a.status = 'em_auditoria'; a.nota = null; a.enviadoEm = agora(); hist(a, 'em_auditoria'); gravar(); return resumo(a);
       },
-      async ajuste(id, nota) { const a = meu(id); a.status = 'ajuste_solicitado'; a.nota = nota; hist(a, 'ajuste_solicitado', nota); gravar(); return resumo(a); },
-      async aprovar(id) { const a = meu(id); a.status = 'publicado'; a.nota = null; hist(a, 'publicado'); gravar(); W().publicar && W().publicar(vitrine(a)); return resumo(a); },
       async concluir(id) { const a = meu(id); a.status = 'concluido'; hist(a, 'concluido'); gravar(); W().retirar && W().retirar(id); return resumo(a); },
       // anúncios aprovados na demonstração voltam para a vitrine ao recarregar a página
-      publicados: () => st.anuncios.filter(a => a.status === 'publicado').map(vitrine)
+      publicados: () => st.anuncios.filter(a => a.status === 'publicado').map(vitrine),
+      // ----- Data Room (investidor) -----
+      async dataroom(id) {
+        const x = eu(); if (!x) erro('Faça login para continuar.', { status: 401 });
+        const nivel2 = (x.nivel || 1) >= 2, nda = st.ndas.find(n => n.imovelId === id && n.dono === st.sessao);
+        const acesso = { nivel2, nda: !!nda, ndaEm: nda ? nda.em : null, versaoNda: 'NDA-WG-v1' };
+        if (!nivel2 || !nda) return { acesso };
+        const a = st.anuncios.find(y => y.id === id && y.status === 'publicado');
+        const im = a ? { ...vitrine(a), dados: a.dados, auditoria: a.auditoria } : (typeof IMOVEIS !== 'undefined' ? IMOVEIS.find(y => y.id === id) : null);
+        if (!im) erro('Imóvel não encontrado.');
+        return { acesso, conteudo: F.dataRoom(im), lois: st.lois.filter(l => l.imovelId === id && l.dono === st.sessao).reverse() };
+      },
+      async nda(id) {
+        const x = eu(); if ((x.nivel || 1) < 2) erro(u('nivelPend'), { erro: 'qualificacao_pendente' });
+        if (!st.ndas.some(n => n.imovelId === id && n.dono === st.sessao)) st.ndas.push({ id: st.ndas.length + 1, imovelId: id, dono: st.sessao, versao: 'NDA-WG-v1', em: agora(), hash: hashDemo(st.sessao + '|' + id + '|' + Date.now()) });
+        gravar();
+      },
+      async loi(id, b) {
+        if (!st.ndas.some(n => n.imovelId === id && n.dono === st.sessao)) erro('Aceite o NDA do Data Room antes de enviar uma proposta.');
+        const a = st.anuncios.find(y => y.id === id); if (a && a.dono === st.sessao) erro('Você não pode enviar proposta para o seu próprio anúncio. Entre com outra conta para testar.');
+        if (!(Number(b.valor) > 0)) erro('Informe o valor da proposta.');
+        const l = { id: st.seqLoi++, imovelId: id, dono: st.sessao, investidor: { nome: (eu().nome || '').split(' ')[0], pais: eu().pais || '' }, valor: Math.round(Number(b.valor)), moeda: b.moeda, condicao: b.condicao,
+          validadeDias: Math.min(90, Math.max(1, Math.round(Number(b.validadeDias) || 15))), mensagem: String(b.mensagem || '').slice(0, 1000), status: 'enviada', em: agora() };
+        st.lois.push(l); gravar(); return l;
+      },
+      // ----- LOIs recebidas (anunciante) -----
+      async loisDe(id) { meu(id); return st.lois.filter(l => l.imovelId === id).reverse(); },
+      async responder(id, loiId, decisao) { meu(id); const l = st.lois.find(x => x.id === loiId && x.imovelId === id); if (!l || l.status !== 'enviada') erro('Proposta já respondida.'); l.status = decisao; l.respondidaEm = agora(); gravar(); return l; },
+      // ----- Painel de Governança (comitê) -----
+      comite: {
+        logado: () => st.comite,
+        async entrar() { st.comite = true; gravar(); },
+        sair() { st.comite = false; gravar(); },
+        async resumo() { const c = {}; st.anuncios.forEach(a => { c[a.status] = (c[a.status] || 0) + 1; }); return { anuncios: c, lois: st.lois.length, ndas: st.ndas.length }; },
+        async anuncios(status) {
+          return st.anuncios.filter(a => !status || status.split(',').includes(a.status)).map(a => {
+            const d = st.usuarios.find(x => x.email === a.dono) || {};
+            return { ...resumo(a), enviadoEm: a.enviadoEm, anunciante: { nome: d.nome, email: d.email, tipoPessoa: d.tipoPessoa || 'pf', perfis: d.perfis || [], nivel: d.nivel || 1, pais: d.pais || '' } };
+          });
+        },
+        async dossie(id) {
+          const a = st.anuncios.find(x => x.id === id); if (!a) erro('Anúncio não encontrado.');
+          const d = st.usuarios.find(x => x.email === a.dono) || {};
+          const q = d.qualificacao ? { ...d.qualificacao, documento: String(d.qualificacao.documento || '').replace(/\d(?=\d{2})/g, '•') } : null;
+          return { anuncio: { ...resumo(a), dados: a.dados, faltam: F.completude(a.dados), auditoria: a.auditoria || null,
+            anunciante: { nome: d.nome, email: d.email, tipoPessoa: d.tipoPessoa || 'pf', perfis: d.perfis || [], nivel: d.nivel || 1, pais: d.pais || '', qualificacao: q } }, checklist: F.CHECKLIST_COMITE };
+        },
+        async aprovar(id, checklist, nota) {
+          const a = st.anuncios.find(x => x.id === id); if (!a || a.status !== 'em_auditoria') erro('O anúncio não está em auditoria.');
+          if (!F.checklistCompleto(checklist)) erro('Para aprovar, todos os itens do checklist do comitê precisam estar conferidos.');
+          const d = st.usuarios.find(x => x.email === a.dono) || {}; if ((d.nivel || 1) < 2) erro('O anunciante ainda não concluiu a qualificação Nível 2.');
+          a.status = 'publicado'; a.nota = null; a.auditoria = { checklist, nota: nota || '', por: 'Comitê de Auditoria', em: agora() }; hist(a, 'publicado'); gravar();
+          W().publicar && W().publicar(vitrine(a)); return resumo(a);
+        },
+        async ajuste(id, nota, checklist) {
+          const a = st.anuncios.find(x => x.id === id); if (!a || a.status !== 'em_auditoria') erro('O anúncio não está em auditoria.');
+          if (!nota || nota.trim().length < 5) erro('Explique ao anunciante o que precisa ser ajustado.');
+          a.status = 'ajuste_solicitado'; a.nota = nota.trim(); a.auditoria = { checklist, nota: a.nota, por: 'Comitê de Auditoria', em: agora() }; hist(a, 'ajuste_solicitado', a.nota); gravar(); return resumo(a);
+        },
+        async lois() {
+          return st.lois.map(l => { const a = st.anuncios.find(x => x.id === l.imovelId); const im = !a && typeof IMOVEIS !== 'undefined' ? IMOVEIS.find(x => x.id === l.imovelId) : null; const inv = st.usuarios.find(x => x.email === l.dono) || {};
+            return { ...l, imovel: { id: l.imovelId, titulo: a ? a.dados.titulo : im ? im.titulo.pt : '', cidade: a ? a.dados.cidade : im ? im.cidade : '' }, investidor: { nome: inv.nome, email: inv.email, nivel: inv.nivel || 1 } }; }).reverse();
+        },
+        async ndas() {
+          return st.ndas.map(n => { const a = st.anuncios.find(x => x.id === n.imovelId); const im = !a && typeof IMOVEIS !== 'undefined' ? IMOVEIS.find(x => x.id === n.imovelId) : null; const inv = st.usuarios.find(x => x.email === n.dono) || {};
+            return { ...n, imovel: { id: n.imovelId, titulo: a ? a.dados.titulo : im ? im.titulo.pt : '', cidade: a ? a.dados.cidade : im ? im.cidade : '' }, investidor: { nome: inv.nome, email: inv.email } }; }).reverse();
+        }
+      }
+
     };
   })();
 
@@ -219,11 +292,26 @@
     async salvar(id, d) { return (await WinAPI.req('PUT', '/api/anuncios/' + id, d)).anuncio; },
     async descartar(id) { await WinAPI.req('DELETE', '/api/anuncios/' + id); },
     async enviar(id) { return (await WinAPI.req('POST', `/api/anuncios/${id}/enviar`)).anuncio; },
-    async ajuste(id, nota) { return (await WinAPI.req('POST', `/api/anuncios/${id}/ajuste`, { nota })).anuncio; },
-    async aprovar(id) {
-      const r = (await WinAPI.req('POST', `/api/anuncios/${id}/aprovar`)).anuncio;
-      try { const im = (await WinAPI.req('GET', '/api/imoveis/' + id)).imovel; W().publicar && W().publicar(im); } catch (_) { /* a vitrine atualiza no próximo carregamento */ }
-      return r;
+    async loisDe(id) { return (await WinAPI.req('GET', `/api/anuncios/${id}/lois`)).lois; },
+    async responder(id, loiId, decisao) { return (await WinAPI.req('POST', `/api/anuncios/${id}/lois/${loiId}/responder`, { decisao })).loi; },
+    dataroom: id => WinAPI.req('GET', '/api/dataroom/' + id),
+    async nda(id) { await WinAPI.req('POST', `/api/dataroom/${id}/nda`, { aceite: true }); },
+    async loi(id, b) { return (await WinAPI.req('POST', `/api/dataroom/${id}/loi`, b)).loi; },
+    comite: {
+      logado: () => !!(WinAPI.usuario && WinAPI.usuario.perfil === 'auditor'),
+      async entrar(email, senha) { const us = await WinAPI.entrar(email, senha); if (us.perfil !== 'auditor') { WinAPI.sair(); throw { mensagem: 'Esta conta não é do comitê de auditoria.' }; } },
+      sair() { WinAPI.sair(); },
+      resumo: () => WinAPI.req('GET', '/api/governanca/resumo'),
+      async anuncios(status) { return (await WinAPI.req('GET', '/api/governanca/anuncios' + (status ? '?status=' + status : ''))).anuncios; },
+      dossie: id => WinAPI.req('GET', '/api/governanca/anuncios/' + id),
+      async aprovar(id, checklist, nota) {
+        const r = (await WinAPI.req('POST', `/api/governanca/anuncios/${id}/aprovar`, { checklist, nota })).anuncio;
+        try { const im = (await WinAPI.req('GET', '/api/imoveis/' + id)).imovel; W().publicar && W().publicar(im); } catch (_) { /* atualiza no próximo carregamento */ }
+        return r;
+      },
+      async ajuste(id, nota, checklist) { return (await WinAPI.req('POST', `/api/governanca/anuncios/${id}/ajuste`, { nota, checklist })).anuncio; },
+      async lois() { return (await WinAPI.req('GET', '/api/governanca/lois')).lois; },
+      async ndas() { return (await WinAPI.req('GET', '/api/governanca/ndas')).ndas; }
     },
     async concluir(id) { const r = (await WinAPI.req('POST', `/api/anuncios/${id}/concluir`)).anuncio; W().retirar && W().retirar(id); return r; }
   };
@@ -234,7 +322,7 @@
   // =====================================================
   const PASSOS = 7;
   const S = { modo: 'wizard', passo: 0, id: null, codigo: '', status: 'rascunho', nota: null, d: {}, q: {}, conta: { criar: true, tipoPessoa: 'pf', perfis: ['proprietario'], pais: 'Brasil' },
-    lista: [], erro: '', ocupado: false, sujo: false, foco: null, msgCep: '' };
+    lista: [], erro: '', ocupado: false, sujo: false, foco: null, msgCep: '', lois: {}, loisAbertas: null, acesso: null };
   let mapaMini = null, marcadorMini = null;
 
   function novoAnuncio() {
@@ -244,8 +332,28 @@
 
   // ---------- abrir / fechar ----------
   let focoAntes = null;
+  // Acesso do investidor (usado pelo Data Room): conta + qualificação Nível 2, depois devolve o controle
+  function acesso(aoConcluir) {
+    focoAntes = document.activeElement;
+    S.acesso = { aoConcluir }; S.erro = ''; S.modo = 'wizard';
+    S.conta = { ...S.conta, criar: true, perfis: ['investidor'] };
+    const us = B().usuario();
+    if (us && (us.nivel || 1) >= 2) { S.acesso = null; return aoConcluir && aoConcluir(); }
+    S.passo = us ? 1 : 0;
+    const ov = $('anOverlay'); ov.hidden = false;
+    requestAnimationFrame(() => ov.classList.add('aberto'));
+    document.body.style.overflow = 'hidden';
+    render();
+  }
+  function concluirAcesso() {
+    const cb = S.acesso && S.acesso.aoConcluir; S.acesso = null;
+    const ov = $('anOverlay'); ov.classList.remove('aberto'); ov.hidden = true; document.body.style.overflow = '';
+    if (cb) cb();
+  }
+
   async function abrir() {
     focoAntes = document.activeElement;
+    S.acesso = null; S.conta = { ...S.conta, perfis: ['proprietario'] };
     S.erro = ''; novoAnuncio();
     const us = B().usuario();
     S.modo = 'wizard';
@@ -262,6 +370,7 @@
     setTimeout(() => { const f = $('anFechar'); if (f) f.focus(); }, 60);
   }
   async function fechar() {
+    if (S.acesso) { S.acesso = null; const ov0 = $('anOverlay'); ov0.classList.remove('aberto'); setTimeout(() => { ov0.hidden = true; }, 280); document.body.style.overflow = ''; return; }
     if (S.sujo && S.id) { try { await salvarRascunho(true); } catch (_) { /* segue */ } }
     const ov = $('anOverlay'); ov.classList.remove('aberto');
     setTimeout(() => { ov.hidden = true; destruirMapa(); }, 280);
@@ -275,13 +384,15 @@
   function render() {
     const us = B().usuario();
     $('anArea').textContent = u('area') + (S.codigo && S.modo === 'wizard' ? ' · ' + S.codigo : '');
-    $('anTitulo').textContent = S.modo === 'painel' ? u('meus') : u('titulo');
-    $('anMeus').hidden = !(us && anuncia(us)) || S.modo === 'painel';
+    $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : u('titulo');
+    if (S.acesso) $('anArea').textContent = 'Data Room';
+    $('anMeus').hidden = !(us && anunciaReal(us)) || S.modo === 'painel' || !!S.acesso;
     $('anMeus').textContent = u('meus');
     const passos = $('anPassos');
     passos.hidden = S.modo === 'painel';
     if (S.modo === 'wizard') {
-      passos.innerHTML = u('passos').map((n, i) => `<li class="${i < S.passo ? 'feito' : ''} ${i === S.passo ? 'atual' : ''}"><button type="button" data-ir="${i}" ${podeIr(i) ? '' : 'disabled'}><span class="j-num">${i < S.passo ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : i + 1}</span><span class="an-pn">${esc(n)}</span></button></li>`).join('');
+      passos.classList.toggle('an-passos-2', !!S.acesso);
+      passos.innerHTML = u('passos').slice(0, S.acesso ? 2 : 7).map((n, i) => `<li class="${i < S.passo ? 'feito' : ''} ${i === S.passo ? 'atual' : ''}"><button type="button" data-ir="${i}" ${podeIr(i) ? '' : 'disabled'}><span class="j-num">${i < S.passo ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : i + 1}</span><span class="an-pn">${esc(n)}</span></button></li>`).join('');
       const atual = passos.querySelector('.atual'); if (atual && atual.scrollIntoView) atual.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
     destruirMapa();
@@ -311,7 +422,7 @@
       a.textContent = '+ ' + u('novo'); a.disabled = false; return;
     }
     v.hidden = false; v.disabled = S.passo === 0 || S.ocupado;
-    c.textContent = u('passoDe').replace('{a}', S.passo + 1).replace('{b}', PASSOS);
+    c.textContent = u('passoDe').replace('{a}', S.passo + 1).replace('{b}', S.acesso ? 2 : PASSOS);
     const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
     a.disabled = S.ocupado;
     a.textContent = S.passo === 6 ? (editavel ? u('enviar') : u('meus')) : S.passo === 0 && !B().usuario() ? (S.conta.criar ? u('criarBtn') : u('entrarBtn')) : S.passo === 1 && !nivel2() ? u('qualBtn') : u('continuar');
@@ -367,7 +478,7 @@
       return h + erroHtml() + `<p class="an-acoes-l"><button type="button" class="j-link" data-acao="sair">${esc(u('trocar'))}</button></p>`;
     }
     const c = S.conta;
-    let h = `<h3>${esc(u('contaT'))}</h3><p class="j-txt">${esc(u('contaTxt'))}</p>`;
+    let h = `<h3>${esc(u('contaT'))}</h3><p class="j-txt">${esc(S.acesso ? u('acessoTxt') : u('contaTxt'))}</p>`;
     h += `<div class="an-abas" role="tablist"><button type="button" role="tab" data-aba="1" class="${c.criar ? 'ativo' : ''}" aria-selected="${c.criar}">${esc(u('criar'))}</button><button type="button" role="tab" data-aba="0" class="${!c.criar ? 'ativo' : ''}" aria-selected="${!c.criar}">${esc(u('entrar'))}</button></div>`;
     if (!c.criar) {
       return h + `<form class="j-form an-form" id="anFormConta" novalidate>${campoTxt('email', u('email'), c.email, 'type="email" autocomplete="email" inputmode="email"')}${campoTxt('senha', u('senha'), c.senha, 'type="password" autocomplete="current-password"')}${erroHtml()}<button type="submit" hidden></button></form>`;
@@ -420,7 +531,7 @@
     h += sel('origemRecursos', 'Origem dos recursos *', ['Atividade profissional', 'Atividade empresarial', 'Venda de bens', 'Herança / doação', 'Investimentos', 'Outra']);
     h += `<label class="larga an-arq"><span>${pj ? 'Contrato social e documento do representante' : 'Documento com foto (RG, CNH ou passaporte)'}</span><input type="file" data-qarq="documentos" accept="image/*,application/pdf" multiple>${q.documentos && q.documentos.length ? `<small>${esc(q.documentos.join(', '))}</small>` : ''}</label>`;
     h += `<label class="larga an-aceite"><input type="checkbox" data-q="aceite" ${q.aceite ? 'checked' : ''}><span>Declaro que as informações são verdadeiras e autorizo a verificação cadastral (KYC/PLD).</span></label>`;
-    h += erroHtml() + `<button type="submit" hidden></button></form><p class="an-acoes-l"><button type="button" class="j-link" data-acao="depois">${esc(u('depois'))} →</button></p>`;
+    h += erroHtml() + `<button type="submit" hidden></button></form>` + (S.acesso ? '' : `<p class="an-acoes-l"><button type="button" class="j-link" data-acao="depois">${esc(u('depois'))} →</button></p>`);
     return h;
   }
 
@@ -537,8 +648,8 @@
       const acoes = {
         rascunho: [['editar', u('editar')], ['descartar', u('descartar')]],
         ajuste_solicitado: [['editar', u('corrigir')]],
-        em_auditoria: [['aprovar', u('simAprovar')], ['ajuste', u('simAjuste')]],
-        publicado: [['ver', u('verVitrine')], ['concluir', u('concluir')]],
+        em_auditoria: [],
+        publicado: [['ver', u('verVitrine')], ['lois', u('propostas') + (a.lois ? ` (${a.lois})` : '')], ['concluir', u('concluir')]],
         concluido: []
       }[a.status] || [];
       return `<li class="an-item">
@@ -548,10 +659,22 @@
         <div class="an-barra"><span>${esc(u('completude'))}</span><i><b style="width:${a.completude}%"></b></i><em>${a.completude}%</em></div>
         ${a.nota && a.status === 'ajuste_solicitado' ? `<p class="an-nota">${esc(a.nota)}</p>` : ''}
         <ol class="an-hist">${(a.historico || []).map(h => `<li class="st-${h.status}">${esc(u('st_' + h.status))}<time>${new Date(h.em).toLocaleDateString({ pt: 'pt-BR', en: 'en-US', es: 'es-ES', ar: 'ar-AE' }[idi()] || 'pt-BR')}</time></li>`).join('')}</ol>
-        ${acoes.length ? `<div class="an-item-acoes">${acoes.map(([k, t]) => `<button type="button" class="j-nav ${k === 'editar' || k === 'aprovar' || k === 'ver' ? 'principal' : ''}" data-item="${k}" data-id="${a.id}">${esc(t)}</button>`).join('')}</div>` : ''}
-        ${a.status === 'em_auditoria' ? `<small class="an-dica">${esc(u('simNota'))}</small>` : ''}
+        ${acoes.length ? `<div class="an-item-acoes">${acoes.map(([k, t]) => `<button type="button" class="j-nav ${k === 'editar' || k === 'ver' ? 'principal' : ''}" data-item="${k}" data-id="${a.id}">${esc(t)}</button>`).join('')}</div>` : ''}
+        ${a.status === 'em_auditoria' ? `<p class="an-dica an-aguarda">${esc(u('aguardando'))}</p>` : ''}
+        ${a.loisNovas ? `<em class="an-novas">${a.loisNovas} ${esc(u('loi_enviada'))}</em>` : ''}
+        ${S.loisAbertas === a.id ? htmlLois(a.id) : ''}
       </li>`;
     }).join('')}</ul>`;
+  }
+
+  function htmlLois(id) {
+    const lista = S.lois[id];
+    if (!lista) return '<p class="an-dica">…</p>';
+    if (!lista.length) return `<p class="an-dica">${esc(u('semPropostas'))}</p>`;
+    return `<ul class="an-lois">${lista.map(l => `<li>
+      <div><b>${esc(W().moeda(l.valor, l.moeda))}</b> · ${esc(l.condicao)} · ${esc(l.validadeDias)}d<br><small>${esc((l.investidor && l.investidor.nome) || '')}${l.investidor && l.investidor.pais ? ' · ' + esc(l.investidor.pais) : ''} · ${esc(new Date(l.em).toLocaleDateString({ pt: 'pt-BR', en: 'en-US', es: 'es-ES', ar: 'ar-AE' }[idi()] || 'pt-BR'))}</small>${l.mensagem ? `<p>${esc(l.mensagem)}</p>` : ''}</div>
+      ${l.status === 'enviada' ? `<span class="an-lois-acoes"><button type="button" class="j-nav principal" data-loi="aceita" data-id="${id}" data-l="${l.id}">${esc(u('aceitar'))}</button><button type="button" class="j-nav" data-loi="recusada" data-id="${id}" data-l="${l.id}">${esc(u('recusar'))}</button></span>` : `<em class="an-st loi-${l.status}">${esc(u('loi_' + l.status))}</em>`}
+    </li>`).join('')}</ul>`;
   }
 
   // =====================================================
@@ -626,6 +749,11 @@
     corpo.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.foco) S.foco = `[data-bloco="${b.dataset.foco.split('-')[0]}"][data-campo="${b.dataset.foco.split('-').slice(1).join('-')}"], [data-lastro="${b.dataset.foco.split('-').slice(1).join('-')}"]`; irPara(Number(b.dataset.ir)); });
     corpo.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => acao(b.dataset.acao));
     corpo.querySelectorAll('[data-item]').forEach(b => b.onclick = () => acaoItem(b.dataset.item, Number(b.dataset.id)));
+    corpo.querySelectorAll('[data-loi]').forEach(b => b.onclick = async () => {
+      const id = Number(b.dataset.id);
+      try { await B().responder(id, Number(b.dataset.l), b.dataset.loi); S.lois[id] = await B().loisDe(id); S.lista = await B().listar(); } catch (e) { toast(e.mensagem || 'Erro'); }
+      render();
+    });
   }
 
   function atualizarBarra() {
@@ -651,7 +779,10 @@
     try {
       if (S.passo === 0) {
         const us = B().usuario();
-        if (us) { if (!anuncia(us)) { S.erro = u('precisaAnunciante'); return render(); } S.passo = nivel2() ? 2 : 1; return render(); }
+        if (us) {
+          if (S.acesso) { if (nivel2()) return concluirAcesso(); S.passo = 1; return render(); }
+          if (!anuncia(us)) { S.erro = u('precisaAnunciante'); return render(); } S.passo = nivel2() ? 2 : 1; return render();
+        }
         lerConta(); const c = S.conta;
         if (!V.email(c.email)) { S.erro = 'Informe um e-mail válido.'; return render(); }
         if (!c.senha || c.senha.length < 6) { S.erro = 'A senha precisa ter pelo menos 6 caracteres.'; return render(); }
@@ -660,7 +791,8 @@
           await B().entrar(c.email, c.senha);
         } else {
           if (!c.nome || !c.nome.trim()) { S.erro = 'Informe o nome.'; ocupar(false); return render(); }
-          if (!c.perfis.some(p => ANUNCIANTES.includes(p))) { S.erro = u('precisaAnunciante'); ocupar(false); return render(); }
+          if (!S.acesso && !c.perfis.some(p => ANUNCIANTES.includes(p))) { S.erro = u('precisaAnunciante'); ocupar(false); return render(); }
+          if (!c.perfis.length) { S.erro = u('perfis'); ocupar(false); return render(); }
           if (c.telefone && !V.telefone(c.telefone)) { S.erro = 'Informe o telefone com DDI, ex.: +55 11 99999-9999.'; ocupar(false); return render(); }
           await B().cadastrar({ nome: c.nome.trim(), email: c.email.trim(), senha: c.senha, tipoPessoa: c.tipoPessoa, perfis: c.perfis, telefone: (c.telefone || '').trim(), pais: (c.pais || '').trim() });
         }
@@ -668,17 +800,18 @@
         const us2 = B().usuario();
         try { S.lista = await B().listar(); } catch (_) { S.lista = []; }
         ocupar(false);
+        if (S.acesso) { if (nivel2()) return concluirAcesso(); S.passo = 1; return render(); }
         if (!anuncia(us2)) { S.erro = ''; return render(); }
         if (S.lista.length && !c.criar) { S.modo = 'painel'; return render(); }
         S.passo = nivel2() ? 2 : 1; return render();
       }
       if (S.passo === 1) {
-        if (nivel2()) { S.passo = 2; return render(); }
+        if (nivel2()) { if (S.acesso) return concluirAcesso(); S.passo = 2; return render(); }
         const us = B().usuario();
         const p = V.qualificacao(S.q, { tipoPessoa: us.tipoPessoa, perfis: us.perfis || [] });
         if (p) { S.erro = p; return render(); }
         ocupar(true); await B().qualificar(S.q); ocupar(false);
-        toast(u('qualOk')); S.passo = 2; return render();
+        toast(u('qualOk')); if (S.acesso) return concluirAcesso(); S.passo = 2; return render();
       }
       if (S.passo === 2 && !S.d.subcategoria) { S.erro = 'Escolha a subcategoria.'; return render(); }
       if (S.passo >= 2 && S.passo < 6) {
@@ -734,8 +867,11 @@
         S.modo = 'wizard'; S.passo = a.status === 'ajuste_solicitado' ? 6 : 3; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return;
       }
       if (nome === 'descartar') { await B().descartar(id); toast(u('descartado')); }
-      if (nome === 'aprovar') { await B().aprovar(id); toast(u('publicadoOk')); }
-      if (nome === 'ajuste') { await B().ajuste(id, u('notaAjuste')); }
+      if (nome === 'lois') {
+        if (S.loisAbertas === id) { S.loisAbertas = null; return render(); }
+        S.loisAbertas = id; S.lois[id] = null; render();
+        S.lois[id] = await B().loisDe(id); return render();
+      }
       if (nome === 'concluir') { await B().concluir(id); toast(u('concluidoOk')); }
       if (nome === 'ver') { await fechar(); setTimeout(() => W().abrirImovel && W().abrirImovel(id), 320); return; }
       await mostrarPainel();
@@ -839,5 +975,7 @@
   document.addEventListener('winvestor:pronto', () => { if (!online()) Local.publicados().forEach(im => W().publicar && W().publicar(im)); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
-  window.Anunciar = { abrir, fechar };
+  window.Anunciar = { abrir, fechar, acesso };
+  // usado pelo Data Room e pelo Painel de Governança
+  window.WinConta = { backend: () => B(), online, ui: u, idioma: idi, esc };
 })();

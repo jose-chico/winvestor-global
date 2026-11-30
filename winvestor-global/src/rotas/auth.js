@@ -39,9 +39,19 @@ r.post('/cadastro', rota(async (req, res) => {
   res.status(201).json({ token: gerarToken(u), usuario: publico(u) });
 }));
 
+// Comitê de auditoria (Painel de Governança): acesso por COMITE_EMAIL / COMITE_SENHA nas variáveis de ambiente.
+// Localmente, sem variáveis, a senha é "comite123". Na Vercel, sem COMITE_SENHA, o login do comitê fica desligado.
+const COMITE_EMAIL = (process.env.COMITE_EMAIL || 'comite@winvestor.global').toLowerCase();
+const COMITE_SENHA = process.env.COMITE_SENHA || (process.env.VERCEL || process.env.NODE_ENV === 'production' ? '' : 'comite123');
+const COMITE = { id: 'comite', nome: 'Comitê de Auditoria', email: COMITE_EMAIL, perfil: 'auditor', perfis: ['auditor'], tipoPessoa: 'pj', nivel: 2, pais: 'Brasil' };
+
 // POST /api/auth/login  { email, senha }
 r.post('/login', rota(async (req, res) => {
   const { email, senha } = req.body || {};
+  if (COMITE_SENHA && String(email || '').trim().toLowerCase() === COMITE_EMAIL) {
+    if (String(senha || '') !== COMITE_SENHA) return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.');
+    return res.json({ token: gerarToken(COMITE), usuario: publico(COMITE) });
+  }
   const u = req.store.db.usuarios.find(x => x.email === String(email || '').trim().toLowerCase());
   if (!u || !(await conferirSenha(String(senha || ''), u.senhaHash))) return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.');
   res.json({ token: gerarToken(u), usuario: publico(u) });
@@ -49,6 +59,7 @@ r.post('/login', rota(async (req, res) => {
 
 // GET /api/auth/eu
 r.get('/eu', exigirLogin(), (req, res) => {
+  if (req.usuario.perfil === 'auditor') return res.json({ usuario: publico(COMITE) });
   const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
   if (!u) return erro(res, 404, 'usuario_nao_encontrado', 'Usuário não encontrado.');
   res.json({ usuario: publico(u) });

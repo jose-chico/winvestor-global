@@ -498,3 +498,9 @@ Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: 
 Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Subcategory", txSituacao: "Stage" });
 Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subcategoría", txSituacao: "Situación" });
 Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "الفئة الفرعية", txSituacao: "المرحلة" });
+
+// Painel de Governança e Data Room
+Object.assign(TEXTOS.pt, { painelComite: 'Painel do comitê de auditoria' });
+Object.assign(TEXTOS.en, { painelComite: 'Audit committee panel' });
+Object.assign(TEXTOS.es, { painelComite: 'Panel del comité de auditoría' });
+Object.assign(TEXTOS.ar, { painelComite: 'لوحة لجنة التدقيق' });

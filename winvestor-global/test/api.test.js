@@ -111,6 +111,7 @@ test('cadastro multi-perfil PF/PJ e qualificação Nível 2', async () => {
   assert.equal(inv.usuario.perfil, 'anunciante'); token = inv.token;
 });
 
+let idPublicado, tokenAnunciante;
 test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → concluído', async () => {
   const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Só Investe', email: 'inv@t.com', senha: 'segredo1', perfis: ['investidor'] })).json.token;
   assert.equal((await chamar('POST', '/api/anuncios', { frente: 'compra' }, ti)).status, 403);
@@ -132,20 +133,63 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   assert.equal(s.fotos, 1); assert.ok(s.completude > 40 && s.completude < 100);
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.anuncio.status, 'em_auditoria');
   assert.equal((await chamar('PUT', `/api/anuncios/${a.id}`, { titulo: 'x' }, ta)).status, 409);
-  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/ajuste`, { nota: 'Matrícula vencida' }, ta)).json.anuncio.status, 'ajuste_solicitado');
+  // decisão do comitê (Painel de Governança)
+  assert.equal((await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'errada' })).status, 401);
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  assert.equal((await chamar('GET', '/api/governanca/resumo', null, ta)).status, 403);
+  assert.equal((await chamar('GET', '/api/governanca/resumo', null, tc)).json.anuncios.em_auditoria, 1);
+  const fila = (await chamar('GET', '/api/governanca/anuncios?status=em_auditoria', null, tc)).json.anuncios;
+  assert.equal(fila[0].id, a.id); assert.equal(fila[0].anunciante.nivel, 2);
+  const dossie = (await chamar('GET', `/api/governanca/anuncios/${a.id}`, null, tc)).json;
+  assert.ok(dossie.anuncio.dados.lastro.matricula); assert.equal(dossie.checklist.length, 6);
+  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/ajuste`, { nota: '' }, tc)).json.erro, 'nota_obrigatoria');
+  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/ajuste`, { nota: 'Matrícula vencida' }, tc)).json.anuncio.status, 'ajuste_solicitado');
   await chamar('PUT', `/api/anuncios/${a.id}`, { lastro: { matricula: true, onus: true, escritura: true } }, ta);
   await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta);
-  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/aprovar`, null, ta)).json.anuncio.status, 'publicado');
+  const ck = { kyc: true, titularidade: true, onus: true, valores: true, localizacao: true, midia: true };
+  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: { ...ck, onus: false } }, tc)).json.erro, 'checklist_incompleto');
+  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: ck }, tc)).json.anuncio.status, 'publicado');
+  idPublicado = a.id; tokenAnunciante = ta;
   const pub = (await chamar('GET', `/api/imoveis/${a.id}`)).json.imovel;
   assert.equal(pub.selo, 'auditado'); assert.equal(pub.regiao, 'europa'); assert.equal(pub.tipo, 'Apartamento'); assert.equal(pub.lat, 38.71);
   assert.ok(pub.precoBRL > 850000); assert.equal(pub.dados, undefined); assert.equal(pub.historico, undefined); assert.equal(pub.ficha.esp.quartos, 3);
   const lista = (await chamar('GET', '/api/anuncios', null, ta)).json.anuncios;
   assert.deepEqual(lista[0].historico.map(h => h.status), ['rascunho', 'em_auditoria', 'ajuste_solicitado', 'em_auditoria', 'publicado']);
-  await chamar('POST', `/api/anuncios/${a.id}/concluir`, null, ta);
-  assert.equal((await chamar('GET', `/api/imoveis/${a.id}`)).status, 404);
   // rascunho descartável
   const b = (await chamar('POST', '/api/anuncios', { frente: 'investimento', categoria: 'hospitalidade', subcategoria: 'resorts' }, ta)).json.anuncio;
   assert.equal((await chamar('DELETE', `/api/anuncios/${b.id}`, null, ta)).json.ok, true);
+});
+
+test('Data Room: KYC + NDA liberam documentos; LOI chega ao anunciante; concluir tira da vitrine', async () => {
+  const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Rafael Costa', email: 'rafa@t.com', senha: 'segredo1', perfis: ['investidor'], pais: 'Portugal' })).json.token;
+  assert.equal((await chamar('GET', `/api/dataroom/${idPublicado}`)).status, 401);
+  let dr = (await chamar('GET', `/api/dataroom/${idPublicado}`, null, ti)).json;
+  assert.equal(dr.acesso.nivel2, false); assert.equal(dr.conteudo, undefined);
+  assert.equal((await chamar('POST', `/api/dataroom/${idPublicado}/nda`, { aceite: true }, ti)).json.erro, 'qualificacao_pendente');
+  await chamar('PUT', '/api/auth/qualificacao', { documento: '529.982.247-25', nacionalidade: 'Portuguesa', nascimento: '1975-02-02', estadoCivil: 'Solteiro(a)', profissao: 'Médico',
+    cep: '1000-001', cidade: 'Lisboa', endereco: 'Rua B', pep: 'Não', origemRecursos: 'Atividade profissional', aceite: true }, ti);
+  assert.equal((await chamar('POST', `/api/dataroom/${idPublicado}/loi`, { valor: 1, moeda: 'EUR', condicao: 'À vista' }, ti)).json.erro, 'nda_pendente');
+  const nda = (await chamar('POST', `/api/dataroom/${idPublicado}/nda`, { aceite: true }, ti)).json.nda;
+  assert.match(nda.hash, /^[0-9a-f]{64}$/);
+  dr = (await chamar('GET', `/api/dataroom/${idPublicado}`, null, ti)).json;
+  assert.equal(dr.acesso.nda, true); assert.equal(dr.conteudo.endereco.lat, 38.7109);
+  assert.equal(dr.conteudo.documentos.find(d => d.id === 'matricula').status, 'conferido'); assert.ok(dr.conteudo.auditoria.checklist.every(c => c.ok));
+  // imóvel da vitrine de demonstração: Data Room simulado
+  await chamar('POST', '/api/dataroom/1/nda', { aceite: true }, ti);
+  assert.equal((await chamar('GET', '/api/dataroom/1', null, ti)).json.conteudo.simulado, true);
+  assert.equal((await chamar('POST', `/api/dataroom/${idPublicado}/loi`, { valor: 800000, moeda: 'XYZ', condicao: 'À vista' }, ti)).json.erro, 'moeda_invalida');
+  const loi = (await chamar('POST', `/api/dataroom/${idPublicado}/loi`, { valor: 800000, moeda: 'EUR', condicao: 'À vista', validadeDias: 10, mensagem: 'Proposta firme.' }, ti)).json.loi;
+  assert.equal(loi.status, 'enviada');
+  const meus = (await chamar('GET', '/api/anuncios', null, tokenAnunciante)).json.anuncios;
+  assert.equal(meus.find(x => x.id === idPublicado).loisNovas, 1);
+  const recebidas = (await chamar('GET', `/api/anuncios/${idPublicado}/lois`, null, tokenAnunciante)).json.lois;
+  assert.equal(recebidas[0].investidor.nome, 'Rafael'); assert.equal(recebidas[0].investidor.email, undefined);
+  assert.equal((await chamar('POST', `/api/anuncios/${idPublicado}/lois/${loi.id}/responder`, { decisao: 'aceita' }, tokenAnunciante)).json.loi.status, 'aceita');
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  assert.equal((await chamar('GET', '/api/governanca/lois', null, tc)).json.lois[0].status, 'aceita');
+  assert.ok((await chamar('GET', '/api/governanca/ndas', null, tc)).json.ndas.length >= 2);
+  await chamar('POST', `/api/anuncios/${idPublicado}/concluir`, null, tokenAnunciante);
+  assert.equal((await chamar('GET', `/api/imoveis/${idPublicado}`)).status, 404);
 });
 
 test('validações compartilhadas: CPF, CNPJ, completude', () => {
