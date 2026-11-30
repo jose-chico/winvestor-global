@@ -127,6 +127,7 @@
     document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
     document.querySelectorAll('.sug[data-sug]').forEach(b => { b.textContent = t(b.dataset.sug); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('ativo', b.dataset.lang === novo));
+    if ($('imCodigo')) $('imCodigo').textContent = novo.toUpperCase();
     atualizarBotaoSom();
     escreverMicrotag();
     if (!$('painelBusca').hidden) textosPainel();
@@ -1395,6 +1396,17 @@
     mob.innerHTML = ['pt', 'en', 'es', 'ar'].map(l => `<button type="button" data-lang="${l}">${l.toUpperCase()}</button>`).join('');
     nav.appendChild(mob);
     document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => aplicarIdioma(b.dataset.lang)));
+    // celular: seletor de idioma no cabeçalho, ao lado do menu (fora do menu hambúrguer)
+    const imA = $('imAtual'), imL = $('imLista');
+    const imFechar = () => { imL.hidden = true; imA.setAttribute('aria-expanded', 'false'); };
+    imA.addEventListener('click', e => {
+      e.stopPropagation(); const abrir = imL.hidden; imL.hidden = !abrir; imA.setAttribute('aria-expanded', String(abrir));
+      if (abrir) { $('nav').classList.remove('aberto'); $('btnMenu').setAttribute('aria-expanded', 'false'); }
+    });
+    imL.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { imFechar(); imA.focus(); }));
+    document.addEventListener('click', e => { if (!e.target.closest('#idiomaMob')) imFechar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !imL.hidden) { imFechar(); imA.focus(); } });
+    $('btnMenu').addEventListener('click', imFechar);
 
     document.querySelectorAll('.modo').forEach(b => b.addEventListener('click', () => abrirPainel(b.dataset.modo, b)));
     $('formBusca').addEventListener('submit', e => { e.preventDefault(); buscar(); fecharPainel(); $('oportunidades').scrollIntoView({ behavior: 'smooth' }); });

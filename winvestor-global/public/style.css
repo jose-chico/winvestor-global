@@ -1945,3 +1945,17 @@ body.com-explorador { overflow: hidden; }
 .bandeira-eua { border-radius: 0 !important; }
 @media (min-width: 1021px) { .bandeira-eua.br { width: 26px; } }
 @media (min-width: 1021px) and (max-width: 1260px) { .bandeira-eua.br { width: 21px; } }
+
+/* celular: idiomas no cabeçalho, ao lado do menu (pedido 30/11) — a web não muda */
+.idioma-mob { display: none; position: relative; }
+@media (max-width: 1020px) {
+  .nav .idiomas-mobile { display: none !important; }
+  .idioma-mob { display: block; }
+  .im-atual { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 6px; background: none; border: 0; color: #e6e8ee; font: 600 13px/1 var(--f-dado, inherit); letter-spacing: .04em; cursor: pointer; }
+  .im-atual svg { width: 20px; height: 20px; fill: none; stroke: var(--ouro-claro); stroke-width: 1.6; }
+  .im-atual[aria-expanded="true"] b { color: var(--ouro-claro); }
+  .im-lista { position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 60; display: flex; gap: 4px; padding: 6px; background: #04060b; border: 1px solid var(--linha); border-radius: 8px; box-shadow: 0 16px 30px rgba(0,0,0,.6); }
+  .im-lista[hidden] { display: none; }
+  .im-lista button { min-width: 40px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: rgba(255,255,255,.05); color: var(--texto-2); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .im-lista button.ativo { color: var(--texto); background: rgba(255,255,255,.14); }
+}
