@@ -152,6 +152,7 @@
   // =====================================================
   const Local = (() => {
     const CH = 'winv_anunciante_demo';
+    const demandasDemo = () => { try { return JSON.parse(localStorage.getItem('winv_demandas_demo') || '[]'); } catch (_) { return []; } };
     let st = { usuarios: [], sessao: null, anuncios: [], ndas: [], lois: [], comite: false, seq: 9001, seqLoi: 1 };
     try { const s = JSON.parse(localStorage.getItem(CH) || 'null'); if (s) st = Object.assign(st, s); } catch (_) { /* sem armazenamento */ }
     const gravar = () => {
@@ -240,7 +241,7 @@
         logado: () => st.comite,
         async entrar() { st.comite = true; gravar(); },
         sair() { st.comite = false; gravar(); },
-        async resumo() { const c = {}; st.anuncios.forEach(a => { c[a.status] = (c[a.status] || 0) + 1; }); return { anuncios: c, lois: st.lois.length, ndas: st.ndas.length }; },
+        async resumo() { const c = {}; st.anuncios.forEach(a => { c[a.status] = (c[a.status] || 0) + 1; }); return { anuncios: c, lois: st.lois.length, ndas: st.ndas.length, demandas: demandasDemo().length }; },
         async anuncios(status) {
           return st.anuncios.filter(a => !status || status.split(',').includes(a.status)).map(a => {
             const d = st.usuarios.find(x => x.email === a.dono) || {};
@@ -270,6 +271,7 @@
           return st.lois.map(l => { const a = st.anuncios.find(x => x.id === l.imovelId); const im = !a && typeof IMOVEIS !== 'undefined' ? IMOVEIS.find(x => x.id === l.imovelId) : null; const inv = st.usuarios.find(x => x.email === l.dono) || {};
             return { ...l, imovel: { id: l.imovelId, titulo: a ? a.dados.titulo : im ? im.titulo.pt : '', cidade: a ? a.dados.cidade : im ? im.cidade : '' }, investidor: { nome: inv.nome, email: inv.email, nivel: inv.nivel || 1 } }; }).reverse();
         },
+        async demandas() { return demandasDemo().slice().reverse(); },
         async ndas() {
           return st.ndas.map(n => { const a = st.anuncios.find(x => x.id === n.imovelId); const im = !a && typeof IMOVEIS !== 'undefined' ? IMOVEIS.find(x => x.id === n.imovelId) : null; const inv = st.usuarios.find(x => x.email === n.dono) || {};
             return { ...n, imovel: { id: n.imovelId, titulo: a ? a.dados.titulo : im ? im.titulo.pt : '', cidade: a ? a.dados.cidade : im ? im.cidade : '' }, investidor: { nome: inv.nome, email: inv.email } }; }).reverse();
@@ -311,7 +313,8 @@
       },
       async ajuste(id, nota, checklist) { return (await WinAPI.req('POST', `/api/governanca/anuncios/${id}/ajuste`, { nota, checklist })).anuncio; },
       async lois() { return (await WinAPI.req('GET', '/api/governanca/lois')).lois; },
-      async ndas() { return (await WinAPI.req('GET', '/api/governanca/ndas')).ndas; }
+      async ndas() { return (await WinAPI.req('GET', '/api/governanca/ndas')).ndas; },
+      async demandas() { return (await WinAPI.req('GET', '/api/governanca/demandas')).demandas; }
     },
     async concluir(id) { const r = (await WinAPI.req('POST', `/api/anuncios/${id}/concluir`)).anuncio; W().retirar && W().retirar(id); return r; }
   };

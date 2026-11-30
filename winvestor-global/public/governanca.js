@@ -17,7 +17,7 @@
   const UI = {
     pt: { area: 'Painel de Governança', titulo: 'Comitê de auditoria', loginT: 'Acesso restrito ao comitê', loginTxt: 'Entre com a conta do comitê de auditoria.', email: 'E-mail', senha: 'Senha', entrar: 'Entrar',
       demoBtn: 'Entrar como comitê (demonstração)', demoTxt: 'Na demonstração, o comitê audita os anúncios criados neste navegador.', sair: 'Sair do comitê', fechar: 'Fechar',
-      fila: 'Fila de auditoria', ajustes: 'Em ajuste', publicados: 'Publicados', propostas: 'Propostas (LOI)', ndas: 'NDAs', vazio: 'Nada por aqui.', abrir: 'Auditar', voltar: '← Voltar à fila',
+      demandas: 'Demandas', corredor: 'Corredor em expansão', mora: 'mora em', fx_ate1: 'até 1 mi', fx_1a5: '1 a 5 mi', fx_5a20: '5 a 20 mi', fx_20mais: 'acima de 20 mi', ob_renda: 'Objetivo: renda', ob_valorizacao: 'Objetivo: valorização', ob_moradia: 'Objetivo: moradia', fila: 'Fila de auditoria', ajustes: 'Em ajuste', publicados: 'Publicados', propostas: 'Propostas (LOI)', ndas: 'NDAs', vazio: 'Nada por aqui.', abrir: 'Auditar', voltar: '← Voltar à fila',
       enviado: 'Enviado em', anunciante: 'Anunciante', imovel: 'Imóvel', carac: 'Características', fin: 'Financeiro', lastro: 'Lastro documental', marcado: 'Informado pelo anunciante', naoMarcado: 'Não informado',
       checklist: 'Checklist do comitê', nota: 'Parecer / orientação ao anunciante', aprovar: 'Aprovar e publicar', ajuste: 'Solicitar ajuste', precisaTudo: 'Para aprovar, confira todos os itens do checklist.',
       precisaNota: 'Escreva o que o anunciante precisa ajustar.', aprovado: 'Anúncio aprovado e publicado na vitrine como Validado.', ajustado: 'Ajuste solicitado ao anunciante.', semKyc: 'Anunciante sem Nível 2 — não pode ser aprovado.',
@@ -25,7 +25,7 @@
       st_rascunho: 'Rascunho', st_em_auditoria: 'Em auditoria', st_ajuste_solicitado: 'Ajuste solicitado', st_publicado: 'Publicado', st_concluido: 'Concluído', loi_enviada: 'Enviada', loi_aceita: 'Aceita', loi_recusada: 'Recusada' },
     en: { area: 'Governance Panel', titulo: 'Audit committee', loginT: 'Committee-only access', loginTxt: 'Sign in with the audit committee account.', email: 'E-mail', senha: 'Password', entrar: 'Sign in',
       demoBtn: 'Enter as committee (demo)', demoTxt: 'In the demo, the committee audits listings created in this browser.', sair: 'Leave committee', fechar: 'Close',
-      fila: 'Audit queue', ajustes: 'Changes requested', publicados: 'Published', propostas: 'Offers (LOI)', ndas: 'NDAs', vazio: 'Nothing here.', abrir: 'Audit', voltar: '← Back to queue',
+      demandas: 'Demands', corredor: 'Expansion corridor', mora: 'lives in', fx_ate1: 'up to 1M', fx_1a5: '1 to 5M', fx_5a20: '5 to 20M', fx_20mais: 'over 20M', ob_renda: 'Goal: income', ob_valorizacao: 'Goal: appreciation', ob_moradia: 'Goal: home', fila: 'Audit queue', ajustes: 'Changes requested', publicados: 'Published', propostas: 'Offers (LOI)', ndas: 'NDAs', vazio: 'Nothing here.', abrir: 'Audit', voltar: '← Back to queue',
       enviado: 'Submitted on', anunciante: 'Advertiser', imovel: 'Property', carac: 'Features', fin: 'Financials', lastro: 'Title documents', marcado: 'Provided by advertiser', naoMarcado: 'Not provided',
       checklist: 'Committee checklist', nota: 'Opinion / guidance to the advertiser', aprovar: 'Approve and publish', ajuste: 'Request changes', precisaTudo: 'To approve, check every checklist item.',
       precisaNota: 'Write what the advertiser needs to fix.', aprovado: 'Listing approved and published as Validated.', ajustado: 'Changes requested from the advertiser.', semKyc: 'Advertiser without Level 2 — cannot be approved.',
@@ -33,7 +33,7 @@
       st_rascunho: 'Draft', st_em_auditoria: 'In audit', st_ajuste_solicitado: 'Changes requested', st_publicado: 'Published', st_concluido: 'Closed', loi_enviada: 'Sent', loi_aceita: 'Accepted', loi_recusada: 'Declined' },
     es: { area: 'Panel de Gobernanza', titulo: 'Comité de auditoría', loginT: 'Acceso exclusivo del comité', loginTxt: 'Entre con la cuenta del comité de auditoría.', email: 'Correo', senha: 'Contraseña', entrar: 'Entrar',
       demoBtn: 'Entrar como comité (demostración)', demoTxt: 'En la demostración, el comité audita los anuncios creados en este navegador.', sair: 'Salir del comité', fechar: 'Cerrar',
-      fila: 'Cola de auditoría', ajustes: 'En ajuste', publicados: 'Publicados', propostas: 'Propuestas (LOI)', ndas: 'NDAs', vazio: 'Nada por aquí.', abrir: 'Auditar', voltar: '← Volver a la cola',
+      demandas: 'Demandas', corredor: 'Corredor en expansión', mora: 'vive en', fx_ate1: 'hasta 1 M', fx_1a5: '1 a 5 M', fx_5a20: '5 a 20 M', fx_20mais: 'más de 20 M', ob_renda: 'Objetivo: renta', ob_valorizacao: 'Objetivo: valorización', ob_moradia: 'Objetivo: vivienda', fila: 'Cola de auditoría', ajustes: 'En ajuste', publicados: 'Publicados', propostas: 'Propuestas (LOI)', ndas: 'NDAs', vazio: 'Nada por aquí.', abrir: 'Auditar', voltar: '← Volver a la cola',
       enviado: 'Enviado el', anunciante: 'Anunciante', imovel: 'Inmueble', carac: 'Características', fin: 'Financiero', lastro: 'Respaldo documental', marcado: 'Informado por el anunciante', naoMarcado: 'No informado',
       checklist: 'Checklist del comité', nota: 'Dictamen / orientación al anunciante', aprovar: 'Aprobar y publicar', ajuste: 'Solicitar ajuste', precisaTudo: 'Para aprobar, verifique todos los ítems.',
       precisaNota: 'Escriba lo que el anunciante debe ajustar.', aprovado: 'Anuncio aprobado y publicado como Validado.', ajustado: 'Ajuste solicitado al anunciante.', semKyc: 'Anunciante sin Nivel 2 — no puede aprobarse.',
@@ -41,7 +41,7 @@
       st_rascunho: 'Borrador', st_em_auditoria: 'En auditoría', st_ajuste_solicitado: 'Ajuste solicitado', st_publicado: 'Publicado', st_concluido: 'Concluido', loi_enviada: 'Enviada', loi_aceita: 'Aceptada', loi_recusada: 'Rechazada' },
     ar: { area: 'لوحة الحوكمة', titulo: 'لجنة التدقيق', loginT: 'وصول مخصص للجنة', loginTxt: 'ادخل بحساب لجنة التدقيق.', email: 'البريد الإلكتروني', senha: 'كلمة المرور', entrar: 'دخول',
       demoBtn: 'الدخول كلجنة (عرض تجريبي)', demoTxt: 'في العرض التجريبي، تدقق اللجنة الإعلانات المنشأة في هذا المتصفح.', sair: 'الخروج من اللجنة', fechar: 'إغلاق',
-      fila: 'قائمة التدقيق', ajustes: 'قيد التعديل', publicados: 'منشورة', propostas: 'العروض (LOI)', ndas: 'اتفاقيات السرية', vazio: 'لا يوجد شيء هنا.', abrir: 'تدقيق', voltar: '→ العودة إلى القائمة',
+      demandas: 'الطلبات', corredor: 'ممر قيد التوسع', mora: 'يقيم في', fx_ate1: 'حتى مليون', fx_1a5: '1 إلى 5 ملايين', fx_5a20: '5 إلى 20 مليونًا', fx_20mais: 'أكثر من 20 مليونًا', ob_renda: 'الهدف: دخل', ob_valorizacao: 'الهدف: ارتفاع القيمة', ob_moradia: 'الهدف: سكن', fila: 'قائمة التدقيق', ajustes: 'قيد التعديل', publicados: 'منشورة', propostas: 'العروض (LOI)', ndas: 'اتفاقيات السرية', vazio: 'لا يوجد شيء هنا.', abrir: 'تدقيق', voltar: '→ العودة إلى القائمة',
       enviado: 'أُرسل في', anunciante: 'المعلن', imovel: 'العقار', carac: 'المواصفات', fin: 'المالية', lastro: 'المستندات', marcado: 'قدّمه المعلن', naoMarcado: 'غير مقدّم',
       checklist: 'قائمة تحقق اللجنة', nota: 'الرأي / توجيه المعلن', aprovar: 'موافقة ونشر', ajuste: 'طلب تعديل', precisaTudo: 'للموافقة، تحقق من جميع البنود.',
       precisaNota: 'اكتب ما يجب على المعلن تعديله.', aprovado: 'تمت الموافقة على الإعلان ونشره كـ "موثّق".', ajustado: 'تم طلب التعديل من المعلن.', semKyc: 'المعلن بلا المستوى 2 — لا يمكن الموافقة.',
@@ -50,7 +50,7 @@
   };
   const u = k => (UI[idi()] || UI.pt)[k] || UI.pt[k] || k;
   const nomeTx = o => (TX && o ? TX.nome(o, idi()) : '');
-  const ABAS = [['fila', 'em_auditoria'], ['ajustes', 'ajuste_solicitado'], ['publicados', 'publicado,concluido'], ['propostas'], ['ndas']];
+  const ABAS = [['fila', 'em_auditoria'], ['ajustes', 'ajuste_solicitado'], ['publicados', 'publicado,concluido'], ['propostas'], ['ndas'], ['demandas']];
 
   const S = { aba: 'fila', lista: [], resumo: null, dossie: null, check: {}, nota: '', erro: '', ocupado: false, login: {} };
   const G = () => C().backend().comite;
@@ -72,7 +72,7 @@
     try {
       S.resumo = await G().resumo();
       const aba = ABAS.find(a => a[0] === S.aba);
-      S.lista = S.aba === 'propostas' ? await G().lois() : S.aba === 'ndas' ? await G().ndas() : await G().anuncios(aba[1]);
+      S.lista = S.aba === 'propostas' ? await G().lois() : S.aba === 'ndas' ? await G().ndas() : S.aba === 'demandas' ? await G().demandas() : await G().anuncios(aba[1]);
     } catch (e) { S.erro = e.mensagem || 'Erro'; if (e.status === 401 || e.status === 403) G().sair(); }
     render();
   }
@@ -88,7 +88,7 @@
     abas.hidden = !logado || !!S.dossie;
     if (logado) {
       const r = S.resumo || { anuncios: {} }, n = r.anuncios || {};
-      const cont = { fila: n.em_auditoria || 0, ajustes: n.ajuste_solicitado || 0, publicados: (n.publicado || 0) + (n.concluido || 0), propostas: r.lois || 0, ndas: r.ndas || 0 };
+      const cont = { fila: n.em_auditoria || 0, ajustes: n.ajuste_solicitado || 0, publicados: (n.publicado || 0) + (n.concluido || 0), propostas: r.lois || 0, ndas: r.ndas || 0, demandas: r.demandas || 0 };
       abas.innerHTML = ABAS.map(([k]) => `<button type="button" role="tab" data-aba="${k}" class="${S.aba === k ? 'ativo' : ''}" aria-selected="${S.aba === k}">${esc(u(k))} <i>${cont[k]}</i></button>`).join('');
     }
     const corpo = $('govCorpo');
@@ -112,6 +112,13 @@
         <b class="an-item-t">${esc(W().moeda(l.valor, l.moeda))} · ${esc(l.condicao)}</b>
         <span class="an-item-s">${esc(l.imovel.titulo || '')}${l.imovel.cidade ? ' · ' + esc(l.imovel.cidade) : ''}</span>
         <span class="an-item-s">${esc(u('investidor'))}: ${esc(l.investidor.nome || '')} · ${esc(l.investidor.email || '')}</span>${l.mensagem ? `<p class="an-dica">“${esc(l.mensagem)}”</p>` : ''}</li>`).join('')}</ul>`;
+    }
+    if (S.aba === 'demandas') {
+      const DM = window.DEMANDA, nomeP = id => (DM ? DM.nomePais(id, idi()) : id);
+      return `<ul class="an-lista">${S.lista.map(d => `<li class="an-item"><div class="an-item-topo"><span class="an-cod">#${esc(d.id)} · ${esc(data(d.criadoEm))}</span>${d.corredor ? `<em class="an-st md-corr">${esc(u('corredor'))}</em>` : ''}</div>
+        <b class="an-item-t">${esc(nomeP(d.destino))} · ${esc(W().t ? W().t(d.tipo) : d.tipo)} · ${esc(d.moeda)} ${esc(u('fx_' + d.faixa))}</b>
+        <span class="an-item-s">${esc(d.nome || '—')} · ${esc(d.contato)}${d.origem ? ' · ' + esc(u('mora')) + ' ' + esc(nomeP(d.origem)) : ''}</span>
+        ${d.objetivo ? `<span class="an-item-s">${esc(u('ob_' + d.objetivo))}</span>` : ''}</li>`).join('')}</ul>`;
     }
     if (S.aba === 'ndas') {
       return `<ul class="an-lista">${S.lista.map(n => `<li class="an-item"><div class="an-item-topo"><span class="an-cod">${esc(n.versao)} · ${esc(data(n.em))}</span></div>

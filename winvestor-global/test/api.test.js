@@ -259,3 +259,29 @@ test('preferências do investidor personalizam o Match na API', async () => {
   const min = (await chamar('GET', '/api/imoveis?matchMin=85', null, tk)).json.imoveis;
   assert.ok(min.every(i => i.match >= 85));
 });
+
+test('Mapear Demanda: corredor em expansão, validação, agregado anônimo e acesso do comitê', async () => {
+  const D = require('../src/demanda');
+  assert.equal(D.paisNoTexto('Apartamento em Buenos Aires até 500 mil'), 'Argentina');
+  assert.equal(D.paisNoTexto('casa na praia'), null);
+  assert.ok(D.corredores().includes('Argentina') && !D.corredores().includes('Brasil'));
+  assert.equal(D.amostra().length, 240);
+  assert.deepEqual(D.amostra().slice(0, 3), D.amostra().slice(0, 3));   // determinística
+  const ok = { destino: 'Argentina', tipo: 'Apartamento', faixa: 'ate1', moeda: 'USD', origem: 'EUA', nome: 'Lia', contato: 'lia@exemplo.com', aceite: true };
+  assert.equal((await chamar('POST', '/api/demandas', { ...ok, aceite: false })).status, 400);
+  assert.equal((await chamar('POST', '/api/demandas', { ...ok, contato: 'abc' })).status, 400);
+  assert.equal((await chamar('POST', '/api/demandas', { ...ok, destino: 'Marte' })).status, 400);
+  const c = await chamar('POST', '/api/demandas', ok);
+  assert.equal(c.status, 201); assert.equal(c.json.demanda.corredor, true);
+  const b = await chamar('POST', '/api/demandas', { ...ok, destino: 'Brasil', contato: '+5511987654321' });
+  assert.equal(b.json.demanda.corredor, false);
+  const r = (await chamar('GET', '/api/demandas/resumo')).json;
+  assert.equal(r.resumo.nReal, 2); assert.equal(r.resumo.nSandbox, 240);
+  assert.ok(!JSON.stringify(r).includes('lia@exemplo.com'));          // o agregado nunca expõe contato
+  const corr = (await chamar('GET', '/api/demandas/resumo?destino=corredor')).json.resumo;
+  assert.ok(corr.destino.every(d => d[2] === true) && corr.n > 0);
+  assert.equal((await chamar('GET', '/api/governanca/demandas')).status, 401);
+  const com = await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' });
+  const lista = (await chamar('GET', '/api/governanca/demandas', null, com.json.token)).json.demandas;
+  assert.equal(lista.length, 2); assert.equal(lista[1].contato, 'lia@exemplo.com');
+});

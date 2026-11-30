@@ -150,6 +150,7 @@
       ['Casa', 'Apartamento', 'Comercial', 'Terreno', 'Resort'].map(v => `<option value="${v}">${t(v)}</option>`).join('');
     const cidades = [...new Set(IMOVEIS.map(i => i.cidade))].sort((a, b) => a.localeCompare(b));
     localSel.innerHTML = `<option value="">${t('localizacao')}</option>` + cidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (DM) localSel.insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('corrGrupo'))}">${DM.corredores(paisesHabilitados()).map(id => `<option value="x:${esc(id)}">${esc(DM.nomePais(id, idioma))}</option>`).join('')}</optgroup>`);
     tipoSel.value = tipoAtual; localSel.value = localAtual;
     preencherVitrineFiltros();
   }
@@ -222,9 +223,11 @@
       trilho.innerHTML = `<p class="vazio">${t('nenhum')} <button type="button" id="btnLimpar">${t('limpar')}</button></p>`;
       $('btnLimpar').addEventListener('click', limparFiltros);
       info.textContent = '';
+      if ($('vitrineSb')) $('vitrineSb').hidden = true;
       return;
     }
     info.textContent = `${lista.length} ${t('ativosN')}`;
+    if ($('vitrineSb')) $('vitrineSb').hidden = !lista.some(simulado);
     trilho.innerHTML = lista.map(im => {
       const usd = im.precoBRL / cotacoes.USDBRL.valor;
       const corMatch = MT.nivel(im.match);
@@ -291,6 +294,7 @@
     $('modalConteudo').innerHTML = `
       <div class="modal-img">${arte(im, 'm' + im.id)}</div>
       <div class="modal-corpo">
+        ${simulado(im) ? `<p class="selo-sb"><i></i>${t('sandbox')}</p>` : ''}
         <h2 id="modalTitulo">${esc(tituloDe(im))}</h2>
         <p class="modal-local">${esc(localDe(im))} · ${esc(txSub(im))}</p>
         <div class="modal-grade">
@@ -385,6 +389,7 @@
         ${im.rentabilidade ? `<span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>` : ''}
       </div>
       <div class="mp-corpo">
+        ${simulado(im) ? `<p class="selo-sb"><i></i>${t('sandbox')}</p><p class="sb-nota">${t('sbIlustr')}</p>` : ''}
         <p class="mp-tipo">${esc(txSub(im))}</p>
         <h2 id="mpTitulo">${esc(tituloDe(im))}</h2>
         <p class="mp-local">${PIN}${esc(im.cidade)}, ${esc(im.pais)}</p>
@@ -839,7 +844,13 @@
     opc($('vfTipo'), MT.TIPOS.map(v => [v, t(v)]), t('todos'));
     const paises = [...new Set(IMOVEIS.map(i => i.pais))].sort((a, b) => a.localeCompare(b));
     const locais = paises.flatMap(p => [['p:' + p, p], ...[...new Set(IMOVEIS.filter(i => i.pais === p).map(i => i.cidade))].sort().map(c => ['c:' + c, '  · ' + c])]);
+    const manterLocal = vf.local;
     opc($('vfLocal'), locais, t('todos'));
+    const corr = DM ? DM.corredores(paisesHabilitados()) : [];
+    if (corr.length) {
+      $('vfLocal').insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('corrGrupo'))}">${corr.map(id => `<option value="x:${esc(id)}">${esc(DM.nomePais(id, idioma))}</option>`).join('')}</optgroup>`);
+      if (manterLocal.startsWith('x:')) { vf.local = manterLocal; $('vfLocal').value = manterLocal; }
+    }
     const simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[vf.moeda];
     opc($('vfFaixa'), MT.FAIXAS.map(f => [f.id, simb + ' ' + t('fx_' + f.id)]), t('vfQualquer'));
     opc($('vfMatch'), [[90, '90%+'], [80, '80%+'], [70, '70%+']], t('vfQualquer'));
@@ -857,7 +868,7 @@
   function passaVitrine(im) {
     if (vf.frente && im.frente !== vf.frente) return false;
     if (vf.tipo && im.tipo !== vf.tipo) return false;
-    if (vf.local) { const [k, v] = [vf.local.slice(0, 1), vf.local.slice(2)]; if (k === 'p' ? im.pais !== v : im.cidade !== v) return false; }
+    if (vf.local && !vf.local.startsWith('x:')) { const [k, v] = [vf.local.slice(0, 1), vf.local.slice(2)]; if (k === 'p' ? im.pais !== v : im.cidade !== v) return false; }
     if (vf.faixa) {
       const f = MT.FAIXAS.find(x => x.id === vf.faixa), v = MT.precoEm(im, vf.moeda, { USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor });
       if (f && (v < f.min || v > f.max)) return false;
@@ -933,6 +944,61 @@
     if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
   }
 
+
+  // ---------- Corredor em Expansão ----------
+  const DM = window.DEMANDA;
+  const simulado = im => !im.anuncianteId;          // ativos de exemplo (sem anunciante) são Sandbox
+  const paisesHabilitados = () => [...new Set(IMOVEIS.map(i => i.pais))];
+  const CORR = { pais: null, ok: false, erro: '', ocupado: false };
+  const GLOBO_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>';
+  function renderizarCorredor(pais, tipo) {
+    const el = $('corredor'); if (!el) return;
+    if (!pais) { el.hidden = true; el.innerHTML = ''; CORR.pais = null; return; }
+    if (CORR.pais !== pais) Object.assign(CORR, { pais, ok: false, erro: '', ocupado: false, tipo: tipo || '', faixa: '', contato: '', aceite: false });
+    const nome = DM.nomePais(pais, idioma), simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[vf.moeda];
+    el.hidden = false;
+    el.innerHTML = `
+      <div class="corr-cab"><span class="corr-ico">${GLOBO_ICO}</span>
+        <div><p class="corr-tag">${esc(t('corrTag'))}</p><h3>${esc(nome)}</h3></div>
+        <button type="button" class="corr-x" data-corr="sair" aria-label="${esc(t('corrFechar'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <p class="corr-txt">${esc(t('corrTxt').replace('{p}', nome))}</p>
+      ${CORR.ok ? `<p class="corr-ok">✓ ${esc(t('corrOk').replace('{p}', nome))}</p>` : `
+      <form class="corr-form" id="corrForm" novalidate>
+        <label><span>${esc(t('vfTipo'))}</span><select id="corrTipo"><option value="">—</option>${MT.TIPOS.map(v => `<option value="${v}">${esc(t(v))}</option>`).join('')}</select></label>
+        <label><span>${esc(t('vfFaixa'))}</span><select id="corrFaixa"><option value="">—</option>${MT.FAIXAS.map(x => `<option value="${x.id}">${simb} ${esc(t('fx_' + x.id))}</option>`).join('')}</select></label>
+        <label class="corr-contato"><span>${esc(t('corrContato'))}</span><input id="corrContato" autocomplete="email" value="${esc(CORR.contato)}" placeholder="voce@email.com · +54…"></label>
+        <button type="submit" class="corr-btn" ${CORR.ocupado ? 'disabled' : ''}>${esc(t('corrBtn'))}</button>
+        <label class="corr-aceite"><input type="checkbox" id="corrAceite" ${CORR.aceite ? 'checked' : ''}><span>${esc(t('corrAceite'))}</span></label>
+        ${CORR.erro ? `<p class="corr-erro" role="alert">${esc(CORR.erro)}</p>` : ''}
+      </form>`}
+      <p class="corr-sug">${esc(t('corrSug'))} ↓</p>`;
+    if (!CORR.ok) { $('corrTipo').value = CORR.tipo || ''; $('corrFaixa').value = CORR.faixa || ''; }
+  }
+  function lerCorredor() {
+    if (!$('corrForm')) return;
+    CORR.tipo = $('corrTipo').value; CORR.faixa = $('corrFaixa').value; CORR.contato = $('corrContato').value.trim(); CORR.aceite = $('corrAceite').checked;
+  }
+  function iniciarCorredor() {
+    const el = $('corredor'); if (!el) return;
+    el.addEventListener('submit', async e => {
+      e.preventDefault(); lerCorredor(); CORR.erro = ''; CORR.ocupado = true;
+      try {
+        if (!window.Mapear) throw { mensagem: 'Indisponível.' };
+        await Mapear.registrar({ destino: CORR.pais, tipo: CORR.tipo, faixa: CORR.faixa, moeda: vf.moeda, contato: CORR.contato, aceite: CORR.aceite, origem: '' });
+        CORR.ok = true; toast(t('corrOk').replace('{p}', DM.nomePais(CORR.pais, idioma)));
+      } catch (err) { CORR.erro = err.mensagem || 'Erro'; }
+      CORR.ocupado = false; renderizarCorredor(CORR.pais);
+    });
+    el.addEventListener('change', lerCorredor);
+    el.addEventListener('click', e => {
+      if (!e.target.closest('[data-corr="sair"]')) return;
+      if (vf.local.startsWith('x:')) vf.local = '';
+      if ($('filtroLocal').value.startsWith('x:')) $('filtroLocal').value = '';
+      $('buscaTexto').value = '';
+      preencherVitrineFiltros(); buscar();
+    });
+  }
+
   // ---------- Busca ----------
   // Entende frases como: "Ativos em moeda forte com rentabilidade > 8% e Match 90%"
   function interpretarTexto(texto) {
@@ -957,11 +1023,17 @@
   function buscar() {
     const f = interpretarTexto($('buscaTexto').value.trim());
     if ($('filtroTipo').value) f.tipo = $('filtroTipo').value;
-    if ($('filtroLocal').value) f.local = $('filtroLocal').value;
+    const localPainel = $('filtroLocal').value;
+    if (localPainel && !localPainel.startsWith('x:')) f.local = localPainel;
+    // Corredor em Expansão: país ainda sem ativos auditados → status + captura + sugestões no Brasil
+    let corredor = vf.local.startsWith('x:') ? vf.local.slice(2) : localPainel.startsWith('x:') ? localPainel.slice(2) : null;
+    if (!corredor && !f.local && DM) { const p = DM.paisNoTexto($('buscaTexto').value); if (p && !DM.habilitado(p, paisesHabilitados())) corredor = p; }
+    if (corredor) { f.local = null; f.corredor = corredor; }
 
     recalcularMatch();
     listaAtual = IMOVEIS.filter(im => {
       if (!passaVitrine(im)) return false;
+      if (f.corredor && im.pais !== 'Brasil') return false;
       if (modo === 'comprar' && im.finalidade === 'investir') return false;
       if (modo === 'investir' && im.finalidade === 'comprar') return false;
       if (regiaoAtiva && im.regiao !== regiaoAtiva) return false;
@@ -978,6 +1050,7 @@
       menor: (a, b) => a.precoBRL - b.precoBRL, maior: (a, b) => b.precoBRL - a.precoBRL }[ord];
     listaAtual.sort(cmp);
     if ($('vf')) atualizarVfInfo();
+    renderizarCorredor(f.corredor || null, f.tipo || vf.tipo);
     renderizarCarrossel(listaAtual);
     if (window.GloboWG && GloboWG.definirImoveis) GloboWG.definirImoveis(listaAtual);
     $('trilho').scrollTo({ left: 0 });
@@ -1303,6 +1376,7 @@
     document.querySelectorAll('.polo').forEach(b => b.addEventListener('click', () => selecionarRegiao(regiaoAtiva === b.dataset.regiao ? null : b.dataset.regiao)));
     document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.demo === 'anunciar' && window.Anunciar) return Anunciar.abrir();
+      if (b.dataset.demo === 'mapear' && window.Mapear) return Mapear.abrir();
       avisoDemo(t(b.dataset.demo));
     }));
     $('setaEsq').addEventListener('click', () => rolarCarrossel(-1));
@@ -1336,6 +1410,7 @@
 
     configurarMicrofone();
     iniciarFiltrosVitrine();
+    iniciarCorredor();
     if (querAbertura()) comecarAbertura();
     iniciarGlobo();
     let salvo = 'pt';
@@ -1368,7 +1443,16 @@
       if (mapa && marcadores[id]) { mapa.removeLayer(marcadores[id]); delete marcadores[id]; }
       buscar();
     },
-    abrirImovel(id) { if (IMOVEIS.some(x => x.id === id)) abrirExplorador(id); }
+    abrirImovel(id) { if (IMOVEIS.some(x => x.id === id)) abrirExplorador(id); },
+    // { pais, tipo } → filtra a vitrine e rola até ela (usado pelo Mapear Demanda)
+    filtrar(o) {
+      o = o || {};
+      $('buscaTexto').value = ''; $('filtroLocal').value = '';
+      vf.local = o.pais && IMOVEIS.some(i => i.pais === o.pais) ? 'p:' + o.pais : '';
+      vf.tipo = o.tipo || '';
+      preencherVitrineFiltros(); buscar();
+      $('oportunidades').scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   // Com o servidor Node rodando, os imóveis e favoritos vêm da API; sem ele, ficam os dados locais.

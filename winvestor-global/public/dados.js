@@ -562,3 +562,33 @@ Object.assign(TEXTOS.ar, {
   mtCompl: 'الاكتمال', mtMedia: 'متوسط المنطقة', mtNeutro: 'بدون ملف: تُحتسب القيمة والعملة والنوع والمنطقة كمحايدة (75%).',
   mtPersonalizar: 'خصّص التطابق', mtGeral: 'تطابق عام', mtSeu: 'تطابقك'
 });
+
+// Corredor em Expansão (Regra de Negócios, item 4) e selo Sandbox
+Object.assign(TEXTOS.pt, {
+  corrTag: 'Corredor em expansão', corrGrupo: 'Corredores em expansão', corrGrupoHab: 'Com ativos auditados',
+  corrTxt: '{p} ainda não tem ativos auditados. Registre sua intenção (tipologia e ticket): avisaremos quando o corredor abrir. Enquanto isso, veja abaixo oportunidades auditadas equivalentes no Brasil.',
+  corrContato: 'E-mail ou WhatsApp (com DDI)', corrBtn: 'Registrar intenção', corrAceite: 'Autorizo o contato sobre esta intenção (LGPD).',
+  corrOk: 'Intenção registrada. Avisaremos quando o corredor {p} abrir.', corrSug: 'Oportunidades auditadas equivalentes no Brasil', corrFechar: 'Sair do corredor',
+  sbIlustr: 'Ativo de demonstração: valores e documentos ilustrativos.'
+});
+Object.assign(TEXTOS.en, {
+  corrTag: 'Expansion corridor', corrGrupo: 'Expansion corridors', corrGrupoHab: 'With audited assets',
+  corrTxt: "{p} has no audited assets yet. Register your intent (type and ticket): we'll let you know when the corridor opens. Meanwhile, see equivalent audited opportunities in Brazil below.",
+  corrContato: 'E-mail or WhatsApp (with country code)', corrBtn: 'Register intent', corrAceite: 'I authorize contact about this intent (LGPD).',
+  corrOk: "Intent registered. We'll let you know when {p} opens.", corrSug: 'Equivalent audited opportunities in Brazil', corrFechar: 'Leave corridor',
+  sbIlustr: 'Demonstration asset: illustrative values and documents.'
+});
+Object.assign(TEXTOS.es, {
+  corrTag: 'Corredor en expansión', corrGrupo: 'Corredores en expansión', corrGrupoHab: 'Con activos auditados',
+  corrTxt: '{p} aún no tiene activos auditados. Registre su intención (tipología y ticket): le avisaremos cuando se abra el corredor. Mientras tanto, vea abajo oportunidades auditadas equivalentes en Brasil.',
+  corrContato: 'E-mail o WhatsApp (con prefijo)', corrBtn: 'Registrar intención', corrAceite: 'Autorizo el contacto sobre esta intención (LGPD).',
+  corrOk: 'Intención registrada. Le avisaremos cuando se abra el corredor {p}.', corrSug: 'Oportunidades auditadas equivalentes en Brasil', corrFechar: 'Salir del corredor',
+  sbIlustr: 'Activo de demostración: valores y documentos ilustrativos.'
+});
+Object.assign(TEXTOS.ar, {
+  corrTag: 'ممر قيد التوسع', corrGrupo: 'ممرات قيد التوسع', corrGrupoHab: 'بأصول مدققة',
+  corrTxt: 'لا توجد أصول مدققة في {p} بعد. سجّل رغبتك (النوع وقيمة الاستثمار) وسنبلغك عند افتتاح الممر. في الأثناء، اطلع أدناه على فرص مدققة مماثلة في البرازيل.',
+  corrContato: 'البريد أو واتساب (مع رمز الدولة)', corrBtn: 'سجّل رغبتك', corrAceite: 'أوافق على التواصل بخصوص هذه الرغبة.',
+  corrOk: 'تم تسجيل رغبتك. سنبلغك عند افتتاح {p}.', corrSug: 'فرص مدققة مماثلة في البرازيل', corrFechar: 'الخروج من الممر',
+  sbIlustr: 'أصل تجريبي: القيم والمستندات توضيحية.'
+});
