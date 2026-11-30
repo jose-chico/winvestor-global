@@ -20,7 +20,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "casas",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": "SC"
   },
   {
     "id": 2,
@@ -43,7 +49,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "condominio_fechado",
+    "situacao": "pronto",
+    "selo": "ouro",
+    "uf": "FL"
   },
   {
     "id": 3,
@@ -66,7 +78,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "investimento",
+    "categoria": "varejo_servicos",
+    "subcategoria": "centros_empresariais",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": "SP"
   },
   {
     "id": 4,
@@ -89,7 +107,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "casas",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": null
   },
   {
     "id": 5,
@@ -112,7 +136,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "investimento",
+    "categoria": "hospitalidade",
+    "subcategoria": "resorts",
+    "situacao": "em_desenvolvimento",
+    "selo": "ouro",
+    "uf": "BA"
   },
   {
     "id": 6,
@@ -135,7 +165,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "investimento",
+    "categoria": "varejo_servicos",
+    "subcategoria": "centros_empresariais",
+    "situacao": "na_planta",
+    "selo": "auditado",
+    "uf": null
   },
   {
     "id": 7,
@@ -158,7 +194,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "apartamentos",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": "NY"
   },
   {
     "id": 8,
@@ -181,7 +223,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "rural",
+    "subcategoria": "fazendas",
+    "situacao": "pronto",
+    "selo": "ouro",
+    "uf": "TO"
   },
   {
     "id": 9,
@@ -204,7 +252,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "apartamentos",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": null
   },
   {
     "id": 10,
@@ -227,7 +281,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "comercial",
+    "subcategoria": "galpoes",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": "PR"
   },
   {
     "id": 11,
@@ -250,7 +310,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "apartamentos",
+    "situacao": "pronto",
+    "selo": "ouro",
+    "uf": "FL"
   },
   {
     "id": 12,
@@ -273,7 +339,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "terrenos_residenciais",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": "GO"
   },
   {
     "id": 13,
@@ -296,7 +368,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "apartamentos",
+    "situacao": "na_planta",
+    "selo": "auditado",
+    "uf": null
   },
   {
     "id": 14,
@@ -319,7 +397,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "apartamentos",
+    "situacao": "pronto",
+    "selo": "ouro",
+    "uf": null
   },
   {
     "id": 15,
@@ -342,7 +426,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "investimento",
+    "categoria": "varejo_servicos",
+    "subcategoria": "shopping",
+    "situacao": "em_desenvolvimento",
+    "selo": "auditado",
+    "uf": null
   },
   {
     "id": 16,
@@ -365,7 +455,13 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "apartamentos",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": null
   },
   {
     "id": 17,
@@ -388,6 +484,12 @@
     },
     "fotos": [],
     "status": "publicado",
-    "anuncianteId": null
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "comercial",
+    "subcategoria": "predios_comerciais",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": null
   }
 ]

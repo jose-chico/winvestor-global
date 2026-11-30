@@ -1402,3 +1402,8 @@ body.com-explorador { overflow: hidden; }
   .bandeira-eua { width: 28px; height: 15px; }
   .acoes-web { column-gap: 34px; }
 }
+
+/* taxonomia nas fichas */
+.selo-txt { color: var(--verde); }
+.selo-txt.ouro { color: var(--ouro-claro); }
+.card-rodape .card-tipo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 58%; }

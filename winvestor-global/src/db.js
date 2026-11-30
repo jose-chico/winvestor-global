@@ -16,7 +16,20 @@ const URL_BANCO = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 const NA_VERCEL = !!process.env.VERCEL;
 const copia = o => JSON.parse(JSON.stringify(o));
 
+// Migração: imóveis gravados antes da taxonomia ganham Frente / Categoria / Subcategoria / Situação / Selo / UF
+// a partir da semente (vale para o banco da Vercel, que só recebe a semente na primeira vez).
+const CAMPOS_TAXONOMIA = ['frente', 'categoria', 'subcategoria', 'situacao', 'selo', 'uf'];
+function migrarImoveis(lista) {
+  (lista || []).forEach(im => {
+    if (im.frente) return;
+    const sem = SEMENTE_IMOVEIS.find(x => x.id === im.id && !im.anuncianteId);
+    if (sem) CAMPOS_TAXONOMIA.forEach(k => { if (im[k] === undefined) im[k] = sem[k]; });
+  });
+  return lista;
+}
+
 function criarStore(estado, gravar) {
+  migrarImoveis(estado.imoveis);
   const s = {
     db: { ...VAZIO(), ...estado.db },
     imoveis: estado.imoveis,

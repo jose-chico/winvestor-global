@@ -6,39 +6,56 @@
 
 // regiao: "brasil" | "eua" | "europa" | "golfo" (Arábia Saudita / Dubai) | "japao"  (usado pelos polos do globo)
 const IMOVEIS = [
-  { id: 1,  tipo: "Casa",        cidade: "Florianópolis", pais: "Brasil",   regiao: "brasil", lat: -27.59, lng: -48.55, precoBRL: 2850000,  rentabilidade: 7.2,  match: 95, selo: "Auditado", moedaForte: false, finalidade: "comprar",
+  { id: 1,  tipo: "Casa",        cidade: "Florianópolis", pais: "Brasil",   regiao: "brasil", lat: -27.59, lng: -48.55, precoBRL: 2850000,  rentabilidade: 7.2,  match: 95, selo: "auditado", moedaForte: false, finalidade: "comprar",
+    frente: "compra", categoria: "residencial", subcategoria: "casas", situacao: "pronto", uf: "SC",
     titulo: { pt: "Casa com piscina e vista para o mar", en: "Pool house with ocean view", es: "Casa con piscina y vista al mar", ar: "منزل بمسبح وإطلالة على البحر" } },
-  { id: 2,  tipo: "Casa",        cidade: "Miami",         pais: "EUA",      regiao: "eua",    lat: 25.76,  lng: -80.19, precoBRL: 9800000,  rentabilidade: 8.6,  match: 90, selo: "Ouro",     moedaForte: true,  finalidade: "ambos",
+  { id: 2,  tipo: "Casa",        cidade: "Miami",         pais: "EUA",      regiao: "eua",    lat: 25.76,  lng: -80.19, precoBRL: 9800000,  rentabilidade: 8.6,  match: 90, selo: "ouro",         moedaForte: true,  finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "condominio_fechado", situacao: "pronto", uf: "FL",
     titulo: { pt: "Mansão em condomínio fechado", en: "Gated-community mansion", es: "Mansión en condominio cerrado", ar: "قصر في مجمع مسوّر" } },
-  { id: 3,  tipo: "Comercial",   cidade: "São Paulo",     pais: "Brasil",   regiao: "brasil", lat: -23.55, lng: -46.63, precoBRL: 45000000, rentabilidade: 9.4,  match: 89, selo: "Auditado", moedaForte: false, finalidade: "investir",
+  { id: 3,  tipo: "Comercial",   cidade: "São Paulo",     pais: "Brasil",   regiao: "brasil", lat: -23.55, lng: -46.63, precoBRL: 45000000, rentabilidade: 9.4,  match: 89, selo: "auditado", moedaForte: false, finalidade: "investir",
+    frente: "investimento", categoria: "varejo_servicos", subcategoria: "centros_empresariais", situacao: "pronto", uf: "SP",
     titulo: { pt: "Edifício corporativo AAA", en: "Grade-AAA office building", es: "Edificio corporativo AAA", ar: "مبنى مكاتب من الفئة AAA" } },
-  { id: 4,  tipo: "Casa",        cidade: "Lisboa",        pais: "Portugal", regiao: "europa", lat: 38.72,  lng: -9.14,  precoBRL: 6200000,  rentabilidade: 6.1,  match: 93, selo: "Auditado", moedaForte: true,  finalidade: "comprar",
+  { id: 4,  tipo: "Casa",        cidade: "Lisboa",        pais: "Portugal", regiao: "europa", lat: 38.72,  lng: -9.14,  precoBRL: 6200000,  rentabilidade: 6.1,  match: 93, selo: "auditado", moedaForte: true,  finalidade: "comprar",
+    frente: "compra", categoria: "residencial", subcategoria: "casas", situacao: "pronto", uf: null,
     titulo: { pt: "Villa de alto padrão", en: "High-end villa", es: "Villa de alto nivel", ar: "فيلا فاخرة" } },
-  { id: 5,  tipo: "Resort",      cidade: "Porto Seguro",  pais: "Brasil",   regiao: "brasil", lat: -16.45, lng: -39.06, precoBRL: 18500000, rentabilidade: 11.2, match: 85, selo: "Ouro",     moedaForte: false, finalidade: "investir",
+  { id: 5,  tipo: "Resort",      cidade: "Porto Seguro",  pais: "Brasil",   regiao: "brasil", lat: -16.45, lng: -39.06, precoBRL: 18500000, rentabilidade: 11.2, match: 85, selo: "ouro",         moedaForte: false, finalidade: "investir",
+    frente: "investimento", categoria: "hospitalidade", subcategoria: "resorts", situacao: "em_desenvolvimento", uf: "BA",
     titulo: { pt: "Resort com 40 bangalôs", en: "Resort with 40 bungalows", es: "Resort con 40 bungalós", ar: "منتجع بـ40 كوخًا" } },
-  { id: 6,  tipo: "Comercial",   cidade: "Dubai",         pais: "EAU",      regiao: "golfo",  lat: 25.20,  lng: 55.27,  precoBRL: 62000000, rentabilidade: 8.9,  match: 95, selo: "Auditado", moedaForte: true,  finalidade: "investir",
+  { id: 6,  tipo: "Comercial",   cidade: "Dubai",         pais: "EAU",      regiao: "golfo",  lat: 25.20,  lng: 55.27,  precoBRL: 62000000, rentabilidade: 8.9,  match: 95, selo: "auditado", moedaForte: true,  finalidade: "investir",
+    frente: "investimento", categoria: "varejo_servicos", subcategoria: "centros_empresariais", situacao: "na_planta", uf: null,
     titulo: { pt: "Torre de escritórios premium", en: "Premium office tower", es: "Torre de oficinas premium", ar: "برج مكاتب فاخر" } },
-  { id: 7,  tipo: "Apartamento", cidade: "Nova York",     pais: "EUA",      regiao: "eua",    lat: 40.78,  lng: -73.97, precoBRL: 7400000,  rentabilidade: 5.4,  match: 82, selo: "Auditado", moedaForte: true,  finalidade: "comprar",
+  { id: 7,  tipo: "Apartamento", cidade: "Nova York",     pais: "EUA",      regiao: "eua",    lat: 40.78,  lng: -73.97, precoBRL: 7400000,  rentabilidade: 5.4,  match: 82, selo: "auditado", moedaForte: true,  finalidade: "comprar",
+    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: "NY",
     titulo: { pt: "Apartamento frente ao parque", en: "Park-front apartment", es: "Apartamento frente al parque", ar: "شقة مطلة على الحديقة" } },
-  { id: 8,  tipo: "Terreno",     cidade: "Palmas",        pais: "Brasil",   regiao: "brasil", lat: -10.18, lng: -48.33, precoBRL: 24000000, rentabilidade: 12.5, match: 88, selo: "Ouro",     moedaForte: false, finalidade: "investir",
+  { id: 8,  tipo: "Terreno",     cidade: "Palmas",        pais: "Brasil",   regiao: "brasil", lat: -10.18, lng: -48.33, precoBRL: 24000000, rentabilidade: 12.5, match: 88, selo: "ouro",         moedaForte: false, finalidade: "investir",
+    frente: "compra", categoria: "rural", subcategoria: "fazendas", situacao: "pronto", uf: "TO",
     titulo: { pt: "Fazenda produtiva 1.200 ha", en: "Productive farm, 1,200 ha", es: "Hacienda productiva 1.200 ha", ar: "مزرعة منتجة 1200 هكتار" } },
-  { id: 9,  tipo: "Apartamento", cidade: "Madri",         pais: "Espanha",  regiao: "europa", lat: 40.42,  lng: -3.70,  precoBRL: 5100000,  rentabilidade: 6.8,  match: 91, selo: "Auditado", moedaForte: true,  finalidade: "ambos",
+  { id: 9,  tipo: "Apartamento", cidade: "Madri",         pais: "Espanha",  regiao: "europa", lat: 40.42,  lng: -3.70,  precoBRL: 5100000,  rentabilidade: 6.8,  match: 91, selo: "auditado", moedaForte: true,  finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: null,
     titulo: { pt: "Cobertura duplex", en: "Duplex penthouse", es: "Ático dúplex", ar: "بنتهاوس دوبلكس" } },
-  { id: 10, tipo: "Comercial",   cidade: "Curitiba",      pais: "Brasil",   regiao: "brasil", lat: -25.43, lng: -49.27, precoBRL: 13200000, rentabilidade: 10.1, match: 87, selo: "Auditado", moedaForte: false, finalidade: "investir",
+  { id: 10, tipo: "Comercial",   cidade: "Curitiba",      pais: "Brasil",   regiao: "brasil", lat: -25.43, lng: -49.27, precoBRL: 13200000, rentabilidade: 10.1, match: 87, selo: "auditado", moedaForte: false, finalidade: "investir",
+    frente: "compra", categoria: "comercial", subcategoria: "galpoes", situacao: "pronto", uf: "PR",
     titulo: { pt: "Galpão logístico", en: "Logistics warehouse", es: "Galpón logístico", ar: "مستودع لوجستي" } },
-  { id: 11, tipo: "Apartamento", cidade: "Orlando",       pais: "EUA",      regiao: "eua",    lat: 28.54,  lng: -81.38, precoBRL: 1650000,  rentabilidade: 9.0,  match: 94, selo: "Ouro",     moedaForte: true,  finalidade: "ambos",
+  { id: 11, tipo: "Apartamento", cidade: "Orlando",       pais: "EUA",      regiao: "eua",    lat: 28.54,  lng: -81.38, precoBRL: 1650000,  rentabilidade: 9.0,  match: 94, selo: "ouro",         moedaForte: true,  finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: "FL",
     titulo: { pt: "Studio para renda", en: "Income studio apartment", es: "Estudio para renta", ar: "استوديو للدخل" } },
-  { id: 12, tipo: "Terreno",     cidade: "Goiânia",       pais: "Brasil",   regiao: "brasil", lat: -16.68, lng: -49.25, precoBRL: 980000,   rentabilidade: 7.9,  match: 80, selo: "Auditado", moedaForte: false, finalidade: "comprar",
+  { id: 12, tipo: "Terreno",     cidade: "Goiânia",       pais: "Brasil",   regiao: "brasil", lat: -16.68, lng: -49.25, precoBRL: 980000,   rentabilidade: 7.9,  match: 80, selo: "auditado", moedaForte: false, finalidade: "comprar",
+    frente: "compra", categoria: "residencial", subcategoria: "terrenos_residenciais", situacao: "pronto", uf: "GO",
     titulo: { pt: "Lote em área de expansão", en: "Lot in growth area", es: "Lote en zona de expansión", ar: "قطعة أرض في منطقة توسع" } },
-  { id: 13, tipo: "Apartamento", cidade: "Abu Dhabi",     pais: "EAU",      regiao: "golfo",  lat: 24.45,  lng: 54.38,  precoBRL: 4300000,  rentabilidade: 7.6,  match: 86, selo: "Auditado", moedaForte: true,  finalidade: "ambos",
+  { id: 13, tipo: "Apartamento", cidade: "Abu Dhabi",     pais: "EAU",      regiao: "golfo",  lat: 24.45,  lng: 54.38,  precoBRL: 4300000,  rentabilidade: 7.6,  match: 86, selo: "auditado", moedaForte: true,  finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "na_planta", uf: null,
     titulo: { pt: "Apartamento na orla", en: "Waterfront apartment", es: "Apartamento frente al mar", ar: "شقة على الواجهة البحرية" } },
-  { id: 14, tipo: "Apartamento", cidade: "Porto",         pais: "Portugal", regiao: "europa", lat: 41.15,  lng: -8.61,  precoBRL: 2300000,  rentabilidade: 6.4,  match: 92, selo: "Ouro",     moedaForte: true,  finalidade: "comprar",
+  { id: 14, tipo: "Apartamento", cidade: "Porto",         pais: "Portugal", regiao: "europa", lat: 41.15,  lng: -8.61,  precoBRL: 2300000,  rentabilidade: 6.4,  match: 92, selo: "ouro",         moedaForte: true,  finalidade: "comprar",
+    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: null,
     titulo: { pt: "Apartamento no centro histórico", en: "Historic-centre apartment", es: "Apartamento en el casco histórico", ar: "شقة في المركز التاريخي" } },
-  { id: 15, tipo: "Comercial",   cidade: "Riad",          pais: "Arábia Saudita", regiao: "golfo", lat: 24.71, lng: 46.68, precoBRL: 38000000, rentabilidade: 8.4, match: 90, selo: "Auditado", moedaForte: true, finalidade: "investir",
+  { id: 15, tipo: "Comercial",   cidade: "Riad",          pais: "Arábia Saudita", regiao: "golfo", lat: 24.71, lng: 46.68, precoBRL: 38000000, rentabilidade: 8.4, match: 90, selo: "auditado", moedaForte: true, finalidade: "investir",
+    frente: "investimento", categoria: "varejo_servicos", subcategoria: "shopping", situacao: "em_desenvolvimento", uf: null,
     titulo: { pt: "Centro comercial no distrito financeiro", en: "Retail centre in the financial district", es: "Centro comercial en el distrito financiero", ar: "مركز تجاري في الحي المالي" } },
-  { id: 16, tipo: "Apartamento", cidade: "Tóquio",        pais: "Japão",    regiao: "japao",  lat: 35.68,  lng: 139.69, precoBRL: 5600000,  rentabilidade: 5.2,  match: 88, selo: "Auditado", moedaForte: true,  finalidade: "ambos",
+  { id: 16, tipo: "Apartamento", cidade: "Tóquio",        pais: "Japão",    regiao: "japao",  lat: 35.68,  lng: 139.69, precoBRL: 5600000,  rentabilidade: 5.2,  match: 88, selo: "auditado", moedaForte: true,  finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: null,
     titulo: { pt: "Apartamento em Minato", en: "Apartment in Minato", es: "Apartamento en Minato", ar: "شقة في ميناتو" } },
-  { id: 17, tipo: "Comercial",   cidade: "Osaka",         pais: "Japão",    regiao: "japao",  lat: 34.69,  lng: 135.50, precoBRL: 21000000, rentabilidade: 6.3,  match: 84, selo: "Auditado", moedaForte: true,  finalidade: "investir",
+  { id: 17, tipo: "Comercial",   cidade: "Osaka",         pais: "Japão",    regiao: "japao",  lat: 34.69,  lng: 135.50, precoBRL: 21000000, rentabilidade: 6.3,  match: 84, selo: "auditado", moedaForte: true,  finalidade: "investir",
+    frente: "compra", categoria: "comercial", subcategoria: "predios_comerciais", situacao: "pronto", uf: null,
     titulo: { pt: "Edifício comercial em Umeda", en: "Commercial building in Umeda", es: "Edificio comercial en Umeda", ar: "مبنى تجاري في أوميدا" } }
 ];
 
@@ -46,12 +63,8 @@ const IMOVEIS = [
 const COTACOES_PADRAO = {
   USDBRL: { valor: 5.30, variacao: 0.00 },
   EURBRL: { valor: 6.15, variacao: 0.00 },
-  EURUSD: { valor: 1.16, variacao: 0.00 },
-  GBPBRL: { valor: 7.05, variacao: 0.00 },
-  JPYBRL: { valor: 0.0355, variacao: 0.00 }
-};
-// Moedas do Golfo têm paridade fixa com o dólar (bancos centrais dos EAU e da Arábia Saudita).
-const PARIDADE_USD = { AED: 3.6725, SAR: 3.75 };
+  EURUSD: { valor: 1.16, variacao: 0.00 }
+};   // diretriz: a plataforma opera só em BRL, USD e EUR
 
 // Micro-legendas (briefing da diretoria). Fontes informadas pela diretoria.
 const LEGENDAS = [
@@ -109,7 +122,7 @@ const TEXTOS = {
     pular: "Pular abertura", filtroPolo: "Polo:", brasil: "Brasil", eua: "EUA", europa: "Europa", golfo: "Arábia Saudita / Dubai", japao: "Japão",
     globoDica: "Arraste para girar · clique em um polo ou imóvel",
     polos: "Polos estratégicos",
-    pilaresTitulo: "Três pilares, blindados de ponta a ponta",
+    pilaresTitulo: "Governança Institucional",
     pJur: "Jurídico", pJurTxt: "Verificação de títulos de propriedade, ônus reais e passivos do vendedor antes de qualquer liberação.",
     pFin: "Financeiro", pFinTxt: "Integração bancária direta, conta garantia por marcos e split automático de comissões.",
     pReg: "Regulatório", pRegTxt: "Alinhamento KYC/AML e cartorial, com trilha de auditoria em cada etapa.",
@@ -168,7 +181,7 @@ const TEXTOS = {
     pular: "Skip intro", filtroPolo: "Hub:", brasil: "Brazil", eua: "USA", europa: "Europe", golfo: "Saudi Arabia / Dubai", japao: "Japan",
     globoDica: "Drag to rotate · click a hub or property",
     polos: "Strategic hubs",
-    pilaresTitulo: "Three pillars, shielded end to end",
+    pilaresTitulo: "Institutional Governance",
     pJur: "Legal", pJurTxt: "Title, lien and seller-liability checks before any funds are released.",
     pFin: "Financial", pFinTxt: "Direct banking integration, milestone-based escrow and automatic commission split.",
     pReg: "Regulatory", pRegTxt: "KYC/AML and registry alignment, with an audit trail at every step.",
@@ -227,7 +240,7 @@ const TEXTOS = {
     pular: "Saltar introducción", filtroPolo: "Polo:", brasil: "Brasil", eua: "EE. UU.", europa: "Europa", golfo: "Arabia Saudita / Dubái", japao: "Japón",
     globoDica: "Arrastre para girar · haga clic en un polo o inmueble",
     polos: "Polos estratégicos",
-    pilaresTitulo: "Tres pilares, blindados de punta a punta",
+    pilaresTitulo: "Gobernanza Institucional",
     pJur: "Jurídico", pJurTxt: "Verificación de títulos, cargas y pasivos del vendedor antes de liberar fondos.",
     pFin: "Financiero", pFinTxt: "Integración bancaria directa, cuenta de garantía por hitos y reparto automático de comisiones.",
     pReg: "Regulatorio", pRegTxt: "Alineación KYC/AML y registral, con trazabilidad de auditoría en cada etapa.",
@@ -286,7 +299,7 @@ const TEXTOS = {
     pular: "تخطي المقدمة", filtroPolo: "المحور:", brasil: "البرازيل", eua: "الولايات المتحدة", europa: "أوروبا", golfo: "السعودية / دبي", japao: "اليابان",
     globoDica: "اسحب للتدوير · انقر على محور أو عقار",
     polos: "المحاور الاستراتيجية",
-    pilaresTitulo: "ثلاث ركائز محمية من البداية إلى النهاية",
+    pilaresTitulo: "الحوكمة المؤسسية",
     pJur: "قانوني", pJurTxt: "التحقق من سندات الملكية والرهون والتزامات البائع قبل أي صرف.",
     pFin: "مالي", pFinTxt: "تكامل مصرفي مباشر وحساب ضمان حسب المراحل وتقسيم تلقائي للعمولات.",
     pReg: "تنظيمي", pRegTxt: "توافق مع اعرف عميلك ومكافحة غسل الأموال والسجل العقاري، مع سجل تدقيق لكل خطوة.",
@@ -479,3 +492,9 @@ Object.assign(TEXTOS.pt, { titulo2w: "com Segurança Institucional & Inteligênc
 Object.assign(TEXTOS.en, { titulo2w: "with Institutional Security & Predictive Intelligence", validadosT: "Validated", anunciantesP: "Advertisers", auditado: "Audited" });
 Object.assign(TEXTOS.es, { titulo2w: "con Seguridad Institucional e Inteligencia Predictiva", validadosT: "Validados", anunciantesP: "Anunciantes", auditado: "Auditado" });
 Object.assign(TEXTOS.ar, { titulo2w: "بأمان مؤسسي وذكاء تنبؤي", validadosT: "موثّقة", anunciantesP: "المعلنون", auditado: "مُدقَّق" });
+
+// taxonomia (rótulos da ficha)
+Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subcategoria", txSituacao: "Situação" });
+Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Subcategory", txSituacao: "Stage" });
+Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subcategoría", txSituacao: "Situación" });
+Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "الفئة الفرعية", txSituacao: "المرحلة" });

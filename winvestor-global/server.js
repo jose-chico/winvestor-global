@@ -23,6 +23,11 @@ app.use(require('./src/auth').lerUsuario);
 
 app.get('/api/saude', (_req, res) => res.json({ ok: true, versao: require('./package.json').version, modo: 'mvp', armazenamento: armazenamento.tipo, camadas: prov.situacao() }));
 app.get('/api/cotacoes', async (_req, res, next) => { try { res.json(await prov.cambio.cotacoes()); } catch (e) { next(e); } });
+// taxonomia de ativos (Frente → Categoria → Subcategoria), status, selos e moedas da plataforma
+app.get('/api/taxonomia', (_req, res) => {
+  const tx = require('./src/taxonomia');
+  res.json({ frentes: tx.FRENTES, status: tx.STATUS, selos: tx.SELOS, moedas: tx.MOEDAS });
+});
 // cada requisição das rotas abaixo recebe req.store (banco)
 for (const p of ['/api/auth', '/api/imoveis', '/api/favoritos', '/api/interesses', '/api/anuncios', '/api/jornadas']) app.use(p, armazenamento.middleware);
 app.use('/api/auth', require('./src/rotas/auth'));

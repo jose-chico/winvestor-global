@@ -95,12 +95,28 @@ test('KYC reprovado na demonstração', async () => {
 test('anunciante cadastra e aprova anúncio; investidor não pode anunciar', async () => {
   assert.equal((await chamar('POST', '/api/anuncios', { tipo: 'Casa' }, token)).status, 403);
   const ta = (await chamar('POST', '/api/auth/cadastro', { nome: 'Imob X', email: 'imob@exemplo.com', senha: 'segredo1', perfil: 'anunciante' })).json.token;
-  const novo = { tipo: 'Apartamento', cidade: 'Lisboa', pais: 'Portugal', regiao: 'europa', lat: 38.72, lng: -9.14, precoBRL: 3200000, rentabilidade: 6.1, titulo: 'Apartamento no Chiado' };
+  const ruim = { frente: 'compra', categoria: 'rural', subcategoria: 'apartamentos', tipo: 'Apartamento', cidade: 'Lisboa', pais: 'Portugal', regiao: 'europa', lat: 38.72, lng: -9.14, precoBRL: 1, titulo: 'x' };
+  assert.equal((await chamar('POST', '/api/anuncios', ruim, ta)).json.erro, 'taxonomia_invalida');
+  const novo = { frente: 'compra', categoria: 'residencial', subcategoria: 'apartamentos', tipo: 'Apartamento', cidade: 'Lisboa', pais: 'Portugal', regiao: 'europa', lat: 38.72, lng: -9.14, precoBRL: 3200000, rentabilidade: 6.1, titulo: 'Apartamento no Chiado' };
   const a = (await chamar('POST', '/api/anuncios', novo, ta)).json.anuncio;
   assert.equal(a.status, 'em_analise');
   assert.equal((await chamar('GET', `/api/imoveis/${a.id}`)).status, 404);
   await chamar('POST', `/api/anuncios/${a.id}/aprovar`, null, ta);
-  assert.equal((await chamar('GET', `/api/imoveis/${a.id}`)).status, 200);
+  const pub = await chamar('GET', `/api/imoveis/${a.id}`);
+  assert.equal(pub.status, 200); assert.equal(pub.json.imovel.selo, 'auditado'); assert.equal(pub.json.imovel.subcategoria, 'apartamentos');
+});
+
+test('taxonomia: 2 frentes, 7 categorias, filtros e moedas só BRL/USD/EUR', async () => {
+  const tx = (await chamar('GET', '/api/taxonomia')).json;
+  assert.deepEqual(tx.frentes.map(f => f.id), ['compra', 'investimento']);
+  assert.equal(tx.frentes.reduce((n, f) => n + f.categorias.length, 0), 7);
+  assert.deepEqual(tx.moedas, ['BRL', 'USD', 'EUR']);
+  const inv = (await chamar('GET', '/api/imoveis?frente=investimento')).json.imoveis;
+  assert.ok(inv.length > 0 && inv.every(i => i.frente === 'investimento'));
+  const res = (await chamar('GET', '/api/imoveis?categoria=residencial&selo=ouro')).json.imoveis;
+  assert.ok(res.every(i => i.categoria === 'residencial' && i.selo === 'ouro'));
+  const c = (await chamar('GET', '/api/cotacoes')).json.cotacoes;
+  assert.deepEqual(Object.keys(c).sort(), ['EURBRL', 'EURUSD', 'USDBRL']);
 });
 
 test('interesses (leads)', async () => {

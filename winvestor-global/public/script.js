@@ -156,10 +156,10 @@
   // ---------- Cotações (API pública e gratuita) ----------
   async function carregarCotacoes() {
     try {
-      const resp = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,EUR-USD,GBP-BRL,JPY-BRL');
+      const resp = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL,EUR-USD');
       if (!resp.ok) throw new Error('API indisponível');
       const dados = await resp.json();
-      for (const par of ['USDBRL', 'EURBRL', 'EURUSD', 'GBPBRL', 'JPYBRL']) {
+      for (const par of ['USDBRL', 'EURBRL', 'EURUSD']) {   // diretriz: só BRL, USD e EUR
         if (dados[par]) cotacoes[par] = { valor: parseFloat(dados[par].bid), variacao: parseFloat(dados[par].pctChange) };
       }
       cotacoesAoVivo = true;
@@ -171,30 +171,42 @@
   }
 
   function atualizarCotacoesNaTela() {
-    const { USDBRL, EURBRL, EURUSD, GBPBRL } = cotacoes;
+    const { USDBRL, EURBRL, EURUSD } = cotacoes;
     $('dolarValor').textContent = 'R$ ' + num(USDBRL.valor, 2);
     const dv = $('dolarVar');
     dv.textContent = cotacoesAoVivo ? sinal(USDBRL.variacao) : '';
     dv.className = classeVar(USDBRL.variacao);
 
-    const aed = { valor: USDBRL.valor / PARIDADE_USD.AED, variacao: USDBRL.variacao };
-    const sar = { valor: USDBRL.valor / PARIDADE_USD.SAR, variacao: USDBRL.variacao };
-    const pares = [
-      ['US', 'USD', 'BR', 'BRL', USDBRL], ['EU', 'EUR', 'BR', 'BRL', EURBRL], ['EU', 'EUR', 'US', 'USD', EURUSD], ['GB', 'GBP', 'BR', 'BRL', GBPBRL],
-      ['AE', 'AED', 'BR', 'BRL', aed], ['SA', 'SAR', 'BR', 'BRL', sar]
-    ];
-    if (cotacoes.JPYBRL) pares.push(['JP', 'JPY', 'BR', 'BRL', cotacoes.JPYBRL]);
+    // diretriz de moedas e câmbio: a plataforma opera exclusivamente em Real, Dólar e Euro
+    const pares = [['US', 'USD', 'BR', 'BRL', USDBRL], ['EU', 'EUR', 'BR', 'BRL', EURBRL], ['EU', 'EUR', 'US', 'USD', EURUSD]];
     const itens = pares.map(([pa, a, pb, b, c]) => {
       const seta = c.variacao > 0 ? '▲' : c.variacao < 0 ? '▼' : '•';
       return `<li><b><i>${pa}</i>${a} / <i>${pb}</i>${b}</b><span>${num(c.valor, 4)}</span><em class="${classeVar(c.variacao)}">${seta} ${sinal(c.variacao)}</em></li>`;
     }).join('');
     // duas cópias para a rolagem ser contínua
-    $('tickerTrilho').innerHTML = `<ul>${itens}${itens}</ul><ul aria-hidden="true">${itens}${itens}</ul>`;
+    const bloco = itens.repeat(4);   // só 3 pares: repete para preencher telas largas
+    $('tickerTrilho').innerHTML = `<ul>${bloco}</ul><ul aria-hidden="true">${bloco}</ul>`;
     $('tickerHora').textContent = cotacoesAoVivo && cotacoes.hora
       ? `${t('atualizado')} ${cotacoes.hora.toLocaleTimeString(LOCALE[idioma], { hour: '2-digit', minute: '2-digit' })}`
       : t('referencia');
     renderizarCarrossel(listaAtual);
     atualizarRadar();
+  }
+
+  // ---------- Taxonomia (Frente → Categoria → Subcategoria) ----------
+  const TX = window.TAXONOMIA;
+  const txNome = o => (TX && o ? TX.nome(o, idioma) : '');
+  const txCam = im => (TX && im.subcategoria ? TX.caminho(im.subcategoria) : null);
+  function txSub(im) { const c = txCam(im); return c ? txNome(c.subcategoria) : t(im.tipo); }
+  function txSelo(im) { const s = TX && TX.SELOS.find(x => x.id === im.selo); return s ? txNome(s) : t('validado'); }
+  function txSituacao(im) { const s = TX && TX.STATUS.find(x => x.id === im.situacao); return s ? txNome(s) : ''; }
+  const localDe = im => [im.cidade, im.uf, im.pais].filter(Boolean).join(', ');
+  // linhas da ficha: Frente, Categoria, Subcategoria, Situação e Selo
+  function txFicha(im, tag) {
+    const c = txCam(im); if (!c) return '';
+    const L = (k, v) => tag === 'dl' ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : `<div><small>${k}</small><b>${v}</b></div>`;
+    return L(t('txFrente'), esc(txNome(c.frente))) + L(t('txCategoria'), esc(txNome(c.categoria))) + L(t('txSub'), esc(txNome(c.subcategoria)))
+      + L(t('txSituacao'), esc(txSituacao(im))) + L(t('selo'), `<span class="selo-txt ${im.selo === 'ouro' ? 'ouro' : ''}">${esc(txSelo(im))}</span>`);
   }
 
   // ---------- Carrossel ----------
@@ -219,7 +231,7 @@
       return `
         <button type="button" class="card" data-id="${im.id}">
           <span class="card-topo">
-            <span class="card-selo"><i></i>${t('validado')}</span>
+            <span class="card-selo ${im.selo === 'ouro' ? 'ouro' : ''}"><i></i>${esc(txSelo(im))}</span>
             <span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span>
           </span>
           <div class="card-img">
@@ -228,9 +240,9 @@
           </div>
           <div class="card-corpo">
             <h3>${esc(tituloDe(im))}</h3>
-            <span class="card-local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(im.cidade)} · ${esc(im.pais)}</span>
+            <span class="card-local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(im.cidade)}${im.uf && im.pais === 'Brasil' ? ' · ' + esc(im.uf) : ''} · ${esc(im.pais)}</span>
             <span class="card-rodape">
-              <span class="card-tipo">${t(im.tipo)}</span>
+              <span class="card-tipo" title="${esc(txSub(im))}">${esc(txSub(im))}</span>
               <span class="card-valor"><b>${compacto(usd, 'USD')}</b><small>${compacto(im.precoBRL, 'BRL')}</small></span>
             </span>
           </div>
@@ -279,14 +291,14 @@
       <div class="modal-img">${arte(im, 'm' + im.id)}</div>
       <div class="modal-corpo">
         <h2 id="modalTitulo">${esc(tituloDe(im))}</h2>
-        <p class="modal-local">${esc(im.cidade)}, ${esc(im.pais)} · ${t(im.tipo)}</p>
+        <p class="modal-local">${esc(localDe(im))} · ${esc(txSub(im))}</p>
         <div class="modal-grade">
           <div><small>BRL · ${t('origem')}</small><b>${moeda(im.precoBRL, 'BRL')}</b></div>
           <div><small>USD</small><b>${moeda(usd, 'USD')}</b></div>
           <div><small>EUR</small><b>${moeda(eur, 'EUR')}</b></div>
           <div class="destaque"><small>${t('rentab')}</small><b>${num(im.rentabilidade, 1)}% ${t('aa')}</b></div>
           <div><small>Match Score</small><b>${im.match}%</b></div>
-          <div><small>${t('selo')}</small><b>${t('validado')}</b></div>
+          ${txFicha(im) || `<div><small>${t('selo')}</small><b>${t('validado')}</b></div>`}
         </div>
         <div class="modal-botoes">
           <button type="button" class="primario" data-acao="comprar">${t('comprar')}</button>
@@ -365,11 +377,11 @@
     $('mapaPainelConteudo').innerHTML = `
       <div class="mp-img">
         ${arte(im, 'mp' + im.id)}
-        <span class="card-topo"><span class="card-selo"><i></i>${t('validado')}</span><span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span></span>
+        <span class="card-topo"><span class="card-selo ${im.selo === 'ouro' ? 'ouro' : ''}"><i></i>${esc(txSelo(im))}</span><span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span></span>
         <span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>
       </div>
       <div class="mp-corpo">
-        <p class="mp-tipo">${t(im.tipo)}</p>
+        <p class="mp-tipo">${esc(txSub(im))}</p>
         <h2 id="mpTitulo">${esc(tituloDe(im))}</h2>
         <p class="mp-local">${PIN}${esc(im.cidade)}, ${esc(im.pais)}</p>
         <p class="mp-coord">${Math.abs(im.lat).toFixed(4)}° ${im.lat < 0 ? 'S' : 'N'} · ${Math.abs(im.lng).toFixed(4)}° ${im.lng < 0 ? 'W' : 'E'}</p>
@@ -382,6 +394,7 @@
           <div><dt>Match Score</dt><dd>${im.match}%</dd></div>
           <div><dt>${t('finalidadeR')}</dt><dd>${fin}</dd></div>
           <div><dt>${t('moedaR')}</dt><dd>${im.moedaForte ? t('moedaForteS') : 'BRL'}</dd></div>
+          ${txFicha(im, 'dl')}
         </dl>
         <div class="mp-botoes">
           <button type="button" class="primario" data-jornada="comprar">${t('comprar')}</button>
