@@ -245,10 +245,8 @@
     const tr = $('vwTrilho'); if (!tr) return;
     const ord = [...lista].sort((a, b) => b.match - a.match);
     tr.innerHTML = ord.map(im => {
-      const ouro = im.match >= 93;
       return `<button type="button" class="vw-item" data-id="${im.id}" data-match="${im.match}" title="${esc(tituloDe(im))} · ${esc(im.cidade)}">
         ${arte(im, 'vw' + im.id)}
-        <span class="vw-selo ${ouro ? 'ouro' : ''}">${ouro ? '' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'}${t(ouro ? 'ouro' : 'auditado')}</span>
       </button>`;
     }).join('');
     const mostrar = m => { const el = $('vwMatch'); if (el) el.textContent = m + '%'; };
