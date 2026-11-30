@@ -198,7 +198,6 @@
   const txNome = o => (TX && o ? TX.nome(o, idioma) : '');
   const txCam = im => (TX && im.subcategoria ? TX.caminho(im.subcategoria) : null);
   function txSub(im) { const c = txCam(im); return c ? txNome(c.subcategoria) : t(im.tipo); }
-  function txSelo(im) { const s = TX && TX.SELOS.find(x => x.id === im.selo); return s ? txNome(s) : t('validado'); }
   function txSituacao(im) { const s = TX && TX.STATUS.find(x => x.id === im.situacao); return s ? txNome(s) : ''; }
   const localDe = im => [im.cidade, im.uf, im.pais].filter(Boolean).join(', ');
   // linhas da ficha: Frente, Categoria, Subcategoria, Situação e Selo
@@ -206,7 +205,7 @@
     const c = txCam(im); if (!c) return '';
     const L = (k, v) => tag === 'dl' ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : `<div><small>${k}</small><b>${v}</b></div>`;
     return L(t('txFrente'), esc(txNome(c.frente))) + L(t('txCategoria'), esc(txNome(c.categoria))) + L(t('txSub'), esc(txNome(c.subcategoria)))
-      + L(t('txSituacao'), esc(txSituacao(im))) + L(t('selo'), `<span class="selo-txt ${im.selo === 'ouro' ? 'ouro' : ''}">${esc(txSelo(im))}</span>`);
+      + L(t('txSituacao'), esc(txSituacao(im)));   // os selos Auditado / Selo Ouro não aparecem na tela: sempre "Validado"
   }
 
   // ---------- Carrossel ----------
@@ -231,7 +230,7 @@
       return `
         <button type="button" class="card" data-id="${im.id}">
           <span class="card-topo">
-            <span class="card-selo ${im.selo === 'ouro' ? 'ouro' : ''}"><i></i>${esc(txSelo(im))}</span>
+            <span class="card-selo"><i></i>${t('validado')}</span>
             <span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span>
           </span>
           <div class="card-img">
@@ -377,7 +376,7 @@
     $('mapaPainelConteudo').innerHTML = `
       <div class="mp-img">
         ${arte(im, 'mp' + im.id)}
-        <span class="card-topo"><span class="card-selo ${im.selo === 'ouro' ? 'ouro' : ''}"><i></i>${esc(txSelo(im))}</span><span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span></span>
+        <span class="card-topo"><span class="card-selo"><i></i>${t('validado')}</span><span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span></span>
         <span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>
       </div>
       <div class="mp-corpo">
