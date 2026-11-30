@@ -15,13 +15,13 @@ function publico(im) {
 }
 
 // GET /api/imoveis?regiao=&tipo=&finalidade=&moedaForte=&matchMin=&rentMin=&q=&precoMaxUSD=
-//                &frente=&categoria=&subcategoria=&situacao=&selo=&uf=&pais=   (aceita vários valores separados por vírgula)
+//                &frente=&categoria=&subcategoria=&situacao=&mobiliario=&selo=&uf=&pais=   (aceita vários valores separados por vírgula)
 r.get('/', (req, res) => {
   const q = req.query;
   let lista = req.store.imoveis.filter(im => im.status === 'publicado');
   if (q.regiao) lista = lista.filter(im => im.regiao === q.regiao);
   // taxonomia: frente → categoria → subcategoria, situação, selo e localização
-  ['frente', 'categoria', 'subcategoria', 'situacao', 'selo', 'uf'].forEach(k => {
+  ['frente', 'categoria', 'subcategoria', 'situacao', 'mobiliario', 'selo', 'uf'].forEach(k => {
     if (q[k]) { const v = String(q[k]).split(','); lista = lista.filter(im => v.includes(im[k])); }
   });
   if (q.pais) lista = lista.filter(im => String(im.pais).toLowerCase() === String(q.pais).toLowerCase());

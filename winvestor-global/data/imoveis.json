@@ -23,10 +23,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "casas",
+    "subcategoria": "casa_praia",
     "situacao": "pronto",
     "selo": "auditado",
-    "uf": "SC"
+    "uf": "SC",
+    "mobiliario": "mobiliado"
   },
   {
     "id": 2,
@@ -52,10 +53,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "condominio_fechado",
+    "subcategoria": "casa_condominio",
     "situacao": "pronto",
     "selo": "ouro",
-    "uf": "FL"
+    "uf": "FL",
+    "mobiliario": "porteira_fechada"
   },
   {
     "id": 3,
@@ -80,11 +82,12 @@
     "status": "publicado",
     "anuncianteId": null,
     "frente": "investimento",
-    "categoria": "varejo_servicos",
-    "subcategoria": "centros_empresariais",
+    "categoria": "comercial",
+    "subcategoria": "predio_monousuario",
     "situacao": "pronto",
     "selo": "auditado",
-    "uf": "SP"
+    "uf": "SP",
+    "mobiliario": "vazio"
   },
   {
     "id": 4,
@@ -110,10 +113,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "casas",
+    "subcategoria": "villa",
     "situacao": "pronto",
     "selo": "auditado",
-    "uf": null
+    "uf": null,
+    "mobiliario": "mobiliado"
   },
   {
     "id": 5,
@@ -138,11 +142,12 @@
     "status": "publicado",
     "anuncianteId": null,
     "frente": "investimento",
-    "categoria": "hospitalidade",
-    "subcategoria": "resorts",
-    "situacao": "em_desenvolvimento",
+    "categoria": "comercial",
+    "subcategoria": "resort",
+    "situacao": "em_construcao",
     "selo": "ouro",
-    "uf": "BA"
+    "uf": "BA",
+    "mobiliario": "porteira_fechada"
   },
   {
     "id": 6,
@@ -167,11 +172,12 @@
     "status": "publicado",
     "anuncianteId": null,
     "frente": "investimento",
-    "categoria": "varejo_servicos",
-    "subcategoria": "centros_empresariais",
+    "categoria": "comercial",
+    "subcategoria": "andar_corporativo",
     "situacao": "na_planta",
     "selo": "auditado",
-    "uf": null
+    "uf": null,
+    "mobiliario": "vazio"
   },
   {
     "id": 7,
@@ -197,10 +203,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "apartamentos",
+    "subcategoria": "apto_alto_padrao",
     "situacao": "pronto",
     "selo": "auditado",
-    "uf": "NY"
+    "uf": "NY",
+    "mobiliario": "mobiliado"
   },
   {
     "id": 8,
@@ -225,8 +232,8 @@
     "status": "publicado",
     "anuncianteId": null,
     "frente": "compra",
-    "categoria": "rural",
-    "subcategoria": "fazendas",
+    "categoria": "agro",
+    "subcategoria": "fazenda_agricultura",
     "situacao": "pronto",
     "selo": "ouro",
     "uf": "TO"
@@ -255,10 +262,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "apartamentos",
+    "subcategoria": "cobertura",
     "situacao": "pronto",
     "selo": "auditado",
-    "uf": null
+    "uf": null,
+    "mobiliario": "porteira_fechada"
   },
   {
     "id": 10,
@@ -283,8 +291,8 @@
     "status": "publicado",
     "anuncianteId": null,
     "frente": "compra",
-    "categoria": "comercial",
-    "subcategoria": "galpoes",
+    "categoria": "industrial",
+    "subcategoria": "galpao_logistico",
     "situacao": "pronto",
     "selo": "auditado",
     "uf": "PR"
@@ -313,10 +321,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "apartamentos",
+    "subcategoria": "studio_loft",
     "situacao": "pronto",
     "selo": "ouro",
-    "uf": "FL"
+    "uf": "FL",
+    "mobiliario": "mobiliado"
   },
   {
     "id": 12,
@@ -341,8 +350,8 @@
     "status": "publicado",
     "anuncianteId": null,
     "frente": "compra",
-    "categoria": "residencial",
-    "subcategoria": "terrenos_residenciais",
+    "categoria": "terrenos",
+    "subcategoria": "lote_residencial",
     "situacao": "pronto",
     "selo": "auditado",
     "uf": "GO"
@@ -371,10 +380,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "apartamentos",
+    "subcategoria": "apto_padrao",
     "situacao": "na_planta",
     "selo": "auditado",
-    "uf": null
+    "uf": null,
+    "mobiliario": "vazio"
   },
   {
     "id": 14,
@@ -400,10 +410,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "apartamentos",
-    "situacao": "pronto",
+    "subcategoria": "apto_padrao",
+    "situacao": "usado",
     "selo": "ouro",
-    "uf": null
+    "uf": null,
+    "mobiliario": "semimobiliado"
   },
   {
     "id": 15,
@@ -428,11 +439,12 @@
     "status": "publicado",
     "anuncianteId": null,
     "frente": "investimento",
-    "categoria": "varejo_servicos",
-    "subcategoria": "shopping",
-    "situacao": "em_desenvolvimento",
+    "categoria": "comercial",
+    "subcategoria": "loja_shopping",
+    "situacao": "em_construcao",
     "selo": "auditado",
-    "uf": null
+    "uf": null,
+    "mobiliario": "vazio"
   },
   {
     "id": 16,
@@ -458,10 +470,11 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "residencial",
-    "subcategoria": "apartamentos",
+    "subcategoria": "apto_alto_padrao",
     "situacao": "pronto",
     "selo": "auditado",
-    "uf": null
+    "uf": null,
+    "mobiliario": "mobiliado"
   },
   {
     "id": 17,
@@ -487,9 +500,10 @@
     "anuncianteId": null,
     "frente": "compra",
     "categoria": "comercial",
-    "subcategoria": "predios_comerciais",
+    "subcategoria": "predio_monousuario",
     "situacao": "pronto",
     "selo": "auditado",
-    "uf": null
+    "uf": null,
+    "mobiliario": "vazio"
   }
 ]

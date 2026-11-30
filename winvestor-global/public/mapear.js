@@ -73,7 +73,8 @@
   const u = k => (UI[idi()] || UI.pt)[k] || UI.pt[k] || k;
   const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const nomePais = id => D.nomePais(id, idi());
-  const nomeTipo = v => (W().t ? W().t(v) : v);
+  // tipologia = categoria da Lista de Tipos de Imóveis
+  const nomeTipo = v => { const TX = window.TAXONOMIA, c = TX && TX.categoria(D.tipoNovo ? D.tipoNovo(v) : v); return c ? TX.nome(c, idi()) : (W().t ? W().t(v) : v); };
   const usd = v => {
     if (v >= 1e9) return 'US$ ' + (v / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' bi';
     if (v >= 1e6) return 'US$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';

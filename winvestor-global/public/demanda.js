@@ -39,7 +39,10 @@
   ];
   // países com ativos auditados hoje (o resto é Corredor em Expansão)
   const HABILITADOS = ['Brasil', 'EUA', 'Portugal', 'Espanha', 'EAU', 'Arábia Saudita', 'Japão'];
-  const TIPOS = ['Casa', 'Apartamento', 'Comercial', 'Terreno', 'Resort'];
+  // tipologia = as 5 categorias da Lista de Tipos de Imóveis (as demandas antigas são convertidas)
+  const TIPOS = ['residencial', 'comercial', 'industrial', 'agro', 'terrenos'];
+  const TIPO_ANTIGO = { Casa: 'residencial', Apartamento: 'residencial', Comercial: 'comercial', Resort: 'comercial', Terreno: 'terrenos' };
+  const tipoNovo = v => TIPO_ANTIGO[v] || v;
   const MOEDAS = ['BRL', 'USD', 'EUR'];
   const FAIXAS = ['ate1', '1a5', '5a20', '20mais'];
   const OBJETIVOS = ['renda', 'valorizacao', 'moradia'];
@@ -75,7 +78,7 @@
     // onde vivem os brasileiros no exterior (proporção aproximada, só para a simulação)
     const ORIGEM = [['EUA', 30], ['Portugal', 14], ['Paraguai', 7], ['Reino Unido', 7], ['Japão', 7], ['Itália', 5], ['Espanha', 5], ['Alemanha', 4], ['Canadá', 4], ['França', 3], ['Suíça', 3], ['Irlanda', 3], ['Austrália', 2], ['Argentina', 2], ['EAU', 2], ['Catar', 1], ['Angola', 1]];
     const DESTINO = [['Brasil', 62], ['EUA', 8], ['Portugal', 7], ['EAU', 4], ['Espanha', 3], ['Japão', 2], ['Arábia Saudita', 1], ['Argentina', 4], ['Uruguai', 3], ['Chile', 2], ['Paraguai', 1], ['México', 1], ['Reino Unido', 1], ['Itália', 1]];
-    const TIPO = [['Apartamento', 34], ['Casa', 24], ['Terreno', 16], ['Comercial', 16], ['Resort', 10]];
+    const TIPO = [['residencial', 52], ['comercial', 20], ['terrenos', 12], ['agro', 9], ['industrial', 7]];
     const FAIXA = [['ate1', 40], ['1a5', 38], ['5a20', 16], ['20mais', 6]];
     const OBJ = [['renda', 40], ['valorizacao', 35], ['moradia', 25]];
     const lista = [];
@@ -92,7 +95,8 @@
   function agregar(lista, filtro, cot, hab) {
     filtro = filtro || {};
     const destRegiao = id => (habilitado(id, hab) ? (pais(id) || {}).regiao : 'corredor');
-    const l = (lista || []).filter(d => (!filtro.tipo || d.tipo === filtro.tipo) && (!filtro.destino || destRegiao(d.destino) === filtro.destino));
+    lista = (lista || []).map(d => (TIPO_ANTIGO[d.tipo] ? { ...d, tipo: tipoNovo(d.tipo) } : d));
+    const l = lista.filter(d => (!filtro.tipo || d.tipo === filtro.tipo) && (!filtro.destino || destRegiao(d.destino) === filtro.destino));
     const conta = (campo) => {
       const m = {}; l.forEach(d => { if (d[campo]) m[d[campo]] = (m[d[campo]] || 0) + 1; });
       return Object.entries(m).sort((a, b) => b[1] - a[1]);
@@ -114,14 +118,14 @@
     b = b || {};
     const ids = PAISES.map(p => p.id);
     if (!ids.includes(b.destino)) return { erro: 'Escolha o país onde quer investir.' };
-    if (!TIPOS.includes(b.tipo)) return { erro: 'Escolha a tipologia.' };
+    if (!TIPOS.includes(tipoNovo(b.tipo))) return { erro: 'Escolha a categoria do imóvel.' };
     if (!FAIXAS.includes(b.faixa)) return { erro: 'Escolha a faixa de ticket.' };
     const contato = String(b.contato || '').trim();
     if (!contato || (validarContato && !validarContato(contato))) return { erro: 'Informe um e-mail ou WhatsApp com DDI (ex.: +351…).' };
     if (b.aceite !== true) return { erro: 'Autorize o contato (LGPD) para registrar.' };
     return {
       demanda: {
-        destino: b.destino, tipo: b.tipo, faixa: b.faixa,
+        destino: b.destino, tipo: tipoNovo(b.tipo), faixa: b.faixa,
         moeda: MOEDAS.includes(b.moeda) ? b.moeda : 'USD',
         objetivo: OBJETIVOS.includes(b.objetivo) ? b.objetivo : '',
         origem: ids.includes(b.origem) ? b.origem : '',
@@ -130,7 +134,7 @@
     };
   }
 
-  const DEMANDA = { PAISES, HABILITADOS, TIPOS, MOEDAS, FAIXAS, OBJETIVOS, pais, nomePais, habilitado, corredores, paisNoTexto, ticketUSD, amostra, agregar, limpar, semAcento };
+  const DEMANDA = { PAISES, HABILITADOS, TIPOS, tipoNovo, MOEDAS, FAIXAS, OBJETIVOS, pais, nomePais, habilitado, corredores, paisNoTexto, ticketUSD, amostra, agregar, limpar, semAcento };
   if (typeof module !== 'undefined' && module.exports) module.exports = DEMANDA;
   else raiz.DEMANDA = DEMANDA;
 })(typeof window !== 'undefined' ? window : globalThis);

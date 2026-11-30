@@ -116,8 +116,8 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Só Investe', email: 'inv@t.com', senha: 'segredo1', perfis: ['investidor'] })).json.token;
   assert.equal((await chamar('POST', '/api/anuncios', { frente: 'compra' }, ti)).status, 403);
   const ta = (await chamar('POST', '/api/auth/cadastro', { nome: 'Imob X', email: 'imob@exemplo.com', senha: 'segredo1', perfil: 'anunciante' })).json.token;
-  assert.equal((await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'rural', subcategoria: 'apartamentos' }, ta)).json.erro, 'taxonomia_invalida');
-  const a = (await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apartamentos', titulo: 'Apartamento no Chiado' }, ta)).json.anuncio;
+  assert.equal((await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'agro', subcategoria: 'apto_padrao' }, ta)).json.erro, 'taxonomia_invalida');
+  const a = (await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apto_padrao', titulo: 'Apartamento no Chiado' }, ta)).json.anuncio;
   assert.equal(a.status, 'rascunho'); assert.match(a.codigo, /^WG-\d{4}-\d{5}$/);
   assert.equal((await chamar('GET', `/api/imoveis/${a.id}`)).status, 404);
   // sem Nível 2 não envia
@@ -127,7 +127,7 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   // faltando campos obrigatórios
   const f = (await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json;
   assert.equal(f.erro, 'campos_obrigatorios'); assert.ok(f.faltam.some(x => x.id === 'areaPrivativa'));
-  const dados = { perfilAnuncio: 'proprietario', pais: 'Portugal', cidade: 'Lisboa', pino: 'Aproximado', lat: 38.7109, lng: -9.1423, moeda: 'EUR', valor: 850000, situacao: 'pronto',
+  const dados = { perfilAnuncio: 'proprietario', pais: 'Portugal', cidade: 'Lisboa', pino: 'Aproximado', lat: 38.7109, lng: -9.1423, moeda: 'EUR', valor: 850000, situacao: 'pronto', mobiliario: 'semimobiliado',
     esp: { areaPrivativa: 120, quartos: 3, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA', 'javascript:alert(1)'] };
   const s = (await chamar('PUT', `/api/anuncios/${a.id}`, dados, ta)).json.anuncio;
   assert.equal(s.fotos, 1); assert.ok(s.completude > 40 && s.completude < 100);
@@ -164,7 +164,7 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   const lista = (await chamar('GET', '/api/anuncios', null, ta)).json.anuncios;
   assert.deepEqual(lista[0].historico.map(h => h.status), ['rascunho', 'em_auditoria', 'ajuste_solicitado', 'em_auditoria', 'publicado']);
   // rascunho descartável
-  const b = (await chamar('POST', '/api/anuncios', { frente: 'investimento', categoria: 'hospitalidade', subcategoria: 'resorts' }, ta)).json.anuncio;
+  const b = (await chamar('POST', '/api/anuncios', { frente: 'investimento', categoria: 'comercial', subcategoria: 'resort' }, ta)).json.anuncio;
   assert.equal((await chamar('DELETE', `/api/anuncios/${b.id}`, null, ta)).json.ok, true);
 });
 
@@ -205,15 +205,28 @@ test('validações compartilhadas: CPF, CNPJ, completude', () => {
   assert.ok(V.cpf('529.982.247-25')); assert.ok(!V.cpf('111.111.111-11')); assert.ok(!V.cpf('529.982.247-24'));
   assert.ok(V.cnpj('11.222.333/0001-80') === false && V.cnpj('11.222.333/0001-81'));
   assert.equal(V.mascaraCnpj('11222333000181'), '11.222.333/0001-81');
-  const b = F.completude({ frente: 'investimento', categoria: 'loteamentos', subcategoria: 'loteamento_fechado' });
+  const b = F.completude({ frente: 'investimento', categoria: 'terrenos', subcategoria: 'loteamento_aprovado' });
   assert.ok(b.faltamObrig.some(x => x.id === 'tir') && b.faltamObrig.some(x => x.id === 'lotesTotal'));
-  assert.ok(F.completude({ frente: 'compra', categoria: 'residencial', subcategoria: 'casas', pais: 'Brasil' }).faltamObrig.some(x => x.id === 'uf'));
+  assert.ok(F.completude({ frente: 'compra', categoria: 'residencial', subcategoria: 'casa_rua', pais: 'Brasil' }).faltamObrig.some(x => x.id === 'uf'));
 });
 
-test('taxonomia: 2 frentes, 7 categorias, filtros e moedas só BRL/USD/EUR', async () => {
+test('taxonomia: 5 categorias da diretoria, mobiliário, estágio, migração, filtros e moedas só BRL/USD/EUR', async () => {
   const tx = (await chamar('GET', '/api/taxonomia')).json;
   assert.deepEqual(tx.frentes.map(f => f.id), ['compra', 'investimento']);
-  assert.equal(tx.frentes.reduce((n, f) => n + f.categorias.length, 0), 7);
+  assert.deepEqual(tx.categorias.map(c => c.id), ['residencial', 'comercial', 'industrial', 'agro', 'terrenos']);
+  assert.deepEqual(tx.mobiliario.map(m => m.id), ['porteira_fechada', 'mobiliado', 'semimobiliado', 'vazio']);
+  assert.deepEqual(tx.status.map(s => s.id), ['na_planta', 'em_construcao', 'pronto', 'usado']);
+  const TX = require('../src/taxonomia'), F = require('../src/formularios');
+  // todo subtipo tem formulário próprio
+  TX.CATEGORIAS.forEach(c => c.subcategorias.forEach(s => assert.ok(F.grupoDe(s.id), s.id)));
+  // cadastros antigos viram os tipos novos
+  assert.deepEqual(TX.migrar({ categoria: 'hospitalidade', subcategoria: 'resorts', situacao: 'em_desenvolvimento', esp: { mobiliado: 'Sim' } }),
+    { categoria: 'comercial', subcategoria: 'resort', situacao: 'em_construcao', esp: {}, mobiliario: 'mobiliado' });
+  // mobiliário só em Residencial e Comercial
+  assert.ok(F.completude({ frente: 'compra', categoria: 'residencial', subcategoria: 'duplex' }).faltamObrig.some(x => x.id === 'mobiliario'));
+  assert.ok(!F.completude({ frente: 'compra', categoria: 'agro', subcategoria: 'sitio' }).faltamObrig.some(x => x.id === 'mobiliario'));
+  const mob = (await chamar('GET', '/api/imoveis?mobiliario=porteira_fechada')).json.imoveis;
+  assert.ok(mob.length > 0 && mob.every(i => i.mobiliario === 'porteira_fechada'));
   assert.deepEqual(tx.moedas, ['BRL', 'USD', 'EUR']);
   const inv = (await chamar('GET', '/api/imoveis?frente=investimento')).json.imoveis;
   assert.ok(inv.length > 0 && inv.every(i => i.frente === 'investimento'));
@@ -298,8 +311,8 @@ test('Contratos separados: perfil do anúncio, mandato escrito do proprietário 
   const tk = (await chamar('POST', '/api/auth/cadastro', { nome: 'Corretora Beta', email: 'beta@exemplo.com', senha: 'segredo1', perfis: ['corretor'] })).json.token;
   await chamar('PUT', '/api/auth/qualificacao', { documento: '529.982.247-25', nacionalidade: 'Brasileira', nascimento: '1980-05-10', estadoCivil: 'Solteiro(a)', profissao: 'Corretora',
     cep: '01310-100', cidade: 'São Paulo', endereco: 'Av. Paulista', pep: 'Não', origemRecursos: 'Comissões', aceite: true, creci: '12345-F/SP' }, tk);
-  const a = (await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apartamentos', titulo: 'Apto Paulista', perfilAnuncio: 'hacker' }, tk)).json.anuncio;
-  const base = { pais: 'Brasil', uf: 'SP', cidade: 'São Paulo', pino: 'Exato', lat: -23.56, lng: -46.65, moeda: 'BRL', valor: 900000, situacao: 'pronto',
+  const a = (await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apto_padrao', titulo: 'Apto Paulista', perfilAnuncio: 'hacker' }, tk)).json.anuncio;
+  const base = { pais: 'Brasil', uf: 'SP', cidade: 'São Paulo', pino: 'Exato', lat: -23.56, lng: -46.65, moeda: 'BRL', valor: 900000, situacao: 'pronto', mobiliario: 'vazio',
     esp: { areaPrivativa: 80, quartos: 2, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA'] };
   // perfil inválido é descartado → falta "Anunciar como"
   let r = (await chamar('PUT', `/api/anuncios/${a.id}`, base, tk)).json.anuncio;
@@ -332,7 +345,7 @@ test('Contratos separados: perfil do anúncio, mandato escrito do proprietário 
   const F = require('../src/formularios');
   assert.ok(!F.dataRoom({ dados: { ...base, perfilAnuncio: 'corretor', lastro: { mandato: true } } }).documentos.some(d => d.id === 'mandato'));
   // empreendedor: modalidade e documentação do projeto
-  const c = F.completude({ frente: 'investimento', categoria: 'hospitalidade', subcategoria: 'resorts', perfilAnuncio: 'empreendedor' }).faltamObrig.map(x => x.id);
+  const c = F.completude({ frente: 'investimento', categoria: 'comercial', subcategoria: 'resort', perfilAnuncio: 'empreendedor' }).faltamObrig.map(x => x.id);
   ['modalidade', 'societario', 'tecnico', 'economico'].forEach(id => assert.ok(c.includes(id), id));
   assert.ok(!c.includes('projeto'));
 });

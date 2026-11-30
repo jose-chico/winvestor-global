@@ -150,8 +150,9 @@
   function preencherFiltros() {
     const tipoSel = $('filtroTipo'), localSel = $('filtroLocal');
     const tipoAtual = tipoSel.value, localAtual = localSel.value;
-    tipoSel.innerHTML = `<option value="">${t('tipoAtivo')}</option>` +
-      ['Casa', 'Apartamento', 'Comercial', 'Terreno', 'Resort'].map(v => `<option value="${v}">${t(v)}</option>`).join('');
+    // Lista de Tipos de Imóveis: o painel de busca começa pelas 5 categorias principais
+    tipoSel.innerHTML = `<option value="">${t('catTodas')}</option>` +
+      (TX ? TX.CATEGORIAS.map(c => `<option value="${c.id}">${esc(txNome(c))}</option>`).join('') : '');
     const cidades = [...new Set(IMOVEIS.map(i => i.cidade))].sort((a, b) => a.localeCompare(b));
     localSel.innerHTML = `<option value="">${t('localizacao')}</option>` + cidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
     if (DM) localSel.insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('corrGrupo'))}">${DM.corredores(paisesHabilitados()).map(id => `<option value="x:${esc(id)}">${esc(DM.nomePais(id, idioma))}</option>`).join('')}</optgroup>`);
@@ -228,14 +229,15 @@
   const txNome = o => (TX && o ? TX.nome(o, idioma) : '');
   const txCam = im => (TX && im.subcategoria ? TX.caminho(im.subcategoria) : null);
   function txSub(im) { const c = txCam(im); return c ? txNome(c.subcategoria) : t(im.tipo); }
-  function txSituacao(im) { const s = TX && TX.STATUS.find(x => x.id === im.situacao); return s ? txNome(s) : ''; }
+  function txSituacao(im) { const s = TX && TX.status(im.situacao); return s ? txNome(s) : ''; }
   const localDe = im => [im.cidade, im.uf, im.pais].filter(Boolean).join(', ');
   // linhas da ficha: Frente, Categoria, Subcategoria, Situação e Selo
   function txFicha(im, tag) {
     const c = txCam(im); if (!c) return '';
     const L = (k, v) => tag === 'dl' ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : `<div><small>${k}</small><b>${v}</b></div>`;
-    return L(t('txFrente'), esc(txNome(c.frente))) + L(t('txCategoria'), esc(txNome(c.categoria))) + L(t('txSub'), esc(txNome(c.subcategoria)))
-      + L(t('txSituacao'), esc(txSituacao(im)));   // os selos Auditado / Selo Ouro não aparecem na tela: sempre "Validado"
+    const mob = TX.mobiliario(im.mobiliario);
+    return L(t('txFrente'), esc(txNome(TX.frente(im.frente)) || '—')) + L(t('txCategoria'), esc(txNome(c.categoria))) + L(t('txSub'), esc(txNome(c.subcategoria)))
+      + (mob ? L(t('txMob'), esc(txNome(mob))) : '') + L(t('txSituacao'), esc(txSituacao(im)));   // os selos Auditado / Selo Ouro não aparecem na tela: sempre "Validado"
   }
 
   // ---------- Carrossel ----------
@@ -871,18 +873,29 @@
   }
 
   // ---------- Filtros da vitrine: frente, tipologia, localização, faixa de valor (BRL/USD/EUR) e Match ----------
-  const vf = { frente: '', tipo: '', local: '', moeda: 'BRL', faixa: '', match: '', ordem: '' };
+  const vf = { frente: '', cat: '', sub: '', mob: '', est: '', local: '', moeda: 'BRL', faixa: '', match: '', ordem: '' };
+  const VF_LIMPO = { frente: '', cat: '', sub: '', mob: '', est: '', local: '', faixa: '', match: '', ordem: '' };
+  const VF_MAPA = { vfFrente: 'frente', vfCat: 'cat', vfSub: 'sub', vfMob: 'mob', vfEst: 'est', vfLocal: 'local', vfFaixa: 'faixa', vfMatch: 'match', vfOrdem: 'ordem' };
   function preencherVitrineFiltros() {
     if (!$('vfFrente')) return;
     const opc = (sel, itens, vazio) => {
-      const k = { vfFrente: 'frente', vfTipo: 'tipo', vfLocal: 'local', vfFaixa: 'faixa', vfMatch: 'match', vfOrdem: 'ordem' }[sel.id];
-      sel.innerHTML = `<option value="">${vazio}</option>` + itens.map(([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`).join('');
+      const k = VF_MAPA[sel.id];
+      // itens: [valor, rótulo] ou { grupo, itens } (optgroup)
+      const op = ([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`;
+      sel.innerHTML = `<option value="">${vazio}</option>` + itens.map(x => Array.isArray(x) ? op(x) : `<optgroup label="${esc(x.grupo)}">${x.itens.map(op).join('')}</optgroup>`).join('');
+      itens = itens.flatMap(x => Array.isArray(x) ? [x] : x.itens);
       if (!itens.some(([v]) => String(v) === String(vf[k]))) vf[k] = '';
       sel.value = vf[k];
     };
     const frentes = [...new Set(IMOVEIS.map(i => i.frente).filter(Boolean))];
     opc($('vfFrente'), frentes.map(f => { const fr = TX && TX.frente(f); return [f, fr ? txNome(fr) : f]; }), t('vfTodas'));
-    opc($('vfTipo'), MT.TIPOS.map(v => [v, t(v)]), t('todos'));
+    // categoria primeiro; subtipo e mobiliário abrem conforme a categoria
+    opc($('vfCat'), TX.CATEGORIAS.map(c => [c.id, txNome(c)]), t('vfTodas'));
+    const cat = TX.categoria(vf.cat);
+    $('vfSubCampo').hidden = !cat; $('vfMobCampo').hidden = !(cat && TX.pedeMobiliario(cat.id));
+    opc($('vfSub'), cat ? cat.grupos.map(g => ({ grupo: txNome(g), itens: g.subcategorias.map(x => [x.id, txNome(x)]) })) : [], t('todos'));
+    opc($('vfMob'), cat && TX.pedeMobiliario(cat.id) ? TX.MOBILIARIO.map(m => [m.id, txNome(m)]) : [], t('todos'));
+    opc($('vfEst'), TX.STATUS.map(x => [x.id, txNome(x)]), t('todos'));
     const paises = [...new Set(IMOVEIS.map(i => i.pais))].sort((a, b) => a.localeCompare(b));
     const locais = paises.flatMap(p => [['p:' + p, p], ...[...new Set(IMOVEIS.filter(i => i.pais === p).map(i => i.cidade))].sort().map(c => ['c:' + c, '  · ' + c])]);
     const manterLocal = vf.local;
@@ -900,7 +913,7 @@
     atualizarVfInfo();
   }
   function atualizarVfInfo() {
-    const n = ['frente', 'tipo', 'local', 'faixa', 'match'].filter(k => vf[k]).length;
+    const n = ['frente', 'cat', 'sub', 'mob', 'est', 'local', 'faixa', 'match'].filter(k => vf[k]).length;
     $('vfN').hidden = !n; $('vfN').textContent = n;
     $('vfLimpar').hidden = !n && !vf.ordem;
     $('vfPessoal').hidden = MT.perfilVazio(perfilMatch); $('vfPessoal').textContent = t('mtPessoal');
@@ -908,7 +921,10 @@
   }
   function passaVitrine(im) {
     if (vf.frente && im.frente !== vf.frente) return false;
-    if (vf.tipo && im.tipo !== vf.tipo) return false;
+    if (vf.cat && im.categoria !== vf.cat) return false;
+    if (vf.sub && im.subcategoria !== vf.sub) return false;
+    if (vf.mob && im.mobiliario !== vf.mob) return false;
+    if (vf.est && (TX.status(im.situacao) || {}).id !== vf.est) return false;
     if (vf.local && !vf.local.startsWith('x:')) { const [k, v] = [vf.local.slice(0, 1), vf.local.slice(2)]; if (k === 'p' ? im.pais !== v : im.cidade !== v) return false; }
     if (vf.faixa) {
       const f = MT.FAIXAS.find(x => x.id === vf.faixa), v = MT.precoEm(im, vf.moeda, { USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor });
@@ -919,10 +935,13 @@
   }
   function iniciarFiltrosVitrine() {
     if (!$('vf')) return;
-    const mapa = { vfFrente: 'frente', vfTipo: 'tipo', vfLocal: 'local', vfFaixa: 'faixa', vfMatch: 'match', vfOrdem: 'ordem' };
-    Object.entries(mapa).forEach(([id, k]) => $(id).addEventListener('change', () => { vf[k] = $(id).value; atualizarVfInfo(); buscar(); }));
+    Object.entries(VF_MAPA).forEach(([id, k]) => $(id).addEventListener('change', () => {
+      vf[k] = $(id).value;
+      if (k === 'cat') { vf.sub = ''; vf.mob = ''; preencherVitrineFiltros(); }
+      atualizarVfInfo(); buscar();
+    }));
     $('vfMoeda').addEventListener('change', () => { vf.moeda = $('vfMoeda').value; preencherVitrineFiltros(); buscar(); });
-    $('vfLimpar').addEventListener('click', () => { Object.assign(vf, { frente: '', tipo: '', local: '', faixa: '', match: '', ordem: '' }); preencherVitrineFiltros(); buscar(); });
+    $('vfLimpar').addEventListener('click', () => { Object.assign(vf, VF_LIMPO); preencherVitrineFiltros(); buscar(); });
     $('vfAbrir').addEventListener('click', () => { const ab = $('vf').classList.toggle('aberto'); $('vfAbrir').setAttribute('aria-expanded', ab); });
     $('vfPerfil').addEventListener('click', () => abrirPerfilMatch($('vfPerfil')));
     document.addEventListener('click', e => { const b = e.target.closest('[data-perfil-match]'); if (b) abrirPerfilMatch(b); });
@@ -1005,7 +1024,7 @@
       <p class="corr-txt">${esc(t('corrTxt').replace('{p}', nome))}</p>
       ${CORR.ok ? `<p class="corr-ok">✓ ${esc(t('corrOk').replace('{p}', nome))}</p>` : `
       <form class="corr-form" id="corrForm" novalidate>
-        <label><span>${esc(t('vfTipo'))}</span><select id="corrTipo"><option value="">—</option>${MT.TIPOS.map(v => `<option value="${v}">${esc(t(v))}</option>`).join('')}</select></label>
+        <label><span>${esc(t('vfTipo'))}</span><select id="corrTipo"><option value="">—</option>${(DM ? DM.TIPOS : []).map(v => `<option value="${v}">${esc(txNome(TX.categoria(v)))}</option>`).join('')}</select></label>
         <label><span>${esc(t('vfFaixa'))}</span><select id="corrFaixa"><option value="">—</option>${MT.FAIXAS.map(x => `<option value="${x.id}">${simb} ${esc(t('fx_' + x.id))}</option>`).join('')}</select></label>
         <label class="corr-contato"><span>${esc(t('corrContato'))}</span><input id="corrContato" autocomplete="email" value="${esc(CORR.contato)}" placeholder="voce@email.com · +54…"></label>
         <button type="submit" class="corr-btn" ${CORR.ocupado ? 'disabled' : ''}>${esc(t('corrBtn'))}</button>
@@ -1063,7 +1082,7 @@
 
   function buscar() {
     const f = interpretarTexto($('buscaTexto').value.trim());
-    if ($('filtroTipo').value) f.tipo = $('filtroTipo').value;
+    const catPainel = $('filtroTipo').value;
     const localPainel = $('filtroLocal').value;
     if (localPainel && !localPainel.startsWith('x:')) f.local = localPainel;
     // Corredor em Expansão: país ainda sem ativos auditados → status + captura + sugestões no Brasil
@@ -1081,6 +1100,7 @@
       if (modo === 'investir' && im.finalidade === 'comprar') return false;
       if (destinoAtivo && !f.corredor && !noDestino(im)) return false;
       if (f.tipo && im.tipo !== f.tipo) return false;
+      if (catPainel && im.categoria !== catPainel) return false;
       if (f.local && im.cidade !== f.local && im.pais !== f.local) return false;
       if (f.rentabMin && im.rentabilidade < f.rentabMin) return false;
       if (f.matchMin && im.match < f.matchMin) return false;
@@ -1093,7 +1113,7 @@
       menor: (a, b) => a.precoBRL - b.precoBRL, maior: (a, b) => b.precoBRL - a.precoBRL }[ord];
     listaAtual.sort(cmp);
     if ($('vf')) atualizarVfInfo();
-    renderizarCorredor(f.corredor || null, f.tipo || vf.tipo);
+    renderizarCorredor(f.corredor || null, vf.cat || catPainel || (f.tipo && DM ? DM.tipoNovo(f.tipo) : ''));
     renderizarCarrossel(listaAtual);
     if (window.GloboWG && GloboWG.definirImoveis) GloboWG.definirImoveis(listaAtual);
     $('trilho').scrollTo({ left: 0 });
@@ -1101,7 +1121,7 @@
 
   function limparFiltros() {
     $('buscaTexto').value = ''; $('filtroTipo').value = ''; $('filtroLocal').value = '';
-    Object.assign(vf, { frente: '', tipo: '', local: '', faixa: '', match: '', ordem: '' }); preencherVitrineFiltros();
+    Object.assign(vf, VF_LIMPO); preencherVitrineFiltros();
     selecionarRegiao(null);
   }
 
@@ -1587,7 +1607,7 @@
       o = o || {};
       $('buscaTexto').value = ''; $('filtroLocal').value = '';
       vf.local = o.pais && IMOVEIS.some(i => i.pais === o.pais) ? 'p:' + o.pais : '';
-      vf.tipo = o.tipo || '';
+      vf.cat = DM && o.tipo ? DM.tipoNovo(o.tipo) : ''; vf.sub = ''; vf.mob = '';
       preencherVitrineFiltros(); buscar();
       $('oportunidades').scrollIntoView({ behavior: 'smooth' });
     }

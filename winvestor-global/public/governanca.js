@@ -146,7 +146,7 @@
     const fmt = (c, v) => (c && c.tipo === 'moeda' ? W().moeda(Number(v), moedaD) : c && c.tipo === 'pct' ? v + '%' : Array.isArray(v) ? v.join(', ') : String(v) + (c && c.unidade ? ' ' + c.unidade : ''));
     let h = `<p><button type="button" class="j-link" data-g="voltar">${esc(u('voltar'))}</button></p>
       <div class="an-item-topo gov-topo"><span class="an-cod">${esc(a.codigo)}</span>${stBadge(a.status)}</div>
-      <h3>${esc(d.titulo || '—')}</h3><p class="an-item-s">${cam ? esc(nomeTx(cam.frente) + ' › ' + nomeTx(cam.categoria) + ' › ' + nomeTx(cam.subcategoria)) : ''}</p>
+      <h3>${esc(d.titulo || '—')}</h3><p class="an-item-s">${cam ? esc(nomeTx(TX.frente(d.frente)) + ' › ' + nomeTx(cam.categoria) + ' › ' + nomeTx(cam.grupo) + ' › ' + nomeTx(cam.subcategoria)) : ''}</p>
       <div class="an-barra"><span>Completude</span><i><b style="width:${a.completude}%"></b></i><em>${a.completude}%</em></div>`;
     if (a.faltam && a.faltam.faltamObrig.length) h += `<p class="an-nota">${esc(u('faltam'))}: ${esc(a.faltam.faltamObrig.map(f => f.rotulo).join(', '))}</p>`;
     if (a.auditoria && a.auditoria.nota) h += `<p class="an-nota"><b>${esc(u('parecerAnterior'))}:</b> ${esc(a.auditoria.nota)}</p>`;
@@ -165,7 +165,7 @@
     // imóvel
     h += `<p class="an-sub">${esc(u('imovel'))}</p>` + dl([['Endereço', [d.endereco, d.bairro, d.cidade, d.uf, d.pais].filter(Boolean).join(', '), true], ['CEP', d.cep], ['GPS', d.lat !== undefined && d.lat !== '' ? `${Number(d.lat).toFixed(5)}, ${Number(d.lng).toFixed(5)} · ${d.pino || ''}` : ''],
       ['Valor pedido', d.valor ? W().moeda(Number(d.valor), moedaD) : ''], ['IPTU / ITR', d.iptu ? W().moeda(Number(d.iptu), moedaD) : ''], ['Condomínio', d.condominio ? W().moeda(Number(d.condominio), moedaD) : ''],
-      ['Situação', nomeTx(TX.STATUS.find(s => s.id === d.situacao))], ['Posse', d.posse], ['Permuta', d.permuta], ['Financiamento', d.financiamento], ['Descrição', d.descricao, true]]);
+      ['Estágio de obra', nomeTx(TX.status(d.situacao))], ['Mobiliário', nomeTx(TX.mobiliario(d.mobiliario))], ['Posse', d.posse], ['Permuta', d.permuta], ['Financiamento', d.financiamento], ['Descrição', d.descricao, true]]);
     if (g) h += `<p class="an-sub">${esc(u('carac'))}</p>` + dl(F.GRUPOS[g].map(c => [c.rotulo, (d.esp || {})[c.id] !== undefined && (d.esp || {})[c.id] !== '' ? fmt(c, d.esp[c.id]) : '']));
     if (d.frente === 'investimento') h += `<p class="an-sub">${esc(u('fin'))}</p>` + dl(F.FINANCEIRO.map(c => [c.rotulo, (d.fin || {})[c.id] !== undefined && (d.fin || {})[c.id] !== '' ? fmt(c, d.fin[c.id]) : '']));
     // lastro

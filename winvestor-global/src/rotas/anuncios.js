@@ -22,7 +22,9 @@ function limpar(b) {
   const d = {};
   CAMPOS.forEach(k => { if (b[k] !== undefined) d[k] = b[k]; });
   if (Array.isArray(d.fotos)) d.fotos = d.fotos.filter(f => typeof f === 'string' && (f.startsWith('data:image/') || f.startsWith('https://'))).slice(0, MAX_FOTOS);
+  if (d.situacao === 'em_desenvolvimento') d.situacao = 'em_construcao';
   if (d.situacao && !TX.STATUS.some(s => s.id === d.situacao)) delete d.situacao;
+  if (d.mobiliario !== undefined && !TX.mobiliario(d.mobiliario)) delete d.mobiliario;
   if (d.moeda && !TX.MOEDAS.includes(d.moeda)) delete d.moeda;
   if (d.perfilAnuncio !== undefined && !F.PERFIS_ANUNCIO.includes(d.perfilAnuncio)) delete d.perfilAnuncio;
   if (d.modalidade !== undefined && !F.MODALIDADES.some(m => m.id === d.modalidade)) delete d.modalidade;
@@ -124,7 +126,7 @@ async function publicar(req, im, auditoria) {
   im.selos = F.selosDe(d, auditoria && auditoria.checklist);
   im.creci = F.intermediado(d) && auditoria && auditoria.checklist && auditoria.checklist.creci ? ((dono.qualificacao || {}).creci || null) : null;
   Object.assign(im, F.paraVitrine(d, cot), { frente: d.frente, categoria: d.categoria, subcategoria: d.subcategoria, situacao: d.situacao || 'pronto',
-    cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', publicadoEm: agora(), nota: null, auditoria });
+    mobiliario: d.mobiliario || null, cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', publicadoEm: agora(), nota: null, auditoria });
   historico(im, 'publicado');
 }
 

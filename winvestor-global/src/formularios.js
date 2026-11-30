@@ -29,7 +29,9 @@
     { id: 'permuta', rotulo: 'Aceita permuta', tipo: 'sim_nao' },
     { id: 'permutaPerfil', rotulo: 'Perfil da permuta', tipo: 'texto', quando: a => a.permuta === 'Sim' },
     { id: 'financiamento', rotulo: 'Aceita financiamento', tipo: 'sim_nao' },
-    { id: 'situacao', rotulo: 'Situação', tipo: 'opcoes', opcoes: ['pronto', 'na_planta', 'em_desenvolvimento'], obrig: true },
+    { id: 'situacao', rotulo: 'Estágio de obra', tipo: 'opcoes', opcoes: ['na_planta', 'em_construcao', 'pronto', 'usado'], obrig: true },
+    // condição de mobiliário: Residencial e Comercial (Lista de Tipos de Imóveis da diretoria)
+    { id: 'mobiliario', rotulo: 'Mobiliário', tipo: 'opcoes', opcoes: ['porteira_fechada', 'mobiliado', 'semimobiliado', 'vazio'], obrig: true, quando: a => ['residencial', 'comercial'].includes(a.categoria) },
     { id: 'posse', rotulo: 'Posse', tipo: 'opcoes', opcoes: ['Imediata', 'Em até 90 dias', 'Ocupado — negociar'] }
   ];
 
@@ -52,9 +54,9 @@
   const n = (id, rotulo, unidade, obrig) => ({ id, rotulo, tipo: 'numero', unidade, obrig: !!obrig });
   const GRUPOS = {
     casa: [n('areaConstruida', 'Área construída', 'm²', 1), n('areaTerreno', 'Área do terreno', 'm²', 1), n('quartos', 'Quartos', '', 1), n('suites', 'Suítes'), n('banheiros', 'Banheiros', '', 1), n('vagas', 'Vagas de garagem'), n('pavimentos', 'Pavimentos'), n('ano', 'Ano de construção'),
-      { id: 'padrao', rotulo: 'Padrão', tipo: 'opcoes', opcoes: PADRAO }, { id: 'lazer', rotulo: 'Lazer e segurança', tipo: 'multi', opcoes: ['Piscina', 'Churrasqueira', 'Jardim', 'Academia', 'Portaria 24h'] }, { id: 'mobiliado', rotulo: 'Mobiliado', tipo: 'sim_nao' }],
+      { id: 'padrao', rotulo: 'Padrão', tipo: 'opcoes', opcoes: PADRAO }, { id: 'lazer', rotulo: 'Lazer e segurança', tipo: 'multi', opcoes: ['Piscina', 'Churrasqueira', 'Jardim', 'Academia', 'Portaria 24h'] }],
     apto: [n('areaPrivativa', 'Área privativa', 'm²', 1), n('areaTotal', 'Área total', 'm²'), n('quartos', 'Quartos', '', 1), n('suites', 'Suítes'), n('banheiros', 'Banheiros', '', 1), n('vagas', 'Vagas de garagem'), n('andar', 'Andar'), n('ano', 'Ano de construção'),
-      { id: 'padrao', rotulo: 'Padrão', tipo: 'opcoes', opcoes: PADRAO }, { id: 'lazer', rotulo: 'Lazer do condomínio', tipo: 'multi', opcoes: ['Piscina', 'Academia', 'Salão de festas', 'Playground', 'Portaria 24h'] }, { id: 'mobiliado', rotulo: 'Mobiliado', tipo: 'sim_nao' }],
+      { id: 'padrao', rotulo: 'Padrão', tipo: 'opcoes', opcoes: PADRAO }, { id: 'lazer', rotulo: 'Lazer do condomínio', tipo: 'multi', opcoes: ['Piscina', 'Academia', 'Salão de festas', 'Playground', 'Portaria 24h'] }],
     terreno: [n('area', 'Área do terreno', 'm²', 1), n('frenteM', 'Frente', 'm', 1), n('profundidade', 'Profundidade', 'm'), { id: 'topografia', rotulo: 'Topografia', tipo: 'opcoes', opcoes: ['Plano', 'Aclive', 'Declive'], obrig: true },
       { id: 'zoneamento', rotulo: 'Zoneamento', tipo: 'texto' }, { id: 'esquina', rotulo: 'Esquina', tipo: 'sim_nao' }, { id: 'infra', rotulo: 'Infraestrutura', tipo: 'multi', opcoes: ['Água', 'Esgoto', 'Energia', 'Asfalto'] }],
     terreno_com: [n('area', 'Área do terreno', 'm²', 1), n('frenteM', 'Frente', 'm', 1), { id: 'zoneamento', rotulo: 'Zoneamento', tipo: 'texto', obrig: true }, n('coeficiente', 'Coeficiente de aproveitamento'),
@@ -80,15 +82,22 @@
       { id: 'registroIncorporacao', rotulo: 'Registro de incorporação (RI)', tipo: 'sim_nao', obrig: true }, { id: 'alvara', rotulo: 'Alvará de construção', tipo: 'sim_nao' }, { id: 'entrega', rotulo: 'Previsão de entrega', tipo: 'data' }]
   };
 
-  const MAPA_GRUPO = {
-    casas: 'casa', condominio_fechado: 'casa', condominio_aberto: 'casa', apartamentos: 'apto', lofts: 'apto', terrenos_residenciais: 'terreno',
-    salas: 'sala', escritorios: 'sala', predios_comerciais: 'sala', galpoes: 'galpao', lojas: 'loja', terrenos_comerciais: 'terreno_com',
-    fazendas: 'fazenda', glebas: 'fazenda', haras: 'fazenda', chacaras: 'chacara',
-    loteamento_aberto: 'loteamento', loteamento_fechado: 'loteamento', loteamento_industrial: 'loteamento', condominio_lotes: 'loteamento',
-    shopping: 'varejo', outlet: 'varejo', centros_empresariais: 'varejo', condominios_logisticos: 'varejo',
-    hoteis: 'hotel', resorts: 'hotel', pousadas: 'hotel', parques: 'hotel',
-    incorporacao_residencial: 'incorporacao', incorporacao_mista: 'incorporacao', saude_educacao: 'incorporacao', infraestrutura: 'incorporacao'
-  };
+  const MAPA_GRUPO = {};
+  const liga = (g, ids) => ids.forEach(id => { MAPA_GRUPO[id] = g; });
+  liga('apto', ['apto_padrao', 'apto_alto_padrao', 'duplex', 'triplex', 'cobertura', 'studio_loft', 'garden', 'flat']);
+  liga('casa', ['casa_rua', 'casa_condominio', 'villa', 'casa_vila', 'geminada', 'casa_praia', 'casa_campo', 'chale']);
+  liga('sala', ['sala_comercial', 'conjunto_comercial', 'andar_corporativo', 'predio_monousuario']);
+  liga('loja', ['loja_rua', 'loja_shopping', 'ponto_comercial', 'clinica']);
+  liga('hotel', ['hotel', 'resort', 'pousada', 'condo_hotel']);
+  liga('galpao', ['galpao_logistico', 'galpao_industrial', 'condominio_logistico', 'centro_distribuicao', 'armazem', 'data_center']);
+  liga('fazenda', ['fazenda_agricultura', 'fazenda_pecuaria', 'dupla_aptidao', 'haras', 'area_florestal']);
+  liga('chacara', ['sitio', 'chacara']);
+  liga('terreno', ['lote_residencial']);
+  liga('terreno_com', ['terreno_comercial', 'area_incorporacao', 'area_industrial']);
+  liga('loteamento', ['gleba_urbana', 'loteamento_aprovado']);
+  // obra em andamento na frente Investir: soma os campos de incorporação
+  const EM_OBRA = ['na_planta', 'em_construcao'];
+
 
   // ---------- lastro documental (checklist; anexos entram com o armazenamento de arquivos) ----------
   const LASTRO = [
@@ -96,7 +105,7 @@
     { id: 'onus', rotulo: 'Certidão de ônus reais', obrig: true },
     { id: 'escritura', rotulo: 'Escritura' },
     { id: 'iptuItr', rotulo: 'Comprovante de IPTU / ITR' },
-    { id: 'habiteSe', rotulo: 'Habite-se', quando: a => !['terreno', 'terreno_com', 'fazenda', 'chacara', 'loteamento'].includes(grupoDe(a.subcategoria)) && a.situacao === 'pronto' },
+    { id: 'habiteSe', rotulo: 'Habite-se', quando: a => !['terreno', 'terreno_com', 'fazenda', 'chacara', 'loteamento'].includes(grupoDe(a.subcategoria)) && ['pronto', 'usado'].includes(a.situacao) },
     { id: 'cnd', rotulo: 'Certidões negativas (CND)' },
     { id: 'projeto', rotulo: 'Projeto aprovado / memorial', quando: a => a.frente === 'investimento' && !ehEmpreendedor(a) },
     // Contrato de Anunciantes, cláusula 4ª: corretor e imobiliária só publicam com autorização ESCRITA do proprietário (fica no cofre, nunca é exibida)
@@ -140,6 +149,7 @@
     BASE.forEach(c => ativo(c, a) && lista.push({ ...c, bloco: 'base', valor: a[c.id] }));
     const g = grupoDe(a.subcategoria);
     if (g) GRUPOS[g].forEach(c => ativo(c, esp) && lista.push({ ...c, bloco: 'esp', valor: esp[c.id] }));
+    if (g && a.frente === 'investimento' && EM_OBRA.includes(a.situacao)) GRUPOS.incorporacao.forEach(c => ativo(c, esp) && !lista.some(x => x.bloco === 'esp' && x.id === c.id) && lista.push({ ...c, bloco: 'esp', valor: esp[c.id] }));
     if (a.frente === 'investimento') FINANCEIRO.forEach(c => ativo(c, fin) && lista.push({ ...c, bloco: 'fin', valor: fin[c.id] }));
     lista.push({ id: 'perfilAnuncio', rotulo: 'Anunciar como (perfil)', obrig: true, bloco: 'tipo', valor: PERFIS_ANUNCIO.includes(a.perfilAnuncio) ? a.perfilAnuncio : '' });
     if (ehEmpreendedor(a)) lista.push({ id: 'modalidade', rotulo: 'Modalidade do projeto', obrig: true, bloco: 'tipo', valor: MODALIDADES.some(m => m.id === a.modalidade) ? a.modalidade : '' });
@@ -183,9 +193,9 @@
   }
   function tipoDe(a) {
     const s = a.subcategoria, g = grupoDe(s);
-    if (g === 'apto' || s === 'incorporacao_residencial') return 'Apartamento';
+    if (g === 'apto') return 'Apartamento';
     if (g === 'casa' || g === 'chacara') return 'Casa';
-    if (a.categoria === 'hospitalidade') return 'Resort';
+    if (g === 'hotel') return 'Resort';
     if (['terreno', 'terreno_com', 'fazenda', 'loteamento'].includes(g)) return 'Terreno';
     return 'Comercial';
   }

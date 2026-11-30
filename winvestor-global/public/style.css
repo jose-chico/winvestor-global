@@ -2032,3 +2032,22 @@ body.com-explorador { overflow: hidden; }
   body.com-sub-europa .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 258px); }
   .globo-base { gap: 8px; }
 }
+
+/* ===== Lista de Tipos de Imóveis: 5 categorias → subtipos agrupados → mobiliário → estágio ===== */
+.an-cat5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.an-cat5 button { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 14px 8px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); background: transparent; color: var(--texto); cursor: pointer; font: inherit; text-align: center; transition: border-color .2s, background .2s; }
+.an-cat5 button:hover { border-color: var(--linha-forte); }
+.an-cat5 svg { width: 26px; height: 26px; fill: none; stroke: var(--ouro); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.an-cat5 b { font: 600 13px/1.25 var(--f-marca); }
+.an-cat5 small { font: 400 11px var(--f-dado); color: var(--suave); }
+.an-cat5 button.ativo { border-color: var(--ouro); background: rgba(217,174,98,.08); box-shadow: 0 0 0 3px rgba(217,174,98,.12); }
+.an-grupos { display: grid; gap: 12px; margin-top: 8px; }
+.an-grupo > span { display: block; font: 600 11px var(--f-marca); letter-spacing: .1em; text-transform: uppercase; color: var(--suave); margin-bottom: 6px; }
+.an-grupo .an-chips { margin-top: 0; }
+.an-mob { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+@media (max-width: 720px) {
+  .an-cat5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .an-cat5 button { grid-template-columns: auto 1fr; justify-items: start; text-align: start; align-items: center; padding: 12px; column-gap: 10px; row-gap: 2px; }
+  .an-cat5 svg { grid-row: span 2; width: 24px; height: 24px; }
+  .an-cat5 button:last-child { grid-column: 1 / -1; }
+}

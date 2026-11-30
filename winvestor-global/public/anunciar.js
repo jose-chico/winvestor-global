@@ -39,8 +39,8 @@
       qualT: 'Qualificação (Nível 2)', qualTxt: 'Exigida para enviar anúncios à auditoria e para acessar o Data Room. CPF/CNPJ conferidos pelo dígito verificador; a consulta na Receita entra na Fase 2.',
       qualOk: 'Qualificação concluída — Nível 2', qualBtn: 'Validar e salvar', depois: 'Fazer depois',
       cepBusca: 'Buscando CEP…', cepOk: 'Endereço preenchido pelo CEP', cepFalha: 'CEP não encontrado — preencha manualmente.',
-      tipoT: 'Que tipo de oportunidade?', trilhaA: 'Trilha A', trilhaB: 'Trilha B', categoria: 'Categoria', subcategoria: 'Subcategoria',
-      dadosT: 'Dados do imóvel', local: 'Localização', valores: 'Valores', situacao: 'Situação e posse',
+      tipoT: 'Que tipo de oportunidade?', trilhaA: 'Trilha A', trilhaB: 'Trilha B', categoria: 'Categoria', subcategoria: 'Subtipo', escolhaCat: 'Escolha a categoria principal', mobiliarioT: 'Mobiliário', estagioT: 'Estágio de obra', faltaSub: 'Escolha o subtipo do imóvel.', faltaMob: 'Escolha a condição de mobiliário.', faltaEst: 'Escolha o estágio de obra.',
+      dadosT: 'Dados do imóvel', local: 'Localização', valores: 'Valores', situacao: 'Posse',
       mapaDica: 'Toque no mapa ou arraste o pino até o imóvel.', localizar: 'Localizar no mapa', localizando: 'Localizando…', naoAchou: 'Não encontrei esse endereço. Ajuste no mapa.',
       aprox: 'No modo aproximado, a vitrine mostra a região (~1 km), não o endereço exato.',
       detT: 'Características', finT: 'Bloco financeiro (Trilha B)',
@@ -78,8 +78,8 @@
       qualT: 'Qualification (Level 2)', qualTxt: 'Required to submit listings for audit and to access the Data Room. CPF/CNPJ are checked by check digit; registry lookup comes in Phase 2.',
       qualOk: 'Qualification complete — Level 2', qualBtn: 'Validate and save', depois: 'Do it later',
       cepBusca: 'Looking up postcode…', cepOk: 'Address filled from postcode', cepFalha: 'Postcode not found — fill in manually.',
-      tipoT: 'What kind of opportunity?', trilhaA: 'Track A', trilhaB: 'Track B', categoria: 'Category', subcategoria: 'Subcategory',
-      dadosT: 'Property details', local: 'Location', valores: 'Pricing', situacao: 'Status and possession',
+      tipoT: 'What kind of opportunity?', trilhaA: 'Track A', trilhaB: 'Track B', categoria: 'Category', subcategoria: 'Property type', escolhaCat: 'Choose the main category', mobiliarioT: 'Furnishing', estagioT: 'Construction stage', faltaSub: 'Choose the property type.', faltaMob: 'Choose the furnishing condition.', faltaEst: 'Choose the construction stage.',
+      dadosT: 'Property details', local: 'Location', valores: 'Pricing', situacao: 'Possession',
       mapaDica: 'Tap the map or drag the pin to the property.', localizar: 'Find on map', localizando: 'Locating…', naoAchou: 'Address not found. Adjust on the map.',
       aprox: 'In approximate mode, the showcase shows the area (~1 km), not the exact address.',
       detT: 'Features', finT: 'Financial block (Track B)',
@@ -117,8 +117,8 @@
       qualT: 'Calificación (Nivel 2)', qualTxt: 'Necesaria para enviar anuncios a auditoría y acceder al Data Room. CPF/CNPJ se verifican por dígito; la consulta registral llega en la Fase 2.',
       qualOk: 'Calificación completa — Nivel 2', qualBtn: 'Validar y guardar', depois: 'Hacerlo después',
       cepBusca: 'Buscando código postal…', cepOk: 'Dirección completada por el código postal', cepFalha: 'Código postal no encontrado — complete a mano.',
-      tipoT: '¿Qué tipo de oportunidad?', trilhaA: 'Vía A', trilhaB: 'Vía B', categoria: 'Categoría', subcategoria: 'Subcategoría',
-      dadosT: 'Datos del inmueble', local: 'Ubicación', valores: 'Valores', situacao: 'Situación y posesión',
+      tipoT: '¿Qué tipo de oportunidad?', trilhaA: 'Vía A', trilhaB: 'Vía B', categoria: 'Categoría', subcategoria: 'Subtipo', escolhaCat: 'Elige la categoría principal', mobiliarioT: 'Mobiliario', estagioT: 'Etapa de obra', faltaSub: 'Elige el subtipo del inmueble.', faltaMob: 'Elige la condición del mobiliario.', faltaEst: 'Elige la etapa de obra.',
+      dadosT: 'Datos del inmueble', local: 'Ubicación', valores: 'Valores', situacao: 'Posesión',
       mapaDica: 'Toque el mapa o arrastre el pin hasta el inmueble.', localizar: 'Ubicar en el mapa', localizando: 'Ubicando…', naoAchou: 'No encontré esa dirección. Ajuste en el mapa.',
       aprox: 'En modo aproximado, la vitrina muestra la zona (~1 km), no la dirección exacta.',
       detT: 'Características', finT: 'Bloque financiero (Vía B)',
@@ -156,8 +156,8 @@
       qualT: 'التأهيل (المستوى 2)', qualTxt: 'مطلوب لإرسال الإعلانات للتدقيق ودخول غرفة البيانات. يتم التحقق من CPF/CNPJ برقم التحقق؛ الاستعلام الرسمي في المرحلة 2.',
       qualOk: 'اكتمل التأهيل — المستوى 2', qualBtn: 'تحقق واحفظ', depois: 'لاحقًا',
       cepBusca: 'جارٍ البحث عن الرمز البريدي…', cepOk: 'تم ملء العنوان من الرمز البريدي', cepFalha: 'لم يتم العثور على الرمز — املأ يدويًا.',
-      tipoT: 'ما نوع الفرصة؟', trilhaA: 'المسار A', trilhaB: 'المسار B', categoria: 'الفئة', subcategoria: 'الفئة الفرعية',
-      dadosT: 'بيانات العقار', local: 'الموقع', valores: 'القيم', situacao: 'الحالة والحيازة',
+      tipoT: 'ما نوع الفرصة؟', trilhaA: 'المسار A', trilhaB: 'المسار B', categoria: 'الفئة', subcategoria: 'النوع الفرعي', escolhaCat: 'اختر الفئة الرئيسية', mobiliarioT: 'الأثاث', estagioT: 'مرحلة البناء', faltaSub: 'اختر النوع الفرعي للعقار.', faltaMob: 'اختر حالة الأثاث.', faltaEst: 'اختر مرحلة البناء.',
+      dadosT: 'بيانات العقار', local: 'الموقع', valores: 'القيم', situacao: 'الحيازة',
       mapaDica: 'المس الخريطة أو اسحب الدبوس إلى العقار.', localizar: 'حدد على الخريطة', localizando: 'جارٍ التحديد…', naoAchou: 'لم أجد العنوان. عدّل على الخريطة.',
       aprox: 'في الوضع التقريبي، تعرض الواجهة المنطقة (~1 كم) وليس العنوان الدقيق.',
       detT: 'المواصفات', finT: 'الكتلة المالية (المسار B)',
@@ -187,6 +187,8 @@
     const demandasDemo = () => { try { return JSON.parse(localStorage.getItem('winv_demandas_demo') || '[]'); } catch (_) { return []; } };
     let st = { usuarios: [], sessao: null, anuncios: [], ndas: [], lois: [], comite: false, seq: 9001, seqLoi: 1 };
     try { const s = JSON.parse(localStorage.getItem(CH) || 'null'); if (s) st = Object.assign(st, s); } catch (_) { /* sem armazenamento */ }
+    // rascunhos antigos deste navegador → Lista de Tipos de Imóveis (5 categorias)
+    if (TX.migrar) (st.anuncios || []).forEach(a => a.dados && TX.migrar(a.dados));
     const gravar = () => {
       try { localStorage.setItem(CH, JSON.stringify(st)); }
       catch (_) { try { localStorage.setItem(CH, JSON.stringify({ ...st, anuncios: st.anuncios.map(a => ({ ...a, dados: { ...a.dados, fotos: [] } })) })); } catch (__) { /* só memória */ } }
@@ -378,7 +380,7 @@
 
   function novoAnuncio() {
     S.id = null; S.codigo = ''; S.status = 'rascunho'; S.nota = null; S.sujo = false; S.contrato = null; S.ctMarcado = false;
-    S.d = { pais: 'Brasil', moeda: 'BRL', pino: 'Exato', situacao: 'pronto', esp: {}, fin: {}, lastro: {}, fotos: [] };
+    S.d = { pais: 'Brasil', moeda: 'BRL', pino: 'Exato', esp: {}, fin: {}, lastro: {}, fotos: [] };
   }
 
   // ---------- abrir / fechar ----------
@@ -590,7 +592,15 @@
     return h;
   }
 
-  // ---------- passo 2: tipo (Trilha → Categoria → Subcategoria) ----------
+  // ---------- passo 2: tipo (Trilha → 5 Categorias → Subtipo → Mobiliário → Estágio de obra) ----------
+  const ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const ICONE_CAT = {
+    casa: ic('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+    predio: ic('<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3"/>'),
+    galpao: ic('<path d="M2 20V9l10-5 10 5v11"/><path d="M6 20v-7h12v7"/><path d="M6 16h12"/>'),
+    agro: ic('<path d="M12 21V10"/><path d="M12 14c-4 0-6-3-6-7 4 0 6 3 6 7z"/><path d="M12 11c0-4 2-7 6-7 0 4-2 7-6 7z"/><path d="M4 21h16"/>'),
+    terreno: ic('<path d="M3 18l5-9 4 6 3-4 6 7z"/><path d="M14 4v5"/><path d="M14 4h4l-1 1.5 1 1.5h-4"/>')
+  };
   function htmlTipo() {
     const d = S.d, meus = perfisAnuncio(B().usuario());
     if (!meus.includes(d.perfilAnuncio) && meus.length) d.perfilAnuncio = meus[0];
@@ -603,10 +613,16 @@
     h += '</div>';
     const fr = TX.frente(d.frente);
     if (fr) {
-      h += `<p class="an-sub">${esc(u('categoria'))}</p><div class="an-chips an-cats">${fr.categorias.map(c => `<button type="button" data-cat="${c.id}" class="${d.categoria === c.id ? 'ativo' : ''}" aria-pressed="${d.categoria === c.id}"><i>${c.codigo}</i> ${esc(nomeTx(c))}</button>`).join('')}</div>`;
-      const cat = fr.categorias.find(c => c.id === d.categoria);
+      // 1) as 5 categorias principais
+      h += `<p class="an-sub">${esc(u('escolhaCat'))}</p><div class="an-cat5">${TX.CATEGORIAS.map(c => `<button type="button" data-cat="${c.id}" class="${d.categoria === c.id ? 'ativo' : ''}" aria-pressed="${d.categoria === c.id}">${ICONE_CAT[c.icone] || ''}<b>${esc(nomeTx(c))}</b><small>${c.subcategorias.length} ${esc(u('subcategoria').toLowerCase())}s</small></button>`).join('')}</div>`;
+      const cat = TX.categoria(d.categoria);
       if (cat) {
-        h += `<p class="an-sub">${esc(u('subcategoria'))}</p><div class="an-subs">${cat.subcategorias.map(s => `<button type="button" data-sub="${s.id}" class="${d.subcategoria === s.id ? 'ativo' : ''}" aria-pressed="${d.subcategoria === s.id}"><b>${esc(nomeTx(s))}</b>${s.detalhe ? `<span>${esc(s.detalhe[idi()] || s.detalhe.pt)}</span>` : ''}</button>`).join('')}</div>`;
+        // 2) subtipos, agrupados como na lista da diretoria
+        h += `<p class="an-sub">${esc(u('subcategoria'))} <b class="an-ob">*</b></p><div class="an-grupos">${cat.grupos.map(g => `<div class="an-grupo"><span>${esc(nomeTx(g))}</span><div class="an-chips" role="group">${g.subcategorias.map(x => `<button type="button" data-sub="${x.id}" class="${d.subcategoria === x.id ? 'ativo' : ''}" aria-pressed="${d.subcategoria === x.id}">${esc(nomeTx(x))}</button>`).join('')}</div></div>`).join('')}</div>`;
+        // 3) mobiliário (Residencial e Comercial)
+        if (TX.pedeMobiliario(cat.id)) h += `<p class="an-sub">${esc(u('mobiliarioT'))} <b class="an-ob">*</b></p><div class="an-subs an-mob">${TX.MOBILIARIO.map(m => `<button type="button" data-mob="${m.id}" class="${d.mobiliario === m.id ? 'ativo' : ''}" aria-pressed="${d.mobiliario === m.id}"><b>${esc(nomeTx(m))}</b><span>${esc(m.descricao[idi()] || m.descricao.pt)}</span></button>`).join('')}</div>`;
+        // 4) estágio de obra
+        h += `<p class="an-sub">${esc(u('estagioT'))} <b class="an-ob">*</b></p><div class="an-chips" role="group">${TX.STATUS.map(x => `<button type="button" data-est="${x.id}" class="${d.situacao === x.id ? 'ativo' : ''}" aria-pressed="${d.situacao === x.id}">${esc(nomeTx(x))}</button>`).join('')}</div>`;
       }
     }
     return h + erroHtml();
@@ -628,7 +644,7 @@
     h += camposBase(['moeda', 'valor']) + `<p class="an-conv larga" id="anConv">${conversao()}</p>`;
     h += camposBase(['iptu', 'condominio', 'permuta', 'permutaPerfil', 'financiamento']);
     h += `<p class="an-sub larga">${esc(u('situacao'))}</p>`;
-    h += camposBase(['situacao', 'posse']);
+    h += camposBase(['posse']);
     return h + '</div>' + erroHtml();
   }
   function conversao() {
@@ -686,7 +702,7 @@
     h += avisoChancela();
     if (!nivel2()) h += `<p class="an-nota">${esc(u('nivelPend'))} <button type="button" class="j-link" data-ir="1">${esc(u('irPara'))} →</button></p>`;
     if (c.faltamObrig.length) {
-      h += `<ul class="an-faltam">${c.faltamObrig.map(f => `<li><span>${esc(f.rotulo)}</span><button type="button" class="j-link" data-ir="${passoDoBloco[f.bloco] || 3}" data-foco="${esc(f.bloco + '-' + f.id)}">${esc(u('irPara'))} →</button></li>`).join('')}</ul>`;
+      h += `<ul class="an-faltam">${c.faltamObrig.map(f => `<li><span>${esc(f.rotulo)}</span><button type="button" class="j-link" data-ir="${['situacao', 'mobiliario'].includes(f.id) ? 2 : passoDoBloco[f.bloco] || 3}" data-foco="${esc(f.bloco + '-' + f.id)}">${esc(u('irPara'))} →</button></li>`).join('')}</ul>`;
     }
     const valor = Number(d.valor) ? W().moeda(Number(d.valor), d.moeda || 'BRL') : '—';
     h += `<dl class="j-resumo">
@@ -696,7 +712,8 @@
       <div class="larga"><dt>${esc(base('titulo').rotulo)}</dt><dd>${esc(d.titulo || '—')}</dd></div>
       <div><dt>${esc(u('local'))}</dt><dd>${esc([d.cidade, d.uf, d.pais].filter(Boolean).join(', ') || '—')}</dd></div>
       <div><dt>${esc(base('valor').rotulo)}</dt><dd>${esc(valor)}<br><small class="an-conv">${esc(conversao())}</small></dd></div>
-      <div><dt>${esc(base('situacao').rotulo)}</dt><dd>${esc(nomeTx(TX.STATUS.find(s => s.id === d.situacao)) || '—')}</dd></div>
+      <div><dt>${esc(u('estagioT'))}</dt><dd>${esc(nomeTx(TX.STATUS.find(s => s.id === d.situacao)) || '—')}</dd></div>
+      ${TX.pedeMobiliario(d.categoria) ? `<div><dt>${esc(u('mobiliarioT'))}</dt><dd>${esc(nomeTx(TX.mobiliario(d.mobiliario)) || '—')}</dd></div>` : ''}
       <div><dt>Fotos</dt><dd>${(d.fotos || []).length}</dd></div>
     </dl>`;
     h += htmlContrato(editavel);
@@ -823,9 +840,11 @@
     corpo.querySelectorAll('[data-qtg]').forEach(b => b.onclick = () => { S.q[b.dataset.qtg] = b.dataset.v; render(); });
     corpo.querySelectorAll('[data-qarq]').forEach(el => el.onchange = () => { S.q[el.dataset.qarq] = [...el.files].map(f => f.name); render(); });
     // tipo
-    corpo.querySelectorAll('[data-frente]').forEach(b => b.onclick = () => { if (S.d.frente !== b.dataset.frente) { S.d.frente = b.dataset.frente; S.d.categoria = ''; S.d.subcategoria = ''; S.sujo = true; } render(); });
-    corpo.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { if (S.d.categoria !== b.dataset.cat) { S.d.categoria = b.dataset.cat; S.d.subcategoria = ''; S.sujo = true; } render(); });
+    corpo.querySelectorAll('[data-frente]').forEach(b => b.onclick = () => { if (S.d.frente !== b.dataset.frente) { S.d.frente = b.dataset.frente; S.sujo = true; } render(); });
+    corpo.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { if (S.d.categoria !== b.dataset.cat) { S.d.categoria = b.dataset.cat; S.d.subcategoria = ''; if (!TX.pedeMobiliario(S.d.categoria)) delete S.d.mobiliario; S.sujo = true; } render(); });
     corpo.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { S.d.subcategoria = b.dataset.sub; S.sujo = true; S.erro = ''; render(); });
+    corpo.querySelectorAll('[data-mob]').forEach(b => b.onclick = () => { S.d.mobiliario = b.dataset.mob; S.sujo = true; S.erro = ''; render(); });
+    corpo.querySelectorAll('[data-est]').forEach(b => b.onclick = () => { S.d.situacao = b.dataset.est; S.sujo = true; S.erro = ''; render(); });
     // campos do formulário dinâmico
     corpo.querySelectorAll('[data-campo]').forEach(el => {
       const bloco = el.dataset.bloco, id = el.dataset.campo, alvo = () => (bloco === 'base' ? S.d : S.d[bloco] || (S.d[bloco] = {}));
@@ -945,7 +964,10 @@
         ocupar(true); await B().qualificar(S.q); ocupar(false);
         toast(u('qualOk')); if (S.acesso) return concluirAcesso(); S.passo = 2; return render();
       }
-      if (S.passo === 2 && !S.d.subcategoria) { S.erro = 'Escolha a subcategoria.'; return render(); }
+      if (S.passo === 2) {
+        const falta = !S.d.subcategoria ? 'faltaSub' : TX.pedeMobiliario(S.d.categoria) && !S.d.mobiliario ? 'faltaMob' : !S.d.situacao ? 'faltaEst' : '';
+        if (falta) { S.erro = u(falta); return render(); }
+      }
       if (S.passo >= 2 && S.passo < 6) {
         ocupar(true); await salvarRascunho(true); ocupar(false);
         S.passo++; S.msgCep = ''; render(); $('anCorpo').scrollTop = 0; return;
@@ -1003,7 +1025,7 @@
       if (nome === 'editar') {
         const a = await B().obter(id);
         S.id = a.id; S.codigo = a.codigo; S.status = a.status; S.nota = a.nota; S.sujo = false; S.contrato = a.contrato || null; S.ctMarcado = false;
-        S.d = { esp: {}, fin: {}, lastro: {}, fotos: [], ...a.dados };
+        S.d = { esp: {}, fin: {}, lastro: {}, fotos: [], ...a.dados }; if (TX.migrar) TX.migrar(S.d);
         if (!S.d.perfilAnuncio) S.d.perfilAnuncio = perfisAnuncio(B().usuario())[0];
         S.modo = 'wizard'; S.passo = a.status === 'ajuste_solicitado' ? 6 : 3; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return;
       }

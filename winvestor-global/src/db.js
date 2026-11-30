@@ -11,6 +11,7 @@ const path = require('path');
 const os = require('os');
 
 const SEMENTE_IMOVEIS = require('../data/imoveis.json');
+const TX = require('./taxonomia');
 const VAZIO = () => ({ usuarios: [], favoritos: [], interesses: [], jornadas: [], anuncios: [], ndas: [], lois: [], demandas: [], seq: {} });
 const URL_BANCO = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 const NA_VERCEL = !!process.env.VERCEL;
@@ -25,11 +26,21 @@ function migrarImoveis(lista) {
     const sem = SEMENTE_IMOVEIS.find(x => x.id === im.id && !im.anuncianteId);
     if (sem) CAMPOS_TAXONOMIA.forEach(k => { if (im[k] === undefined) im[k] = sem[k]; });
   });
+  // Lista de Tipos de Imóveis (5 categorias): os imóveis de exemplo recebem os tipos novos da semente…
+  const atual = id => TX.CATEGORIAS.some(c => c.subcategorias.some(x => x.id === id));
+  (lista || []).forEach(im => {
+    if (im.anuncianteId || atual(im.subcategoria)) return;
+    const sem = SEMENTE_IMOVEIS.find(x => x.id === im.id);
+    if (sem) ['categoria', 'subcategoria', 'situacao', 'mobiliario'].forEach(k => { if (sem[k] !== undefined) im[k] = sem[k]; });
+  });
+  // …e os demais (anúncios e rascunhos) são convertidos pelo mapa de equivalência
+  (lista || []).forEach(im => { TX.migrar(im); if (im.dados) TX.migrar(im.dados); });
   return lista;
 }
 
 function criarStore(estado, gravar) {
   migrarImoveis(estado.imoveis);
+  ((estado.db && estado.db.anuncios) || []).forEach(a => { TX.migrar(a); if (a.dados) TX.migrar(a.dados); });
   const s = {
     db: { ...VAZIO(), ...estado.db },
     imoveis: estado.imoveis,

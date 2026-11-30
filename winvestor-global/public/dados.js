@@ -7,55 +7,55 @@
 // regiao: "brasil" | "eua" | "europa" | "golfo" (Arábia Saudita / Dubai) | "japao"  (usado pelos polos do globo)
 const IMOVEIS = [
   { id: 1,  tipo: "Casa",        cidade: "Florianópolis", pais: "Brasil",   regiao: "brasil", lat: -27.59, lng: -48.55, precoBRL: 2850000,  rentabilidade: 7.2,  match: 95, selo: "auditado", moedaForte: false, finalidade: "comprar",
-    frente: "compra", categoria: "residencial", subcategoria: "casas", situacao: "pronto", uf: "SC",
+    frente: "compra", categoria: "residencial", subcategoria: "casa_praia", situacao: "pronto", mobiliario: "mobiliado", uf: "SC",
     titulo: { pt: "Casa com piscina e vista para o mar", en: "Pool house with ocean view", es: "Casa con piscina y vista al mar", ar: "منزل بمسبح وإطلالة على البحر" } },
   { id: 2,  tipo: "Casa",        cidade: "Miami",         pais: "EUA",      regiao: "eua",    lat: 25.76,  lng: -80.19, precoBRL: 9800000,  rentabilidade: 8.6,  match: 90, selo: "ouro",         moedaForte: true,  finalidade: "ambos",
-    frente: "compra", categoria: "residencial", subcategoria: "condominio_fechado", situacao: "pronto", uf: "FL",
+    frente: "compra", categoria: "residencial", subcategoria: "casa_condominio", situacao: "pronto", mobiliario: "porteira_fechada", uf: "FL",
     titulo: { pt: "Mansão em condomínio fechado", en: "Gated-community mansion", es: "Mansión en condominio cerrado", ar: "قصر في مجمع مسوّر" } },
   { id: 3,  tipo: "Comercial",   cidade: "São Paulo",     pais: "Brasil",   regiao: "brasil", lat: -23.55, lng: -46.63, precoBRL: 45000000, rentabilidade: 9.4,  match: 89, selo: "auditado", moedaForte: false, finalidade: "investir",
-    frente: "investimento", categoria: "varejo_servicos", subcategoria: "centros_empresariais", situacao: "pronto", uf: "SP",
+    frente: "investimento", categoria: "comercial", subcategoria: "predio_monousuario", situacao: "pronto", mobiliario: "vazio", uf: "SP",
     titulo: { pt: "Edifício corporativo AAA", en: "Grade-AAA office building", es: "Edificio corporativo AAA", ar: "مبنى مكاتب من الفئة AAA" } },
   { id: 4,  tipo: "Casa",        cidade: "Lisboa",        pais: "Portugal", regiao: "europa", lat: 38.72,  lng: -9.14,  precoBRL: 6200000,  rentabilidade: 6.1,  match: 93, selo: "auditado", moedaForte: true,  finalidade: "comprar",
-    frente: "compra", categoria: "residencial", subcategoria: "casas", situacao: "pronto", uf: null,
+    frente: "compra", categoria: "residencial", subcategoria: "villa", situacao: "pronto", mobiliario: "mobiliado", uf: null,
     titulo: { pt: "Villa de alto padrão", en: "High-end villa", es: "Villa de alto nivel", ar: "فيلا فاخرة" } },
   { id: 5,  tipo: "Resort",      cidade: "Porto Seguro",  pais: "Brasil",   regiao: "brasil", lat: -16.45, lng: -39.06, precoBRL: 18500000, rentabilidade: 11.2, match: 85, selo: "ouro",         moedaForte: false, finalidade: "investir",
-    frente: "investimento", categoria: "hospitalidade", subcategoria: "resorts", situacao: "em_desenvolvimento", uf: "BA",
+    frente: "investimento", categoria: "comercial", subcategoria: "resort", situacao: "em_construcao", mobiliario: "porteira_fechada", uf: "BA",
     titulo: { pt: "Resort com 40 bangalôs", en: "Resort with 40 bungalows", es: "Resort con 40 bungalós", ar: "منتجع بـ40 كوخًا" } },
   { id: 6,  tipo: "Comercial",   cidade: "Dubai",         pais: "EAU",      regiao: "golfo",  lat: 25.20,  lng: 55.27,  precoBRL: 62000000, rentabilidade: 8.9,  match: 95, selo: "auditado", moedaForte: true,  finalidade: "investir",
-    frente: "investimento", categoria: "varejo_servicos", subcategoria: "centros_empresariais", situacao: "na_planta", uf: null,
+    frente: "investimento", categoria: "comercial", subcategoria: "andar_corporativo", situacao: "na_planta", mobiliario: "vazio", uf: null,
     titulo: { pt: "Torre de escritórios premium", en: "Premium office tower", es: "Torre de oficinas premium", ar: "برج مكاتب فاخر" } },
   { id: 7,  tipo: "Apartamento", cidade: "Nova York",     pais: "EUA",      regiao: "eua",    lat: 40.78,  lng: -73.97, precoBRL: 7400000,  rentabilidade: 5.4,  match: 82, selo: "auditado", moedaForte: true,  finalidade: "comprar",
-    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: "NY",
+    frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: "NY",
     titulo: { pt: "Apartamento frente ao parque", en: "Park-front apartment", es: "Apartamento frente al parque", ar: "شقة مطلة على الحديقة" } },
   { id: 8,  tipo: "Terreno",     cidade: "Palmas",        pais: "Brasil",   regiao: "brasil", lat: -10.18, lng: -48.33, precoBRL: 24000000, rentabilidade: 12.5, match: 88, selo: "ouro",         moedaForte: false, finalidade: "investir",
-    frente: "compra", categoria: "rural", subcategoria: "fazendas", situacao: "pronto", uf: "TO",
+    frente: "compra", categoria: "agro", subcategoria: "fazenda_agricultura", situacao: "pronto", uf: "TO",
     titulo: { pt: "Fazenda produtiva 1.200 ha", en: "Productive farm, 1,200 ha", es: "Hacienda productiva 1.200 ha", ar: "مزرعة منتجة 1200 هكتار" } },
   { id: 9,  tipo: "Apartamento", cidade: "Madri",         pais: "Espanha",  regiao: "europa", lat: 40.42,  lng: -3.70,  precoBRL: 5100000,  rentabilidade: 6.8,  match: 91, selo: "auditado", moedaForte: true,  finalidade: "ambos",
-    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: null,
+    frente: "compra", categoria: "residencial", subcategoria: "cobertura", situacao: "pronto", mobiliario: "porteira_fechada", uf: null,
     titulo: { pt: "Cobertura duplex", en: "Duplex penthouse", es: "Ático dúplex", ar: "بنتهاوس دوبلكس" } },
   { id: 10, tipo: "Comercial",   cidade: "Curitiba",      pais: "Brasil",   regiao: "brasil", lat: -25.43, lng: -49.27, precoBRL: 13200000, rentabilidade: 10.1, match: 87, selo: "auditado", moedaForte: false, finalidade: "investir",
-    frente: "compra", categoria: "comercial", subcategoria: "galpoes", situacao: "pronto", uf: "PR",
+    frente: "compra", categoria: "industrial", subcategoria: "galpao_logistico", situacao: "pronto", uf: "PR",
     titulo: { pt: "Galpão logístico", en: "Logistics warehouse", es: "Galpón logístico", ar: "مستودع لوجستي" } },
   { id: 11, tipo: "Apartamento", cidade: "Orlando",       pais: "EUA",      regiao: "eua",    lat: 28.54,  lng: -81.38, precoBRL: 1650000,  rentabilidade: 9.0,  match: 94, selo: "ouro",         moedaForte: true,  finalidade: "ambos",
-    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: "FL",
+    frente: "compra", categoria: "residencial", subcategoria: "studio_loft", situacao: "pronto", mobiliario: "mobiliado", uf: "FL",
     titulo: { pt: "Studio para renda", en: "Income studio apartment", es: "Estudio para renta", ar: "استوديو للدخل" } },
   { id: 12, tipo: "Terreno",     cidade: "Goiânia",       pais: "Brasil",   regiao: "brasil", lat: -16.68, lng: -49.25, precoBRL: 980000,   rentabilidade: 7.9,  match: 80, selo: "auditado", moedaForte: false, finalidade: "comprar",
-    frente: "compra", categoria: "residencial", subcategoria: "terrenos_residenciais", situacao: "pronto", uf: "GO",
+    frente: "compra", categoria: "terrenos", subcategoria: "lote_residencial", situacao: "pronto", uf: "GO",
     titulo: { pt: "Lote em área de expansão", en: "Lot in growth area", es: "Lote en zona de expansión", ar: "قطعة أرض في منطقة توسع" } },
   { id: 13, tipo: "Apartamento", cidade: "Abu Dhabi",     pais: "EAU",      regiao: "golfo",  lat: 24.45,  lng: 54.38,  precoBRL: 4300000,  rentabilidade: 7.6,  match: 86, selo: "auditado", moedaForte: true,  finalidade: "ambos",
-    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "na_planta", uf: null,
+    frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "na_planta", mobiliario: "vazio", uf: null,
     titulo: { pt: "Apartamento na orla", en: "Waterfront apartment", es: "Apartamento frente al mar", ar: "شقة على الواجهة البحرية" } },
   { id: 14, tipo: "Apartamento", cidade: "Porto",         pais: "Portugal", regiao: "europa", lat: 41.15,  lng: -8.61,  precoBRL: 2300000,  rentabilidade: 6.4,  match: 92, selo: "ouro",         moedaForte: true,  finalidade: "comprar",
-    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: null,
+    frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "usado", mobiliario: "semimobiliado", uf: null,
     titulo: { pt: "Apartamento no centro histórico", en: "Historic-centre apartment", es: "Apartamento en el casco histórico", ar: "شقة في المركز التاريخي" } },
   { id: 15, tipo: "Comercial",   cidade: "Riad",          pais: "Arábia Saudita", regiao: "golfo", lat: 24.71, lng: 46.68, precoBRL: 38000000, rentabilidade: 8.4, match: 90, selo: "auditado", moedaForte: true, finalidade: "investir",
-    frente: "investimento", categoria: "varejo_servicos", subcategoria: "shopping", situacao: "em_desenvolvimento", uf: null,
+    frente: "investimento", categoria: "comercial", subcategoria: "loja_shopping", situacao: "em_construcao", mobiliario: "vazio", uf: null,
     titulo: { pt: "Centro comercial no distrito financeiro", en: "Retail centre in the financial district", es: "Centro comercial en el distrito financiero", ar: "مركز تجاري في الحي المالي" } },
   { id: 16, tipo: "Apartamento", cidade: "Tóquio",        pais: "Japão",    regiao: "japao",  lat: 35.68,  lng: 139.69, precoBRL: 5600000,  rentabilidade: 5.2,  match: 88, selo: "auditado", moedaForte: true,  finalidade: "ambos",
-    frente: "compra", categoria: "residencial", subcategoria: "apartamentos", situacao: "pronto", uf: null,
+    frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
     titulo: { pt: "Apartamento em Minato", en: "Apartment in Minato", es: "Apartamento en Minato", ar: "شقة في ميناتو" } },
   { id: 17, tipo: "Comercial",   cidade: "Osaka",         pais: "Japão",    regiao: "japao",  lat: 34.69,  lng: 135.50, precoBRL: 21000000, rentabilidade: 6.3,  match: 84, selo: "auditado", moedaForte: true,  finalidade: "investir",
-    frente: "compra", categoria: "comercial", subcategoria: "predios_comerciais", situacao: "pronto", uf: null,
+    frente: "compra", categoria: "comercial", subcategoria: "predio_monousuario", situacao: "pronto", mobiliario: "vazio", uf: null,
     titulo: { pt: "Edifício comercial em Umeda", en: "Commercial building in Umeda", es: "Edificio comercial en Umeda", ar: "مبنى تجاري في أوميدا" } }
 ];
 
@@ -494,10 +494,10 @@ Object.assign(TEXTOS.es, { titulo2w: "con Seguridad Institucional e Inteligencia
 Object.assign(TEXTOS.ar, { titulo2w: "بأمان مؤسسي وذكاء تنبؤي", validadosT: "موثّقة", anunciantesP: "المعلنون", auditado: "مُدقَّق" });
 
 // taxonomia (rótulos da ficha)
-Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subcategoria", txSituacao: "Situação" });
-Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Subcategory", txSituacao: "Stage" });
-Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subcategoría", txSituacao: "Situación" });
-Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "الفئة الفرعية", txSituacao: "المرحلة" });
+Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subtipo", txSituacao: "Estágio de obra", txMob: "Mobiliário", vfCat: "Categoria", vfSub: "Subtipo", vfMob: "Mobiliário", vfEst: "Estágio de obra", catTodas: "Todas as categorias" });
+Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Property type", txSituacao: "Construction stage", txMob: "Furnishing", vfCat: "Category", vfSub: "Property type", vfMob: "Furnishing", vfEst: "Construction stage", catTodas: "All categories" });
+Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subtipo", txSituacao: "Etapa de obra", txMob: "Mobiliario", vfCat: "Categoría", vfSub: "Subtipo", vfMob: "Mobiliario", vfEst: "Etapa de obra", catTodas: "Todas las categorías" });
+Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "النوع الفرعي", txSituacao: "مرحلة البناء", txMob: "الأثاث", vfCat: "الفئة", vfSub: "النوع الفرعي", vfMob: "الأثاث", vfEst: "مرحلة البناء", catTodas: "كل الفئات" });
 
 // Painel de Governança e Data Room
 Object.assign(TEXTOS.pt, { painelComite: 'Painel do comitê de auditoria' });
