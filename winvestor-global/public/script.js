@@ -1137,6 +1137,17 @@
     const id = regiao ? PW.POLO_DESTINO[regiao] : null;
     selecionarDestino(id && destinoAtivo === id ? null : id);
   }
+  // clique no anel / país / chip com o título fora da tela (página rolada para baixo): volta a mostrar o título
+  function mostrarTitulo() { setTimeout(rolarAteTitulo, 80); }   // depois do layout novo (chips da Europa, corredor)
+  function rolarAteTitulo() {
+    const el = $('tituloDestino'); if (!el) return;
+    const topo = $('topo'), alt = topo ? topo.getBoundingClientRect().bottom : 0;
+    const r = (el.closest('h1, h2') || el).getBoundingClientRect();
+    if (r.top >= alt + 4 && r.bottom <= innerHeight) return;
+    const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: Math.max(0, scrollY + r.top - alt - 12), behavior: calmo ? 'auto' : 'smooth' });
+  }
+  function selecionarDestinoClique(id) { selecionarDestino(id); mostrarTitulo(); }
   function selecionarDestino(id) {
     const d = id ? PW.destino(id) : null;
     destinoAtivo = d ? d.id : null;
@@ -1184,7 +1195,7 @@
       const x = PW.destino(id);
       return `<button type="button" data-destino="${esc(id)}" class="${id === destinoAtivo ? 'ativo' : ''}" aria-pressed="${id === destinoAtivo}"><svg viewBox="0 0 28 20" aria-hidden="true">${PW.BANDEIRAS[x.band]}</svg>${esc(nomeDest(id))}</button>`;
     }).join('');
-    el.querySelectorAll('[data-destino]').forEach(b => b.addEventListener('click', () => selecionarDestino(b.dataset.destino === destinoAtivo ? 'Europa' : b.dataset.destino)));
+    el.querySelectorAll('[data-destino]').forEach(b => b.addEventListener('click', () => selecionarDestinoClique(b.dataset.destino === destinoAtivo ? 'Europa' : b.dataset.destino)));
   }
   // painel embaixo do globo: yield médio e volume dos ativos do polo (ou de todos)
   function compacto(v, cur) {
@@ -1419,8 +1430,8 @@
       aoPronto: () => { if (aberturaAtiva) rodarAbertura(); },
       rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'ARÁBIA SAUDITA', 'ÍNDIA', 'EUROPA'],
       aoClicarImovel: im => abrirExplorador(im.id),
-      aoClicarPolo: regiao => selecionarRegiao(regiao),
-      aoClicarPais: id => selecionarDestino(destinoAtivo === id ? null : id),
+      aoClicarPolo: regiao => { selecionarRegiao(regiao); mostrarTitulo(); },
+      aoClicarPais: id => selecionarDestinoClique(destinoAtivo === id ? null : id),
       paisEm: (lat, lng) => PW.paisEm(lat, lng),
       // etiqueta flutuante junto ao cursor: dourada no anel (selecionar polo), azul no globo (ver o país) — o título só muda no clique
       aoPassar: (d, x, y) => {
@@ -1584,7 +1595,8 @@
   window.WinVitrine = {
     t, toast, moeda, esc,
     get idioma() { return idioma; },
-    selecionarDestino: id => selecionarDestino(id),   // destino do globo (anel/país) — também usado nos testes
+    selecionarDestino: id => selecionarDestino(id),
+    tocarDestino: id => selecionarDestinoClique(id),   // mesmo caminho do toque no anel / país (testes)   // destino do globo (anel/país) — também usado nos testes
     cotacoes: () => ({ USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor, EURUSD: cotacoes.EURUSD.valor }),
     publicar(im) {
       const i = IMOVEIS.findIndex(x => x.id === im.id);
