@@ -154,6 +154,11 @@
     h += `<p class="an-sub">${esc(u('anunciante'))}</p>` + dl([['Nome', an.nome], ['E-mail', an.email], ['Tipo', an.tipoPessoa === 'pj' ? 'Pessoa jurídica' : 'Pessoa física'], [u('nivel'), String(an.nivel || 1) + (an.nivel >= 2 ? ' ✓' : ' — pendente')],
       ['Perfis', (an.perfis || []).join(', ')], [an.tipoPessoa === 'pj' ? 'CNPJ' : 'CPF', q.documento], ['Razão social', q.razaoSocial], ['Representante', q.representante], ['Beneficiários finais', q.beneficiarios, true],
       ['Cidade', [q.cidade, q.uf].filter(Boolean).join(' / ')], ['CRECI', q.creci], ['PEP', q.pep], ['Origem dos recursos', q.origemRecursos]]);
+    // perfil do anúncio (contratos separados) e mandato do proprietário
+    const nomeP = { proprietario: 'Proprietário', corretor: 'Corretor de imóveis', imobiliaria: 'Imobiliária', incorporador: 'Incorporadora', empreendedor: 'Empreendedor / projeto' };
+    h += `<p class="an-sub">Perfil e contrato</p>` + dl([['Anunciar como', nomeP[d.perfilAnuncio] || '— não informado'], ['Modalidade', F.ehEmpreendedor(d) ? ((F.MODALIDADES.find(m => m.id === d.modalidade) || {}).rotulo || '— não informada') : ''],
+      ['Proprietário na matrícula', F.intermediado(d) ? d.donoMatricula || '—' : ''], ['Assina o mandato', F.intermediado(d) ? d.donoMandato || '—' : ''],
+      ['Conferência do mandato', F.intermediado(d) ? (F.nomesConferem(d.donoMatricula, d.donoMandato) ? '✓ Nomes conferem' : '✗ Nomes não conferem') : '']]);
     // imóvel
     h += `<p class="an-sub">${esc(u('imovel'))}</p>` + dl([['Endereço', [d.endereco, d.bairro, d.cidade, d.uf, d.pais].filter(Boolean).join(', '), true], ['CEP', d.cep], ['GPS', d.lat !== undefined && d.lat !== '' ? `${Number(d.lat).toFixed(5)}, ${Number(d.lng).toFixed(5)} · ${d.pino || ''}` : ''],
       ['Valor pedido', d.valor ? W().moeda(Number(d.valor), moedaD) : ''], ['IPTU / ITR', d.iptu ? W().moeda(Number(d.iptu), moedaD) : ''], ['Condomínio', d.condominio ? W().moeda(Number(d.condominio), moedaD) : ''],

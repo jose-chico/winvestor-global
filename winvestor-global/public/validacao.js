@@ -61,7 +61,7 @@
       req('profissao', 'Profissão');
     }
     req('cep', 'CEP'); req('cidade', 'Cidade'); req('endereco', 'Endereço');
-    if ((u.perfis || []).includes('corretor')) req('creci', 'CRECI');
+    if ((u.perfis || []).some(x => x === 'corretor' || x === 'imobiliaria')) req('creci', 'CRECI');
     if (!['Sim', 'Não'].includes(q.pep)) f.push('Pessoa politicamente exposta (PEP)');
     req('origemRecursos', 'Origem dos recursos');
     if (!q.aceite) f.push('Declaração de veracidade');

@@ -23,7 +23,12 @@
       salvo: 'Rascunho salvo', demo: 'Demonstração: os dados ficam só neste navegador.',
       contaT: 'Sua conta', contaTxt: 'Crie sua conta de anunciante (Nível 1). A qualificação completa (Nível 2) vem no próximo passo.',
       criar: 'Criar conta', entrar: 'Já tenho conta', pf: 'Pessoa física', pj: 'Pessoa jurídica', perfis: 'Perfis (pode marcar mais de um)',
-      p_investidor: 'Investidor', p_proprietario: 'Proprietário', p_incorporador: 'Incorporadora / construtora', p_corretor: 'Corretor / imobiliária',
+      p_investidor: 'Investidor', p_proprietario: 'Proprietário', p_incorporador: 'Incorporadora', p_corretor: 'Corretor de imóveis', p_imobiliaria: 'Imobiliária', p_empreendedor: 'Empreendedor / projeto',
+      anunciarComo: 'Anunciar como', anunciarComoTxt: 'O perfil define o contrato, a remuneração no êxito e os documentos exigidos.', modalidadeT: 'Modalidade do projeto',
+      chancelaPend: 'Sem chancela por enquanto: faltam {n} itens obrigatórios (*). Sem eles o anúncio não vai ao ar.', chancelaOk: 'Itens obrigatórios completos: pronto para a chancela do comitê.',
+      docPergunta: 'Você compraria um imóvel à distância sem documentação?', docAlerta: 'Investidores no Brasil e no exterior só compram com segurança jurídica. Sem os documentos obrigatórios (*), o anúncio não recebe chancela. Os arquivos ficam no cofre: a matrícula só é liberada no Data Room, sob NDA, e o mandato nunca é exibido.',
+      mandatoT: 'Mandato do proprietário', mandatoTxt: 'Obrigatório e por escrito para corretores e imobiliárias. Autorização verbal não é aceita. Confira se o nome de quem assina o mandato é o mesmo proprietário da matrícula.',
+      donoMat: 'Proprietário que consta na matrícula *', donoMand: 'Quem assina o mandato *', confere: 'Nomes conferem: mandato compatível com a matrícula.', naoConfere: 'Os nomes não conferem. O mandato precisa ser assinado pelo proprietário da matrícula (ou procurador com poderes, enviado junto).', fase2: 'Na Fase 2, a IA lê o mandato e a matrícula e faz esta conferência automaticamente.',
       nome: 'Nome completo', razao: 'Razão social', email: 'E-mail', tel: 'Telefone com DDI', pais: 'País', senha: 'Senha (mín. 6)',
       criarBtn: 'Criar conta e continuar', entrarBtn: 'Entrar', conectado: 'Conectado como', sair: 'Sair', trocar: 'Usar outra conta',
       soInvestidor: 'Sua conta é só de investidor. Escolha um perfil de anunciante para continuar:', addPerfil: 'Adicionar perfil',
@@ -54,7 +59,12 @@
       salvo: 'Draft saved', demo: 'Demo: data stays in this browser only.',
       contaT: 'Your account', contaTxt: 'Create your advertiser account (Level 1). Full qualification (Level 2) is the next step.',
       criar: 'Create account', entrar: 'I have an account', pf: 'Individual', pj: 'Company', perfis: 'Profiles (choose one or more)',
-      p_investidor: 'Investor', p_proprietario: 'Owner', p_incorporador: 'Developer / builder', p_corretor: 'Broker / agency',
+      p_investidor: 'Investor', p_proprietario: 'Owner', p_incorporador: 'Developer', p_corretor: 'Real estate broker', p_imobiliaria: 'Real estate agency', p_empreendedor: 'Entrepreneur / project',
+      anunciarComo: 'List as', anunciarComoTxt: 'Your profile sets the contract, the success fee and the required documents.', modalidadeT: 'Project type',
+      chancelaPend: 'No seal yet: {n} required items (*) are missing. Without them the listing does not go live.', chancelaOk: 'Required items complete: ready for the committee seal.',
+      docPergunta: 'Would you buy a property from abroad without its documents?', docAlerta: 'Investors in Brazil and abroad only buy with legal certainty. Without the required documents (*), the listing gets no seal. Files stay in the vault: the deed is released only in the Data Room under NDA, and the mandate is never shown.',
+      mandatoT: 'Owner’s mandate', mandatoTxt: 'Required, in writing, for brokers and agencies. Verbal authorization is not accepted. Check that the person signing the mandate is the owner on the title deed.',
+      donoMat: 'Owner named on the title deed *', donoMand: 'Person signing the mandate *', confere: 'Names match: mandate consistent with the title deed.', naoConfere: 'Names do not match. The mandate must be signed by the owner on the deed (or an attorney-in-fact, with the power of attorney attached).', fase2: 'In Phase 2, AI reads the mandate and the deed and runs this check automatically.',
       nome: 'Full name', razao: 'Company name', email: 'E-mail', tel: 'Phone with country code', pais: 'Country', senha: 'Password (min. 6)',
       criarBtn: 'Create account and continue', entrarBtn: 'Sign in', conectado: 'Signed in as', sair: 'Sign out', trocar: 'Use another account',
       soInvestidor: 'Your account is investor-only. Choose an advertiser profile to continue:', addPerfil: 'Add profile',
@@ -85,7 +95,12 @@
       salvo: 'Borrador guardado', demo: 'Demostración: los datos quedan solo en este navegador.',
       contaT: 'Su cuenta', contaTxt: 'Cree su cuenta de anunciante (Nivel 1). La calificación completa (Nivel 2) es el siguiente paso.',
       criar: 'Crear cuenta', entrar: 'Ya tengo cuenta', pf: 'Persona física', pj: 'Persona jurídica', perfis: 'Perfiles (puede elegir más de uno)',
-      p_investidor: 'Inversor', p_proprietario: 'Propietario', p_incorporador: 'Promotora / constructora', p_corretor: 'Corredor / inmobiliaria',
+      p_investidor: 'Inversor', p_proprietario: 'Propietario', p_incorporador: 'Promotora', p_corretor: 'Corredor de inmuebles', p_imobiliaria: 'Inmobiliaria', p_empreendedor: 'Emprendedor / proyecto',
+      anunciarComo: 'Anunciar como', anunciarComoTxt: 'El perfil define el contrato, la remuneración por éxito y los documentos exigidos.', modalidadeT: 'Modalidad del proyecto',
+      chancelaPend: 'Aún sin sello: faltan {n} ítems obligatorios (*). Sin ellos el anuncio no se publica.', chancelaOk: 'Ítems obligatorios completos: listo para el sello del comité.',
+      docPergunta: '¿Compraría un inmueble a distancia sin documentación?', docAlerta: 'Los inversores en Brasil y en el exterior solo compran con seguridad jurídica. Sin los documentos obligatorios (*), el anuncio no recibe el sello. Los archivos quedan en la bóveda: la matrícula solo se libera en el Data Room, bajo NDA, y el mandato nunca se muestra.',
+      mandatoT: 'Mandato del propietario', mandatoTxt: 'Obligatorio y por escrito para corredores e inmobiliarias. La autorización verbal no se acepta. Verifique que quien firma el mandato sea el propietario de la matrícula.',
+      donoMat: 'Propietario que figura en la matrícula *', donoMand: 'Quién firma el mandato *', confere: 'Los nombres coinciden: mandato compatible con la matrícula.', naoConfere: 'Los nombres no coinciden. El mandato debe firmarlo el propietario de la matrícula (o un apoderado, con el poder adjunto).', fase2: 'En la Fase 2, la IA lee el mandato y la matrícula y hace esta verificación automáticamente.',
       nome: 'Nombre completo', razao: 'Razón social', email: 'Correo', tel: 'Teléfono con prefijo', pais: 'País', senha: 'Contraseña (mín. 6)',
       criarBtn: 'Crear cuenta y continuar', entrarBtn: 'Entrar', conectado: 'Conectado como', sair: 'Salir', trocar: 'Usar otra cuenta',
       soInvestidor: 'Su cuenta es solo de inversor. Elija un perfil de anunciante para continuar:', addPerfil: 'Añadir perfil',
@@ -116,7 +131,12 @@
       salvo: 'تم حفظ المسودة', demo: 'عرض تجريبي: البيانات تبقى في هذا المتصفح فقط.',
       contaT: 'حسابك', contaTxt: 'أنشئ حساب المعلن (المستوى 1). التأهيل الكامل (المستوى 2) في الخطوة التالية.',
       criar: 'إنشاء حساب', entrar: 'لدي حساب', pf: 'شخص طبيعي', pj: 'شركة', perfis: 'الملفات (يمكن اختيار أكثر من واحد)',
-      p_investidor: 'مستثمر', p_proprietario: 'مالك', p_incorporador: 'مطور / مقاول', p_corretor: 'وسيط / وكالة',
+      p_investidor: 'مستثمر', p_proprietario: 'مالك', p_incorporador: 'مطوّر عقاري', p_corretor: 'وسيط عقاري', p_imobiliaria: 'وكالة عقارية', p_empreendedor: 'رائد أعمال / مشروع',
+      anunciarComo: 'الإعلان بصفة', anunciarComoTxt: 'يحدد الملف العقد وعمولة النجاح والمستندات المطلوبة.', modalidadeT: 'نوع المشروع',
+      chancelaPend: 'بلا ختم حتى الآن: تنقص {n} عناصر إلزامية (*). بدونها لا يُنشر الإعلان.', chancelaOk: 'العناصر الإلزامية مكتملة: جاهز لختم اللجنة.',
+      docPergunta: 'هل تشتري عقارًا عن بُعد دون مستندات؟', docAlerta: 'المستثمرون في البرازيل وخارجها لا يشترون إلا مع أمان قانوني. دون المستندات الإلزامية (*) لا يحصل الإعلان على الختم. تبقى الملفات في الخزنة: يُتاح السند فقط في غرفة البيانات بموجب اتفاقية سرية، ولا يُعرض التفويض أبدًا.',
+      mandatoT: 'تفويض المالك', mandatoTxt: 'إلزامي ومكتوب للوسطاء والوكالات. الإذن الشفهي غير مقبول. تأكد أن من يوقّع التفويض هو المالك المذكور في السند.',
+      donoMat: 'المالك المذكور في السند *', donoMand: 'من يوقّع التفويض *', confere: 'الأسماء متطابقة: التفويض متوافق مع السند.', naoConfere: 'الأسماء غير متطابقة. يجب أن يوقّع التفويض مالك السند (أو وكيل مع إرفاق الوكالة).', fase2: 'في المرحلة 2، يقرأ الذكاء الاصطناعي التفويض والسند ويجري هذا التحقق تلقائيًا.',
       nome: 'الاسم الكامل', razao: 'اسم الشركة', email: 'البريد الإلكتروني', tel: 'الهاتف مع رمز الدولة', pais: 'الدولة', senha: 'كلمة المرور (6 على الأقل)',
       criarBtn: 'إنشاء الحساب والمتابعة', entrarBtn: 'دخول', conectado: 'متصل باسم', sair: 'خروج', trocar: 'استخدام حساب آخر',
       soInvestidor: 'حسابك للمستثمر فقط. اختر ملف معلن للمتابعة:', addPerfil: 'إضافة ملف',
@@ -142,7 +162,7 @@
   };
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
-  const ANUNCIANTES = ['proprietario', 'incorporador', 'corretor'];
+  const ANUNCIANTES = ['proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
   const anunciaReal = us => !!us && (us.perfil === 'anunciante' || (us.perfis || []).some(p => ANUNCIANTES.includes(p)));
   // no modo acesso (Data Room), qualquer conta serve: o investidor não precisa de perfil de anunciante
   const anuncia = us => !!us && (S.acesso ? true : anunciaReal(us));
@@ -203,6 +223,7 @@
       async descartar(id) { const a = meu(id); st.anuncios.splice(st.anuncios.indexOf(a), 1); gravar(); },
       async enviar(id) {
         const a = meu(id); if ((eu().nivel || 1) < 2) erro(u('nivelPend'), { erro: 'qualificacao_pendente' });
+        if (a.dados.perfilAnuncio && !(eu().perfis || []).includes(a.dados.perfilAnuncio)) erro('Este anúncio está em um perfil que a sua conta não tem. Escolha em "Anunciar como".');
         const c = F.completude(a.dados); if (c.faltamObrig.length) erro('Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), { faltam: c.faltamObrig });
         a.status = 'em_auditoria'; a.nota = null; a.enviadoEm = agora(); hist(a, 'em_auditoria'); gravar(); return resumo(a);
       },
@@ -325,7 +346,9 @@
   // =====================================================
   const PASSOS = 7;
   const S = { modo: 'wizard', passo: 0, id: null, codigo: '', status: 'rascunho', nota: null, d: {}, q: {}, conta: { criar: true, tipoPessoa: 'pf', perfis: ['proprietario'], pais: 'Brasil' },
-    lista: [], erro: '', ocupado: false, sujo: false, foco: null, msgCep: '', lois: {}, loisAbertas: null, acesso: null };
+    lista: [], erro: '', ocupado: false, sujo: false, foco: null, msgCep: '', lois: {}, loisAbertas: null, acesso: null, regraPerfil: 'proprietario' };
+  const RG = () => { const r = window.REGRAS_ANUNCIO || {}; return r[idi()] || r.pt; };
+  const perfisAnuncio = us => ((us && us.perfis) || []).filter(p => ANUNCIANTES.includes(p));
   let mapaMini = null, marcadorMini = null;
 
   function novoAnuncio() {
@@ -366,6 +389,8 @@
       if (S.lista.length) S.modo = 'painel';
       else S.passo = (us.nivel || 1) < 2 ? 1 : 2;
     }
+    // Regras de negócio primeiro (diretoria): quem ainda não anuncia vê as regras antes do cadastro
+    if (S.modo === 'wizard' && RG()) { S.modo = 'regras'; S.regraPerfil = perfisAnuncio(us)[0] || 'proprietario'; }
     const ov = $('anOverlay'); ov.hidden = false;
     requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden';
@@ -387,12 +412,13 @@
   function render() {
     const us = B().usuario();
     $('anArea').textContent = u('area') + (S.codigo && S.modo === 'wizard' ? ' · ' + S.codigo : '');
-    $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : u('titulo');
+    $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : S.modo === 'regras' ? RG().titulo : u('titulo');
     if (S.acesso) $('anArea').textContent = 'Data Room';
-    $('anMeus').hidden = !(us && anunciaReal(us)) || S.modo === 'painel' || !!S.acesso;
+    if (S.modo === 'regras') $('anArea').textContent = RG().area;
+    $('anMeus').hidden = !(us && anunciaReal(us)) || S.modo === 'painel' || S.modo === 'regras' || !!S.acesso;
     $('anMeus').textContent = u('meus');
     const passos = $('anPassos');
-    passos.hidden = S.modo === 'painel';
+    passos.hidden = S.modo !== 'wizard';
     if (S.modo === 'wizard') {
       passos.classList.toggle('an-passos-2', !!S.acesso);
       passos.innerHTML = u('passos').slice(0, S.acesso ? 2 : 7).map((n, i) => `<li class="${i < S.passo ? 'feito' : ''} ${i === S.passo ? 'atual' : ''}"><button type="button" data-ir="${i}" ${podeIr(i) ? '' : 'disabled'}><span class="j-num">${i < S.passo ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : i + 1}</span><span class="an-pn">${esc(n)}</span></button></li>`).join('');
@@ -401,7 +427,7 @@
     destruirMapa();
     const corpo = $('anCorpo');
     const rolagem = corpo.scrollTop;
-    corpo.innerHTML = (online() ? '' : `<p class="an-demo">${esc(u('demo'))}</p>`) + (S.modo === 'painel' ? htmlPainel() : [htmlConta, htmlQual, htmlTipo, htmlDados, htmlDetalhes, htmlLastro, htmlRevisao][S.passo]());
+    corpo.innerHTML = (online() ? '' : `<p class="an-demo">${esc(u('demo'))}</p>`) + (S.modo === 'painel' ? htmlPainel() : S.modo === 'regras' ? htmlRegras() : [htmlConta, htmlQual, htmlTipo, htmlDados, htmlDetalhes, htmlLastro, htmlRevisao][S.passo]());
     corpo.scrollTop = rolagem;
     ligar();
     rodape();
@@ -424,6 +450,7 @@
       v.hidden = true; c.textContent = '';
       a.textContent = '+ ' + u('novo'); a.disabled = false; return;
     }
+    if (S.modo === 'regras') { v.hidden = true; c.textContent = ''; a.textContent = RG().botao; a.disabled = false; return; }
     v.hidden = false; v.disabled = S.passo === 0 || S.ocupado;
     c.textContent = u('passoDe').replace('{a}', S.passo + 1).replace('{b}', S.acesso ? 2 : PASSOS);
     const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
@@ -478,17 +505,17 @@
       if (!anuncia(us)) {
         h += `<p class="j-txt">${esc(u('soInvestidor'))}</p><div class="an-chips" role="group">${ANUNCIANTES.map(p => `<button type="button" data-addperfil="${p}" class="${S.conta.perfis.includes(p) ? 'ativo' : ''}">${esc(u('p_' + p))}</button>`).join('')}</div>`;
       }
-      return h + erroHtml() + `<p class="an-acoes-l"><button type="button" class="j-link" data-acao="sair">${esc(u('trocar'))}</button></p>`;
+      return h + erroHtml() + `<p class="an-acoes-l"><button type="button" class="j-link" data-acao="sair">${esc(u('trocar'))}</button>${S.acesso ? '' : linkRegras()}</p>`;
     }
     const c = S.conta;
-    let h = `<h3>${esc(u('contaT'))}</h3><p class="j-txt">${esc(S.acesso ? u('acessoTxt') : u('contaTxt'))}</p>`;
+    let h = `<h3>${esc(u('contaT'))}</h3><p class="j-txt">${esc(S.acesso ? u('acessoTxt') : u('contaTxt'))}${S.acesso ? '' : ' ' + linkRegras()}</p>`;
     h += `<div class="an-abas" role="tablist"><button type="button" role="tab" data-aba="1" class="${c.criar ? 'ativo' : ''}" aria-selected="${c.criar}">${esc(u('criar'))}</button><button type="button" role="tab" data-aba="0" class="${!c.criar ? 'ativo' : ''}" aria-selected="${!c.criar}">${esc(u('entrar'))}</button></div>`;
     if (!c.criar) {
       return h + `<form class="j-form an-form" id="anFormConta" novalidate>${campoTxt('email', u('email'), c.email, 'type="email" autocomplete="email" inputmode="email"')}${campoTxt('senha', u('senha'), c.senha, 'type="password" autocomplete="current-password"')}${erroHtml()}<button type="submit" hidden></button></form>`;
     }
     h += `<form class="j-form an-form" id="anFormConta" novalidate>`;
     h += `<div class="larga">${toggles('tipoPessoa', [['pf', u('pf')], ['pj', u('pj')]], c.tipoPessoa, '')}</div>`;
-    h += `<div class="an-campo larga"><span>${esc(u('perfis'))}</span><div class="an-chips" role="group">${['proprietario', 'incorporador', 'corretor', 'investidor'].map(p => `<button type="button" data-perfil="${p}" class="${c.perfis.includes(p) ? 'ativo' : ''}" aria-pressed="${c.perfis.includes(p)}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;
+    h += `<div class="an-campo larga"><span>${esc(u('perfis'))}</span><div class="an-chips" role="group">${[...ANUNCIANTES, 'investidor'].map(p => `<button type="button" data-perfil="${p}" class="${c.perfis.includes(p) ? 'ativo' : ''}" aria-pressed="${c.perfis.includes(p)}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;
     h += campoTxt('nome', c.tipoPessoa === 'pj' ? u('razao') : u('nome'), c.nome, 'autocomplete="name" class="an-larga"');
     h += campoTxt('email', u('email'), c.email, 'type="email" autocomplete="email" inputmode="email"');
     h += campoTxt('telefone', u('tel'), c.telefone, 'type="tel" autocomplete="tel" inputmode="tel" placeholder="+55 11 99999-9999"');
@@ -529,7 +556,7 @@
     h += `<label class="larga"><span>Endereço *</span><input data-q="endereco" value="${esc(q.endereco || '')}" autocomplete="street-address"></label>`;
     h += campoTxt('numero', 'Número', q.numero) + campoTxt('complemento', 'Complemento', q.complemento);
     if (S.msgCep) h += `<p class="an-dica larga">${esc(S.msgCep)}</p>`;
-    if ((us.perfis || []).includes('corretor')) h += campoTxt('creci', 'CRECI *', q.creci, 'placeholder="Nº / UF"');
+    if ((us.perfis || []).some(p => p === 'corretor' || p === 'imobiliaria')) h += campoTxt('creci', (us.perfis || []).includes('imobiliaria') && pj ? 'CRECI jurídico *' : 'CRECI *', q.creci, 'placeholder="Nº / UF"');
     h += `<div class="an-campo"><span>Pessoa politicamente exposta (PEP) *</span><div class="an-chips">${['Sim', 'Não'].map(v => `<button type="button" data-qtg="pep" data-v="${v}" class="${q.pep === v ? 'ativo' : ''}">${v === 'Sim' ? esc(u('sim')) : esc(u('nao'))}</button>`).join('')}</div></div>`;
     h += sel('origemRecursos', 'Origem dos recursos *', ['Atividade profissional', 'Atividade empresarial', 'Venda de bens', 'Herança / doação', 'Investimentos', 'Outra']);
     h += `<label class="larga an-arq"><span>${pj ? 'Contrato social e documento do representante' : 'Documento com foto (RG, CNH ou passaporte)'}</span><input type="file" data-qarq="documentos" accept="image/*,application/pdf" multiple>${q.documentos && q.documentos.length ? `<small>${esc(q.documentos.join(', '))}</small>` : ''}</label>`;
@@ -540,8 +567,11 @@
 
   // ---------- passo 2: tipo (Trilha → Categoria → Subcategoria) ----------
   function htmlTipo() {
-    const d = S.d;
-    let h = `<h3>${esc(u('tipoT'))}</h3><div class="an-trilhas">`;
+    const d = S.d, meus = perfisAnuncio(B().usuario());
+    if (!meus.includes(d.perfilAnuncio) && meus.length) d.perfilAnuncio = meus[0];
+    let h = `<div class="an-campo an-como"><span>${esc(u('anunciarComo'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${meus.map(p => `<button type="button" data-pa="${p}" class="${d.perfilAnuncio === p ? 'ativo' : ''}" aria-pressed="${d.perfilAnuncio === p}">${esc(u('p_' + p))}</button>`).join('')}</div><small class="an-dica">${esc(u('anunciarComoTxt'))} ${linkRegras()}</small></div>`;
+    if (F.ehEmpreendedor(d)) h += `<div class="an-campo an-como"><span>${esc(u('modalidadeT'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${F.MODALIDADES.map(m => `<button type="button" data-mod="${m.id}" class="${d.modalidade === m.id ? 'ativo' : ''}" aria-pressed="${d.modalidade === m.id}">${esc(m.rotulo)}</button>`).join('')}</div></div>`;
+    h += `<h3>${esc(u('tipoT'))}</h3><div class="an-trilhas">`;
     TX.FRENTES.forEach((f, i) => {
       h += `<button type="button" class="an-trilha ${d.frente === f.id ? 'ativo' : ''}" data-frente="${f.id}" aria-pressed="${d.frente === f.id}"><small>${esc(i ? u('trilhaB') : u('trilhaA'))}</small><b>${esc(nomeTx(f))}</b><span>${esc((f.descricao && (f.descricao[idi()] || f.descricao.pt)) || '')}</span></button>`;
     });
@@ -599,13 +629,21 @@
   // ---------- passo 5: lastro e mídia ----------
   function htmlLastro() {
     const d = S.d;
-    let h = `<h3>${esc(u('lastroT'))}</h3>${barraCompl()}<p class="j-txt">${esc(u('lastroTxt'))}</p><ul class="an-lastro">`;
+    let h = `<h3>${esc(u('lastroT'))}</h3>${barraCompl()}<div class="an-docalerta"><b>${esc(u('docPergunta'))}</b><p>${esc(u('docAlerta'))}</p></div><p class="j-txt">${esc(u('lastroTxt'))}</p><ul class="an-lastro">`;
     F.LASTRO.filter(c => ativo(c, d)).forEach(c => {
       const v = d.lastro[c.id];
       h += `<li class="${v ? 'ok' : ''}"><label class="an-ck"><input type="checkbox" data-lastro="${c.id}" ${v ? 'checked' : ''}><span>${esc(c.rotulo)}${c.obrig ? ' <b class="an-ob">*</b>' : ''}</span></label>
         <label class="an-anexo"><input type="file" data-lastroarq="${c.id}" accept="application/pdf,image/*"><span>${v && v.arquivo ? esc(v.arquivo) : esc(u('anexar'))}</span></label></li>`;
     });
-    h += `</ul><h3 class="an-h3b">${esc(u('midiaT'))}</h3><p class="j-txt">${esc(u('fotosTxt'))}</p><div class="an-fotos">`;
+    h += '</ul>';
+    if (F.intermediado(d)) {
+      const ok = F.nomesConferem(d.donoMatricula, d.donoMandato), tem = (d.donoMatricula || '').trim() && (d.donoMandato || '').trim();
+      h += `<div class="an-mandato"><h4>${esc(u('mandatoT'))}</h4><p class="j-txt">${esc(u('mandatoTxt'))}</p><div class="j-form an-form">
+        <label><span>${esc(u('donoMat'))}</span><input data-dono="donoMatricula" value="${esc(d.donoMatricula || '')}" autocomplete="off"></label>
+        <label><span>${esc(u('donoMand'))}</span><input data-dono="donoMandato" value="${esc(d.donoMandato || '')}" autocomplete="off"></label></div>
+        <p class="an-confere ${ok ? 'ok' : tem ? 'erro' : ''}" id="anConfere" role="status">${tem ? esc(ok ? u('confere') : u('naoConfere')) : ''}</p><p class="an-dica">${esc(u('fase2'))}</p></div>`;
+    }
+    h += `<h3 class="an-h3b">${esc(u('midiaT'))}</h3><p class="j-txt">${esc(u('fotosTxt'))}</p><div class="an-fotos">`;
     (d.fotos || []).forEach((f, i) => { h += `<figure>${i === 0 ? `<em>${esc(u('capa'))}</em>` : ''}<img src="${esc(f)}" alt=""><button type="button" data-tirarfoto="${i}" aria-label="${esc(u('remover'))}">×</button></figure>`; });
     if ((d.fotos || []).length < 6) h += `<label class="an-addfoto"><input type="file" id="anFotos" accept="image/*" multiple><span>+ ${esc(u('addFotos'))}</span></label>`;
     h += `</div><div class="j-form an-form">${campo({ id: 'video', rotulo: 'Vídeo / tour virtual (link)', tipo: 'url' }, d.video, 'base')}</div>`;
@@ -620,6 +658,7 @@
     let h = `<h3>${esc(u('revT'))}</h3>`;
     if (S.nota && S.status === 'ajuste_solicitado') h += `<p class="an-nota"><b>${esc(u('st_ajuste_solicitado'))}:</b> ${esc(S.nota)}</p>`;
     h += `<div class="an-indice"><div class="an-anel" style="--p:${c.pct}"><b>${c.pct}%</b></div><div><span>${esc(u('completude'))}</span><p>${c.faltamObrig.length ? esc(u('faltam')) + ': ' + c.faltamObrig.length : esc(u('tudoOk'))}${c.faltamComp.length ? ' · ' + esc(u('compl')) + ': ' + c.faltamComp.length : ''}</p>${!editavel ? `<em class="an-st st-${S.status}">${esc(u('st_' + S.status))}</em>` : ''}</div></div>`;
+    h += avisoChancela();
     if (!nivel2()) h += `<p class="an-nota">${esc(u('nivelPend'))} <button type="button" class="j-link" data-ir="1">${esc(u('irPara'))} →</button></p>`;
     if (c.faltamObrig.length) {
       h += `<ul class="an-faltam">${c.faltamObrig.map(f => `<li><span>${esc(f.rotulo)}</span><button type="button" class="j-link" data-ir="${passoDoBloco[f.bloco] || 3}" data-foco="${esc(f.bloco + '-' + f.id)}">${esc(u('irPara'))} →</button></li>`).join('')}</ul>`;
@@ -627,6 +666,7 @@
     const valor = Number(d.valor) ? W().moeda(Number(d.valor), d.moeda || 'BRL') : '—';
     h += `<dl class="j-resumo">
       <div><dt>${esc(u('codigo'))}</dt><dd>${esc(S.codigo || '—')}</dd></div>
+      <div><dt>${esc(u('anunciarComo'))}</dt><dd>${esc(d.perfilAnuncio ? u('p_' + d.perfilAnuncio) : '—')}${F.ehEmpreendedor(d) && d.modalidade ? ' · ' + esc((F.MODALIDADES.find(m => m.id === d.modalidade) || {}).rotulo || '') : ''}</dd></div>
       <div><dt>${esc(u('subcategoria'))}</dt><dd>${cam ? esc(nomeTx(cam.categoria) + ' › ' + nomeTx(cam.subcategoria)) : '—'}</dd></div>
       <div class="larga"><dt>${esc(base('titulo').rotulo)}</dt><dd>${esc(d.titulo || '—')}</dd></div>
       <div><dt>${esc(u('local'))}</dt><dd>${esc([d.cidade, d.uf, d.pais].filter(Boolean).join(', ') || '—')}</dd></div>
@@ -640,13 +680,32 @@
 
   function barraCompl() {
     const p = F.completude(S.d).pct;
-    return `<div class="an-barra" title="${esc(u('completude'))}"><span>${esc(u('completude'))}</span><i><b style="width:${p}%"></b></i><em>${p}%</em></div>`;
+    return `<div class="an-barra" title="${esc(u('completude'))}"><span>${esc(u('completude'))}</span><i><b style="width:${p}%"></b></i><em>${p}%</em></div>${avisoChancela()}`;
+  }
+
+  // aviso permanente: sem os obrigatórios não há chancela (Guia do Desenvolvedor, item 2)
+  function avisoChancela() {
+    const n = F.completude(S.d).faltamObrig.length;
+    return `<p class="an-chancela ${n ? 'pend' : 'ok'}" role="status"><svg viewBox="0 0 24 24" aria-hidden="true">${n ? '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/>' : '<path d="M5 12.5l4.5 4.5L19 7"/>'}</svg><span>${esc(n ? u('chancelaPend').replace('{n}', n) : u('chancelaOk'))}</span></p>`;
+  }
+  const linkRegras = () => `<button type="button" class="j-link an-link-regras" data-acao="regras">${esc((RG() || {}).voltarRegras || '')} →</button>`;
+
+  // ---------- regras de negócio (antes de anunciar) ----------
+  function htmlRegras() {
+    const r = RG(), p = r.perfis[S.regraPerfil] || r.perfis.proprietario;
+    let h = `<div class="rg"><div class="rg-alerta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b class="rg-q">${esc(r.pergunta)}</b><p>${esc(r.alerta)}</p><p class="rg-fim">${esc(r.alertaFim)}</p></div></div>`;
+    h += `<p class="an-sub">${esc(r.fluxoT)}</p><ol class="rg-fluxo">${r.fluxo.map(([t, d], i) => `<li><span class="j-num">${i + 1}</span><div><b>${esc(t)}${i === 1 ? ` <em class="rg-breve">${esc(r.emBreve)}</em>` : ''}</b><small>${esc(d)}</small></div></li>`).join('')}</ol>`;
+    h += `<p class="an-sub">${esc(r.perfilT)}</p><div class="an-chips rg-perfis" role="group">${ANUNCIANTES.map(k => `<button type="button" data-rgp="${k}" class="${S.regraPerfil === k ? 'ativo' : ''}" aria-pressed="${S.regraPerfil === k}">${esc(r.perfis[k].nome)}</button>`).join('')}</div>`;
+    h += `<div class="rg-card"><div><h4>${esc(r.remT)}</h4><ul>${p.rem.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(r.docsT)}</h4><ul class="rg-docs">${p.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${p.nota ? `<p class="rg-nota">${esc(p.nota)}</p>` : ''}</div>`;
+    h += `<p class="an-sub">${esc(r.todosT)}</p><ul class="rg-todos">${r.todos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    h += `<p class="an-sub">${esc(r.pacotesT)}</p><p class="j-txt">${esc(r.pacotes)}</p></div>`;
+    return h;
   }
 
   // ---------- painel "Meus anúncios" ----------
   function htmlPainel() {
-    if (!S.lista.length) return `<p class="j-txt">${esc(u('vazio'))}</p>`;
-    return `<ul class="an-lista">${S.lista.map(a => {
+    if (!S.lista.length) return `<p class="j-txt">${esc(u('vazio'))}</p><p class="an-acoes-l">${linkRegras()}</p>`;
+    return `<p class="an-acoes-l an-regras-l">${linkRegras()}</p><ul class="an-lista">${S.lista.map(a => {
       const cam = TX.caminho(a.subcategoria);
       const acoes = {
         rascunho: [['editar', u('editar')], ['descartar', u('descartar')]],
@@ -743,13 +802,23 @@
       });
       if (id === 'pais') el.addEventListener('change', () => { posicionarPorPais(); render(); });
     });
+    // regras, perfil do anúncio, modalidade e mandato
+    corpo.querySelectorAll('[data-rgp]').forEach(b => b.onclick = () => { S.regraPerfil = b.dataset.rgp; render(); });
+    corpo.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { if (S.d.perfilAnuncio !== b.dataset.pa) { S.d.perfilAnuncio = b.dataset.pa; S.sujo = true; } render(); });
+    corpo.querySelectorAll('[data-mod]').forEach(b => b.onclick = () => { S.d.modalidade = b.dataset.mod; S.sujo = true; S.erro = ''; render(); });
+    corpo.querySelectorAll('[data-dono]').forEach(el => el.addEventListener('input', () => {
+      S.d[el.dataset.dono] = el.value; S.sujo = true;
+      const ok = F.nomesConferem(S.d.donoMatricula, S.d.donoMandato), tem = (S.d.donoMatricula || '').trim() && (S.d.donoMandato || '').trim();
+      const c = $('anConfere'); if (c) { c.className = 'an-confere ' + (ok ? 'ok' : tem ? 'erro' : ''); c.textContent = tem ? (ok ? u('confere') : u('naoConfere')) : ''; }
+      atualizarBarra();
+    }));
     // lastro e mídia
     corpo.querySelectorAll('[data-lastro]').forEach(el => el.onchange = () => { S.d.lastro[el.dataset.lastro] = el.checked ? (S.d.lastro[el.dataset.lastro] || true) : false; S.sujo = true; render(); });
     corpo.querySelectorAll('[data-lastroarq]').forEach(el => el.onchange = () => { if (el.files[0]) { S.d.lastro[el.dataset.lastroarq] = { arquivo: el.files[0].name }; S.sujo = true; render(); } });
     const fotos = $('anFotos'); if (fotos) fotos.onchange = () => adicionarFotos(fotos.files);
     corpo.querySelectorAll('[data-tirarfoto]').forEach(b => b.onclick = () => { S.d.fotos.splice(Number(b.dataset.tirarfoto), 1); S.sujo = true; render(); });
     // navegação e ações
-    corpo.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.foco) S.foco = `[data-bloco="${b.dataset.foco.split('-')[0]}"][data-campo="${b.dataset.foco.split('-').slice(1).join('-')}"], [data-lastro="${b.dataset.foco.split('-').slice(1).join('-')}"]`; irPara(Number(b.dataset.ir)); });
+    corpo.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.foco) { const fid = b.dataset.foco.split('-').slice(1).join('-'); S.foco = `[data-bloco="${b.dataset.foco.split('-')[0]}"][data-campo="${fid}"], [data-lastro="${fid}"], [data-dono="${fid}"], [data-dono="${fid === 'mandatoConfere' ? 'donoMandato' : fid}"], ${fid === 'perfilAnuncio' ? '[data-pa]' : fid === 'modalidade' ? '[data-mod]' : '[data-campo="' + fid + '"]'}`; } irPara(Number(b.dataset.ir)); });
     corpo.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => acao(b.dataset.acao));
     corpo.querySelectorAll('[data-item]').forEach(b => b.onclick = () => acaoItem(b.dataset.item, Number(b.dataset.id)));
     corpo.querySelectorAll('[data-loi]').forEach(b => b.onclick = async () => {
@@ -762,6 +831,7 @@
   function atualizarBarra() {
     const p = F.completude(S.d).pct;
     document.querySelectorAll('#anCorpo .an-barra').forEach(bar => { bar.querySelector('b').style.width = p + '%'; bar.querySelector('em').textContent = p + '%'; });
+    const av = document.querySelector('#anCorpo .an-chancela'); if (av) av.outerHTML = avisoChancela();
   }
   function lerConta() {
     document.querySelectorAll('#anFormConta [data-q]').forEach(el => { S.conta[el.dataset.q] = el.value; });
@@ -777,6 +847,14 @@
   async function avancar() {
     if (S.ocupado) return;
     if (S.modo === 'painel') { novoAnuncio(); S.modo = 'wizard'; S.passo = nivel2() ? 2 : 1; S.erro = ''; render(); return; }
+    if (S.modo === 'regras') {
+      const us = B().usuario();
+      if (!us) { S.conta.perfis = [S.regraPerfil]; S.passo = 0; }
+      else if (!anuncia(us)) { S.conta.perfis = [S.regraPerfil]; S.passo = 0; }
+      else if (S.passo < 1) S.passo = nivel2() ? 2 : 1;
+      if (us && perfisAnuncio(us).includes(S.regraPerfil) && !S.id) S.d.perfilAnuncio = S.regraPerfil;
+      S.modo = 'wizard'; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return;
+    }
     S.erro = '';
     const ocupar = v => { S.ocupado = v; rodape(); };
     try {
@@ -859,6 +937,7 @@
     if (nome === 'depois') { S.passo = 2; S.erro = ''; return render(); }
     if (nome === 'salvar') { try { await salvarRascunho(false); render(); } catch (e) { S.erro = e.mensagem || ''; render(); } return; }
     if (nome === 'geo') return geocodificar();
+    if (nome === 'regras') { S.modo = 'regras'; S.regraPerfil = perfisAnuncio(B().usuario())[0] || S.conta.perfis.find(p => ANUNCIANTES.includes(p)) || 'proprietario'; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return; }
   }
 
   async function acaoItem(nome, id) {
@@ -867,6 +946,7 @@
         const a = await B().obter(id);
         S.id = a.id; S.codigo = a.codigo; S.status = a.status; S.nota = a.nota; S.sujo = false;
         S.d = { esp: {}, fin: {}, lastro: {}, fotos: [], ...a.dados };
+        if (!S.d.perfilAnuncio) S.d.perfilAnuncio = perfisAnuncio(B().usuario())[0];
         S.modo = 'wizard'; S.passo = a.status === 'ajuste_solicitado' ? 6 : 3; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return;
       }
       if (nome === 'descartar') { await B().descartar(id); toast(u('descartado')); }

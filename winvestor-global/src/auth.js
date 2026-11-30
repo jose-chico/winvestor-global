@@ -5,8 +5,8 @@ const SEGREDO = process.env.JWT_SEGREDO || 'troque-este-segredo-em-producao';
 const VALIDADE = process.env.JWT_VALIDADE || '7d';
 
 // perfis que podem anunciar (multi-perfil: um usuário pode ser investidor e proprietário ao mesmo tempo)
-const PERFIS = ['investidor', 'proprietario', 'incorporador', 'corretor'];
-const ANUNCIANTES = ['anunciante', 'proprietario', 'incorporador', 'corretor'];
+const PERFIS = ['investidor', 'proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
+const ANUNCIANTES = ['anunciante', 'proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
 const perfisDe = u => (Array.isArray(u.perfis) && u.perfis.length ? u.perfis : [u.perfil || 'investidor']);
 const gerarToken = u => jwt.sign({ sub: u.id, perfil: u.perfil, perfis: perfisDe(u) }, SEGREDO, { expiresIn: VALIDADE });
 const hashSenha = senha => bcrypt.hash(senha, 10);

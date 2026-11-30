@@ -98,8 +98,35 @@
     { id: 'iptuItr', rotulo: 'Comprovante de IPTU / ITR' },
     { id: 'habiteSe', rotulo: 'Habite-se', quando: a => !['terreno', 'terreno_com', 'fazenda', 'chacara', 'loteamento'].includes(grupoDe(a.subcategoria)) && a.situacao === 'pronto' },
     { id: 'cnd', rotulo: 'Certidões negativas (CND)' },
-    { id: 'projeto', rotulo: 'Projeto aprovado / memorial', quando: a => a.frente === 'investimento' }
+    { id: 'projeto', rotulo: 'Projeto aprovado / memorial', quando: a => a.frente === 'investimento' && !ehEmpreendedor(a) },
+    // Contrato de Anunciantes, cláusula 4ª: corretor e imobiliária só publicam com autorização ESCRITA do proprietário (fica no cofre, nunca é exibida)
+    { id: 'mandato', rotulo: 'Mandato / autorização escrita do proprietário', obrig: true, sigiloso: true, quando: a => intermediado(a) },
+    // Contrato de Empreendedores, cláusula 2ª: documentação mínima do projeto
+    { id: 'societario', rotulo: 'Societário: contrato social, CNPJ, quadro societário ou SPE', obrig: true, quando: a => ehEmpreendedor(a) },
+    { id: 'tecnico', rotulo: 'Técnico / regulatório do estágio (estudos, licenças, aprovações ou memorial)', obrig: true, quando: a => ehEmpreendedor(a) },
+    { id: 'economico', rotulo: 'Econômico-financeiro: orçamento / CAPEX, cronograma e VGV', obrig: true, quando: a => ehEmpreendedor(a) }
   ];
+
+  // ---------- perfil de quem anuncia (contratos separados) ----------
+  const PERFIS_ANUNCIO = ['proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
+  const MODALIDADES = [
+    { id: 'cri', rotulo: 'CRI (ativo existente)' },
+    { id: 'projeto_unico', rotulo: 'Projeto Único' },
+    { id: 'cotas', rotulo: 'Sociedade / Cotas' },
+    { id: 'unidades', rotulo: 'Comercialização de unidades' }
+  ];
+  function intermediado(a) { return !!a && (a.perfilAnuncio === 'corretor' || a.perfilAnuncio === 'imobiliaria'); }
+  function ehEmpreendedor(a) { return !!a && a.perfilAnuncio === 'empreendedor'; }
+  // conferência simples (Fase 1): o nome de quem assina o mandato precisa bater com o proprietário da matrícula.
+  // Fase 2: a IA lê os dois documentos e faz essa conferência sozinha.
+  const LIGA = ['de', 'da', 'do', 'das', 'dos', 'e', 'del', 'la', 'van', 'von'];
+  const tokens = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(t => t.length > 1 && !LIGA.includes(t));
+  function nomesConferem(a, b) {
+    const x = tokens(a), y = tokens(b);
+    if (x.length < 2 || y.length < 2) return false;
+    const [menor, maior] = x.length <= y.length ? [x, y] : [y, x];
+    return menor[0] === maior[0] && menor.every(t => maior.includes(t));
+  }
 
   function grupoDe(sub) { return MAPA_GRUPO[sub] || null; }
   const ativo = (c, a) => !c.quando || c.quando(a);
@@ -114,7 +141,14 @@
     const g = grupoDe(a.subcategoria);
     if (g) GRUPOS[g].forEach(c => ativo(c, esp) && lista.push({ ...c, bloco: 'esp', valor: esp[c.id] }));
     if (a.frente === 'investimento') FINANCEIRO.forEach(c => ativo(c, fin) && lista.push({ ...c, bloco: 'fin', valor: fin[c.id] }));
+    lista.push({ id: 'perfilAnuncio', rotulo: 'Anunciar como (perfil)', obrig: true, bloco: 'tipo', valor: PERFIS_ANUNCIO.includes(a.perfilAnuncio) ? a.perfilAnuncio : '' });
+    if (ehEmpreendedor(a)) lista.push({ id: 'modalidade', rotulo: 'Modalidade do projeto', obrig: true, bloco: 'tipo', valor: MODALIDADES.some(m => m.id === a.modalidade) ? a.modalidade : '' });
     LASTRO.forEach(c => ativo(c, a) && lista.push({ ...c, tipo: 'check', bloco: 'lastro', valor: lastro[c.id] ? true : '' }));
+    if (intermediado(a)) {
+      lista.push({ id: 'donoMatricula', rotulo: 'Proprietário que consta na matrícula', obrig: true, bloco: 'lastro', valor: a.donoMatricula });
+      lista.push({ id: 'donoMandato', rotulo: 'Quem assina o mandato', obrig: true, bloco: 'lastro', valor: a.donoMandato });
+      lista.push({ id: 'mandatoConfere', rotulo: 'Mandato confere com a matrícula', obrig: true, bloco: 'lastro', valor: nomesConferem(a.donoMatricula, a.donoMandato) ? true : '' });
+    }
     lista.push({ id: 'fotos', rotulo: 'Fotos (mínimo 1)', tipo: 'fotos', obrig: true, bloco: 'midia', valor: (a.fotos || []).length ? a.fotos : '' });
     lista.push({ id: 'video', rotulo: 'Vídeo / tour virtual', tipo: 'url', bloco: 'midia', valor: a.video });
     return lista;
@@ -178,7 +212,7 @@
   // ---------- checklist do comitê de auditoria (Painel de Governança) ----------
   const CHECKLIST_COMITE = [
     { id: 'kyc', rotulo: 'Anunciante qualificado (Nível 2 / KYC)' },
-    { id: 'titularidade', rotulo: 'Titularidade confere com a matrícula' },
+    { id: 'titularidade', rotulo: 'Titularidade confere com a matrícula (e com o mandato escrito, quando houver)' },
     { id: 'onus', rotulo: 'Sem ônus impeditivos (certidão de ônus reais)' },
     { id: 'valores', rotulo: 'Valores coerentes com o mercado da região' },
     { id: 'localizacao', rotulo: 'Localização confere (mapa e endereço)' },
@@ -202,7 +236,7 @@
     const lastro = d.lastro || {};
     return {
       simulado: false,
-      documentos: LASTRO.filter(c => !c.quando || c.quando(d)).map(c => ({ id: c.id, rotulo: c.rotulo, status: lastro[c.id] ? 'conferido' : 'nao_enviado', arquivo: lastro[c.id] && lastro[c.id].arquivo ? lastro[c.id].arquivo : null })),
+      documentos: LASTRO.filter(c => (!c.quando || c.quando(d)) && !c.sigiloso).map(c => ({ id: c.id, rotulo: c.rotulo, status: lastro[c.id] ? 'conferido' : 'nao_enviado', arquivo: lastro[c.id] && lastro[c.id].arquivo ? lastro[c.id].arquivo : null })),
       endereco: { cep: d.cep || '', endereco: d.endereco || '', bairro: d.bairro || '', cidade: d.cidade, uf: d.uf || '', pais: d.pais, lat: Number(d.lat), lng: Number(d.lng) },
       caracteristicas: d.esp || {}, financeiro: d.frente === 'investimento' ? (d.fin || {}) : null,
       descricao: d.descricao || '', fotos: d.fotos || [], video: d.video || '',
@@ -213,7 +247,7 @@
 
   const CONDICOES_LOI = ['À vista', 'Financiado', 'Permuta', 'Estruturada'];
 
-  const FORMULARIOS = { CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
+  const FORMULARIOS = { PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
   if (typeof module !== 'undefined' && module.exports) module.exports = FORMULARIOS;
   else raiz.FORMULARIOS = FORMULARIOS;
 })(typeof window !== 'undefined' ? window : globalThis);

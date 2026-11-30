@@ -9,7 +9,7 @@ const F = require('../formularios');
 
 const EDITAVEIS = ['rascunho', 'ajuste_solicitado'];
 // campos do anúncio que o anunciante pode gravar
-const CAMPOS = ['frente', 'categoria', 'subcategoria', ...F.BASE.map(c => c.id), 'lng', 'esp', 'fin', 'lastro', 'fotos', 'video', 'planta'];
+const CAMPOS = ['frente', 'categoria', 'subcategoria', ...F.BASE.map(c => c.id), 'lng', 'esp', 'fin', 'lastro', 'fotos', 'video', 'planta', 'perfilAnuncio', 'modalidade', 'donoMatricula', 'donoMandato'];
 const MAX_FOTOS = 6;
 
 const meu = req => req.store.imoveis.find(i => i.id === Number(req.params.id) && i.anuncianteId === req.usuario.id && i.dados);
@@ -22,6 +22,9 @@ function limpar(b) {
   if (Array.isArray(d.fotos)) d.fotos = d.fotos.filter(f => typeof f === 'string' && (f.startsWith('data:image/') || f.startsWith('https://'))).slice(0, MAX_FOTOS);
   if (d.situacao && !TX.STATUS.some(s => s.id === d.situacao)) delete d.situacao;
   if (d.moeda && !TX.MOEDAS.includes(d.moeda)) delete d.moeda;
+  if (d.perfilAnuncio !== undefined && !F.PERFIS_ANUNCIO.includes(d.perfilAnuncio)) delete d.perfilAnuncio;
+  if (d.modalidade !== undefined && !F.MODALIDADES.some(m => m.id === d.modalidade)) delete d.modalidade;
+  ['donoMatricula', 'donoMandato'].forEach(k => { if (d[k] !== undefined) d[k] = String(d[k]).trim().slice(0, 160); });
   return d;
 }
 // resumo leve para listas (sem as fotos em base64)
@@ -77,6 +80,8 @@ r.post('/:id/enviar', exigirLogin('anunciante'), rota(async (req, res) => {
   const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
   if (!EDITAVEIS.includes(im.status)) return erro(res, 409, 'ja_enviado', 'Este anúncio já foi enviado.');
   if ((usuarioDe(req).nivel || 1) < 2) return erro(res, 403, 'qualificacao_pendente', 'Complete a qualificação (Nível 2) antes de enviar para auditoria.');
+  const perfisUs = usuarioDe(req).perfis || [];
+  if (im.dados.perfilAnuncio && !perfisUs.includes(im.dados.perfilAnuncio)) return erro(res, 400, 'perfil_anuncio', 'Este anúncio está em um perfil que a sua conta não tem. Escolha em "Anunciar como".');
   const c = F.completude(im.dados);
   if (c.faltamObrig.length) return res.status(400).json({ erro: 'campos_obrigatorios', mensagem: 'Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), faltam: c.faltamObrig });
   im.status = 'em_auditoria'; im.nota = null; im.enviadoEm = agora(); historico(im, 'em_auditoria');

@@ -127,7 +127,7 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   // faltando campos obrigatórios
   const f = (await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json;
   assert.equal(f.erro, 'campos_obrigatorios'); assert.ok(f.faltam.some(x => x.id === 'areaPrivativa'));
-  const dados = { pais: 'Portugal', cidade: 'Lisboa', pino: 'Aproximado', lat: 38.7109, lng: -9.1423, moeda: 'EUR', valor: 850000, situacao: 'pronto',
+  const dados = { perfilAnuncio: 'proprietario', pais: 'Portugal', cidade: 'Lisboa', pino: 'Aproximado', lat: 38.7109, lng: -9.1423, moeda: 'EUR', valor: 850000, situacao: 'pronto',
     esp: { areaPrivativa: 120, quartos: 3, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA', 'javascript:alert(1)'] };
   const s = (await chamar('PUT', `/api/anuncios/${a.id}`, dados, ta)).json.anuncio;
   assert.equal(s.fotos, 1); assert.ok(s.completude > 40 && s.completude < 100);
@@ -284,4 +284,36 @@ test('Mapear Demanda: corredor em expansão, validação, agregado anônimo e ac
   const com = await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' });
   const lista = (await chamar('GET', '/api/governanca/demandas', null, com.json.token)).json.demandas;
   assert.equal(lista.length, 2); assert.equal(lista[1].contato, 'lia@exemplo.com');
+});
+
+test('Contratos separados: perfil do anúncio, mandato escrito do proprietário e projeto do empreendedor', async () => {
+  const tk = (await chamar('POST', '/api/auth/cadastro', { nome: 'Corretora Beta', email: 'beta@exemplo.com', senha: 'segredo1', perfis: ['corretor'] })).json.token;
+  await chamar('PUT', '/api/auth/qualificacao', { documento: '529.982.247-25', nacionalidade: 'Brasileira', nascimento: '1980-05-10', estadoCivil: 'Solteiro(a)', profissao: 'Corretora',
+    cep: '01310-100', cidade: 'São Paulo', endereco: 'Av. Paulista', pep: 'Não', origemRecursos: 'Comissões', aceite: true, creci: '12345-F/SP' }, tk);
+  const a = (await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apartamentos', titulo: 'Apto Paulista', perfilAnuncio: 'hacker' }, tk)).json.anuncio;
+  const base = { pais: 'Brasil', uf: 'SP', cidade: 'São Paulo', pino: 'Exato', lat: -23.56, lng: -46.65, moeda: 'BRL', valor: 900000, situacao: 'pronto',
+    esp: { areaPrivativa: 80, quartos: 2, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA'] };
+  // perfil inválido é descartado → falta "Anunciar como"
+  let r = (await chamar('PUT', `/api/anuncios/${a.id}`, base, tk)).json.anuncio;
+  let e = (await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, tk)).json;
+  assert.ok(e.faltam.some(x => x.id === 'perfilAnuncio'));
+  // perfil que a conta não tem
+  await chamar('PUT', `/api/anuncios/${a.id}`, { perfilAnuncio: 'proprietario' }, tk);
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, tk)).json.erro, 'perfil_anuncio');
+  // corretor: mandato escrito obrigatório e nome conferido com a matrícula
+  await chamar('PUT', `/api/anuncios/${a.id}`, { perfilAnuncio: 'corretor' }, tk);
+  e = (await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, tk)).json;
+  assert.deepEqual(e.faltam.map(x => x.id), ['mandato', 'donoMatricula', 'donoMandato', 'mandatoConfere']);
+  await chamar('PUT', `/api/anuncios/${a.id}`, { lastro: { matricula: true, onus: true, mandato: { arquivo: 'mandato.pdf' } }, donoMatricula: 'José Carlos da Silva', donoMandato: 'Maria Souza' }, tk);
+  e = (await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, tk)).json;
+  assert.deepEqual(e.faltam.map(x => x.id), ['mandatoConfere']);
+  await chamar('PUT', `/api/anuncios/${a.id}`, { donoMandato: 'Jose Carlos Silva' }, tk);
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, tk)).json.anuncio.status, 'em_auditoria');
+  // o mandato é sigiloso: nunca aparece na lista de documentos do Data Room
+  const F = require('../src/formularios');
+  assert.ok(!F.dataRoom({ dados: { ...base, perfilAnuncio: 'corretor', lastro: { mandato: true } } }).documentos.some(d => d.id === 'mandato'));
+  // empreendedor: modalidade e documentação do projeto
+  const c = F.completude({ frente: 'investimento', categoria: 'hospitalidade', subcategoria: 'resorts', perfilAnuncio: 'empreendedor' }).faltamObrig.map(x => x.id);
+  ['modalidade', 'societario', 'tecnico', 'economico'].forEach(id => assert.ok(c.includes(id), id));
+  assert.ok(!c.includes('projeto'));
 });

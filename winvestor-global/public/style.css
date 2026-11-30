@@ -1826,3 +1826,53 @@ body.com-explorador { overflow: hidden; }
 @media (max-width: 760px) {
   .md-abas button { flex: 1 1 0; min-width: 0; padding-inline: 8px; font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* =====================================================
+   REGRAS DE NEGÓCIO DO ANUNCIANTE · AVISO DE CHANCELA · MANDATO
+   ===================================================== */
+.rg { display: grid; gap: 4px; }
+.rg-alerta { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 14px; background: linear-gradient(135deg, rgba(217,174,98,.14), rgba(217,174,98,.04)); border: 1px solid var(--linha-forte); }
+.rg-alerta > svg { flex: 0 0 34px; width: 34px; height: 34px; fill: none; stroke: var(--ouro-claro); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; margin-top: 2px; }
+.rg-alerta p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--texto-2); }
+.rg-q { display: block; font-family: var(--f-marca); font-size: 17px; line-height: 1.35; color: var(--ouro-claro); }
+.rg-alerta .rg-fim { color: var(--texto); font-weight: 600; }
+.rg-fluxo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.rg-fluxo li { display: flex; gap: 10px; padding: 12px; border-radius: 12px; background: var(--painel-2); border: 1px solid var(--linha); }
+.rg-fluxo .j-num { flex: 0 0 26px; }
+.rg-fluxo b { display: block; font-size: 13px; color: var(--texto); }
+.rg-fluxo small { display: block; margin-top: 3px; font-size: 12px; line-height: 1.45; color: var(--suave); }
+.rg-breve { display: inline-block; margin-inline-start: 4px; padding: 1px 6px; border-radius: 99px; font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--gelo); border: 1px solid rgba(124,200,255,.4); vertical-align: 1px; }
+.rg-perfis { margin-bottom: 4px; }
+.rg-card { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; padding: 14px 16px; border-radius: 14px; background: var(--painel-2); border: 1px solid var(--linha); }
+.rg-card h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ouro); }
+.rg-card ul, .rg-todos { margin: 0; padding-inline-start: 18px; display: grid; gap: 5px; font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
+.rg-card li::marker, .rg-todos li::marker { color: var(--ouro); }
+.rg-nota { grid-column: 1 / -1; margin: 8px 0 0; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.5; color: #ffc2bd; background: rgba(229,103,95,.08); border: 1px solid rgba(229,103,95,.32); }
+.an-link-regras { font-size: 12.5px; white-space: nowrap; }
+.an-regras-l { margin: 0 0 10px; }
+.an-como { margin-bottom: 14px; }
+.an-como .an-dica { display: block; margin-top: 6px; }
+.an-chancela { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.45; }
+.an-chancela svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
+.an-chancela.pend { color: #ffc2bd; background: rgba(229,103,95,.08); border: 1px solid rgba(229,103,95,.32); }
+.an-chancela.ok { color: #9be3bb; background: rgba(47,191,113,.08); border: 1px solid rgba(47,191,113,.32); }
+.an-docalerta { margin: 12px 0 6px; padding: 12px 14px; border-radius: 12px; background: rgba(217,174,98,.08); border: 1px solid var(--linha-forte); }
+.an-docalerta b { display: block; font-family: var(--f-marca); font-size: 14.5px; color: var(--ouro-claro); }
+.an-docalerta p { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--texto-2); }
+.an-mandato { margin: 16px 0 6px; padding: 14px 16px; border-radius: 14px; background: var(--painel-2); border: 1px solid var(--linha); }
+.an-mandato h4 { margin: 0 0 4px; font-size: 14px; color: var(--texto); }
+.an-mandato .an-form { margin-top: 8px; }
+.an-confere { margin: 8px 0 4px; font-size: 13px; line-height: 1.45; min-height: 0; }
+.an-confere:empty { display: none; }
+.an-confere.ok { color: #9be3bb; }
+.an-confere.erro { color: #ffc2bd; }
+@media (max-width: 760px) {
+  .rg-fluxo { grid-template-columns: 1fr 1fr; }
+  .rg-card { grid-template-columns: 1fr; gap: 12px; }
+  .rg-q { font-size: 15.5px; }
+}
+@media (max-width: 420px) {
+  .rg-fluxo { grid-template-columns: 1fr; }
+  .rg-alerta { padding: 14px; gap: 10px; }
+  .rg-alerta > svg { flex-basis: 26px; width: 26px; height: 26px; }
+}
