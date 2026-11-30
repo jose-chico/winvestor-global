@@ -25,7 +25,7 @@
       <a href="#" class="ativo" data-i18n="home">Home</a>
       <a href="#oportunidades" data-i18n="oportunidades">Oportunidades</a>
       <a href="#ecossistema" data-i18n="ecossistema">Ecossistema</a>
-      <a href="#governanca" data-i18n="governanca">Governança</a>
+      <a href="#governanca" class="nav-gov"><svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none"/></svg><span data-i18n="governanca">Governança</span></a>
       <a href="#anunciar" data-i18n="anunciar">Anunciar</a>
       <div class="nav-acoes">
         <button type="button" class="nav-acao comprar" data-abrir="comprar"><span data-i18n="comprar">Comprar</span></button>
@@ -35,11 +35,13 @@
 
     <div class="topo-acoes">
       <div class="dolar-chip" title="USD/BRL">
+        <svg class="bandeira-eua" viewBox="0 0 38 20" aria-hidden="true"><rect width="38" height="20" fill="#b22234"/><g fill="#fff"><rect y="1.54" width="38" height="1.54"/><rect y="4.62" width="38" height="1.54"/><rect y="7.69" width="38" height="1.54"/><rect y="10.77" width="38" height="1.54"/><rect y="13.85" width="38" height="1.54"/><rect y="16.92" width="38" height="1.54"/></g><rect width="15.2" height="10.77" fill="#3c3b6e"/></svg>
         <span data-i18n="dolar">Dólar</span>
         <strong id="dolarValor">R$ --</strong>
         <em id="dolarVar"></em>
       </div>
       <div class="idiomas" id="idiomas" role="group" aria-label="Idioma">
+        <svg class="idiomas-globo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg>
         <button type="button" data-lang="pt" class="ativo">PT</button>
         <button type="button" data-lang="en">EN</button>
         <button type="button" data-lang="es">ES</button>
@@ -49,7 +51,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><g class="som-off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g><g class="som-on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 7a7 7 0 0 1 0 10"/></g></svg>
       </button>
       <div class="usuario">
-        <span class="usuario-avatar" aria-hidden="true">ID</span>
+        <span class="usuario-avatar" aria-hidden="true"><span class="ini">ID</span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 3.8-8.5 8.5-8.5s8.5 3.5 8.5 8.5z" fill="currentColor" stroke="none"/></svg></span>
         <span class="usuario-nome" data-i18n="usuario">Investidor Demo</span>
       </div>
       <button class="btn-icone hamburguer" id="btnMenu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
@@ -64,7 +66,7 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span data-i18n="titulo1">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva sem fronteiras.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência preditiva</em></h1>
+        <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span data-i18n="titulo1">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva sem fronteiras.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência preditiva</em><em class="sub-web" data-i18n="titulo2w">com Segurança Institucional &amp; Inteligência Preditiva</em></h1>
         <!-- só no mobile (layout da diretoria): Comprar / Investir logo abaixo do título -->
         <div class="modos-hero" role="group" aria-label="Modo">
           <button type="button" class="modo mh-comprar" data-modo="comprar" aria-haspopup="dialog">
@@ -73,6 +75,22 @@
           <button type="button" class="modo mh-investir" data-modo="investir" aria-haspopup="dialog">
             <span><span data-i18n="investir">Investir</span> (<span data-i18n="investirTag">IA preditiva</span>)</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg></button>
+        </div>
+        <!-- só na web (layout da diretoria): ações em grade 2×2 e a faixa de validados -->
+        <div class="acoes-web">
+          <button type="button" class="modo aw-caixa aw-comprar" data-modo="comprar" aria-haspopup="dialog"><span data-i18n="comprar">Comprar</span></button>
+          <button type="button" class="modo aw-texto" data-modo="investir" aria-haspopup="dialog"><span data-i18n="investir">Investir</span>&nbsp; (<span data-i18n="investirTag">IA preditiva</span>)</button>
+          <button type="button" class="aw-caixa aw-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
+          <button type="button" class="aw-texto" data-demo="mapear"><span data-i18n="mapear">Mapear Demanda</span>&nbsp; (<span data-i18n="anunciantesP">Anunciantes</span>) <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg></button>
+        </div>
+        <div class="validados-web">
+          <div class="vw-cab"><i></i><span data-i18n="validadosT">Validados</span></div>
+          <div class="vw-linha">
+            <button type="button" class="vw-seta" data-vw="-1" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 4 6 12l11 8z"/></svg></button>
+            <div class="vw-trilho" id="vwTrilho"></div>
+            <button type="button" class="vw-seta" data-vw="1" aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l11 8-11 8z"/></svg></button>
+          </div>
+          <div class="vw-match"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="currentColor" stroke="none"/><path d="M12 4v8l5 3" stroke="#fff" stroke-width="2"/></svg>MATCH SCORE <b id="vwMatch"></b></div>
         </div>
       </div>
 

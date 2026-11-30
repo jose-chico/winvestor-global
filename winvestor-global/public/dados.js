@@ -473,3 +473,9 @@ Object.assign(TEXTOS.pt, { titulo2c: "com segurança institucional & inteligênc
 Object.assign(TEXTOS.en, { titulo2c: "with institutional security & predictive intelligence" });
 Object.assign(TEXTOS.es, { titulo2c: "con seguridad institucional e inteligencia predictiva" });
 Object.assign(TEXTOS.ar, { titulo2c: "بأمان مؤسسي وذكاء تنبؤي" });
+
+// layout web da diretoria
+Object.assign(TEXTOS.pt, { titulo2w: "com Segurança Institucional & Inteligência Preditiva", validadosT: "Validados", anunciantesP: "Anunciantes", auditado: "Auditado" });
+Object.assign(TEXTOS.en, { titulo2w: "with Institutional Security & Predictive Intelligence", validadosT: "Validated", anunciantesP: "Advertisers", auditado: "Audited" });
+Object.assign(TEXTOS.es, { titulo2w: "con Seguridad Institucional e Inteligencia Predictiva", validadosT: "Validados", anunciantesP: "Anunciantes", auditado: "Auditado" });
+Object.assign(TEXTOS.ar, { titulo2w: "بأمان مؤسسي وذكاء تنبؤي", validadosT: "موثّقة", anunciantesP: "المعلنون", auditado: "مُدقَّق" });

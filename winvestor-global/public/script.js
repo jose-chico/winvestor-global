@@ -237,7 +237,32 @@
         </button>`;
     }).join('');
     trilho.querySelectorAll('.card').forEach(card => card.addEventListener('click', () => abrirExplorador(Number(card.dataset.id))));
+    renderizarValidados(lista);
   }
+
+  // ---------- Faixa "Validados" do topo (só na web) ----------
+  function renderizarValidados(lista) {
+    const tr = $('vwTrilho'); if (!tr) return;
+    const ord = [...lista].sort((a, b) => b.match - a.match);
+    tr.innerHTML = ord.map(im => {
+      const ouro = im.match >= 93;
+      return `<button type="button" class="vw-item" data-id="${im.id}" data-match="${im.match}" title="${esc(tituloDe(im))} · ${esc(im.cidade)}">
+        ${arte(im, 'vw' + im.id)}
+        <span class="vw-selo ${ouro ? 'ouro' : ''}">${ouro ? '' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'}${t(ouro ? 'ouro' : 'auditado')}</span>
+      </button>`;
+    }).join('');
+    const mostrar = m => { const el = $('vwMatch'); if (el) el.textContent = m + '%'; };
+    if (ord[0]) mostrar(ord[0].match);
+    tr.querySelectorAll('.vw-item').forEach(b => {
+      b.addEventListener('click', () => abrirExplorador(Number(b.dataset.id)));
+      b.addEventListener('mouseenter', () => mostrar(b.dataset.match));
+      b.addEventListener('focus', () => mostrar(b.dataset.match));
+    });
+  }
+  document.querySelectorAll('[data-vw]').forEach(b => b.addEventListener('click', () => {
+    const tr = $('vwTrilho'), rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
+    tr.scrollBy({ left: Number(b.dataset.vw) * tr.clientWidth * 0.8 * rtl, behavior: 'smooth' });
+  }));
 
   function rolarCarrossel(direcao) {
     const trilho = $('trilho');
