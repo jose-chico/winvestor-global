@@ -188,7 +188,7 @@
   function atualizarCotacoesNaTela() {
     if (!BANDEIRAS) BANDEIRAS = {
       us: $('cotBandeira').innerHTML,
-      br: '<rect width="38" height="20" fill="#009c3b"/><path d="M19 1.8 35.5 10 19 18.2 2.5 10z" fill="#ffdf00"/><circle cx="19" cy="10" r="4.9" fill="#002776"/><path d="M14.3 9.2c3.1-1 6.6-.6 9.4 1l-.2.8c-2.6-1.5-5.9-1.8-8.9-.9z" fill="#fff"/>'
+      br: '<rect width="20" height="14" fill="#009C3B"/><path d="M10 1.7 18.3 7 10 12.3 1.7 7z" fill="#FFDF00"/><circle cx="10" cy="7" r="3.5" fill="#002776"/><path d="M6.62 6.1A9 9 0 0 1 13.47 7.6l-.08.42A8.5 8.5 0 0 0 6.55 6.55z" fill="#FFFFFF"/>'
     };
     const { USDBRL, EURBRL, EURUSD } = cotacoes;
     const chip = (COT_CHIP[idioma] || COT_CHIP.pt)(cotacoes), va = chip.va;
@@ -196,6 +196,8 @@
     $('dolarValor').textContent = chip.valor;
     $('dolarValor').dir = 'ltr';
     $('cotBandeira').innerHTML = BANDEIRAS[chip.band];
+    $('cotBandeira').setAttribute('viewBox', chip.band === 'br' ? '0 0 20 14' : '0 0 38 20');   // proporção oficial: BR 10:7, EUA 19:10
+    $('cotBandeira').classList.toggle('br', chip.band === 'br');
     $('cotBandeira').parentElement.title = chip.title;
     const dv = $('dolarVar');
     dv.textContent = cotacoesAoVivo && va != null ? sinal(va) : '';

@@ -1939,3 +1939,9 @@ body.com-explorador { overflow: hidden; }
 .hs-mob { display: block; padding: 0 8px; }
 .hs-mob svg { display: inline-block; width: 15px; height: 15px; vertical-align: -3px; margin-inline-end: 6px; }
 @media (min-width: 1021px) { .hs-mob { display: none; } }
+
+/* bandeirinhas da cotação: sem contorno (o svg global usa stroke) e nas cores e proporções oficiais */
+.bandeira-eua, .bandeira-eua * { stroke: none !important; }
+.bandeira-eua { border-radius: 0 !important; }
+@media (min-width: 1021px) { .bandeira-eua.br { width: 26px; } }
+@media (min-width: 1021px) and (max-width: 1260px) { .bandeira-eua.br { width: 21px; } }
