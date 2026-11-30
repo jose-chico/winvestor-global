@@ -18,7 +18,7 @@
   <div class="topo-inner">
     <a class="marca" href="#" aria-label="Winvestor.Global — início">
       <img src="assets/logo-winvestor.png" alt="" width="52" height="35">
-      <span class="marca-texto"><span class="v">W</span>INVESTOR<span class="v">.G</span>LOBAL</span>
+      <span class="marca-bloco"><span class="marca-texto"><span class="v">W</span>INVESTOR<span class="v">.G</span>LOBAL</span><span class="marca-sub" data-i18n="marcaSub">Negócios Imobiliários Internacionais</span></span>
     </a>
 
     <nav class="nav" id="nav" aria-label="Principal">
@@ -75,7 +75,7 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span data-i18n="titulo1">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva sem fronteiras.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência preditiva</em><em class="sub-web" data-i18n="titulo2w">com Segurança Institucional &amp; Inteligência Preditiva</em></h1>
+        <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span id="tituloDestino">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência preditiva</em><em class="sub-web" data-i18n="titulo2w">com Segurança Institucional &amp; Inteligência Preditiva</em></h1>
         <!-- só no mobile (layout da diretoria): Comprar / Investir logo abaixo do título -->
         <div class="modos-hero" role="group" aria-label="Modo">
           <button type="button" class="modo mh-comprar" data-modo="comprar" aria-haspopup="dialog">
@@ -107,11 +107,15 @@
       <div class="hero-globo">
         <div class="globo-palco" id="globoPalco">
           <div class="globo-poster" aria-hidden="true"></div>
-          <canvas id="globo" aria-label="Globo 3D com fluxos de capital entre Brasil, EUA, Europa, Arábia Saudita / Dubai e Japão" role="img"></canvas>
+          <canvas id="globo" aria-label="Globo 3D com fluxos de capital entre Brasil, EUA, Arábia Saudita, Índia e Europa" role="img"></canvas>
           <div class="globo-tip" id="globoTip" hidden></div>
         </div>
         <div class="globo-base">
-          <p class="microtag" id="microtag" aria-live="polite"><b></b> <span></span></p>
+          <p class="polo-rotulo" id="poloRotulo">Panorama do Polo — Brasil</p>
+          <div class="sub-europa" id="subEuropa" hidden></div>
+          <p class="microtag" id="microtag" aria-live="polite"><small class="mt-grupo"></small><b></b> <span></span><small class="mt-fonte"></small></p>
+          <p class="polo-tese" id="poloTese"></p>
+          <p class="globo-dica2" id="globoDica"></p>
         </div>
         <!-- só no mobile: gatilhos de anunciantes logo abaixo do número em destaque -->
         <div class="ctas-hero">
@@ -505,6 +509,7 @@
 <script src="leaflet.js"></script>
 <script src="api.js"></script>
 <script src="globo.js"></script>
+<script src="polos.js"></script>
 <script src="script.js"></script>
   <script src="contratos.js"></script>
   <script src="regras.js"></script>

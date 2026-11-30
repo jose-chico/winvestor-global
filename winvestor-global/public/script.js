@@ -5,6 +5,7 @@
   let idioma = 'pt';
   let modo = 'comprar';              // "comprar" ou "investir"
   let regiaoAtiva = null;            // polo selecionado no globo
+  let destinoAtivo = null;           // destino escolhido no anel ou no globo (null = abertura com o Brasil)
   let cotacoes = JSON.parse(JSON.stringify(COTACOES_PADRAO));
   let cotacoesAoVivo = false;
   let listaAtual = [...IMOVEIS];
@@ -128,6 +129,7 @@
     document.querySelectorAll('.sug[data-sug]').forEach(b => { b.textContent = t(b.dataset.sug); });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('ativo', b.dataset.lang === novo));
     if ($('imCodigo')) $('imCodigo').textContent = novo.toUpperCase();
+    ajustarMarcaSub();
     atualizarBotaoSom();
     escreverMicrotag();
     if (!$('painelBusca').hidden) textosPainel();
@@ -140,7 +142,8 @@
     renderizarCarrossel(listaAtual);
     if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
     if (J) renderizarJornada();
-    if (window.GloboWG && GloboWG.definirRotulos) GloboWG.definirRotulos([t('brasil'), novo === 'pt' ? 'ESTADOS UNIDOS' : t('eua'), t('europa'), t('golfo'), t('japao')].map(s => s.toUpperCase()));
+    if (window.GloboWG && GloboWG.definirRotulos) GloboWG.definirRotulos(rotulosAnel());
+    escreverTitulo(); renderizarPanorama(); renderizarSubEuropa();
     try { localStorage.setItem('wg-idioma', novo); } catch (_) {}
   }
 
@@ -1066,6 +1069,8 @@
     // Corredor em Expansão: país ainda sem ativos auditados → status + captura + sugestões no Brasil
     let corredor = vf.local.startsWith('x:') ? vf.local.slice(2) : localPainel.startsWith('x:') ? localPainel.slice(2) : null;
     if (!corredor && !f.local && DM) { const p = DM.paisNoTexto($('buscaTexto').value); if (p && !DM.habilitado(p, paisesHabilitados())) corredor = p; }
+    // destino escolhido no globo sem imóveis ativos → Corredor em Expansão (alerta de interesse + oportunidades no Brasil)
+    if (!corredor && destinoAtivo && destinoAtivo !== 'Europa' && DM && !DM.habilitado(destinoAtivo, paisesHabilitados())) corredor = destinoAtivo;
     if (corredor) { f.local = null; f.corredor = corredor; }
 
     recalcularMatch();
@@ -1074,7 +1079,7 @@
       if (f.corredor && im.pais !== 'Brasil') return false;
       if (modo === 'comprar' && im.finalidade === 'investir') return false;
       if (modo === 'investir' && im.finalidade === 'comprar') return false;
-      if (regiaoAtiva && im.regiao !== regiaoAtiva) return false;
+      if (destinoAtivo && !f.corredor && !noDestino(im)) return false;
       if (f.tipo && im.tipo !== f.tipo) return false;
       if (f.local && im.cidade !== f.local && im.pais !== f.local) return false;
       if (f.rentabMin && im.rentabilidade < f.rentabMin) return false;
@@ -1101,16 +1106,65 @@
   }
 
   // ---------- Polos ----------
-  function selecionarRegiao(regiao) {
-    regiaoAtiva = regiao;
+  // ---------- Destinos: anel (polos) e países do globo — título dinâmico e panorama por país ----------
+  const PW = window.POLOS_WG;
+  const uiP = k => (PW.UI[idioma] || PW.UI.pt)[k];
+  const nomeDest = id => id === 'Europa' ? t('europa') : (DM ? DM.nomePais(id, idioma) : id);
+  const noDestino = im => destinoAtivo === 'Europa' ? im.regiao === 'europa' : im.pais === destinoAtivo;
+  const rotulosAnel = () => ['Brasil', 'EUA', 'Arábia Saudita', 'Índia', 'Europa']
+    .map(id => id === 'EUA' && idioma === 'pt' ? 'Estados Unidos' : nomeDest(id)).map(s => s.toUpperCase());
+  function selecionarRegiao(regiao) {          // clique num polo do anel
+    const id = regiao ? PW.POLO_DESTINO[regiao] : null;
+    selecionarDestino(id && destinoAtivo === id ? null : id);
+  }
+  function selecionarDestino(id) {
+    const d = id ? PW.destino(id) : null;
+    destinoAtivo = d ? d.id : null;
+    regiaoAtiva = d ? d.regiao : null;
     document.querySelectorAll('.polo').forEach(b => {
-      const on = b.dataset.regiao === regiao;
+      const on = b.dataset.regiao === regiaoAtiva;
       b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on);
     });
+    escreverTitulo();
+    renderizarPanorama();
+    renderizarSubEuropa();
     renderizarFiltroPolo();
     atualizarRadar();
-    if (regiao && window.GloboWG) GloboWG.focarRegiao(regiao);
+    if (d && window.GloboWG) {
+      const polo = Object.keys(PW.POLO_DESTINO).find(k => PW.POLO_DESTINO[k] === d.id);
+      if (polo) GloboWG.focarRegiao(polo); else if (d.c && GloboWG.focarPonto) GloboWG.focarPonto(d.c[0], d.c[1]);
+    }
     buscar();
+  }
+  // título: "Invista no Brasil" na abertura; "Invista em/na [Destino]" depois do clique (subtítulo fixo)
+  function escreverTitulo() {
+    const d = PW.destino(destinoAtivo || 'Brasil'), el = $('tituloDestino');
+    if (!el || !d) return;
+    el.textContent = uiP('invista') + ' ' + (d.tit[idioma] || d.tit.pt);
+    const b = document.querySelector('.hero h1 .bandeira');
+    if (b) { b.innerHTML = PW.BANDEIRAS[d.band]; b.setAttribute('viewBox', '0 0 28 20'); b.setAttribute('aria-label', nomeDest(d.id)); }
+  }
+  // painel embaixo do globo: "Panorama do Polo — X" + números com fonte (ou Premissa) + frase da tese
+  function tagsDoDestino() { const d = PW.destino(destinoAtivo || 'Brasil'); return (d && PW.TAGS[d.tags]) || []; }
+  function renderizarPanorama() {
+    const d = PW.destino(destinoAtivo || 'Brasil'); if (!d || !$('poloRotulo')) return;
+    const base = d.tags === 'europa' && d.id !== 'Europa' ? 'Europa' : d.id;
+    $('poloRotulo').textContent = `${uiP('panorama')} — ${nomeDest(base)}`;
+    $('poloTese').textContent = uiP('tese');
+    $('globoDica').textContent = uiP(window.matchMedia('(hover: hover)').matches ? 'dicaWeb' : 'dicaToque');
+    tagIdx = 0; proximaMicrotag();
+  }
+  function renderizarSubEuropa() {
+    const el = $('subEuropa'); if (!el) return;
+    const d = destinoAtivo && PW.destino(destinoAtivo);
+    document.body.classList.toggle('com-sub-europa', !!(d && d.regiao === 'europa'));
+    if (!d || d.regiao !== 'europa') { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.innerHTML = `<span>${esc(uiP('europaSub'))}</span>` + PW.EUROPA.map(id => {
+      const x = PW.destino(id);
+      return `<button type="button" data-destino="${esc(id)}" class="${id === destinoAtivo ? 'ativo' : ''}" aria-pressed="${id === destinoAtivo}"><svg viewBox="0 0 28 20" aria-hidden="true">${PW.BANDEIRAS[x.band]}</svg>${esc(nomeDest(id))}</button>`;
+    }).join('');
+    el.querySelectorAll('[data-destino]').forEach(b => b.addEventListener('click', () => selecionarDestino(b.dataset.destino === destinoAtivo ? 'Europa' : b.dataset.destino)));
   }
   // painel embaixo do globo: yield médio e volume dos ativos do polo (ou de todos)
   function compacto(v, cur) {
@@ -1122,20 +1176,20 @@
   }
   function atualizarRadar() {
     if (!$('radar')) return;
-    const lista = IMOVEIS.filter(im => !regiaoAtiva || im.regiao === regiaoAtiva);
+    const lista = IMOVEIS.filter(im => !destinoAtivo || noDestino(im));
     const ym = lista.length ? lista.reduce((s, im) => s + im.rentabilidade, 0) / lista.length : 0;
     const cap = lista.reduce((s, im) => s + im.precoBRL, 0) / cotacoes.USDBRL.valor;
-    $('radarNome').textContent = regiaoAtiva ? `${t(regiaoAtiva)} · ${lista.length} ${t('ativosN')}` : t('visaoGlobal');
+    $('radarNome').textContent = destinoAtivo ? `${nomeDest(destinoAtivo)} · ${lista.length} ${t('ativosN')}` : t('visaoGlobal');
     $('radarYield').textContent = `${num(ym, 1)}% ${t('aa')}`;
     $('radarCap').textContent = compacto(cap, 'USD');
     const r = $('radar'); r.classList.remove('pulso'); void r.offsetWidth; r.classList.add('pulso');
   }
   function renderizarFiltroPolo() {
     const el = $('filtroPolo');
-    if (!regiaoAtiva) { el.hidden = true; el.innerHTML = ''; return; }
+    if (!destinoAtivo) { el.hidden = true; el.innerHTML = ''; return; }
     el.hidden = false;
-    el.innerHTML = `${t('filtroPolo')} <b>${t(regiaoAtiva)}</b><button type="button" aria-label="${t('limpar')}">×</button>`;
-    el.querySelector('button').addEventListener('click', () => selecionarRegiao(null));
+    el.innerHTML = `${t('filtroPolo')} <b>${esc(nomeDest(destinoAtivo))}</b><button type="button" aria-label="${t('limpar')}">×</button>`;
+    el.querySelector('button').addEventListener('click', () => selecionarDestino(null));
   }
 
   // ---------- Busca por voz (recurso do próprio navegador) ----------
@@ -1184,12 +1238,20 @@
 
   // ---------- Micro-tags macroeconômicas (embaixo dos polos, trocando suavemente) ----------
   let tagIdx = 0, tagTimer = null;
-  const TAGS = () => MANCHETES.filter(m => m.valor);
   function escreverMicrotag() {
     const el = $('microtag'); if (!el) return;
-    const lista = TAGS(), m = lista[tagIdx % lista.length];
-    el.querySelector('b').textContent = m.vk ? t(m.vk) : m.valor;
-    el.querySelector('span').textContent = t(m.sub);
+    const lista = tagsDoDestino(), fonte = el.querySelector('.mt-fonte'), grupo = el.querySelector('.mt-grupo');
+    if (!lista.length) {
+      el.querySelector('b').textContent = ''; el.querySelector('span').textContent = uiP('semDados');
+      if (fonte) fonte.innerHTML = ''; if (grupo) grupo.textContent = ''; return;
+    }
+    const m = lista[tagIdx % lista.length];
+    el.querySelector('b').textContent = PW.fmt(m.v, idioma);
+    el.querySelector('span').textContent = m.t[idioma] || m.t.pt;
+    if (grupo) grupo.textContent = m.extra ? uiP('extra') : '';
+    if (fonte) fonte.innerHTML = m.premissa
+      ? `<i class="mt-prem">${esc(uiP('premissa'))}</i>${m.f ? ' · ' + esc(uiP('fonte')) + ': ' + esc(PW.fonte(m.f, idioma)) : ''}`
+      : (m.f ? esc(uiP('fonte')) + ': ' + esc(PW.fonte(m.f, idioma)) : '');
   }
   function proximaMicrotag() {
     const el = $('microtag'); if (!el) return;
@@ -1335,12 +1397,26 @@
       texturaDia: window.GLOBO_DIA || 'assets/globo-dia.jpg',
       texturaDados: window.GLOBO_DADOS || 'assets/globo-dados.jpg',
       aoPronto: () => { if (aberturaAtiva) rodarAbertura(); },
-      rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'EUROPA', 'ARÁBIA SAUDITA / DUBAI', 'JAPÃO'],
+      rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'ARÁBIA SAUDITA', 'ÍNDIA', 'EUROPA'],
       aoClicarImovel: im => abrirExplorador(im.id),
-      aoClicarPolo: regiao => selecionarRegiao(regiaoAtiva === regiao ? null : regiao),
-      aoPassarImovel: (im, x, y) => {
-        if (!im) { tip.hidden = true; return; }
-        tip.innerHTML = `<b>${esc(tituloDe(im))}</b><span>${esc(im.cidade)} · </span><em>Match ${im.match}%</em>`;
+      aoClicarPolo: regiao => selecionarRegiao(regiao),
+      aoClicarPais: id => selecionarDestino(destinoAtivo === id ? null : id),
+      paisEm: (lat, lng) => PW.paisEm(lat, lng),
+      // etiqueta flutuante junto ao cursor: dourada no anel (selecionar polo), azul no globo (ver o país) — o título só muda no clique
+      aoPassar: (d, x, y) => {
+        if (!d) { tip.hidden = true; return; }
+        if (d.imovel) {
+          tip.className = 'globo-tip';
+          tip.innerHTML = `<b>${esc(tituloDe(d.imovel))}</b><span>${esc(d.imovel.cidade)} · </span><em>Match ${d.imovel.match}%</em>`;
+        } else if (d.regiao) {
+          const id = PW.POLO_DESTINO[d.regiao]; if (!id) { tip.hidden = true; return; }
+          tip.className = 'globo-tip tip-anel';
+          tip.innerHTML = `<b><i>◎</i> ${esc(nomeDest(id))}</b><span>${esc(uiP('tipAnel'))}</span>`;
+        } else if (d.pais) {
+          const x2 = PW.destino(d.pais);
+          tip.className = 'globo-tip tip-pais';
+          tip.innerHTML = `<b><svg viewBox="0 0 28 20" aria-hidden="true">${PW.BANDEIRAS[x2.band]}</svg>${esc(nomeDest(d.pais))}</b><span>${esc(uiP('tipPais'))}</span>`;
+        } else { tip.hidden = true; return; }
         tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.hidden = false;
       }
     });
@@ -1388,8 +1464,20 @@
     }, 3150);
   }
 
+  // linha "Negócios Imobiliários Internacionais": nunca mais larga que WINVESTOR.GLOBAL (cabe no iPhone SE sem empurrar o menu)
+  function ajustarMarcaSub() {
+    const el = document.querySelector('.marca-sub'), m = document.querySelector('.marca-texto');
+    if (!el || !m) return;
+    el.style.fontSize = '';
+    const alvo = m.getBoundingClientRect().width, w = el.scrollWidth;
+    if (alvo && w > alvo) el.style.fontSize = (parseFloat(getComputedStyle(el).fontSize) * alvo / w).toFixed(2) + 'px';
+  }
+  window.addEventListener('resize', ajustarMarcaSub);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarMarcaSub);
+
   // ---------- Inicialização ----------
   function iniciar() {
+    ajustarMarcaSub();
     // seletor de idioma também no menu do celular
     const nav = $('nav'), mob = document.createElement('div');
     mob.className = 'idiomas-mobile';
@@ -1476,6 +1564,7 @@
   window.WinVitrine = {
     t, toast, moeda, esc,
     get idioma() { return idioma; },
+    selecionarDestino: id => selecionarDestino(id),   // destino do globo (anel/país) — também usado nos testes
     cotacoes: () => ({ USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor, EURUSD: cotacoes.EURUSD.valor }),
     publicar(im) {
       const i = IMOVEIS.findIndex(x => x.id === im.id);

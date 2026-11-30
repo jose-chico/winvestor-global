@@ -104,7 +104,7 @@ const TEXTOS = {
     usuario: "Investidor Demo", som: "Som", somLigar: "Ativar trilha sonora", somDesligar: "Desativar trilha sonora",
     eyebrow: "Brasil · EUA · Europa · Arábia Saudita / Dubai · Japão",
     titulo1: "Invista no Brasil",
-    titulo2: "com segurança institucional & inteligência preditiva sem fronteiras.",
+    titulo2: "com segurança institucional & inteligência preditiva.",
     comprar: "Comprar", investir: "Investir", investirTag: "IA preditiva",
     tipoAtivo: "Tipo de ativo", localizacao: "Localização", todos: "Todos",
     Casa: "Casa", Apartamento: "Apartamento", Comercial: "Comercial", Terreno: "Terreno", Resort: "Resort",
@@ -163,7 +163,7 @@ const TEXTOS = {
     usuario: "Demo Investor", som: "Sound", somLigar: "Turn soundtrack on", somDesligar: "Turn soundtrack off",
     eyebrow: "Brazil · USA · Europe · Saudi Arabia / Dubai · Japan",
     titulo1: "Invest in Brazil",
-    titulo2: "with institutional security & predictive intelligence without borders.",
+    titulo2: "with institutional security & predictive intelligence.",
     comprar: "Buy", investir: "Invest", investirTag: "Predictive AI",
     tipoAtivo: "Asset type", localizacao: "Location", todos: "All",
     Casa: "House", Apartamento: "Apartment", Comercial: "Commercial", Terreno: "Land", Resort: "Resort",
@@ -222,7 +222,7 @@ const TEXTOS = {
     usuario: "Inversor Demo", som: "Sonido", somLigar: "Activar banda sonora", somDesligar: "Desactivar banda sonora",
     eyebrow: "Brasil · EE. UU. · Europa · Arabia Saudita / Dubái · Japón",
     titulo1: "Invierta en Brasil",
-    titulo2: "con seguridad institucional & inteligencia predictiva sin fronteras.",
+    titulo2: "con seguridad institucional & inteligencia predictiva.",
     comprar: "Comprar", investir: "Invertir", investirTag: "IA predictiva",
     tipoAtivo: "Tipo de activo", localizacao: "Ubicación", todos: "Todos",
     Casa: "Casa", Apartamento: "Apartamento", Comercial: "Comercial", Terreno: "Terreno", Resort: "Resort",
@@ -281,7 +281,7 @@ const TEXTOS = {
     usuario: "مستثمر تجريبي", som: "الصوت", somLigar: "تشغيل الموسيقى", somDesligar: "إيقاف الموسيقى",
     eyebrow: "البرازيل · الولايات المتحدة · أوروبا · السعودية / دبي · اليابان",
     titulo1: "استثمر في البرازيل",
-    titulo2: "بأمان مؤسسي وذكاء تنبؤي بلا حدود.",
+    titulo2: "بأمان مؤسسي وذكاء تنبؤي.",
     comprar: "شراء", investir: "استثمار", investirTag: "ذكاء تنبؤي",
     tipoAtivo: "نوع الأصل", localizacao: "الموقع", todos: "الكل",
     Casa: "منزل", Apartamento: "شقة", Comercial: "تجاري", Terreno: "أرض", Resort: "منتجع",
@@ -616,3 +616,9 @@ Object.assign(TEXTOS.pt, { v_cbe: 'US$ 654,5 bi', v_ied: 'US$ 79,2 bi', v_5m: '5
 Object.assign(TEXTOS.en, { v_cbe: 'US$ 654.5 bn', v_ied: 'US$ 79.2 bn', v_5m: '5 million', cotDolar: 'Dollar', cotReal: 'Real' });
 Object.assign(TEXTOS.es, { v_cbe: 'US$ 654.500 M', v_ied: 'US$ 79.200 M', v_5m: '5 millones', cotDolar: 'Dólar', cotReal: 'Real' });
 Object.assign(TEXTOS.ar, { v_cbe: '654.5 مليار دولار', v_ied: '79.2 مليار دولار', v_5m: '5 ملايين', cotDolar: 'الدولار', cotReal: 'الريال البرازيلي' });
+
+// nome no topo (diretoria): linha institucional embaixo de WINVESTOR.GLOBAL — "sem fronteiras" retirado (o globo já transmite)
+Object.assign(TEXTOS.pt, { marcaSub: 'Negócios Imobiliários Internacionais' });
+Object.assign(TEXTOS.en, { marcaSub: 'International Real Estate Business' });
+Object.assign(TEXTOS.es, { marcaSub: 'Negocios Inmobiliarios Internacionales' });
+Object.assign(TEXTOS.ar, { marcaSub: 'أعمال عقارية دولية' });

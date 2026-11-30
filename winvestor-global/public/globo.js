@@ -32,8 +32,9 @@
     LIM: [-12.05, -77.04], DKR: [14.69, -17.44], CPT: [-33.92, 18.42], ACC: [5.6, -0.19],
     HOU: [29.76, -95.37], CHI: [41.88, -87.63], JED: [21.49, 39.19], DMM: [26.43, 50.1], FUK: [33.59, 130.4], CTS: [43.06, 141.35], NGO: [35.18, 136.91]
   };
-  const POLOS = { brasil: 'SP', eua: 'MIA', europa: 'LIS', golfo: 'DXB', japao: 'TYO' };
-  const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], golfo: [24.5, 50.5], japao: [36, 138] };
+  // anel enxuto (diretoria, Diretrizes de Front-End): Brasil, EUA, Arábia Saudita, Índia e Europa
+  const POLOS = { brasil: 'SP', eua: 'MIA', arabia: 'RUH', india: 'DEL', europa: 'LIS' };
+  const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], arabia: [24, 45], india: [22, 79], golfo: [24.5, 54], japao: [36, 138] };
 
   let renderer, scene, camera, mundo, giro, anel, terra, canvas, palco, solRaios, solNucleo, solVeu;
   let arcos = [], fontes = [], pinos = [], alvosPolo = [], aneisPolo = [];
@@ -592,7 +593,7 @@
 
   // ---------- anel ----------
   let anelTex, anelCanvas, anelFaixa, faixasRotulo = [];
-  const REGIOES_ANEL = ['brasil', 'eua', 'europa', 'golfo', 'japao'];   // mesma ordem dos rótulos
+  const REGIOES_ANEL = ['brasil', 'eua', 'arabia', 'india', 'europa'];   // mesma ordem dos rótulos
   GloboWG.definirRotulos = function (rotulos) {
     if (!anelCanvas) return;
     const g = anelCanvas.getContext('2d'), W = anelCanvas.width, H = anelCanvas.height;
@@ -927,6 +928,7 @@
     }
   }
   GloboWG.focarRegiao = regiao => { const c = CENTRO_REGIAO[regiao]; if (c) irPara(c[0], c[1]); };
+  GloboWG.focarPonto = (lat, lng) => irPara(lat, lng);
 
   // ---------- interação ----------
   function lerPonteiro(e) {
@@ -941,11 +943,19 @@
     const alvos = [terra].concat(alvosPolo, pinos.map(p => p.alvo), anelFaixa && anel.visible ? [anelFaixa] : []);
     const hits = ray.intersectObjects(alvos, false);
     for (const h of hits) {
-      if (h.object === terra) return null;      // atrás do globo
+      if (h.object === terra) {                 // superfície do globo: qual país está sob o cursor
+        if (!opcoes.paisEm) return null;
+        const p = giro.worldToLocal(h.point.clone()), r = p.length();
+        const lat = 90 - Math.acos(Math.max(-1, Math.min(1, p.y / r))) * 180 / Math.PI;
+        let lng = Math.atan2(p.z, -p.x) * 180 / Math.PI - 180;
+        if (lng < -180) lng += 360;
+        const pais = opcoes.paisEm(lat, lng);
+        return pais ? { pais } : null;
+      }
       if (h.object === anelFaixa) {             // clicou num nome do anel
         const u = h.uv ? ((h.uv.x % 1) + 1) % 1 : -1;
         const f = faixasRotulo.find(f => u >= f.u0 && u <= f.u1);
-        return f ? { regiao: f.regiao } : null;
+        return f ? { regiao: f.regiao, anel: true } : null;
       }
       return h.object.userData;
     }
@@ -976,6 +986,7 @@
       if (e.target !== canvas) return;
       const d = acertar(e);
       canvas.style.cursor = d ? 'pointer' : '';
+      if (opcoes.aoPassar) { const pr = palco.getBoundingClientRect(); opcoes.aoPassar(d, e.clientX - pr.left, e.clientY - pr.top); }
       if (opcoes.aoPassarImovel) {
         if (d && d.imovel) {
           const r = canvas.getBoundingClientRect(), pr = palco.getBoundingClientRect();
@@ -992,8 +1003,9 @@
       if (!d) return;
       if (d.imovel && opcoes.aoClicarImovel) opcoes.aoClicarImovel(d.imovel);
       if (d.regiao && opcoes.aoClicarPolo) opcoes.aoClicarPolo(d.regiao);
+      if (d.pais && opcoes.aoClicarPais) opcoes.aoClicarPais(d.pais);
     });
-    canvas.addEventListener('pointerleave', () => opcoes.aoPassarImovel && opcoes.aoPassarImovel(null));
+    canvas.addEventListener('pointerleave', () => { opcoes.aoPassarImovel && opcoes.aoPassarImovel(null); opcoes.aoPassar && opcoes.aoPassar(null); });
   }
 
   // ---------- loop ----------

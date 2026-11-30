@@ -16,6 +16,7 @@
     { id: 'EAU', n: L('Emirados Árabes', 'UAE', 'Emiratos Árabes', 'الإمارات'), regiao: 'golfo', a: ['emirados', 'uae', 'eau', 'emiratos'] },
     { id: 'Arábia Saudita', n: L('Arábia Saudita', 'Saudi Arabia', 'Arabia Saudita', 'السعودية'), regiao: 'golfo', a: ['arabia saudita', 'saudi arabia', 'السعودية'] },
     { id: 'Japão', n: L('Japão', 'Japan', 'Japón', 'اليابان'), regiao: 'japao', a: ['japao', 'japan', 'japon', 'اليابان'] },
+    { id: 'Índia', n: L('Índia', 'India', 'India', 'الهند'), regiao: 'india', a: ['india', 'índia', 'mumbai', 'nova delhi', 'new delhi', 'bangalore', 'الهند'] },
     // praças em expansão (sem ativos habilitados ainda)
     { id: 'Argentina', n: L('Argentina', 'Argentina', 'Argentina', 'الأرجنتين'), regiao: 'latam', a: ['argentina', 'buenos aires', 'الأرجنتين'] },
     { id: 'Uruguai', n: L('Uruguai', 'Uruguay', 'Uruguay', 'الأوروغواي'), regiao: 'latam', a: ['uruguai', 'uruguay', 'montevideu', 'montevideo', 'punta del este'] },
