@@ -4,7 +4,11 @@ const bcrypt = require('bcryptjs');
 const SEGREDO = process.env.JWT_SEGREDO || 'troque-este-segredo-em-producao';
 const VALIDADE = process.env.JWT_VALIDADE || '7d';
 
-const gerarToken = u => jwt.sign({ sub: u.id, perfil: u.perfil }, SEGREDO, { expiresIn: VALIDADE });
+// perfis que podem anunciar (multi-perfil: um usuário pode ser investidor e proprietário ao mesmo tempo)
+const PERFIS = ['investidor', 'proprietario', 'incorporador', 'corretor'];
+const ANUNCIANTES = ['anunciante', 'proprietario', 'incorporador', 'corretor'];
+const perfisDe = u => (Array.isArray(u.perfis) && u.perfis.length ? u.perfis : [u.perfil || 'investidor']);
+const gerarToken = u => jwt.sign({ sub: u.id, perfil: u.perfil, perfis: perfisDe(u) }, SEGREDO, { expiresIn: VALIDADE });
 const hashSenha = senha => bcrypt.hash(senha, 10);
 const conferirSenha = (senha, hash) => bcrypt.compare(senha, hash);
 
@@ -13,7 +17,7 @@ function lerUsuario(req, _res, next) {
   const h = req.headers.authorization || '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : null;
   if (token) {
-    try { const p = jwt.verify(token, SEGREDO); req.usuario = { id: p.sub, perfil: p.perfil }; } catch (_) { /* token inválido: segue como visitante */ }
+    try { const p = jwt.verify(token, SEGREDO); req.usuario = { id: p.sub, perfil: p.perfil, perfis: p.perfis || [p.perfil] }; } catch (_) { /* token inválido: segue como visitante */ }
   }
   next();
 }
@@ -21,8 +25,10 @@ function lerUsuario(req, _res, next) {
 // Obriga estar logado (e, opcionalmente, ter um perfil)
 const exigirLogin = (...perfis) => (req, res, next) => {
   if (!req.usuario) return res.status(401).json({ erro: 'login_necessario', mensagem: 'Faça login para continuar.' });
-  if (perfis.length && !perfis.includes(req.usuario.perfil)) return res.status(403).json({ erro: 'sem_permissao', mensagem: 'Seu perfil não tem acesso a esta ação.' });
+  const meus = [req.usuario.perfil, ...(req.usuario.perfis || [])];
+  const tem = p => meus.includes(p) || (p === 'anunciante' && meus.some(m => ANUNCIANTES.includes(m)));
+  if (perfis.length && !perfis.some(tem)) return res.status(403).json({ erro: 'sem_permissao', mensagem: 'Seu perfil não tem acesso a esta ação.' });
   next();
 };
 
-module.exports = { gerarToken, hashSenha, conferirSenha, lerUsuario, exigirLogin };
+module.exports = { PERFIS, ANUNCIANTES, perfisDe, gerarToken, hashSenha, conferirSenha, lerUsuario, exigirLogin };

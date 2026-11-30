@@ -235,7 +235,7 @@
           </span>
           <div class="card-img">
             ${arte(im, im.id)}
-            <span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>
+            ${im.rentabilidade ? `<span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>` : ''}
           </div>
           <div class="card-corpo">
             <h3>${esc(tituloDe(im))}</h3>
@@ -295,7 +295,7 @@
           <div><small>BRL · ${t('origem')}</small><b>${moeda(im.precoBRL, 'BRL')}</b></div>
           <div><small>USD</small><b>${moeda(usd, 'USD')}</b></div>
           <div><small>EUR</small><b>${moeda(eur, 'EUR')}</b></div>
-          <div class="destaque"><small>${t('rentab')}</small><b>${num(im.rentabilidade, 1)}% ${t('aa')}</b></div>
+          <div class="destaque"><small>${t('rentab')}</small><b>${im.rentabilidade ? num(im.rentabilidade, 1) + '% ' + t('aa') : '—'}</b></div>
           <div><small>Match Score</small><b>${im.match}%</b></div>
           ${txFicha(im) || `<div><small>${t('selo')}</small><b>${t('validado')}</b></div>`}
         </div>
@@ -377,7 +377,7 @@
       <div class="mp-img">
         ${arte(im, 'mp' + im.id)}
         <span class="card-topo"><span class="card-selo"><i></i>${t('validado')}</span><span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span></span>
-        <span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>
+        ${im.rentabilidade ? `<span class="card-yield">Yield ${num(im.rentabilidade, 1)}% ${t('aa')}</span>` : ''}
       </div>
       <div class="mp-corpo">
         <p class="mp-tipo">${esc(txSub(im))}</p>
@@ -389,7 +389,7 @@
           <span>${moeda(im.precoBRL, 'BRL')} · ${moeda(eur, 'EUR')}</span>
         </div>
         <dl class="mp-grade">
-          <div class="destaque"><dt>${t('rentab')}</dt><dd>${num(im.rentabilidade, 1)}% ${t('aa')}</dd></div>
+          <div class="destaque"><dt>${t('rentab')}</dt><dd>${im.rentabilidade ? num(im.rentabilidade, 1) + '% ' + t('aa') : '—'}</dd></div>
           <div><dt>Match Score</dt><dd>${im.match}%</dd></div>
           <div><dt>${t('finalidadeR')}</dt><dd>${fin}</dd></div>
           <div><dt>${t('moedaR')}</dt><dd>${im.moedaForte ? t('moedaForteS') : 'BRL'}</dd></div>
@@ -405,7 +405,7 @@
         <ul class="mp-vizinhos">${vizinhos.map(o => `
           <li><button type="button" data-vizinho="${o.id}">
             <span class="mp-viz-arte">${arte(o, 'mv' + o.id)}</span>
-            <span class="mp-viz-txt"><b>${esc(tituloDe(o))}</b><small>${esc(o.cidade)} · Yield ${num(o.rentabilidade, 1)}%</small></span>
+            <span class="mp-viz-txt"><b>${esc(tituloDe(o))}</b><small>${esc(o.cidade)}${o.rentabilidade ? ' · Yield ' + num(o.rentabilidade, 1) + '%' : ''}</small></span>
             <span class="mp-viz-valor">${compacto(o.precoBRL / cotacoes.USDBRL.valor, 'USD')}</span>
           </button></li>`).join('')}</ul>` : ''}
       </div>`;
@@ -1149,7 +1149,10 @@
     document.querySelectorAll('.sug[data-sug]').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));
     $('sugLimpar').addEventListener('click', limparFiltros);
     document.querySelectorAll('.polo').forEach(b => b.addEventListener('click', () => selecionarRegiao(regiaoAtiva === b.dataset.regiao ? null : b.dataset.regiao)));
-    document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => avisoDemo(t(b.dataset.demo))));
+    document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
+      if (b.dataset.demo === 'anunciar' && window.Anunciar) return Anunciar.abrir();
+      avisoDemo(t(b.dataset.demo));
+    }));
     $('setaEsq').addEventListener('click', () => rolarCarrossel(-1));
     $('setaDir').addEventListener('click', () => rolarCarrossel(1));
     $('modalFechar').addEventListener('click', fecharDetalhes);
@@ -1189,7 +1192,31 @@
     carregarCotacoes();
     setInterval(carregarCotacoes, 60000);       // atualiza a cada 1 minuto
     proximaMicrotag();
+    document.dispatchEvent(new Event('winvestor:pronto'));
   }
+
+  // Ponte com a tela do ANUNCIAR (anunciar.js): anúncio aprovado entra na vitrine, no mapa e no globo
+  window.WinVitrine = {
+    t, toast, moeda, esc,
+    get idioma() { return idioma; },
+    cotacoes: () => ({ USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor, EURUSD: cotacoes.EURUSD.valor }),
+    publicar(im) {
+      const i = IMOVEIS.findIndex(x => x.id === im.id);
+      if (i >= 0) IMOVEIS.splice(i, 1, im); else IMOVEIS.unshift(im);
+      if (mapa && !marcadores[im.id]) {
+        const m = L.marker([im.lat, im.lng], { icon: iconePino(false), keyboard: true, title: `${tituloDe(im)} · ${im.cidade}` }).addTo(mapa);
+        m.on('click', () => selecionarNoMapa(im.id, true)); marcadores[im.id] = m;
+      }
+      preencherFiltros(); buscar();
+    },
+    retirar(id) {
+      const i = IMOVEIS.findIndex(x => x.id === id); if (i < 0) return;
+      IMOVEIS.splice(i, 1);
+      if (mapa && marcadores[id]) { mapa.removeLayer(marcadores[id]); delete marcadores[id]; }
+      buscar();
+    },
+    abrirImovel(id) { if (IMOVEIS.some(x => x.id === id)) abrirExplorador(id); }
+  };
 
   // Com o servidor Node rodando, os imóveis e favoritos vêm da API; sem ele, ficam os dados locais.
   let favoritos = new Set();

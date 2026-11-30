@@ -1,45 +1,117 @@
-// Área do anunciante: cadastra imóveis que entram "em análise" (Filtro de Confiança) antes de publicar.
+// Área do anunciante — esteira de governança:
+// Rascunho → Em Auditoria → (Ajuste Solicitado ↺) → Publicado (Validado) → Concluído
 const r = require('express').Router();
 const { exigirLogin } = require('../auth');
 const { erro, agora, rota } = require('../util');
-
+const prov = require('../provedores');
 const TX = require('../taxonomia');
-const REGIOES = ['brasil', 'eua', 'europa', 'golfo', 'japao'];
+const F = require('../formularios');
 
-// GET /api/anuncios  → anúncios do anunciante logado
+const EDITAVEIS = ['rascunho', 'ajuste_solicitado'];
+// campos do anúncio que o anunciante pode gravar
+const CAMPOS = ['frente', 'categoria', 'subcategoria', ...F.BASE.map(c => c.id), 'lng', 'esp', 'fin', 'lastro', 'fotos', 'video', 'planta'];
+const MAX_FOTOS = 6;
+
+const meu = req => req.store.imoveis.find(i => i.id === Number(req.params.id) && i.anuncianteId === req.usuario.id && i.dados);
+const usuarioDe = req => req.store.db.usuarios.find(u => u.id === req.usuario.id) || {};
+const historico = (im, status, nota) => { im.historico = [...(im.historico || []), { status, em: agora(), ...(nota ? { nota } : {}) }]; };
+
+function limpar(b) {
+  const d = {};
+  CAMPOS.forEach(k => { if (b[k] !== undefined) d[k] = b[k]; });
+  if (Array.isArray(d.fotos)) d.fotos = d.fotos.filter(f => typeof f === 'string' && (f.startsWith('data:image/') || f.startsWith('https://'))).slice(0, MAX_FOTOS);
+  if (d.situacao && !TX.STATUS.some(s => s.id === d.situacao)) delete d.situacao;
+  if (d.moeda && !TX.MOEDAS.includes(d.moeda)) delete d.moeda;
+  return d;
+}
+// resumo leve para listas (sem as fotos em base64)
+const resumo = im => ({ id: im.id, codigo: im.codigo, status: im.status, titulo: im.dados.titulo || '', frente: im.dados.frente, categoria: im.dados.categoria,
+  subcategoria: im.dados.subcategoria, cidade: im.dados.cidade || '', pais: im.dados.pais || '', moeda: im.dados.moeda, valor: im.dados.valor,
+  completude: F.completude(im.dados).pct, nota: im.nota || null, fotos: (im.dados.fotos || []).length, criadoEm: im.criadoEm, atualizadoEm: im.atualizadoEm, historico: im.historico || [] });
+
+// GET /api/anuncios → anúncios do anunciante logado
 r.get('/', exigirLogin('anunciante'), (req, res) => {
-  res.json({ anuncios: req.store.imoveis.filter(i => i.anuncianteId === req.usuario.id) });
+  res.json({ anuncios: req.store.imoveis.filter(i => i.anuncianteId === req.usuario.id && i.dados).map(resumo).reverse() });
 });
 
-// POST /api/anuncios
+// GET /api/anuncios/:id → anúncio completo para continuar editando
+r.get('/:id', exigirLogin('anunciante'), (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  res.json({ anuncio: { ...resumo(im), dados: im.dados, faltam: F.completude(im.dados) } });
+});
+
+// POST /api/anuncios → cria um rascunho (precisa só do tipo: frente → categoria → subcategoria)
 r.post('/', exigirLogin('anunciante'), rota(async (req, res) => {
-  const b = req.body || {};
-  const faltando = ['frente', 'categoria', 'subcategoria', 'tipo', 'cidade', 'pais', 'regiao', 'lat', 'lng', 'precoBRL', 'titulo'].filter(k => b[k] === undefined || b[k] === '');
-  if (faltando.length) return erro(res, 400, 'campos_obrigatorios', 'Faltam campos: ' + faltando.join(', '));
-  if (!REGIOES.includes(b.regiao)) return erro(res, 400, 'regiao_invalida', 'Região deve ser: ' + REGIOES.join(', '));
-  if (!TX.valida(b.frente, b.categoria, b.subcategoria))
+  const d = limpar(req.body || {});
+  if (!TX.valida(d.frente, d.categoria, d.subcategoria))
     return erro(res, 400, 'taxonomia_invalida', 'Frente / Categoria / Subcategoria não combinam. Consulte GET /api/taxonomia.');
-  const situacao = b.situacao || 'pronto';
-  if (!TX.STATUS.some(s => s.id === situacao)) return erro(res, 400, 'situacao_invalida', 'Situação deve ser: ' + TX.STATUS.map(s => s.id).join(', '));
-  const titulo = typeof b.titulo === 'string' ? { pt: b.titulo } : b.titulo;
-  const im = {
-    id: Math.max(0, ...req.store.imoveis.map(i => i.id)) + 1,
-    frente: b.frente, categoria: b.categoria, subcategoria: b.subcategoria, situacao, selo: null, uf: b.uf || null,
-    tipo: b.tipo, cidade: b.cidade, pais: b.pais, regiao: b.regiao, lat: Number(b.lat), lng: Number(b.lng),
-    precoBRL: Number(b.precoBRL), rentabilidade: Number(b.rentabilidade || 0), match: 80,
-    moedaForte: !!b.moedaForte, finalidade: b.finalidade || 'comprar', titulo, fotos: b.fotos || [],
-    status: 'em_analise', anuncianteId: req.usuario.id, criadoEm: agora()
-  };
+  const id = Math.max(0, ...req.store.imoveis.map(i => i.id)) + 1;
+  const im = { id, codigo: 'WG-' + new Date().getFullYear() + '-' + String(id).padStart(5, '0'), status: 'rascunho', selo: null,
+    anuncianteId: req.usuario.id, dados: d, criadoEm: agora(), atualizadoEm: agora() };
+  historico(im, 'rascunho');
   req.store.imoveis.push(im); await req.store.salvar();
-  res.status(201).json({ anuncio: im });
+  res.status(201).json({ anuncio: { ...resumo(im), dados: im.dados } });
 }));
 
-// POST /api/anuncios/:id/aprovar — atalho da apresentação: simula a aprovação do Filtro de Confiança
+// PUT /api/anuncios/:id → salva o rascunho (só em Rascunho ou Ajuste Solicitado)
+r.put('/:id', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (!EDITAVEIS.includes(im.status)) return erro(res, 409, 'nao_editavel', 'Este anúncio está em auditoria ou publicado e não pode ser editado agora.');
+  const d = { ...im.dados, ...limpar(req.body || {}) };
+  if (!TX.valida(d.frente, d.categoria, d.subcategoria)) return erro(res, 400, 'taxonomia_invalida', 'Frente / Categoria / Subcategoria não combinam.');
+  im.dados = d; im.atualizadoEm = agora(); await req.store.salvar();
+  res.json({ anuncio: { ...resumo(im), dados: im.dados } });
+}));
+
+// DELETE /api/anuncios/:id → descarta um rascunho
+r.delete('/:id', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (im.status !== 'rascunho') return erro(res, 409, 'nao_removivel', 'Só rascunhos podem ser descartados.');
+  req.store.imoveis.splice(req.store.imoveis.indexOf(im), 1); await req.store.salvar();
+  res.json({ ok: true });
+}));
+
+// POST /api/anuncios/:id/enviar → Em Auditoria (exige Nível 2 e todos os campos obrigatórios)
+r.post('/:id/enviar', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (!EDITAVEIS.includes(im.status)) return erro(res, 409, 'ja_enviado', 'Este anúncio já foi enviado.');
+  if ((usuarioDe(req).nivel || 1) < 2) return erro(res, 403, 'qualificacao_pendente', 'Complete a qualificação (Nível 2) antes de enviar para auditoria.');
+  const c = F.completude(im.dados);
+  if (c.faltamObrig.length) return res.status(400).json({ erro: 'campos_obrigatorios', mensagem: 'Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), faltam: c.faltamObrig });
+  im.status = 'em_auditoria'; im.nota = null; im.enviadoEm = agora(); historico(im, 'em_auditoria');
+  await req.store.salvar();
+  res.json({ anuncio: resumo(im) });
+}));
+
+// Atalhos da demonstração: simulam a decisão do comitê de auditoria (no produto real ficam no painel de governança)
+// POST /api/anuncios/:id/ajuste  { nota }
+r.post('/:id/ajuste', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (im.status !== 'em_auditoria') return erro(res, 409, 'fora_da_auditoria', 'O anúncio não está em auditoria.');
+  im.status = 'ajuste_solicitado'; im.nota = String((req.body || {}).nota || 'Envie a matrícula atualizada (emitida há menos de 30 dias).');
+  historico(im, 'ajuste_solicitado', im.nota); await req.store.salvar();
+  res.json({ anuncio: resumo(im) });
+}));
+
+// POST /api/anuncios/:id/aprovar → Publicado: entra na vitrine, no mapa e no globo como "Validado"
 r.post('/:id/aprovar', exigirLogin('anunciante'), rota(async (req, res) => {
-  const im = req.store.imoveis.find(i => i.id === Number(req.params.id) && i.anuncianteId === req.usuario.id);
-  if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
-  im.status = 'publicado'; im.selo = im.selo || 'auditado'; await req.store.salvar();
-  res.json({ anuncio: im });
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (im.status !== 'em_auditoria') return erro(res, 409, 'fora_da_auditoria', 'Envie o anúncio para auditoria antes da aprovação.');
+  let cot = {};
+  try { const c = (await prov.cambio.cotacoes()).cotacoes; cot = { USDBRL: c.USDBRL && c.USDBRL.valor, EURBRL: c.EURBRL && c.EURBRL.valor }; } catch (_) { /* usa a taxa padrão */ }
+  const d = im.dados;
+  Object.assign(im, F.paraVitrine(d, cot), { frente: d.frente, categoria: d.categoria, subcategoria: d.subcategoria, situacao: d.situacao || 'pronto',
+    cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', publicadoEm: agora(), nota: null });
+  historico(im, 'publicado'); await req.store.salvar();
+  res.json({ anuncio: resumo(im) });
+}));
+
+// POST /api/anuncios/:id/concluir → negócio fechado: sai da vitrine
+r.post('/:id/concluir', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (im.status !== 'publicado') return erro(res, 409, 'nao_publicado', 'Só anúncios publicados podem ser concluídos.');
+  im.status = 'concluido'; historico(im, 'concluido'); await req.store.salvar();
+  res.json({ anuncio: resumo(im) });
 }));
 
 module.exports = r;

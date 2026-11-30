@@ -44,6 +44,7 @@ window.WinAPI = (() => {
     async cadastrar(d) { const r = await req('POST', '/api/auth/cadastro', d); guardar(r.token, r.usuario); return r.usuario; },
     async entrar(email, senha) { const r = await req('POST', '/api/auth/login', { email, senha }); guardar(r.token, r.usuario); return r.usuario; },
     sair() { guardar(null, null); },
-    atualizarUsuario(u) { if (u) usuario = u; }
+    atualizarUsuario(u) { if (u) usuario = u; },
+    trocarToken(t, u) { guardar(t, u); }
   };
 })();

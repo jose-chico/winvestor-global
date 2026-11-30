@@ -1,0 +1,181 @@
+// =====================================================
+// WINVESTOR.GLOBAL — FORMULÁRIO DINÂMICO DO ANUNCIAR (fonte única: front-end e back-end)
+// Bloco base (todos) + campos específicos por grupo de subcategoria
+// + bloco financeiro (Trilha B — Investimento) + lastro documental e mídia.
+// Cada campo: { id, rotulo, tipo, obrig?, opcoes?, unidade?, quando? }
+// tipos: texto | area_texto | numero | moeda | pct | opcoes | multi | sim_nao | data | url
+// O índice de completude pesa 2 para campos obrigatórios e 1 para complementares.
+// =====================================================
+(function (raiz) {
+  const PADRAO = ['Econômico', 'Médio', 'Alto', 'Luxo'];
+  const OCUPACAO = ['Vago', 'Locado', 'Uso próprio'];
+
+  // ---------- bloco base (todos os anúncios) ----------
+  const BASE = [
+    { id: 'titulo', rotulo: 'Título do anúncio', tipo: 'texto', obrig: true },
+    { id: 'descricao', rotulo: 'Descrição', tipo: 'area_texto' },
+    { id: 'pais', rotulo: 'País', tipo: 'texto', obrig: true },
+    { id: 'cep', rotulo: 'CEP / código postal', tipo: 'texto' },
+    { id: 'uf', rotulo: 'UF / Estado', tipo: 'texto', obrig: true, quando: a => /^brasil$/i.test(a.pais || '') },
+    { id: 'cidade', rotulo: 'Cidade', tipo: 'texto', obrig: true },
+    { id: 'bairro', rotulo: 'Bairro', tipo: 'texto' },
+    { id: 'endereco', rotulo: 'Endereço', tipo: 'texto' },
+    { id: 'pino', rotulo: 'Exibição do endereço', tipo: 'opcoes', opcoes: ['Exato', 'Aproximado'], obrig: true },
+    { id: 'lat', rotulo: 'Posição no mapa', tipo: 'numero', obrig: true },
+    { id: 'moeda', rotulo: 'Moeda', tipo: 'opcoes', opcoes: ['BRL', 'USD', 'EUR'], obrig: true },
+    { id: 'valor', rotulo: 'Valor pedido', tipo: 'moeda', obrig: true },
+    { id: 'iptu', rotulo: 'IPTU / ITR anual', tipo: 'moeda' },
+    { id: 'condominio', rotulo: 'Condomínio mensal', tipo: 'moeda' },
+    { id: 'permuta', rotulo: 'Aceita permuta', tipo: 'sim_nao' },
+    { id: 'permutaPerfil', rotulo: 'Perfil da permuta', tipo: 'texto', quando: a => a.permuta === 'Sim' },
+    { id: 'financiamento', rotulo: 'Aceita financiamento', tipo: 'sim_nao' },
+    { id: 'situacao', rotulo: 'Situação', tipo: 'opcoes', opcoes: ['pronto', 'na_planta', 'em_desenvolvimento'], obrig: true },
+    { id: 'posse', rotulo: 'Posse', tipo: 'opcoes', opcoes: ['Imediata', 'Em até 90 dias', 'Ocupado — negociar'] }
+  ];
+
+  // ---------- bloco financeiro (Trilha B) ----------
+  const FINANCEIRO = [
+    { id: 'modalidade', rotulo: 'Modalidade da oportunidade', tipo: 'opcoes', opcoes: ['Aquisição total', 'Participação (equity)', 'Dívida / crédito', 'Cota de SPE', 'Permuta financeira'], obrig: true },
+    { id: 'estagio', rotulo: 'Estágio do projeto', tipo: 'opcoes', opcoes: ['Terreno', 'Aprovação', 'Lançamento', 'Obras', 'Operação'], obrig: true },
+    { id: 'vgv', rotulo: 'VGV estimado', tipo: 'moeda', obrig: true },
+    { id: 'capex', rotulo: 'CAPEX total', tipo: 'moeda' },
+    { id: 'aporteMinimo', rotulo: 'Aporte mínimo', tipo: 'moeda', obrig: true },
+    { id: 'tir', rotulo: 'TIR projetada', tipo: 'pct', obrig: true },
+    { id: 'vpl', rotulo: 'VPL', tipo: 'moeda' },
+    { id: 'payback', rotulo: 'Payback', tipo: 'numero', unidade: 'anos' },
+    { id: 'yield', rotulo: 'Yield / cap rate', tipo: 'pct' },
+    { id: 'obraPct', rotulo: 'Obra executada', tipo: 'pct', quando: a => ['Obras', 'Operação'].includes(a.estagio) },
+    { id: 'prazo', rotulo: 'Prazo do investimento', tipo: 'numero', unidade: 'meses' }
+  ];
+
+  // ---------- campos específicos por grupo ----------
+  const n = (id, rotulo, unidade, obrig) => ({ id, rotulo, tipo: 'numero', unidade, obrig: !!obrig });
+  const GRUPOS = {
+    casa: [n('areaConstruida', 'Área construída', 'm²', 1), n('areaTerreno', 'Área do terreno', 'm²', 1), n('quartos', 'Quartos', '', 1), n('suites', 'Suítes'), n('banheiros', 'Banheiros', '', 1), n('vagas', 'Vagas de garagem'), n('pavimentos', 'Pavimentos'), n('ano', 'Ano de construção'),
+      { id: 'padrao', rotulo: 'Padrão', tipo: 'opcoes', opcoes: PADRAO }, { id: 'lazer', rotulo: 'Lazer e segurança', tipo: 'multi', opcoes: ['Piscina', 'Churrasqueira', 'Jardim', 'Academia', 'Portaria 24h'] }, { id: 'mobiliado', rotulo: 'Mobiliado', tipo: 'sim_nao' }],
+    apto: [n('areaPrivativa', 'Área privativa', 'm²', 1), n('areaTotal', 'Área total', 'm²'), n('quartos', 'Quartos', '', 1), n('suites', 'Suítes'), n('banheiros', 'Banheiros', '', 1), n('vagas', 'Vagas de garagem'), n('andar', 'Andar'), n('ano', 'Ano de construção'),
+      { id: 'padrao', rotulo: 'Padrão', tipo: 'opcoes', opcoes: PADRAO }, { id: 'lazer', rotulo: 'Lazer do condomínio', tipo: 'multi', opcoes: ['Piscina', 'Academia', 'Salão de festas', 'Playground', 'Portaria 24h'] }, { id: 'mobiliado', rotulo: 'Mobiliado', tipo: 'sim_nao' }],
+    terreno: [n('area', 'Área do terreno', 'm²', 1), n('frenteM', 'Frente', 'm', 1), n('profundidade', 'Profundidade', 'm'), { id: 'topografia', rotulo: 'Topografia', tipo: 'opcoes', opcoes: ['Plano', 'Aclive', 'Declive'], obrig: true },
+      { id: 'zoneamento', rotulo: 'Zoneamento', tipo: 'texto' }, { id: 'esquina', rotulo: 'Esquina', tipo: 'sim_nao' }, { id: 'infra', rotulo: 'Infraestrutura', tipo: 'multi', opcoes: ['Água', 'Esgoto', 'Energia', 'Asfalto'] }],
+    terreno_com: [n('area', 'Área do terreno', 'm²', 1), n('frenteM', 'Frente', 'm', 1), { id: 'zoneamento', rotulo: 'Zoneamento', tipo: 'texto', obrig: true }, n('coeficiente', 'Coeficiente de aproveitamento'),
+      { id: 'usoPermitido', rotulo: 'Usos permitidos', tipo: 'multi', opcoes: ['Comercial', 'Serviços', 'Misto', 'Industrial'] }, { id: 'topografia', rotulo: 'Topografia', tipo: 'opcoes', opcoes: ['Plano', 'Aclive', 'Declive'] }, { id: 'infra', rotulo: 'Infraestrutura', tipo: 'multi', opcoes: ['Água', 'Esgoto', 'Energia', 'Asfalto'] }],
+    sala: [n('areaPrivativa', 'Área privativa', 'm²', 1), n('divisoes', 'Salas / divisões'), n('banheiros', 'Banheiros'), n('vagas', 'Vagas de garagem'), n('andar', 'Andar'),
+      { id: 'arCondicionado', rotulo: 'Ar-condicionado', tipo: 'sim_nao' }, { id: 'certificacao', rotulo: 'Certificação (LEED, AQUA…)', tipo: 'texto' }, { id: 'ocupacao', rotulo: 'Ocupação', tipo: 'opcoes', opcoes: OCUPACAO, obrig: true }, { id: 'aluguelAtual', rotulo: 'Aluguel atual (mensal)', tipo: 'moeda', quando: a => a.ocupacao === 'Locado' }],
+    galpao: [n('areaConstruida', 'Área construída', 'm²', 1), n('areaTerreno', 'Área do terreno', 'm²', 1), n('peDireito', 'Pé-direito', 'm', 1), n('docas', 'Docas'), n('cargaPiso', 'Carga de piso', 't/m²'), n('distRodovia', 'Distância da rodovia', 'km'), n('energia', 'Energia disponível', 'kVA'),
+      { id: 'sprinkler', rotulo: 'Sprinklers', tipo: 'sim_nao' }, { id: 'ocupacao', rotulo: 'Ocupação', tipo: 'opcoes', opcoes: OCUPACAO, obrig: true }, { id: 'aluguelAtual', rotulo: 'Aluguel atual (mensal)', tipo: 'moeda', quando: a => a.ocupacao === 'Locado' }],
+    loja: [n('area', 'Área', 'm²', 1), n('frenteM', 'Frente', 'm'), { id: 'mezanino', rotulo: 'Mezanino', tipo: 'sim_nao' }, { id: 'fluxo', rotulo: 'Fluxo de pedestres', tipo: 'opcoes', opcoes: ['Alto', 'Médio', 'Baixo'] },
+      { id: 'ocupacao', rotulo: 'Ocupação', tipo: 'opcoes', opcoes: OCUPACAO, obrig: true }, { id: 'aluguelAtual', rotulo: 'Aluguel atual (mensal)', tipo: 'moeda', quando: a => a.ocupacao === 'Locado' }],
+    fazenda: [n('areaHa', 'Área total', 'ha', 1), n('areaProdutivaHa', 'Área produtiva', 'ha', 1), n('reservaHa', 'Reserva legal / APP', 'ha'), { id: 'aptidao', rotulo: 'Aptidão', tipo: 'multi', opcoes: ['Pecuária', 'Agricultura', 'Reflorestamento', 'Equestre', 'Misto'], obrig: true },
+      { id: 'agua', rotulo: 'Recursos hídricos', tipo: 'multi', opcoes: ['Rio', 'Nascente', 'Poço', 'Represa'] }, { id: 'car', rotulo: 'Nº do CAR', tipo: 'texto', obrig: true }, { id: 'ccir', rotulo: 'Nº do CCIR', tipo: 'texto' },
+      { id: 'geo', rotulo: 'Georreferenciada (SIGEF)', tipo: 'sim_nao' }, { id: 'benfeitorias', rotulo: 'Benfeitorias', tipo: 'area_texto' }, n('distCidade', 'Distância da cidade', 'km')],
+    chacara: [n('area', 'Área total', 'm²', 1), n('areaConstruida', 'Área construída', 'm²'), n('quartos', 'Quartos'), { id: 'agua', rotulo: 'Recursos hídricos', tipo: 'multi', opcoes: ['Rio', 'Nascente', 'Poço', 'Represa'] },
+      { id: 'benfeitorias', rotulo: 'Benfeitorias', tipo: 'area_texto' }, n('distCidade', 'Distância da cidade', 'km')],
+    loteamento: [n('areaGleba', 'Área da gleba', 'm²', 1), n('lotesTotal', 'Total de lotes', '', 1), n('lotesDisponiveis', 'Lotes disponíveis'), n('loteMedio', 'Área média do lote', 'm²'),
+      { id: 'aprovacao', rotulo: 'Aprovação', tipo: 'opcoes', opcoes: ['Em aprovação', 'Aprovado', 'Registrado'], obrig: true }, { id: 'infra', rotulo: 'Infraestrutura', tipo: 'multi', opcoes: ['Água', 'Esgoto', 'Energia', 'Asfalto', 'Drenagem'] }],
+    varejo: [n('abl', 'ABL (área bruta locável)', 'm²', 1), n('unidades', 'Lojas / unidades'), n('vacancia', 'Vacância', '%'), { id: 'ancoras', rotulo: 'Âncoras / inquilinos principais', tipo: 'texto' },
+      { id: 'noi', rotulo: 'NOI anual', tipo: 'moeda', obrig: true }, { id: 'contratos', rotulo: 'Contratos', tipo: 'opcoes', opcoes: ['Típicos', 'Atípicos (BTS / sale-leaseback)', 'Misto'] }],
+    hotel: [n('uhs', 'Unidades habitacionais (UHs)', '', 1), n('ocupacaoMedia', 'Ocupação média', '%', 1), { id: 'diariaMedia', rotulo: 'Diária média', tipo: 'moeda' }, { id: 'bandeira', rotulo: 'Bandeira / operadora', tipo: 'texto' },
+      { id: 'ebitda', rotulo: 'EBITDA anual', tipo: 'moeda' }, n('areaTerreno', 'Área do terreno', 'm²')],
+    incorporacao: [n('unidades', 'Unidades', '', 1), n('areaConstruidaTotal', 'Área construída total', 'm²'), n('vendasPct', 'Unidades vendidas', '%'),
+      { id: 'registroIncorporacao', rotulo: 'Registro de incorporação (RI)', tipo: 'sim_nao', obrig: true }, { id: 'alvara', rotulo: 'Alvará de construção', tipo: 'sim_nao' }, { id: 'entrega', rotulo: 'Previsão de entrega', tipo: 'data' }]
+  };
+
+  const MAPA_GRUPO = {
+    casas: 'casa', condominio_fechado: 'casa', condominio_aberto: 'casa', apartamentos: 'apto', lofts: 'apto', terrenos_residenciais: 'terreno',
+    salas: 'sala', escritorios: 'sala', predios_comerciais: 'sala', galpoes: 'galpao', lojas: 'loja', terrenos_comerciais: 'terreno_com',
+    fazendas: 'fazenda', glebas: 'fazenda', haras: 'fazenda', chacaras: 'chacara',
+    loteamento_aberto: 'loteamento', loteamento_fechado: 'loteamento', loteamento_industrial: 'loteamento', condominio_lotes: 'loteamento',
+    shopping: 'varejo', outlet: 'varejo', centros_empresariais: 'varejo', condominios_logisticos: 'varejo',
+    hoteis: 'hotel', resorts: 'hotel', pousadas: 'hotel', parques: 'hotel',
+    incorporacao_residencial: 'incorporacao', incorporacao_mista: 'incorporacao', saude_educacao: 'incorporacao', infraestrutura: 'incorporacao'
+  };
+
+  // ---------- lastro documental (checklist; anexos entram com o armazenamento de arquivos) ----------
+  const LASTRO = [
+    { id: 'matricula', rotulo: 'Matrícula atualizada', obrig: true },
+    { id: 'onus', rotulo: 'Certidão de ônus reais', obrig: true },
+    { id: 'escritura', rotulo: 'Escritura' },
+    { id: 'iptuItr', rotulo: 'Comprovante de IPTU / ITR' },
+    { id: 'habiteSe', rotulo: 'Habite-se', quando: a => !['terreno', 'terreno_com', 'fazenda', 'chacara', 'loteamento'].includes(grupoDe(a.subcategoria)) && a.situacao === 'pronto' },
+    { id: 'cnd', rotulo: 'Certidões negativas (CND)' },
+    { id: 'projeto', rotulo: 'Projeto aprovado / memorial', quando: a => a.frente === 'investimento' }
+  ];
+
+  function grupoDe(sub) { return MAPA_GRUPO[sub] || null; }
+  const ativo = (c, a) => !c.quando || c.quando(a);
+  const preenchido = (v) => !(v === undefined || v === null || v === '' || (Array.isArray(v) && !v.length) || (typeof v === 'number' && isNaN(v)));
+
+  // lista de todos os campos aplicáveis ao anúncio, com o valor de cada um
+  function campos(a) {
+    a = a || {};
+    const esp = a.esp || {}, fin = a.fin || {}, lastro = a.lastro || {};
+    const lista = [];
+    BASE.forEach(c => ativo(c, a) && lista.push({ ...c, bloco: 'base', valor: a[c.id] }));
+    const g = grupoDe(a.subcategoria);
+    if (g) GRUPOS[g].forEach(c => ativo(c, esp) && lista.push({ ...c, bloco: 'esp', valor: esp[c.id] }));
+    if (a.frente === 'investimento') FINANCEIRO.forEach(c => ativo(c, fin) && lista.push({ ...c, bloco: 'fin', valor: fin[c.id] }));
+    LASTRO.forEach(c => ativo(c, a) && lista.push({ ...c, tipo: 'check', bloco: 'lastro', valor: lastro[c.id] ? true : '' }));
+    lista.push({ id: 'fotos', rotulo: 'Fotos (mínimo 1)', tipo: 'fotos', obrig: true, bloco: 'midia', valor: (a.fotos || []).length ? a.fotos : '' });
+    lista.push({ id: 'video', rotulo: 'Vídeo / tour virtual', tipo: 'url', bloco: 'midia', valor: a.video });
+    return lista;
+  }
+
+  // índice de completude (0–100) + o que falta
+  function completude(a) {
+    const lista = campos(a);
+    let total = 0, feito = 0;
+    const faltamObrig = [], faltamComp = [];
+    lista.forEach(c => {
+      const p = c.obrig ? 2 : 1; total += p;
+      if (preenchido(c.valor)) feito += p;
+      else (c.obrig ? faltamObrig : faltamComp).push({ id: c.id, bloco: c.bloco, rotulo: c.rotulo });
+    });
+    // a taxonomia completa é pré-requisito
+    if (!a || !a.frente || !a.categoria || !a.subcategoria) faltamObrig.unshift({ id: 'subcategoria', bloco: 'tipo', rotulo: 'Tipo do imóvel' });
+    return { pct: total ? Math.round((feito / total) * 100) : 0, faltamObrig, faltamComp };
+  }
+
+  // ---------- anúncio aprovado → campos que a vitrine, o mapa e o globo já usam ----------
+  const REGIAO_PAIS = { brasil: 'brasil', eua: 'eua', 'estados unidos': 'eua', usa: 'eua', portugal: 'europa', espanha: 'europa', franca: 'europa', italia: 'europa',
+    alemanha: 'europa', 'reino unido': 'europa', suica: 'europa', grecia: 'europa', emirados: 'golfo', 'emirados arabes unidos': 'golfo', dubai: 'golfo',
+    'arabia saudita': 'golfo', catar: 'golfo', qatar: 'golfo', bahrein: 'golfo', kuwait: 'golfo', oma: 'golfo', japao: 'japao' };
+  const semAcento = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  function regiaoDe(pais, lat, lng) {
+    const r = REGIAO_PAIS[semAcento(pais)]; if (r) return r;
+    if (lng < -30) return lat > 12 ? 'eua' : 'brasil';
+    if (lng < 40) return 'europa';
+    if (lng < 75) return 'golfo';
+    return 'japao';
+  }
+  function tipoDe(a) {
+    const s = a.subcategoria, g = grupoDe(s);
+    if (g === 'apto' || s === 'incorporacao_residencial') return 'Apartamento';
+    if (g === 'casa' || g === 'chacara') return 'Casa';
+    if (a.categoria === 'hospitalidade') return 'Resort';
+    if (['terreno', 'terreno_com', 'fazenda', 'loteamento'].includes(g)) return 'Terreno';
+    return 'Comercial';
+  }
+  const num = v => { const x = Number(v); return isFinite(x) ? x : 0; };
+  // cot: { USDBRL, EURBRL } (números)
+  function paraVitrine(a, cot) {
+    const taxa = a.moeda === 'USD' ? num(cot && cot.USDBRL) || 5.4 : a.moeda === 'EUR' ? num(cot && cot.EURBRL) || 6.2 : 1;
+    const fin = a.fin || {}, esp = a.esp || {};
+    const aluguelAno = num(esp.aluguelAtual) * 12;
+    const rent = num(fin.yield) || num(fin.tir) || (aluguelAno && num(a.valor) ? (aluguelAno / num(a.valor)) * 100 : 0);
+    const c = completude(a).pct;
+    // endereço aproximado: a posição pública fica arredondada (~1 km)
+    const pos = v => (a.pino === 'Aproximado' ? Math.round(num(v) * 100) / 100 : num(v));
+    return {
+      tipo: tipoDe(a), regiao: regiaoDe(a.pais, num(a.lat), num(a.lng)), lat: pos(a.lat), lng: pos(a.lng),
+      precoBRL: Math.round(num(a.valor) * taxa), moeda: a.moeda || 'BRL', valor: num(a.valor),
+      rentabilidade: Math.round(rent * 10) / 10, match: Math.min(98, Math.round(60 + c * 0.38)),
+      moedaForte: a.moeda === 'USD' || a.moeda === 'EUR',
+      finalidade: a.frente === 'investimento' ? 'investir' : 'comprar',
+      titulo: typeof a.titulo === 'string' ? { pt: a.titulo } : a.titulo, fotos: a.fotos || []
+    };
+  }
+
+  const FORMULARIOS = { BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
+  if (typeof module !== 'undefined' && module.exports) module.exports = FORMULARIOS;
+  else raiz.FORMULARIOS = FORMULARIOS;
+})(typeof window !== 'undefined' ? window : globalThis);

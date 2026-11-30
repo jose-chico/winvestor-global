@@ -4,6 +4,14 @@ const { erro } = require('../util');
 
 const num = v => (v === undefined || v === '' ? undefined : Number(v));
 const sim = v => v === 'true' || v === '1';
+// visão pública: anúncios vindos do ANUNCIAR mostram só a ficha (sem lastro, histórico nem dados internos)
+function publico(im) {
+  if (!im.dados) return im;
+  const { dados, historico, nota, enviadoEm, ...resto } = im;
+  const fin = dados.fin || {};
+  return { ...resto, ficha: { descricao: dados.descricao || '', bairro: dados.bairro || '', esp: dados.esp || {}, video: dados.video || '',
+    fin: dados.frente === 'investimento' ? { modalidade: fin.modalidade, estagio: fin.estagio, aporteMinimo: fin.aporteMinimo, tir: fin.tir, yield: fin.yield, prazo: fin.prazo } : null } };
+}
 
 // GET /api/imoveis?regiao=&tipo=&finalidade=&moedaForte=&matchMin=&rentMin=&q=&precoMaxUSD=
 //                &frente=&categoria=&subcategoria=&situacao=&selo=&uf=&pais=   (aceita vários valores separados por vírgula)
@@ -23,11 +31,11 @@ r.get('/', (req, res) => {
   if (num(q.rentMin) !== undefined) lista = lista.filter(im => im.rentabilidade >= num(q.rentMin));
   if (q.q) {
     const t = String(q.q).toLowerCase();
-    lista = lista.filter(im => [im.cidade, im.pais, im.tipo, ...Object.values(im.titulo)].some(s => String(s).toLowerCase().includes(t)));
+    lista = lista.filter(im => [im.cidade, im.pais, im.tipo, ...Object.values(im.titulo || {})].some(s => String(s).toLowerCase().includes(t)));
   }
   // Match Score personalizado pela IA (Camada 4) quando o investidor está logado
   const u = req.usuario && req.store.db.usuarios.find(x => x.id === req.usuario.id);
-  const resultado = lista.map(im => ({ ...im, match: ia.matchScore(im, (u && u.preferencias) || {}) }));
+  const resultado = lista.map(im => ({ ...publico(im), ...(im.dados ? { fotos: (im.fotos || []).slice(0, 1) } : {}), match: ia.matchScore(im, (u && u.preferencias) || {}) }));
   res.json({ total: resultado.length, imoveis: resultado });
 });
 
@@ -35,7 +43,7 @@ r.get('/', (req, res) => {
 r.get('/:id', (req, res) => {
   const im = req.store.imoveis.find(x => x.id === Number(req.params.id) && x.status === 'publicado');
   if (!im) return erro(res, 404, 'imovel_nao_encontrado', 'Imóvel não encontrado.');
-  res.json({ imovel: im });
+  res.json({ imovel: publico(im) });
 });
 
 module.exports = r;

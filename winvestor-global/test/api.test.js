@@ -92,18 +92,70 @@ test('KYC reprovado na demonstração', async () => {
   assert.equal(k.kyc.aprovado, false); assert.equal(k.etapaAtual, 'kyc');
 });
 
-test('anunciante cadastra e aprova anúncio; investidor não pode anunciar', async () => {
-  assert.equal((await chamar('POST', '/api/anuncios', { tipo: 'Casa' }, token)).status, 403);
+test('cadastro multi-perfil PF/PJ e qualificação Nível 2', async () => {
+  assert.equal((await chamar('POST', '/api/auth/cadastro', { nome: 'X', email: 'x1@t.com', senha: 'segredo1', perfis: ['hacker'] })).status, 400);
+  assert.equal((await chamar('POST', '/api/auth/cadastro', { nome: 'X', email: 'x1@t.com', senha: 'segredo1', telefone: '11 9999' })).json.erro, 'telefone_invalido');
+  const c = (await chamar('POST', '/api/auth/cadastro', { nome: 'Construtora Alfa', email: 'alfa@exemplo.com', senha: 'segredo1', tipoPessoa: 'pj', perfis: ['incorporador', 'investidor'], telefone: '+55 11 98888-7777', pais: 'Brasil' })).json;
+  assert.equal(c.usuario.perfil, 'anunciante'); assert.deepEqual(c.usuario.perfis, ['incorporador', 'investidor']); assert.equal(c.usuario.nivel, 1);
+  const q = { documento: '11.222.333/0001-81', razaoSocial: 'Construtora Alfa SA', representante: 'Ana Lima', representanteCpf: '529.982.247-25', beneficiarios: 'Ana Lima 60%',
+    cep: '01310-100', cidade: 'São Paulo', endereco: 'Av. Paulista, 1000', pep: 'Não', origemRecursos: 'Atividade empresarial', aceite: true };
+  assert.match((await chamar('PUT', '/api/auth/qualificacao', { ...q, documento: '11.222.333/0001-80' }, c.token)).json.mensagem, /CNPJ/);
+  const ok = (await chamar('PUT', '/api/auth/qualificacao', q, c.token)).json.usuario;
+  assert.equal(ok.nivel, 2); assert.ok(ok.qualificacao.documento.includes('•'));
+  // PF menor de idade é recusado
+  const pf = (await chamar('POST', '/api/auth/cadastro', { nome: 'Jovem', email: 'jovem@t.com', senha: 'segredo1', perfis: ['proprietario'] })).json.token;
+  const r = await chamar('PUT', '/api/auth/qualificacao', { documento: '529.982.247-25', nacionalidade: 'Brasileira', nascimento: '2015-01-01', estadoCivil: 'Solteiro(a)', profissao: 'Estudante', cep: '1', cidade: 'X', endereco: 'Y', pep: 'Não', origemRecursos: 'Z', aceite: true }, pf);
+  assert.match(r.json.mensagem, /18 anos/);
+  // investidor que passa a anunciar
+  const inv = (await chamar('PUT', '/api/auth/perfis', { perfis: ['investidor', 'corretor'] }, token)).json;
+  assert.equal(inv.usuario.perfil, 'anunciante'); token = inv.token;
+});
+
+test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → concluído', async () => {
+  const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Só Investe', email: 'inv@t.com', senha: 'segredo1', perfis: ['investidor'] })).json.token;
+  assert.equal((await chamar('POST', '/api/anuncios', { frente: 'compra' }, ti)).status, 403);
   const ta = (await chamar('POST', '/api/auth/cadastro', { nome: 'Imob X', email: 'imob@exemplo.com', senha: 'segredo1', perfil: 'anunciante' })).json.token;
-  const ruim = { frente: 'compra', categoria: 'rural', subcategoria: 'apartamentos', tipo: 'Apartamento', cidade: 'Lisboa', pais: 'Portugal', regiao: 'europa', lat: 38.72, lng: -9.14, precoBRL: 1, titulo: 'x' };
-  assert.equal((await chamar('POST', '/api/anuncios', ruim, ta)).json.erro, 'taxonomia_invalida');
-  const novo = { frente: 'compra', categoria: 'residencial', subcategoria: 'apartamentos', tipo: 'Apartamento', cidade: 'Lisboa', pais: 'Portugal', regiao: 'europa', lat: 38.72, lng: -9.14, precoBRL: 3200000, rentabilidade: 6.1, titulo: 'Apartamento no Chiado' };
-  const a = (await chamar('POST', '/api/anuncios', novo, ta)).json.anuncio;
-  assert.equal(a.status, 'em_analise');
+  assert.equal((await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'rural', subcategoria: 'apartamentos' }, ta)).json.erro, 'taxonomia_invalida');
+  const a = (await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apartamentos', titulo: 'Apartamento no Chiado' }, ta)).json.anuncio;
+  assert.equal(a.status, 'rascunho'); assert.match(a.codigo, /^WG-\d{4}-\d{5}$/);
   assert.equal((await chamar('GET', `/api/imoveis/${a.id}`)).status, 404);
-  await chamar('POST', `/api/anuncios/${a.id}/aprovar`, null, ta);
-  const pub = await chamar('GET', `/api/imoveis/${a.id}`);
-  assert.equal(pub.status, 200); assert.equal(pub.json.imovel.selo, 'auditado'); assert.equal(pub.json.imovel.subcategoria, 'apartamentos');
+  // sem Nível 2 não envia
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.erro, 'qualificacao_pendente');
+  await chamar('PUT', '/api/auth/qualificacao', { documento: '529.982.247-25', nacionalidade: 'Portuguesa', nascimento: '1980-05-10', estadoCivil: 'Casado(a)', profissao: 'Corretor',
+    cep: '1200-001', cidade: 'Lisboa', endereco: 'Rua A', pep: 'Não', origemRecursos: 'Comissões', aceite: true }, ta);
+  // faltando campos obrigatórios
+  const f = (await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json;
+  assert.equal(f.erro, 'campos_obrigatorios'); assert.ok(f.faltam.some(x => x.id === 'areaPrivativa'));
+  const dados = { pais: 'Portugal', cidade: 'Lisboa', pino: 'Aproximado', lat: 38.7109, lng: -9.1423, moeda: 'EUR', valor: 850000, situacao: 'pronto',
+    esp: { areaPrivativa: 120, quartos: 3, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA', 'javascript:alert(1)'] };
+  const s = (await chamar('PUT', `/api/anuncios/${a.id}`, dados, ta)).json.anuncio;
+  assert.equal(s.fotos, 1); assert.ok(s.completude > 40 && s.completude < 100);
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.anuncio.status, 'em_auditoria');
+  assert.equal((await chamar('PUT', `/api/anuncios/${a.id}`, { titulo: 'x' }, ta)).status, 409);
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/ajuste`, { nota: 'Matrícula vencida' }, ta)).json.anuncio.status, 'ajuste_solicitado');
+  await chamar('PUT', `/api/anuncios/${a.id}`, { lastro: { matricula: true, onus: true, escritura: true } }, ta);
+  await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta);
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/aprovar`, null, ta)).json.anuncio.status, 'publicado');
+  const pub = (await chamar('GET', `/api/imoveis/${a.id}`)).json.imovel;
+  assert.equal(pub.selo, 'auditado'); assert.equal(pub.regiao, 'europa'); assert.equal(pub.tipo, 'Apartamento'); assert.equal(pub.lat, 38.71);
+  assert.ok(pub.precoBRL > 850000); assert.equal(pub.dados, undefined); assert.equal(pub.historico, undefined); assert.equal(pub.ficha.esp.quartos, 3);
+  const lista = (await chamar('GET', '/api/anuncios', null, ta)).json.anuncios;
+  assert.deepEqual(lista[0].historico.map(h => h.status), ['rascunho', 'em_auditoria', 'ajuste_solicitado', 'em_auditoria', 'publicado']);
+  await chamar('POST', `/api/anuncios/${a.id}/concluir`, null, ta);
+  assert.equal((await chamar('GET', `/api/imoveis/${a.id}`)).status, 404);
+  // rascunho descartável
+  const b = (await chamar('POST', '/api/anuncios', { frente: 'investimento', categoria: 'hospitalidade', subcategoria: 'resorts' }, ta)).json.anuncio;
+  assert.equal((await chamar('DELETE', `/api/anuncios/${b.id}`, null, ta)).json.ok, true);
+});
+
+test('validações compartilhadas: CPF, CNPJ, completude', () => {
+  const V = require('../src/validacao'), F = require('../src/formularios');
+  assert.ok(V.cpf('529.982.247-25')); assert.ok(!V.cpf('111.111.111-11')); assert.ok(!V.cpf('529.982.247-24'));
+  assert.ok(V.cnpj('11.222.333/0001-80') === false && V.cnpj('11.222.333/0001-81'));
+  assert.equal(V.mascaraCnpj('11222333000181'), '11.222.333/0001-81');
+  const b = F.completude({ frente: 'investimento', categoria: 'loteamentos', subcategoria: 'loteamento_fechado' });
+  assert.ok(b.faltamObrig.some(x => x.id === 'tir') && b.faltamObrig.some(x => x.id === 'lotesTotal'));
+  assert.ok(F.completude({ frente: 'compra', categoria: 'residencial', subcategoria: 'casas', pais: 'Brasil' }).faltamObrig.some(x => x.id === 'uf'));
 });
 
 test('taxonomia: 2 frentes, 7 categorias, filtros e moedas só BRL/USD/EUR', async () => {

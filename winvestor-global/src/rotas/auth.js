@@ -1,21 +1,40 @@
 const r = require('express').Router();
-const { gerarToken, hashSenha, conferirSenha, exigirLogin } = require('../auth');
+const { gerarToken, hashSenha, conferirSenha, exigirLogin, PERFIS, ANUNCIANTES, perfisDe } = require('../auth');
 const { erro, rota, agora } = require('../util');
+const V = require('../validacao');
 
-const publico = u => ({ id: u.id, nome: u.nome, email: u.email, perfil: u.perfil, pais: u.pais, kyc: u.kyc || null, criadoEm: u.criadoEm });
-const emailOk = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e || '');
+// dados públicos do usuário (nunca devolve senha; documentos saem mascarados)
+const mascara = d => (d ? String(d).replace(/\d(?=\d{2})/g, '•') : null);
+const publico = u => ({
+  id: u.id, nome: u.nome, email: u.email, perfil: u.perfil, perfis: perfisDe(u), tipoPessoa: u.tipoPessoa || 'pf',
+  telefone: u.telefone || '', pais: u.pais, nivel: u.nivel || 1, kyc: u.kyc || null, criadoEm: u.criadoEm,
+  qualificacao: u.qualificacao ? { ...u.qualificacao, documento: mascara(u.qualificacao.documento) } : null
+});
 
-// POST /api/auth/cadastro  { nome, email, senha, perfil: investidor|anunciante, pais }
+// POST /api/auth/cadastro — Nível 1
+// { nome, email, senha, pais, telefone, tipoPessoa: pf|pj, perfis: [investidor|proprietario|incorporador|corretor] }
+// (compatível com o formato antigo: perfil: investidor|anunciante)
 r.post('/cadastro', rota(async (req, res) => {
-  const { nome, email, senha, perfil = 'investidor', pais = '' } = req.body || {};
+  const b = req.body || {};
+  const { nome, email, senha, pais = '', telefone = '' } = b;
+  const tipoPessoa = b.tipoPessoa || 'pf';
+  let perfis = Array.isArray(b.perfis) ? [...new Set(b.perfis)] : [b.perfil === 'anunciante' ? 'proprietario' : (b.perfil || 'investidor')];
   if (!nome || !String(nome).trim()) return erro(res, 400, 'nome_obrigatorio', 'Informe o nome.');
-  if (!emailOk(email)) return erro(res, 400, 'email_invalido', 'Informe um e-mail válido.');
+  if (!V.email(email)) return erro(res, 400, 'email_invalido', 'Informe um e-mail válido.');
   if (!senha || String(senha).length < 6) return erro(res, 400, 'senha_curta', 'A senha precisa ter pelo menos 6 caracteres.');
-  if (!['investidor', 'anunciante'].includes(perfil)) return erro(res, 400, 'perfil_invalido', 'Perfil deve ser investidor ou anunciante.');
+  if (b.perfil && !['investidor', 'anunciante'].includes(b.perfil)) return erro(res, 400, 'perfil_invalido', 'Perfil deve ser investidor ou anunciante.');
+  if (!perfis.length || perfis.some(p => !PERFIS.includes(p))) return erro(res, 400, 'perfil_invalido', 'Perfis válidos: ' + PERFIS.join(', '));
+  if (!['pf', 'pj'].includes(tipoPessoa)) return erro(res, 400, 'tipo_pessoa_invalido', 'Tipo de pessoa deve ser pf ou pj.');
+  if (telefone && !V.telefone(telefone)) return erro(res, 400, 'telefone_invalido', 'Informe o telefone com DDI, ex.: +55 11 99999-9999.');
   const { db } = req.store;
   const em = String(email).trim().toLowerCase();
   if (db.usuarios.some(u => u.email === em)) return erro(res, 409, 'email_em_uso', 'Este e-mail já tem conta. Faça login.');
-  const u = { id: req.store.proximoId('usuarios'), nome: String(nome).trim(), email: em, perfil, pais: String(pais).trim(), senhaHash: await hashSenha(String(senha)), criadoEm: agora() };
+  const u = {
+    id: req.store.proximoId('usuarios'), nome: String(nome).trim(), email: em, tipoPessoa, perfis,
+    perfil: perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor',
+    pais: String(pais).trim(), telefone: String(telefone).trim(), nivel: 1,
+    senhaHash: await hashSenha(String(senha)), criadoEm: agora()
+  };
   db.usuarios.push(u); await req.store.salvar();
   res.status(201).json({ token: gerarToken(u), usuario: publico(u) });
 }));
@@ -35,5 +54,38 @@ r.get('/eu', exigirLogin(), (req, res) => {
   res.json({ usuario: publico(u) });
 });
 
+const validarQualificacao = (q, u) => V.qualificacao(q, { tipoPessoa: u.tipoPessoa, perfis: perfisDe(u) });
+
+// PUT /api/auth/qualificacao — Nível 2 (exigido para anunciar e para o Data Room)
+r.put('/qualificacao', exigirLogin(), rota(async (req, res) => {
+  const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
+  if (!u) return erro(res, 404, 'usuario_nao_encontrado', 'Usuário não encontrado.');
+  const q = req.body || {};
+  const problema = validarQualificacao(q, u);
+  if (problema) return erro(res, 400, 'qualificacao_invalida', problema);
+  const campos = ['documento', 'razaoSocial', 'nomeFantasia', 'naturezaJuridica', 'representante', 'representanteCpf', 'beneficiarios',
+    'nacionalidade', 'nascimento', 'estadoCivil', 'regimeBens', 'conjuge', 'profissao', 'cep', 'uf', 'cidade', 'bairro', 'endereco', 'numero', 'complemento',
+    'creci', 'pep', 'origemRecursos', 'documentos'];
+  u.qualificacao = {};
+  campos.forEach(k => { if (q[k] !== undefined && q[k] !== '') u.qualificacao[k] = q[k]; });
+  u.qualificacao.documento = V.soDigitos(q.documento);
+  if (q.representanteCpf) u.qualificacao.representanteCpf = V.soDigitos(q.representanteCpf);
+  u.qualificacao.aceiteEm = agora();
+  u.nivel = 2; await req.store.salvar();
+  res.json({ usuario: publico(u) });
+}));
+
+// PUT /api/auth/perfis  { perfis: [...] } — acrescenta/troca perfis (ex.: investidor que passa a anunciar)
+r.put('/perfis', exigirLogin(), rota(async (req, res) => {
+  const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
+  if (!u) return erro(res, 404, 'usuario_nao_encontrado', 'Usuário não encontrado.');
+  const perfis = Array.isArray((req.body || {}).perfis) ? [...new Set(req.body.perfis)] : [];
+  if (!perfis.length || perfis.some(p => !PERFIS.includes(p))) return erro(res, 400, 'perfil_invalido', 'Perfis válidos: ' + PERFIS.join(', '));
+  u.perfis = perfis; u.perfil = perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor';
+  await req.store.salvar();
+  res.json({ token: gerarToken(u), usuario: publico(u) });
+}));
+
 module.exports = r;
 module.exports.publico = publico;
+module.exports.validarQualificacao = validarQualificacao;

@@ -317,6 +317,31 @@
   </div>
 </div>
 
+<!-- ===== ÁREA DO ANUNCIANTE (cadastro Nível 1/2 → ANUNCIAR → Meus anúncios) ===== -->
+<div class="jornada anunciar-ov" id="anOverlay" hidden>
+  <div class="jornada-caixa" role="dialog" aria-modal="true" aria-labelledby="anTitulo">
+    <header class="j-topo">
+      <div>
+        <p class="j-imovel" id="anArea"></p>
+        <h2 id="anTitulo"></h2>
+      </div>
+      <div class="an-topo-acoes">
+        <button type="button" class="j-link an-meus" id="anMeus" hidden></button>
+        <button type="button" class="j-fechar" id="anFechar" data-i18n-aria="fechar" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </header>
+    <ol class="j-passos an-passos" id="anPassos"></ol>
+    <div class="j-corpo an-corpo" id="anCorpo" aria-live="polite"></div>
+    <footer class="j-rodape">
+      <button type="button" class="j-nav" id="anVoltar"></button>
+      <span class="j-contador" id="anContador"></span>
+      <button type="button" class="j-nav principal" id="anAvancar"></button>
+    </footer>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Abertura cinematográfica: cortina preta + botão para pular -->
@@ -325,11 +350,14 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="taxonomia.js"></script>
+<script src="validacao.js"></script>
+<script src="formularios.js"></script>
 <script src="dados.js"></script>
 <script src="globo-textura.js"></script>
 <script src="leaflet.js"></script>
 <script src="api.js"></script>
 <script src="globo.js"></script>
 <script src="script.js"></script>
+<script src="anunciar.js"></script>
 </body>
 </html>

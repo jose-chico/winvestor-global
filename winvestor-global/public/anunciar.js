@@ -1,0 +1,843 @@
+// =====================================================
+// WINVESTOR.GLOBAL — ÁREA DO ANUNCIANTE (cadastro Nível 1/2 + ANUNCIAR + Meus anúncios)
+// Esteira: Rascunho → Em Auditoria → Ajuste Solicitado → Publicado (Validado) → Concluído
+// Com o servidor: usa a API. Sem ele (arquivo/prévia): simula tudo neste navegador.
+// Depende de: taxonomia.js, validacao.js, formularios.js, api.js, script.js (WinVitrine)
+// =====================================================
+(function () {
+  const $ = id => document.getElementById(id);
+  const V = window.VALIDACAO, F = window.FORMULARIOS, TX = window.TAXONOMIA;
+  const W = () => window.WinVitrine || {};
+  const idi = () => W().idioma || 'pt';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toast = m => (W().toast ? W().toast(m) : alert(m));
+  const online = () => !!(window.WinAPI && WinAPI.online);
+
+  // ---------- textos da tela (4 idiomas; os rótulos técnicos dos campos ficam em português) ----------
+  const UI = {
+    pt: {
+      area: 'Área do anunciante', titulo: 'Anunciar imóvel', meus: 'Meus anúncios', novo: 'Novo anúncio',
+      passos: ['Conta', 'Qualificação', 'Tipo', 'Dados', 'Detalhes', 'Lastro e mídia', 'Revisão'],
+      voltar: 'Voltar', continuar: 'Continuar', salvar: 'Salvar rascunho', enviar: 'Enviar para auditoria', fechar: 'Fechar', passoDe: 'Passo {a} de {b}',
+      salvo: 'Rascunho salvo', demo: 'Demonstração: os dados ficam só neste navegador.',
+      contaT: 'Sua conta', contaTxt: 'Crie sua conta de anunciante (Nível 1). A qualificação completa (Nível 2) vem no próximo passo.',
+      criar: 'Criar conta', entrar: 'Já tenho conta', pf: 'Pessoa física', pj: 'Pessoa jurídica', perfis: 'Perfis (pode marcar mais de um)',
+      p_investidor: 'Investidor', p_proprietario: 'Proprietário', p_incorporador: 'Incorporadora / construtora', p_corretor: 'Corretor / imobiliária',
+      nome: 'Nome completo', razao: 'Razão social', email: 'E-mail', tel: 'Telefone com DDI', pais: 'País', senha: 'Senha (mín. 6)',
+      criarBtn: 'Criar conta e continuar', entrarBtn: 'Entrar', conectado: 'Conectado como', sair: 'Sair', trocar: 'Usar outra conta',
+      soInvestidor: 'Sua conta é só de investidor. Escolha um perfil de anunciante para continuar:', addPerfil: 'Adicionar perfil',
+      precisaAnunciante: 'Para anunciar, marque ao menos um perfil de anunciante.',
+      qualT: 'Qualificação (Nível 2)', qualTxt: 'Exigida para enviar anúncios à auditoria e para acessar o Data Room. CPF/CNPJ conferidos pelo dígito verificador; a consulta na Receita entra na Fase 2.',
+      qualOk: 'Qualificação concluída — Nível 2', qualBtn: 'Validar e salvar', depois: 'Fazer depois',
+      cepBusca: 'Buscando CEP…', cepOk: 'Endereço preenchido pelo CEP', cepFalha: 'CEP não encontrado — preencha manualmente.',
+      tipoT: 'Que tipo de oportunidade?', trilhaA: 'Trilha A', trilhaB: 'Trilha B', categoria: 'Categoria', subcategoria: 'Subcategoria',
+      dadosT: 'Dados do imóvel', local: 'Localização', valores: 'Valores', situacao: 'Situação e posse',
+      mapaDica: 'Toque no mapa ou arraste o pino até o imóvel.', localizar: 'Localizar no mapa', localizando: 'Localizando…', naoAchou: 'Não encontrei esse endereço. Ajuste no mapa.',
+      aprox: 'No modo aproximado, a vitrine mostra a região (~1 km), não o endereço exato.',
+      detT: 'Características', finT: 'Bloco financeiro (Trilha B)',
+      lastroT: 'Lastro documental', lastroTxt: 'Marque o que você já tem. Os anexos ficam registrados como referência; o cofre de documentos entra na próxima fase.',
+      tenho: 'Tenho', anexar: 'Anexar', midiaT: 'Fotos e vídeo', fotosTxt: 'Até 6 fotos. A primeira é a capa. As imagens são reduzidas automaticamente.', addFotos: 'Adicionar fotos', capa: 'Capa', remover: 'Remover',
+      revT: 'Revisão', completude: 'Índice de completude', faltam: 'Falta para enviar', compl: 'Complementares em aberto', tudoOk: 'Tudo pronto para a auditoria.',
+      nivelPend: 'Qualificação Nível 2 pendente — necessária para enviar.', irPara: 'Ir', codigo: 'Código',
+      enviado: 'Enviado para auditoria', st_rascunho: 'Rascunho', st_em_auditoria: 'Em auditoria', st_ajuste_solicitado: 'Ajuste solicitado', st_publicado: 'Publicado', st_concluido: 'Concluído',
+      editar: 'Continuar editando', corrigir: 'Corrigir e reenviar', descartar: 'Descartar', verVitrine: 'Ver na vitrine', concluir: 'Marcar como concluído',
+      simAprovar: 'Simular aprovação', simAjuste: 'Simular pedido de ajuste', simNota: 'Demonstração: simula a decisão do comitê de auditoria.',
+      vazio: 'Você ainda não tem anúncios.', publicadoOk: 'Anúncio publicado na vitrine como Validado.', descartado: 'Rascunho descartado.', concluidoOk: 'Anúncio concluído e retirado da vitrine.',
+      notaAjuste: 'Envie a matrícula atualizada (emitida há menos de 30 dias).', sim: 'Sim', nao: 'Não', selecione: 'Selecione…', obrig: 'obrigatório'
+    },
+    en: {
+      area: 'Advertiser area', titulo: 'List a property', meus: 'My listings', novo: 'New listing',
+      passos: ['Account', 'Qualification', 'Type', 'Details', 'Features', 'Documents & media', 'Review'],
+      voltar: 'Back', continuar: 'Continue', salvar: 'Save draft', enviar: 'Submit for audit', fechar: 'Close', passoDe: 'Step {a} of {b}',
+      salvo: 'Draft saved', demo: 'Demo: data stays in this browser only.',
+      contaT: 'Your account', contaTxt: 'Create your advertiser account (Level 1). Full qualification (Level 2) is the next step.',
+      criar: 'Create account', entrar: 'I have an account', pf: 'Individual', pj: 'Company', perfis: 'Profiles (choose one or more)',
+      p_investidor: 'Investor', p_proprietario: 'Owner', p_incorporador: 'Developer / builder', p_corretor: 'Broker / agency',
+      nome: 'Full name', razao: 'Company name', email: 'E-mail', tel: 'Phone with country code', pais: 'Country', senha: 'Password (min. 6)',
+      criarBtn: 'Create account and continue', entrarBtn: 'Sign in', conectado: 'Signed in as', sair: 'Sign out', trocar: 'Use another account',
+      soInvestidor: 'Your account is investor-only. Choose an advertiser profile to continue:', addPerfil: 'Add profile',
+      precisaAnunciante: 'To advertise, select at least one advertiser profile.',
+      qualT: 'Qualification (Level 2)', qualTxt: 'Required to submit listings for audit and to access the Data Room. CPF/CNPJ are checked by check digit; registry lookup comes in Phase 2.',
+      qualOk: 'Qualification complete — Level 2', qualBtn: 'Validate and save', depois: 'Do it later',
+      cepBusca: 'Looking up postcode…', cepOk: 'Address filled from postcode', cepFalha: 'Postcode not found — fill in manually.',
+      tipoT: 'What kind of opportunity?', trilhaA: 'Track A', trilhaB: 'Track B', categoria: 'Category', subcategoria: 'Subcategory',
+      dadosT: 'Property details', local: 'Location', valores: 'Pricing', situacao: 'Status and possession',
+      mapaDica: 'Tap the map or drag the pin to the property.', localizar: 'Find on map', localizando: 'Locating…', naoAchou: 'Address not found. Adjust on the map.',
+      aprox: 'In approximate mode, the showcase shows the area (~1 km), not the exact address.',
+      detT: 'Features', finT: 'Financial block (Track B)',
+      lastroT: 'Title documents', lastroTxt: 'Tick what you already have. Attachments are recorded as references; the document vault comes next phase.',
+      tenho: 'I have it', anexar: 'Attach', midiaT: 'Photos and video', fotosTxt: 'Up to 6 photos. The first is the cover. Images are resized automatically.', addFotos: 'Add photos', capa: 'Cover', remover: 'Remove',
+      revT: 'Review', completude: 'Completeness index', faltam: 'Missing to submit', compl: 'Optional fields open', tudoOk: 'Ready for audit.',
+      nivelPend: 'Level 2 qualification pending — required to submit.', irPara: 'Go', codigo: 'Code',
+      enviado: 'Submitted for audit', st_rascunho: 'Draft', st_em_auditoria: 'In audit', st_ajuste_solicitado: 'Changes requested', st_publicado: 'Published', st_concluido: 'Closed',
+      editar: 'Keep editing', corrigir: 'Fix and resubmit', descartar: 'Discard', verVitrine: 'View in showcase', concluir: 'Mark as closed',
+      simAprovar: 'Simulate approval', simAjuste: 'Simulate change request', simNota: 'Demo: simulates the audit committee decision.',
+      vazio: 'You have no listings yet.', publicadoOk: 'Listing published as Validated.', descartado: 'Draft discarded.', concluidoOk: 'Listing closed and removed from the showcase.',
+      notaAjuste: 'Send the updated title deed (issued less than 30 days ago).', sim: 'Yes', nao: 'No', selecione: 'Select…', obrig: 'required'
+    },
+    es: {
+      area: 'Área del anunciante', titulo: 'Anunciar inmueble', meus: 'Mis anuncios', novo: 'Nuevo anuncio',
+      passos: ['Cuenta', 'Calificación', 'Tipo', 'Datos', 'Detalles', 'Documentos y medios', 'Revisión'],
+      voltar: 'Volver', continuar: 'Continuar', salvar: 'Guardar borrador', enviar: 'Enviar a auditoría', fechar: 'Cerrar', passoDe: 'Paso {a} de {b}',
+      salvo: 'Borrador guardado', demo: 'Demostración: los datos quedan solo en este navegador.',
+      contaT: 'Su cuenta', contaTxt: 'Cree su cuenta de anunciante (Nivel 1). La calificación completa (Nivel 2) es el siguiente paso.',
+      criar: 'Crear cuenta', entrar: 'Ya tengo cuenta', pf: 'Persona física', pj: 'Persona jurídica', perfis: 'Perfiles (puede elegir más de uno)',
+      p_investidor: 'Inversor', p_proprietario: 'Propietario', p_incorporador: 'Promotora / constructora', p_corretor: 'Corredor / inmobiliaria',
+      nome: 'Nombre completo', razao: 'Razón social', email: 'Correo', tel: 'Teléfono con prefijo', pais: 'País', senha: 'Contraseña (mín. 6)',
+      criarBtn: 'Crear cuenta y continuar', entrarBtn: 'Entrar', conectado: 'Conectado como', sair: 'Salir', trocar: 'Usar otra cuenta',
+      soInvestidor: 'Su cuenta es solo de inversor. Elija un perfil de anunciante para continuar:', addPerfil: 'Añadir perfil',
+      precisaAnunciante: 'Para anunciar, elija al menos un perfil de anunciante.',
+      qualT: 'Calificación (Nivel 2)', qualTxt: 'Necesaria para enviar anuncios a auditoría y acceder al Data Room. CPF/CNPJ se verifican por dígito; la consulta registral llega en la Fase 2.',
+      qualOk: 'Calificación completa — Nivel 2', qualBtn: 'Validar y guardar', depois: 'Hacerlo después',
+      cepBusca: 'Buscando código postal…', cepOk: 'Dirección completada por el código postal', cepFalha: 'Código postal no encontrado — complete a mano.',
+      tipoT: '¿Qué tipo de oportunidad?', trilhaA: 'Vía A', trilhaB: 'Vía B', categoria: 'Categoría', subcategoria: 'Subcategoría',
+      dadosT: 'Datos del inmueble', local: 'Ubicación', valores: 'Valores', situacao: 'Situación y posesión',
+      mapaDica: 'Toque el mapa o arrastre el pin hasta el inmueble.', localizar: 'Ubicar en el mapa', localizando: 'Ubicando…', naoAchou: 'No encontré esa dirección. Ajuste en el mapa.',
+      aprox: 'En modo aproximado, la vitrina muestra la zona (~1 km), no la dirección exacta.',
+      detT: 'Características', finT: 'Bloque financiero (Vía B)',
+      lastroT: 'Respaldo documental', lastroTxt: 'Marque lo que ya tiene. Los adjuntos quedan como referencia; la bóveda de documentos llega en la próxima fase.',
+      tenho: 'Lo tengo', anexar: 'Adjuntar', midiaT: 'Fotos y video', fotosTxt: 'Hasta 6 fotos. La primera es la portada. Las imágenes se reducen automáticamente.', addFotos: 'Añadir fotos', capa: 'Portada', remover: 'Quitar',
+      revT: 'Revisión', completude: 'Índice de completitud', faltam: 'Falta para enviar', compl: 'Complementarios abiertos', tudoOk: 'Todo listo para la auditoría.',
+      nivelPend: 'Calificación Nivel 2 pendiente — necesaria para enviar.', irPara: 'Ir', codigo: 'Código',
+      enviado: 'Enviado a auditoría', st_rascunho: 'Borrador', st_em_auditoria: 'En auditoría', st_ajuste_solicitado: 'Ajuste solicitado', st_publicado: 'Publicado', st_concluido: 'Concluido',
+      editar: 'Seguir editando', corrigir: 'Corregir y reenviar', descartar: 'Descartar', verVitrine: 'Ver en la vitrina', concluir: 'Marcar como concluido',
+      simAprovar: 'Simular aprobación', simAjuste: 'Simular pedido de ajuste', simNota: 'Demostración: simula la decisión del comité de auditoría.',
+      vazio: 'Aún no tiene anuncios.', publicadoOk: 'Anuncio publicado como Validado.', descartado: 'Borrador descartado.', concluidoOk: 'Anuncio concluido y retirado de la vitrina.',
+      notaAjuste: 'Envíe la matrícula actualizada (emitida hace menos de 30 días).', sim: 'Sí', nao: 'No', selecione: 'Seleccione…', obrig: 'obligatorio'
+    },
+    ar: {
+      area: 'منطقة المعلن', titulo: 'أعلن عن عقار', meus: 'إعلاناتي', novo: 'إعلان جديد',
+      passos: ['الحساب', 'التأهيل', 'النوع', 'البيانات', 'التفاصيل', 'المستندات والوسائط', 'المراجعة'],
+      voltar: 'رجوع', continuar: 'متابعة', salvar: 'حفظ المسودة', enviar: 'إرسال للتدقيق', fechar: 'إغلاق', passoDe: 'الخطوة {a} من {b}',
+      salvo: 'تم حفظ المسودة', demo: 'عرض تجريبي: البيانات تبقى في هذا المتصفح فقط.',
+      contaT: 'حسابك', contaTxt: 'أنشئ حساب المعلن (المستوى 1). التأهيل الكامل (المستوى 2) في الخطوة التالية.',
+      criar: 'إنشاء حساب', entrar: 'لدي حساب', pf: 'شخص طبيعي', pj: 'شركة', perfis: 'الملفات (يمكن اختيار أكثر من واحد)',
+      p_investidor: 'مستثمر', p_proprietario: 'مالك', p_incorporador: 'مطور / مقاول', p_corretor: 'وسيط / وكالة',
+      nome: 'الاسم الكامل', razao: 'اسم الشركة', email: 'البريد الإلكتروني', tel: 'الهاتف مع رمز الدولة', pais: 'الدولة', senha: 'كلمة المرور (6 على الأقل)',
+      criarBtn: 'إنشاء الحساب والمتابعة', entrarBtn: 'دخول', conectado: 'متصل باسم', sair: 'خروج', trocar: 'استخدام حساب آخر',
+      soInvestidor: 'حسابك للمستثمر فقط. اختر ملف معلن للمتابعة:', addPerfil: 'إضافة ملف',
+      precisaAnunciante: 'للإعلان، اختر ملف معلن واحدًا على الأقل.',
+      qualT: 'التأهيل (المستوى 2)', qualTxt: 'مطلوب لإرسال الإعلانات للتدقيق ودخول غرفة البيانات. يتم التحقق من CPF/CNPJ برقم التحقق؛ الاستعلام الرسمي في المرحلة 2.',
+      qualOk: 'اكتمل التأهيل — المستوى 2', qualBtn: 'تحقق واحفظ', depois: 'لاحقًا',
+      cepBusca: 'جارٍ البحث عن الرمز البريدي…', cepOk: 'تم ملء العنوان من الرمز البريدي', cepFalha: 'لم يتم العثور على الرمز — املأ يدويًا.',
+      tipoT: 'ما نوع الفرصة؟', trilhaA: 'المسار A', trilhaB: 'المسار B', categoria: 'الفئة', subcategoria: 'الفئة الفرعية',
+      dadosT: 'بيانات العقار', local: 'الموقع', valores: 'القيم', situacao: 'الحالة والحيازة',
+      mapaDica: 'المس الخريطة أو اسحب الدبوس إلى العقار.', localizar: 'حدد على الخريطة', localizando: 'جارٍ التحديد…', naoAchou: 'لم أجد العنوان. عدّل على الخريطة.',
+      aprox: 'في الوضع التقريبي، تعرض الواجهة المنطقة (~1 كم) وليس العنوان الدقيق.',
+      detT: 'المواصفات', finT: 'الكتلة المالية (المسار B)',
+      lastroT: 'المستندات', lastroTxt: 'حدد ما لديك. تُسجَّل المرفقات كمرجع؛ خزنة المستندات في المرحلة القادمة.',
+      tenho: 'لدي', anexar: 'إرفاق', midiaT: 'الصور والفيديو', fotosTxt: 'حتى 6 صور. الأولى هي الغلاف. يتم تصغير الصور تلقائيًا.', addFotos: 'إضافة صور', capa: 'الغلاف', remover: 'إزالة',
+      revT: 'المراجعة', completude: 'مؤشر الاكتمال', faltam: 'المتبقي للإرسال', compl: 'حقول اختيارية مفتوحة', tudoOk: 'جاهز للتدقيق.',
+      nivelPend: 'تأهيل المستوى 2 معلق — مطلوب للإرسال.', irPara: 'اذهب', codigo: 'الرمز',
+      enviado: 'أُرسل للتدقيق', st_rascunho: 'مسودة', st_em_auditoria: 'قيد التدقيق', st_ajuste_solicitado: 'تعديل مطلوب', st_publicado: 'منشور', st_concluido: 'مكتمل',
+      editar: 'متابعة التحرير', corrigir: 'صحح وأعد الإرسال', descartar: 'تجاهل', verVitrine: 'عرض في الواجهة', concluir: 'وضع علامة مكتمل',
+      simAprovar: 'محاكاة الموافقة', simAjuste: 'محاكاة طلب تعديل', simNota: 'عرض تجريبي: يحاكي قرار لجنة التدقيق.',
+      vazio: 'ليس لديك إعلانات بعد.', publicadoOk: 'تم نشر الإعلان كـ "موثّق".', descartado: 'تم تجاهل المسودة.', concluidoOk: 'اكتمل الإعلان وأُزيل من الواجهة.',
+      notaAjuste: 'أرسل سند الملكية المحدّث (صادر منذ أقل من 30 يومًا).', sim: 'نعم', nao: 'لا', selecione: 'اختر…', obrig: 'إلزامي'
+    }
+  };
+  const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
+  const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
+  const ANUNCIANTES = ['proprietario', 'incorporador', 'corretor'];
+  const anuncia = us => !!us && (us.perfil === 'anunciante' || (us.perfis || []).some(p => ANUNCIANTES.includes(p)));
+
+  // =====================================================
+  // BACK-END: API real ou simulação local (mesmas regras de validacao.js / formularios.js)
+  // =====================================================
+  const Local = (() => {
+    const CH = 'winv_anunciante_demo';
+    let st = { usuarios: [], sessao: null, anuncios: [], seq: 9001 };
+    try { const s = JSON.parse(localStorage.getItem(CH) || 'null'); if (s) st = Object.assign(st, s); } catch (_) { /* sem armazenamento */ }
+    const gravar = () => {
+      try { localStorage.setItem(CH, JSON.stringify(st)); }
+      catch (_) { try { localStorage.setItem(CH, JSON.stringify({ ...st, anuncios: st.anuncios.map(a => ({ ...a, dados: { ...a.dados, fotos: [] } })) })); } catch (__) { /* só memória */ } }
+    };
+    const agora = () => new Date().toISOString();
+    const erro = (mensagem, extra) => { throw { mensagem, ...(extra || {}) }; };
+    const eu = () => st.usuarios.find(x => x.email === st.sessao) || null;
+    const meu = id => { const a = st.anuncios.find(x => x.id === id && x.dono === st.sessao); if (!a) erro('Anúncio não encontrado.'); return a; };
+    const hist = (a, status, nota) => { a.historico = [...(a.historico || []), { status, em: agora(), ...(nota ? { nota } : {}) }]; };
+    const resumo = a => ({ id: a.id, codigo: a.codigo, status: a.status, titulo: a.dados.titulo || '', frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
+      cidade: a.dados.cidade || '', pais: a.dados.pais || '', moeda: a.dados.moeda, valor: a.dados.valor, completude: F.completude(a.dados).pct, nota: a.nota || null,
+      fotos: (a.dados.fotos || []).length, criadoEm: a.criadoEm, atualizadoEm: a.atualizadoEm, historico: a.historico || [] });
+    const vitrine = a => ({ id: a.id, ...F.paraVitrine(a.dados, W().cotacoes ? W().cotacoes() : {}), frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
+      situacao: a.dados.situacao || 'pronto', cidade: a.dados.cidade, pais: a.dados.pais, uf: a.dados.uf || null, status: 'publicado', selo: 'auditado', anuncianteId: 'demo' });
+    return {
+      usuario: () => { const x = eu(); if (!x) return null; const { senha, ...pub } = x; return pub; },
+      async cadastrar(d) {
+        if (st.usuarios.some(x => x.email === d.email.toLowerCase())) erro('Este e-mail já tem conta neste navegador. Use "Já tenho conta".');
+        const perfil = d.perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor';
+        st.usuarios.push({ ...d, email: d.email.toLowerCase(), perfil, nivel: 1, criadoEm: agora() });
+        st.sessao = d.email.toLowerCase(); gravar(); return this.usuario();
+      },
+      async entrar(email, senha) {
+        const x = st.usuarios.find(y => y.email === String(email).trim().toLowerCase());
+        if (!x || x.senha !== senha) erro('E-mail ou senha incorretos.');
+        st.sessao = x.email; gravar(); return this.usuario();
+      },
+      sair() { st.sessao = null; gravar(); },
+      async perfis(perfis) { const x = eu(); x.perfis = perfis; x.perfil = perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor'; gravar(); return this.usuario(); },
+      async qualificar(q) {
+        const x = eu(); const p = V.qualificacao(q, x); if (p) erro(p);
+        x.qualificacao = { ...q, documento: V.soDigitos(q.documento) }; x.nivel = 2; gravar(); return this.usuario();
+      },
+      async listar() { return st.anuncios.filter(a => a.dono === st.sessao).map(resumo).reverse(); },
+      async obter(id) { const a = meu(id); return { ...resumo(a), dados: JSON.parse(JSON.stringify(a.dados)) }; },
+      async criar(d) {
+        const id = st.seq++;
+        const a = { id, codigo: 'WG-' + new Date().getFullYear() + '-' + String(id).padStart(5, '0'), status: 'rascunho', dono: st.sessao, dados: d, criadoEm: agora(), atualizadoEm: agora() };
+        hist(a, 'rascunho'); st.anuncios.push(a); gravar(); return { ...resumo(a), dados: a.dados };
+      },
+      async salvar(id, d) {
+        const a = meu(id); if (!['rascunho', 'ajuste_solicitado'].includes(a.status)) erro('Este anúncio está em auditoria ou publicado.');
+        a.dados = { ...a.dados, ...d, fotos: (d.fotos || a.dados.fotos || []).slice(0, 6) }; a.atualizadoEm = agora(); gravar(); return resumo(a);
+      },
+      async descartar(id) { const a = meu(id); st.anuncios.splice(st.anuncios.indexOf(a), 1); gravar(); },
+      async enviar(id) {
+        const a = meu(id); if ((eu().nivel || 1) < 2) erro(u('nivelPend'), { erro: 'qualificacao_pendente' });
+        const c = F.completude(a.dados); if (c.faltamObrig.length) erro('Faltam campos obrigatórios: ' + c.faltamObrig.map(f => f.rotulo).join(', '), { faltam: c.faltamObrig });
+        a.status = 'em_auditoria'; a.nota = null; hist(a, 'em_auditoria'); gravar(); return resumo(a);
+      },
+      async ajuste(id, nota) { const a = meu(id); a.status = 'ajuste_solicitado'; a.nota = nota; hist(a, 'ajuste_solicitado', nota); gravar(); return resumo(a); },
+      async aprovar(id) { const a = meu(id); a.status = 'publicado'; a.nota = null; hist(a, 'publicado'); gravar(); W().publicar && W().publicar(vitrine(a)); return resumo(a); },
+      async concluir(id) { const a = meu(id); a.status = 'concluido'; hist(a, 'concluido'); gravar(); W().retirar && W().retirar(id); return resumo(a); },
+      // anúncios aprovados na demonstração voltam para a vitrine ao recarregar a página
+      publicados: () => st.anuncios.filter(a => a.status === 'publicado').map(vitrine)
+    };
+  })();
+
+  const Api = {
+    usuario: () => WinAPI.usuario,
+    cadastrar: d => WinAPI.cadastrar(d),
+    entrar: (e, s) => WinAPI.entrar(e, s),
+    sair: () => WinAPI.sair(),
+    async perfis(perfis) { const r = await WinAPI.req('PUT', '/api/auth/perfis', { perfis }); WinAPI.trocarToken(r.token, r.usuario); return r.usuario; },
+    async qualificar(q) { const r = await WinAPI.req('PUT', '/api/auth/qualificacao', q); WinAPI.atualizarUsuario(r.usuario); return r.usuario; },
+    async listar() { return (await WinAPI.req('GET', '/api/anuncios')).anuncios; },
+    async obter(id) { return (await WinAPI.req('GET', '/api/anuncios/' + id)).anuncio; },
+    async criar(d) { return (await WinAPI.req('POST', '/api/anuncios', d)).anuncio; },
+    async salvar(id, d) { return (await WinAPI.req('PUT', '/api/anuncios/' + id, d)).anuncio; },
+    async descartar(id) { await WinAPI.req('DELETE', '/api/anuncios/' + id); },
+    async enviar(id) { return (await WinAPI.req('POST', `/api/anuncios/${id}/enviar`)).anuncio; },
+    async ajuste(id, nota) { return (await WinAPI.req('POST', `/api/anuncios/${id}/ajuste`, { nota })).anuncio; },
+    async aprovar(id) {
+      const r = (await WinAPI.req('POST', `/api/anuncios/${id}/aprovar`)).anuncio;
+      try { const im = (await WinAPI.req('GET', '/api/imoveis/' + id)).imovel; W().publicar && W().publicar(im); } catch (_) { /* a vitrine atualiza no próximo carregamento */ }
+      return r;
+    },
+    async concluir(id) { const r = (await WinAPI.req('POST', `/api/anuncios/${id}/concluir`)).anuncio; W().retirar && W().retirar(id); return r; }
+  };
+  const B = () => (online() ? Api : Local);
+
+  // =====================================================
+  // ESTADO DA TELA
+  // =====================================================
+  const PASSOS = 7;
+  const S = { modo: 'wizard', passo: 0, id: null, codigo: '', status: 'rascunho', nota: null, d: {}, q: {}, conta: { criar: true, tipoPessoa: 'pf', perfis: ['proprietario'], pais: 'Brasil' },
+    lista: [], erro: '', ocupado: false, sujo: false, foco: null, msgCep: '' };
+  let mapaMini = null, marcadorMini = null;
+
+  function novoAnuncio() {
+    S.id = null; S.codigo = ''; S.status = 'rascunho'; S.nota = null; S.sujo = false;
+    S.d = { pais: 'Brasil', moeda: 'BRL', pino: 'Exato', situacao: 'pronto', esp: {}, fin: {}, lastro: {}, fotos: [] };
+  }
+
+  // ---------- abrir / fechar ----------
+  let focoAntes = null;
+  async function abrir() {
+    focoAntes = document.activeElement;
+    S.erro = ''; novoAnuncio();
+    const us = B().usuario();
+    S.modo = 'wizard';
+    if (!us || !anuncia(us)) S.passo = 0;
+    else {
+      try { S.lista = await B().listar(); } catch (_) { S.lista = []; }
+      if (S.lista.length) S.modo = 'painel';
+      else S.passo = (us.nivel || 1) < 2 ? 1 : 2;
+    }
+    const ov = $('anOverlay'); ov.hidden = false;
+    requestAnimationFrame(() => ov.classList.add('aberto'));
+    document.body.style.overflow = 'hidden';
+    render();
+    setTimeout(() => { const f = $('anFechar'); if (f) f.focus(); }, 60);
+  }
+  async function fechar() {
+    if (S.sujo && S.id) { try { await salvarRascunho(true); } catch (_) { /* segue */ } }
+    const ov = $('anOverlay'); ov.classList.remove('aberto');
+    setTimeout(() => { ov.hidden = true; destruirMapa(); }, 280);
+    document.body.style.overflow = '';
+    if (focoAntes && focoAntes.focus) focoAntes.focus();
+  }
+
+  // =====================================================
+  // RENDERIZAÇÃO
+  // =====================================================
+  function render() {
+    const us = B().usuario();
+    $('anArea').textContent = u('area') + (S.codigo && S.modo === 'wizard' ? ' · ' + S.codigo : '');
+    $('anTitulo').textContent = S.modo === 'painel' ? u('meus') : u('titulo');
+    $('anMeus').hidden = !(us && anuncia(us)) || S.modo === 'painel';
+    $('anMeus').textContent = u('meus');
+    const passos = $('anPassos');
+    passos.hidden = S.modo === 'painel';
+    if (S.modo === 'wizard') {
+      passos.innerHTML = u('passos').map((n, i) => `<li class="${i < S.passo ? 'feito' : ''} ${i === S.passo ? 'atual' : ''}"><button type="button" data-ir="${i}" ${podeIr(i) ? '' : 'disabled'}><span class="j-num">${i < S.passo ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : i + 1}</span><span class="an-pn">${esc(n)}</span></button></li>`).join('');
+      const atual = passos.querySelector('.atual'); if (atual && atual.scrollIntoView) atual.scrollIntoView({ block: 'nearest', inline: 'center' });
+    }
+    destruirMapa();
+    const corpo = $('anCorpo');
+    const rolagem = corpo.scrollTop;
+    corpo.innerHTML = (online() ? '' : `<p class="an-demo">${esc(u('demo'))}</p>`) + (S.modo === 'painel' ? htmlPainel() : [htmlConta, htmlQual, htmlTipo, htmlDados, htmlDetalhes, htmlLastro, htmlRevisao][S.passo]());
+    corpo.scrollTop = rolagem;
+    ligar();
+    rodape();
+    if (S.modo === 'wizard' && S.passo === 3) criarMapa();
+    if (S.foco) { const el = corpo.querySelector(S.foco); S.foco = null; if (el) { el.focus(); if (el.scrollIntoView) el.scrollIntoView({ block: 'center' }); } }
+  }
+
+  function podeIr(i) {
+    const us = B().usuario();
+    if (i === 0) return true;
+    if (!us || !anuncia(us)) return false;
+    if (i <= 2) return true;
+    return !!S.d.subcategoria;
+  }
+
+  function rodape() {
+    const v = $('anVoltar'), a = $('anAvancar'), c = $('anContador');
+    v.textContent = u('voltar');
+    if (S.modo === 'painel') {
+      v.hidden = true; c.textContent = '';
+      a.textContent = '+ ' + u('novo'); a.disabled = false; return;
+    }
+    v.hidden = false; v.disabled = S.passo === 0 || S.ocupado;
+    c.textContent = u('passoDe').replace('{a}', S.passo + 1).replace('{b}', PASSOS);
+    const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
+    a.disabled = S.ocupado;
+    a.textContent = S.passo === 6 ? (editavel ? u('enviar') : u('meus')) : S.passo === 0 && !B().usuario() ? (S.conta.criar ? u('criarBtn') : u('entrarBtn')) : S.passo === 1 && !nivel2() ? u('qualBtn') : u('continuar');
+  }
+  const nivel2 = () => { const us = B().usuario(); return !!us && (us.nivel || 1) >= 2; };
+
+  // ---------- peças ----------
+  const erroHtml = () => (S.erro ? `<p class="j-erro an-erro" role="alert">${esc(S.erro)}</p>` : '');
+  const toggles = (nome, opcoes, atual, rot) => `<fieldset class="j-cond an-tg"><legend>${esc(rot)}</legend>${opcoes.map(([v, t]) => `<button type="button" data-tg="${esc(nome)}" data-v="${esc(v)}" class="${atual === v ? 'ativo' : ''}" aria-pressed="${atual === v}">${esc(t)}</button>`).join('')}</fieldset>`;
+  const campoTxt = (nome, rot, valor, extra = '') => `<label><span>${esc(rot)}</span><input data-q="${esc(nome)}" value="${esc(valor || '')}" ${extra}></label>`;
+
+  // campo genérico do formulário dinâmico (formularios.js)
+  function campo(c, valor, bloco) {
+    const id = `an-${bloco}-${c.id}`;
+    const rot = `<span>${esc(c.rotulo)}${c.unidade ? ` <i class="an-un">(${esc(c.unidade)})</i>` : ''}${c.obrig ? ' <b class="an-ob" title="' + esc(u('obrig')) + '">*</b>' : ''}</span>`;
+    const da = `data-bloco="${bloco}" data-campo="${esc(c.id)}" id="${id}"`;
+    const vazio = valor === undefined || valor === null ? '' : valor;
+    const moedaCod = S.d.moeda || 'BRL';
+    switch (c.tipo) {
+      case 'area_texto': return `<label class="larga">${rot}<textarea ${da} rows="3">${esc(vazio)}</textarea></label>`;
+      case 'numero': case 'pct': return `<label>${rot}<input ${da} type="number" inputmode="decimal" step="any" min="0" value="${esc(vazio)}" ${c.tipo === 'pct' ? 'max="1000" placeholder="%"' : ''}></label>`;
+      case 'moeda': return `<label>${rot}<span class="an-moeda"><i>${moedaCod}</i><input ${da} data-tipo="moeda" inputmode="numeric" autocomplete="off" value="${vazio === '' ? '' : esc(fmtInt(vazio))}"></span></label>`;
+      case 'data': return `<label>${rot}<input ${da} type="date" value="${esc(vazio)}"></label>`;
+      case 'url': return `<label class="larga">${rot}<input ${da} type="url" inputmode="url" placeholder="https://" value="${esc(vazio)}"></label>`;
+      case 'sim_nao': return `<div class="an-campo">${rot}<div class="an-chips" role="group">${[['Sim', u('sim')], ['Não', u('nao')]].map(([v, t]) => `<button type="button" ${da.replace(`id="${id}"`, '')} data-v="${v}" class="${vazio === v ? 'ativo' : ''}" aria-pressed="${vazio === v}">${esc(t)}</button>`).join('')}</div></div>`;
+      case 'opcoes':
+        if (c.opcoes.length <= 3 || c.id === 'situacao' || c.id === 'moeda') {
+          const nomeOp = o => (c.id === 'situacao' ? nomeTx(TX.STATUS.find(s => s.id === o)) : o);
+          return `<div class="an-campo">${rot}<div class="an-chips" role="group">${c.opcoes.map(o => `<button type="button" ${da.replace(`id="${id}"`, '')} data-v="${esc(o)}" class="${vazio === o ? 'ativo' : ''}" aria-pressed="${vazio === o}">${esc(nomeOp(o))}</button>`).join('')}</div></div>`;
+        }
+        return `<label>${rot}<select ${da}><option value="">${esc(u('selecione'))}</option>${c.opcoes.map(o => `<option ${vazio === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+      case 'multi': {
+        const arr = Array.isArray(vazio) ? vazio : [];
+        return `<div class="an-campo larga">${rot}<div class="an-chips" role="group">${c.opcoes.map(o => `<button type="button" ${da.replace(`id="${id}"`, '')} data-multi="1" data-v="${esc(o)}" class="${arr.includes(o) ? 'ativo' : ''}" aria-pressed="${arr.includes(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+      }
+      default: return `<label class="${c.id === 'titulo' || c.id === 'endereco' ? 'larga' : ''}">${rot}<input ${da} value="${esc(vazio)}" ${c.id === 'cep' ? 'inputmode="numeric" autocomplete="postal-code"' : ''}></label>`;
+    }
+  }
+  const fmtInt = v => { const n = Math.round(Number(String(v).replace(/\D/g, '')) || 0); return n ? n.toLocaleString('pt-BR') : ''; };
+  const base = id => F.BASE.find(c => c.id === id);
+  const ativo = (c, obj) => !c.quando || c.quando(obj);
+  const camposBase = ids => ids.map(id => base(id)).filter(c => c && ativo(c, S.d)).map(c => campo(c, S.d[c.id], 'base')).join('');
+
+  // ---------- passo 0: conta ----------
+  function htmlConta() {
+    const us = B().usuario();
+    if (us) {
+      const perfisTxt = (us.perfis || [us.perfil]).map(p => u('p_' + p) !== 'p_' + p ? u('p_' + p) : p).join(' · ');
+      let h = `<h3>${esc(u('contaT'))}</h3><div class="j-ok an-conectado"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>${esc(u('conectado'))} <b>${esc(us.nome)}</b> · ${esc(us.email)}<br><small>${esc(perfisTxt)} · ${us.tipoPessoa === 'pj' ? esc(u('pj')) : esc(u('pf'))} · Nível ${us.nivel || 1}</small></span></div>`;
+      if (!anuncia(us)) {
+        h += `<p class="j-txt">${esc(u('soInvestidor'))}</p><div class="an-chips" role="group">${ANUNCIANTES.map(p => `<button type="button" data-addperfil="${p}" class="${S.conta.perfis.includes(p) ? 'ativo' : ''}">${esc(u('p_' + p))}</button>`).join('')}</div>`;
+      }
+      return h + erroHtml() + `<p class="an-acoes-l"><button type="button" class="j-link" data-acao="sair">${esc(u('trocar'))}</button></p>`;
+    }
+    const c = S.conta;
+    let h = `<h3>${esc(u('contaT'))}</h3><p class="j-txt">${esc(u('contaTxt'))}</p>`;
+    h += `<div class="an-abas" role="tablist"><button type="button" role="tab" data-aba="1" class="${c.criar ? 'ativo' : ''}" aria-selected="${c.criar}">${esc(u('criar'))}</button><button type="button" role="tab" data-aba="0" class="${!c.criar ? 'ativo' : ''}" aria-selected="${!c.criar}">${esc(u('entrar'))}</button></div>`;
+    if (!c.criar) {
+      return h + `<form class="j-form an-form" id="anFormConta" novalidate>${campoTxt('email', u('email'), c.email, 'type="email" autocomplete="email" inputmode="email"')}${campoTxt('senha', u('senha'), c.senha, 'type="password" autocomplete="current-password"')}${erroHtml()}<button type="submit" hidden></button></form>`;
+    }
+    h += `<form class="j-form an-form" id="anFormConta" novalidate>`;
+    h += `<div class="larga">${toggles('tipoPessoa', [['pf', u('pf')], ['pj', u('pj')]], c.tipoPessoa, '')}</div>`;
+    h += `<div class="an-campo larga"><span>${esc(u('perfis'))}</span><div class="an-chips" role="group">${['proprietario', 'incorporador', 'corretor', 'investidor'].map(p => `<button type="button" data-perfil="${p}" class="${c.perfis.includes(p) ? 'ativo' : ''}" aria-pressed="${c.perfis.includes(p)}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;
+    h += campoTxt('nome', c.tipoPessoa === 'pj' ? u('razao') : u('nome'), c.nome, 'autocomplete="name" class="an-larga"');
+    h += campoTxt('email', u('email'), c.email, 'type="email" autocomplete="email" inputmode="email"');
+    h += campoTxt('telefone', u('tel'), c.telefone, 'type="tel" autocomplete="tel" inputmode="tel" placeholder="+55 11 99999-9999"');
+    h += campoTxt('pais', u('pais'), c.pais, 'autocomplete="country-name"');
+    h += campoTxt('senha', u('senha'), c.senha, 'type="password" autocomplete="new-password"');
+    return h + erroHtml() + `<button type="submit" hidden></button></form>`;
+  }
+
+  // ---------- passo 1: qualificação Nível 2 ----------
+  function htmlQual() {
+    const us = B().usuario() || {};
+    if (nivel2()) {
+      return `<h3>${esc(u('qualT'))}</h3><div class="j-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>${esc(u('qualOk'))}</span></div>`;
+    }
+    const q = S.q, pj = us.tipoPessoa === 'pj';
+    const sel = (nome, rot, ops) => `<label><span>${esc(rot)}</span><select data-q="${nome}"><option value="">${esc(u('selecione'))}</option>${ops.map(o => `<option ${q[nome] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+    let h = `<h3>${esc(u('qualT'))}</h3><p class="j-txt">${esc(u('qualTxt'))}</p><form class="j-form an-form" id="anFormQual" novalidate>`;
+    if (pj) {
+      h += campoTxt('razaoSocial', 'Razão social *', q.razaoSocial || us.nome) + campoTxt('nomeFantasia', 'Nome fantasia', q.nomeFantasia);
+      h += campoTxt('documento', 'CNPJ *', q.documento, 'inputmode="numeric" data-mask="cnpj" placeholder="00.000.000/0000-00"');
+      h += sel('naturezaJuridica', 'Natureza jurídica', ['LTDA', 'S.A.', 'SLU', 'MEI', 'Outra']);
+      h += campoTxt('representante', 'Representante legal *', q.representante) + campoTxt('representanteCpf', 'CPF do representante *', q.representanteCpf, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
+      h += `<label class="larga"><span>Beneficiários finais (≥ 25%) *</span><textarea data-q="beneficiarios" rows="2" placeholder="Nome — participação %">${esc(q.beneficiarios || '')}</textarea></label>`;
+    } else {
+      h += campoTxt('documento', 'CPF *', q.documento, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
+      h += campoTxt('nacionalidade', 'Nacionalidade *', q.nacionalidade);
+      h += `<label><span>Data de nascimento *</span><input type="date" data-q="nascimento" value="${esc(q.nascimento || '')}"></label>`;
+      h += sel('estadoCivil', 'Estado civil *', ['Solteiro(a)', 'Casado(a)', 'União estável', 'Divorciado(a)', 'Viúvo(a)']);
+      if (['Casado(a)', 'União estável'].includes(q.estadoCivil)) {
+        h += sel('regimeBens', 'Regime de bens', ['Comunhão parcial', 'Comunhão universal', 'Separação total', 'Participação final nos aquestos']);
+        h += campoTxt('conjuge', 'Nome do cônjuge / companheiro(a)', q.conjuge);
+      }
+      h += campoTxt('profissao', 'Profissão *', q.profissao);
+    }
+    h += `<p class="an-sub larga">Endereço ${pj ? 'da sede' : 'residencial'}</p>`;
+    h += campoTxt('cep', 'CEP *', q.cep, 'inputmode="numeric" data-mask="cep" data-cep="q" autocomplete="postal-code"');
+    h += campoTxt('uf', 'UF', q.uf) + campoTxt('cidade', 'Cidade *', q.cidade) + campoTxt('bairro', 'Bairro', q.bairro);
+    h += `<label class="larga"><span>Endereço *</span><input data-q="endereco" value="${esc(q.endereco || '')}" autocomplete="street-address"></label>`;
+    h += campoTxt('numero', 'Número', q.numero) + campoTxt('complemento', 'Complemento', q.complemento);
+    if (S.msgCep) h += `<p class="an-dica larga">${esc(S.msgCep)}</p>`;
+    if ((us.perfis || []).includes('corretor')) h += campoTxt('creci', 'CRECI *', q.creci, 'placeholder="Nº / UF"');
+    h += `<div class="an-campo"><span>Pessoa politicamente exposta (PEP) *</span><div class="an-chips">${['Sim', 'Não'].map(v => `<button type="button" data-qtg="pep" data-v="${v}" class="${q.pep === v ? 'ativo' : ''}">${v === 'Sim' ? esc(u('sim')) : esc(u('nao'))}</button>`).join('')}</div></div>`;
+    h += sel('origemRecursos', 'Origem dos recursos *', ['Atividade profissional', 'Atividade empresarial', 'Venda de bens', 'Herança / doação', 'Investimentos', 'Outra']);
+    h += `<label class="larga an-arq"><span>${pj ? 'Contrato social e documento do representante' : 'Documento com foto (RG, CNH ou passaporte)'}</span><input type="file" data-qarq="documentos" accept="image/*,application/pdf" multiple>${q.documentos && q.documentos.length ? `<small>${esc(q.documentos.join(', '))}</small>` : ''}</label>`;
+    h += `<label class="larga an-aceite"><input type="checkbox" data-q="aceite" ${q.aceite ? 'checked' : ''}><span>Declaro que as informações são verdadeiras e autorizo a verificação cadastral (KYC/PLD).</span></label>`;
+    h += erroHtml() + `<button type="submit" hidden></button></form><p class="an-acoes-l"><button type="button" class="j-link" data-acao="depois">${esc(u('depois'))} →</button></p>`;
+    return h;
+  }
+
+  // ---------- passo 2: tipo (Trilha → Categoria → Subcategoria) ----------
+  function htmlTipo() {
+    const d = S.d;
+    let h = `<h3>${esc(u('tipoT'))}</h3><div class="an-trilhas">`;
+    TX.FRENTES.forEach((f, i) => {
+      h += `<button type="button" class="an-trilha ${d.frente === f.id ? 'ativo' : ''}" data-frente="${f.id}" aria-pressed="${d.frente === f.id}"><small>${esc(i ? u('trilhaB') : u('trilhaA'))}</small><b>${esc(nomeTx(f))}</b><span>${esc((f.descricao && (f.descricao[idi()] || f.descricao.pt)) || '')}</span></button>`;
+    });
+    h += '</div>';
+    const fr = TX.frente(d.frente);
+    if (fr) {
+      h += `<p class="an-sub">${esc(u('categoria'))}</p><div class="an-chips an-cats">${fr.categorias.map(c => `<button type="button" data-cat="${c.id}" class="${d.categoria === c.id ? 'ativo' : ''}" aria-pressed="${d.categoria === c.id}"><i>${c.codigo}</i> ${esc(nomeTx(c))}</button>`).join('')}</div>`;
+      const cat = fr.categorias.find(c => c.id === d.categoria);
+      if (cat) {
+        h += `<p class="an-sub">${esc(u('subcategoria'))}</p><div class="an-subs">${cat.subcategorias.map(s => `<button type="button" data-sub="${s.id}" class="${d.subcategoria === s.id ? 'ativo' : ''}" aria-pressed="${d.subcategoria === s.id}"><b>${esc(nomeTx(s))}</b>${s.detalhe ? `<span>${esc(s.detalhe[idi()] || s.detalhe.pt)}</span>` : ''}</button>`).join('')}</div>`;
+      }
+    }
+    return h + erroHtml();
+  }
+
+  // ---------- passo 3: dados (bloco base) ----------
+  function htmlDados() {
+    const d = S.d;
+    let h = `<h3>${esc(u('dadosT'))}</h3>${barraCompl()}<div class="j-form an-form">`;
+    h += camposBase(['titulo', 'descricao']);
+    h += `<p class="an-sub larga">${esc(u('local'))}</p>`;
+    h += camposBase(['pais', 'cep', 'uf', 'cidade', 'bairro', 'endereco']);
+    if (S.msgCep) h += `<p class="an-dica larga">${esc(S.msgCep)}</p>`;
+    h += `<div class="larga an-mapa-bloco"><div class="an-mapa-topo"><span class="an-dica">${esc(u('mapaDica'))}</span><button type="button" class="j-link" data-acao="geo">${esc(u('localizar'))}</button></div><div class="an-mapa" id="anMapa" role="application" aria-label="${esc(u('local'))}"></div>
+      <p class="an-coord">${d.lat !== undefined && d.lat !== '' ? `${Number(d.lat).toFixed(5)}, ${Number(d.lng).toFixed(5)}` : '—'}</p></div>`;
+    h += camposBase(['pino']);
+    if (d.pino === 'Aproximado') h += `<p class="an-dica larga">${esc(u('aprox'))}</p>`;
+    h += `<p class="an-sub larga">${esc(u('valores'))}</p>`;
+    h += camposBase(['moeda', 'valor']) + `<p class="an-conv larga" id="anConv">${conversao()}</p>`;
+    h += camposBase(['iptu', 'condominio', 'permuta', 'permutaPerfil', 'financiamento']);
+    h += `<p class="an-sub larga">${esc(u('situacao'))}</p>`;
+    h += camposBase(['situacao', 'posse']);
+    return h + '</div>' + erroHtml();
+  }
+  function conversao() {
+    const v = Number(S.d.valor) || 0; if (!v || !W().cotacoes) return '';
+    const c = W().cotacoes(), m = S.d.moeda || 'BRL';
+    const brl = m === 'USD' ? v * c.USDBRL : m === 'EUR' ? v * c.EURBRL : v;
+    const outros = { BRL: brl, USD: brl / c.USDBRL, EUR: brl / c.EURBRL };
+    return '≈ ' + ['BRL', 'USD', 'EUR'].filter(k => k !== m).map(k => W().moeda(outros[k], k)).join(' · ');
+  }
+
+  // ---------- passo 4: detalhes (específicos + financeiro) ----------
+  function htmlDetalhes() {
+    const d = S.d, g = F.grupoDe(d.subcategoria), cam = TX.caminho(d.subcategoria);
+    let h = `<h3>${esc(u('detT'))}${cam ? ' — ' + esc(nomeTx(cam.subcategoria)) : ''}</h3>${barraCompl()}<div class="j-form an-form">`;
+    if (g) h += F.GRUPOS[g].filter(c => ativo(c, d.esp)).map(c => campo(c, d.esp[c.id], 'esp')).join('');
+    h += '</div>';
+    if (d.frente === 'investimento') {
+      h += `<h3 class="an-h3b">${esc(u('finT'))}</h3><div class="j-form an-form">` + F.FINANCEIRO.filter(c => ativo(c, d.fin)).map(c => campo(c, d.fin[c.id], 'fin')).join('') + '</div>';
+    }
+    return h + erroHtml();
+  }
+
+  // ---------- passo 5: lastro e mídia ----------
+  function htmlLastro() {
+    const d = S.d;
+    let h = `<h3>${esc(u('lastroT'))}</h3>${barraCompl()}<p class="j-txt">${esc(u('lastroTxt'))}</p><ul class="an-lastro">`;
+    F.LASTRO.filter(c => ativo(c, d)).forEach(c => {
+      const v = d.lastro[c.id];
+      h += `<li class="${v ? 'ok' : ''}"><label class="an-ck"><input type="checkbox" data-lastro="${c.id}" ${v ? 'checked' : ''}><span>${esc(c.rotulo)}${c.obrig ? ' <b class="an-ob">*</b>' : ''}</span></label>
+        <label class="an-anexo"><input type="file" data-lastroarq="${c.id}" accept="application/pdf,image/*"><span>${v && v.arquivo ? esc(v.arquivo) : esc(u('anexar'))}</span></label></li>`;
+    });
+    h += `</ul><h3 class="an-h3b">${esc(u('midiaT'))}</h3><p class="j-txt">${esc(u('fotosTxt'))}</p><div class="an-fotos">`;
+    (d.fotos || []).forEach((f, i) => { h += `<figure>${i === 0 ? `<em>${esc(u('capa'))}</em>` : ''}<img src="${esc(f)}" alt=""><button type="button" data-tirarfoto="${i}" aria-label="${esc(u('remover'))}">×</button></figure>`; });
+    if ((d.fotos || []).length < 6) h += `<label class="an-addfoto"><input type="file" id="anFotos" accept="image/*" multiple><span>+ ${esc(u('addFotos'))}</span></label>`;
+    h += `</div><div class="j-form an-form">${campo({ id: 'video', rotulo: 'Vídeo / tour virtual (link)', tipo: 'url' }, d.video, 'base')}</div>`;
+    return h + erroHtml();
+  }
+
+  // ---------- passo 6: revisão ----------
+  function htmlRevisao() {
+    const d = S.d, c = F.completude(d), cam = TX.caminho(d.subcategoria);
+    const passoDoBloco = { base: 3, tipo: 2, esp: 4, fin: 4, lastro: 5, midia: 5 };
+    const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
+    let h = `<h3>${esc(u('revT'))}</h3>`;
+    if (S.nota && S.status === 'ajuste_solicitado') h += `<p class="an-nota"><b>${esc(u('st_ajuste_solicitado'))}:</b> ${esc(S.nota)}</p>`;
+    h += `<div class="an-indice"><div class="an-anel" style="--p:${c.pct}"><b>${c.pct}%</b></div><div><span>${esc(u('completude'))}</span><p>${c.faltamObrig.length ? esc(u('faltam')) + ': ' + c.faltamObrig.length : esc(u('tudoOk'))}${c.faltamComp.length ? ' · ' + esc(u('compl')) + ': ' + c.faltamComp.length : ''}</p>${!editavel ? `<em class="an-st st-${S.status}">${esc(u('st_' + S.status))}</em>` : ''}</div></div>`;
+    if (!nivel2()) h += `<p class="an-nota">${esc(u('nivelPend'))} <button type="button" class="j-link" data-ir="1">${esc(u('irPara'))} →</button></p>`;
+    if (c.faltamObrig.length) {
+      h += `<ul class="an-faltam">${c.faltamObrig.map(f => `<li><span>${esc(f.rotulo)}</span><button type="button" class="j-link" data-ir="${passoDoBloco[f.bloco] || 3}" data-foco="${esc(f.bloco + '-' + f.id)}">${esc(u('irPara'))} →</button></li>`).join('')}</ul>`;
+    }
+    const valor = Number(d.valor) ? W().moeda(Number(d.valor), d.moeda || 'BRL') : '—';
+    h += `<dl class="j-resumo">
+      <div><dt>${esc(u('codigo'))}</dt><dd>${esc(S.codigo || '—')}</dd></div>
+      <div><dt>${esc(u('subcategoria'))}</dt><dd>${cam ? esc(nomeTx(cam.categoria) + ' › ' + nomeTx(cam.subcategoria)) : '—'}</dd></div>
+      <div class="larga"><dt>${esc(base('titulo').rotulo)}</dt><dd>${esc(d.titulo || '—')}</dd></div>
+      <div><dt>${esc(u('local'))}</dt><dd>${esc([d.cidade, d.uf, d.pais].filter(Boolean).join(', ') || '—')}</dd></div>
+      <div><dt>${esc(base('valor').rotulo)}</dt><dd>${esc(valor)}<br><small class="an-conv">${esc(conversao())}</small></dd></div>
+      <div><dt>${esc(base('situacao').rotulo)}</dt><dd>${esc(nomeTx(TX.STATUS.find(s => s.id === d.situacao)) || '—')}</dd></div>
+      <div><dt>Fotos</dt><dd>${(d.fotos || []).length}</dd></div>
+    </dl>`;
+    if (editavel) h += `<p class="an-acoes-l"><button type="button" class="j-nav" data-acao="salvar">${esc(u('salvar'))}</button></p>`;
+    return h + erroHtml();
+  }
+
+  function barraCompl() {
+    const p = F.completude(S.d).pct;
+    return `<div class="an-barra" title="${esc(u('completude'))}"><span>${esc(u('completude'))}</span><i><b style="width:${p}%"></b></i><em>${p}%</em></div>`;
+  }
+
+  // ---------- painel "Meus anúncios" ----------
+  function htmlPainel() {
+    if (!S.lista.length) return `<p class="j-txt">${esc(u('vazio'))}</p>`;
+    return `<ul class="an-lista">${S.lista.map(a => {
+      const cam = TX.caminho(a.subcategoria);
+      const acoes = {
+        rascunho: [['editar', u('editar')], ['descartar', u('descartar')]],
+        ajuste_solicitado: [['editar', u('corrigir')]],
+        em_auditoria: [['aprovar', u('simAprovar')], ['ajuste', u('simAjuste')]],
+        publicado: [['ver', u('verVitrine')], ['concluir', u('concluir')]],
+        concluido: []
+      }[a.status] || [];
+      return `<li class="an-item">
+        <div class="an-item-topo"><span class="an-cod">${esc(a.codigo)}</span><em class="an-st st-${a.status}">${esc(u('st_' + a.status))}</em></div>
+        <b class="an-item-t">${esc(a.titulo || (cam ? nomeTx(cam.subcategoria) : '—'))}</b>
+        <span class="an-item-s">${cam ? esc(nomeTx(cam.subcategoria)) : ''}${a.cidade ? ' · ' + esc(a.cidade) : ''}${Number(a.valor) ? ' · ' + esc(W().moeda(Number(a.valor), a.moeda || 'BRL')) : ''}</span>
+        <div class="an-barra"><span>${esc(u('completude'))}</span><i><b style="width:${a.completude}%"></b></i><em>${a.completude}%</em></div>
+        ${a.nota && a.status === 'ajuste_solicitado' ? `<p class="an-nota">${esc(a.nota)}</p>` : ''}
+        <ol class="an-hist">${(a.historico || []).map(h => `<li class="st-${h.status}">${esc(u('st_' + h.status))}<time>${new Date(h.em).toLocaleDateString({ pt: 'pt-BR', en: 'en-US', es: 'es-ES', ar: 'ar-AE' }[idi()] || 'pt-BR')}</time></li>`).join('')}</ol>
+        ${acoes.length ? `<div class="an-item-acoes">${acoes.map(([k, t]) => `<button type="button" class="j-nav ${k === 'editar' || k === 'aprovar' || k === 'ver' ? 'principal' : ''}" data-item="${k}" data-id="${a.id}">${esc(t)}</button>`).join('')}</div>` : ''}
+        ${a.status === 'em_auditoria' ? `<small class="an-dica">${esc(u('simNota'))}</small>` : ''}
+      </li>`;
+    }).join('')}</ul>`;
+  }
+
+  // =====================================================
+  // EVENTOS
+  // =====================================================
+  function ligar() {
+    const corpo = $('anCorpo');
+    // conta
+    corpo.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { lerConta(); S.conta.criar = b.dataset.aba === '1'; S.erro = ''; render(); });
+    corpo.querySelectorAll('[data-tg="tipoPessoa"]').forEach(b => b.onclick = () => { lerConta(); S.conta.tipoPessoa = b.dataset.v; render(); });
+    corpo.querySelectorAll('[data-perfil]').forEach(b => b.onclick = () => {
+      lerConta(); const p = b.dataset.perfil, arr = S.conta.perfis;
+      S.conta.perfis = arr.includes(p) ? arr.filter(x => x !== p) : [...arr, p]; render();
+    });
+    corpo.querySelectorAll('[data-addperfil]').forEach(b => b.onclick = async () => {
+      const us = B().usuario(); S.ocupado = true; rodape();
+      try { await B().perfis([...new Set([...(us.perfis || []), b.dataset.addperfil])]); S.erro = ''; } catch (e) { S.erro = e.mensagem || 'Erro'; }
+      S.ocupado = false; render();
+    });
+    const fc = $('anFormConta'); if (fc) fc.onsubmit = e => { e.preventDefault(); avancar(); };
+    const fq = $('anFormQual'); if (fq) fq.onsubmit = e => { e.preventDefault(); avancar(); };
+    // qualificação
+    corpo.querySelectorAll('[data-q]').forEach(el => {
+      const ev = el.tagName === 'SELECT' || el.type === 'checkbox' || el.type === 'date' ? 'change' : 'input';
+      el.addEventListener(ev, () => {
+        const k = el.dataset.q;
+        if (el.type === 'checkbox') S.q[k] = el.checked;
+        else if (el.dataset.mask) { el.value = V['mascara' + el.dataset.mask[0].toUpperCase() + el.dataset.mask.slice(1)](el.value); S.q[k] = el.value; }
+        else S.q[k] = el.value;
+        if (k === 'estadoCivil') render();
+        if (el.dataset.cep === 'q' && V.soDigitos(el.value).length === 8) buscarCep(el.value, 'q');
+      });
+    });
+    corpo.querySelectorAll('[data-qtg]').forEach(b => b.onclick = () => { S.q[b.dataset.qtg] = b.dataset.v; render(); });
+    corpo.querySelectorAll('[data-qarq]').forEach(el => el.onchange = () => { S.q[el.dataset.qarq] = [...el.files].map(f => f.name); render(); });
+    // tipo
+    corpo.querySelectorAll('[data-frente]').forEach(b => b.onclick = () => { if (S.d.frente !== b.dataset.frente) { S.d.frente = b.dataset.frente; S.d.categoria = ''; S.d.subcategoria = ''; S.sujo = true; } render(); });
+    corpo.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { if (S.d.categoria !== b.dataset.cat) { S.d.categoria = b.dataset.cat; S.d.subcategoria = ''; S.sujo = true; } render(); });
+    corpo.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { S.d.subcategoria = b.dataset.sub; S.sujo = true; S.erro = ''; render(); });
+    // campos do formulário dinâmico
+    corpo.querySelectorAll('[data-campo]').forEach(el => {
+      const bloco = el.dataset.bloco, id = el.dataset.campo, alvo = () => (bloco === 'base' ? S.d : S.d[bloco] || (S.d[bloco] = {}));
+      if (el.tagName === 'BUTTON') {
+        el.onclick = () => {
+          const o = alvo();
+          if (el.dataset.multi) { const arr = Array.isArray(o[id]) ? o[id] : []; o[id] = arr.includes(el.dataset.v) ? arr.filter(x => x !== el.dataset.v) : [...arr, el.dataset.v]; }
+          else o[id] = o[id] === el.dataset.v && !['moeda', 'situacao', 'pino'].includes(id) ? '' : el.dataset.v;
+          S.sujo = true; render();
+        };
+        return;
+      }
+      const ev = el.tagName === 'SELECT' || el.type === 'date' ? 'change' : 'input';
+      el.addEventListener(ev, () => {
+        const o = alvo();
+        if (el.dataset.tipo === 'moeda') { const dig = V.soDigitos(el.value); o[id] = dig ? Number(dig) : ''; const p = el.selectionStart, ant = el.value.length; el.value = fmtInt(dig); try { el.setSelectionRange(p + el.value.length - ant, p + el.value.length - ant); } catch (_) { /* ok */ } }
+        else if (el.type === 'number') o[id] = el.value === '' ? '' : Number(el.value);
+        else if (id === 'cep') { el.value = /^brasil$/i.test(S.d.pais || '') ? V.mascaraCep(el.value) : el.value; o[id] = el.value; if (/^brasil$/i.test(S.d.pais || '') && V.soDigitos(el.value).length === 8) buscarCep(el.value, 'd'); }
+        else o[id] = el.value;
+        S.sujo = true;
+        if (id === 'valor' && $('anConv')) $('anConv').textContent = conversao();
+        if (el.tagName === 'SELECT') render();
+        atualizarBarra();
+      });
+      if (id === 'pais') el.addEventListener('change', () => { posicionarPorPais(); render(); });
+    });
+    // lastro e mídia
+    corpo.querySelectorAll('[data-lastro]').forEach(el => el.onchange = () => { S.d.lastro[el.dataset.lastro] = el.checked ? (S.d.lastro[el.dataset.lastro] || true) : false; S.sujo = true; render(); });
+    corpo.querySelectorAll('[data-lastroarq]').forEach(el => el.onchange = () => { if (el.files[0]) { S.d.lastro[el.dataset.lastroarq] = { arquivo: el.files[0].name }; S.sujo = true; render(); } });
+    const fotos = $('anFotos'); if (fotos) fotos.onchange = () => adicionarFotos(fotos.files);
+    corpo.querySelectorAll('[data-tirarfoto]').forEach(b => b.onclick = () => { S.d.fotos.splice(Number(b.dataset.tirarfoto), 1); S.sujo = true; render(); });
+    // navegação e ações
+    corpo.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => { if (b.dataset.foco) S.foco = `[data-bloco="${b.dataset.foco.split('-')[0]}"][data-campo="${b.dataset.foco.split('-').slice(1).join('-')}"], [data-lastro="${b.dataset.foco.split('-').slice(1).join('-')}"]`; irPara(Number(b.dataset.ir)); });
+    corpo.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => acao(b.dataset.acao));
+    corpo.querySelectorAll('[data-item]').forEach(b => b.onclick = () => acaoItem(b.dataset.item, Number(b.dataset.id)));
+  }
+
+  function atualizarBarra() {
+    const p = F.completude(S.d).pct;
+    document.querySelectorAll('#anCorpo .an-barra').forEach(bar => { bar.querySelector('b').style.width = p + '%'; bar.querySelector('em').textContent = p + '%'; });
+  }
+  function lerConta() {
+    document.querySelectorAll('#anFormConta [data-q]').forEach(el => { S.conta[el.dataset.q] = el.value; });
+  }
+
+  async function irPara(i) {
+    if (!podeIr(i)) return;
+    if (S.modo === 'wizard' && S.passo >= 2 && S.sujo) { try { await salvarRascunho(true); } catch (e) { S.erro = e.mensagem || ''; } }
+    S.modo = 'wizard'; S.passo = i; S.erro = ''; S.msgCep = ''; render(); $('anCorpo').scrollTop = 0;
+  }
+
+  // ---------- botão principal ----------
+  async function avancar() {
+    if (S.ocupado) return;
+    if (S.modo === 'painel') { novoAnuncio(); S.modo = 'wizard'; S.passo = nivel2() ? 2 : 1; S.erro = ''; render(); return; }
+    S.erro = '';
+    const ocupar = v => { S.ocupado = v; rodape(); };
+    try {
+      if (S.passo === 0) {
+        const us = B().usuario();
+        if (us) { if (!anuncia(us)) { S.erro = u('precisaAnunciante'); return render(); } S.passo = nivel2() ? 2 : 1; return render(); }
+        lerConta(); const c = S.conta;
+        if (!V.email(c.email)) { S.erro = 'Informe um e-mail válido.'; return render(); }
+        if (!c.senha || c.senha.length < 6) { S.erro = 'A senha precisa ter pelo menos 6 caracteres.'; return render(); }
+        ocupar(true);
+        if (!c.criar) {
+          await B().entrar(c.email, c.senha);
+        } else {
+          if (!c.nome || !c.nome.trim()) { S.erro = 'Informe o nome.'; ocupar(false); return render(); }
+          if (!c.perfis.some(p => ANUNCIANTES.includes(p))) { S.erro = u('precisaAnunciante'); ocupar(false); return render(); }
+          if (c.telefone && !V.telefone(c.telefone)) { S.erro = 'Informe o telefone com DDI, ex.: +55 11 99999-9999.'; ocupar(false); return render(); }
+          await B().cadastrar({ nome: c.nome.trim(), email: c.email.trim(), senha: c.senha, tipoPessoa: c.tipoPessoa, perfis: c.perfis, telefone: (c.telefone || '').trim(), pais: (c.pais || '').trim() });
+        }
+        S.conta.senha = '';
+        const us2 = B().usuario();
+        try { S.lista = await B().listar(); } catch (_) { S.lista = []; }
+        ocupar(false);
+        if (!anuncia(us2)) { S.erro = ''; return render(); }
+        if (S.lista.length && !c.criar) { S.modo = 'painel'; return render(); }
+        S.passo = nivel2() ? 2 : 1; return render();
+      }
+      if (S.passo === 1) {
+        if (nivel2()) { S.passo = 2; return render(); }
+        const us = B().usuario();
+        const p = V.qualificacao(S.q, { tipoPessoa: us.tipoPessoa, perfis: us.perfis || [] });
+        if (p) { S.erro = p; return render(); }
+        ocupar(true); await B().qualificar(S.q); ocupar(false);
+        toast(u('qualOk')); S.passo = 2; return render();
+      }
+      if (S.passo === 2 && !S.d.subcategoria) { S.erro = 'Escolha a subcategoria.'; return render(); }
+      if (S.passo >= 2 && S.passo < 6) {
+        ocupar(true); await salvarRascunho(true); ocupar(false);
+        S.passo++; S.msgCep = ''; render(); $('anCorpo').scrollTop = 0; return;
+      }
+      if (S.passo === 6) {
+        if (!['rascunho', 'ajuste_solicitado'].includes(S.status)) { await mostrarPainel(); return; }
+        ocupar(true); await salvarRascunho(true);
+        const r = await B().enviar(S.id); ocupar(false);
+        S.status = r.status; toast(u('enviado') + ' · ' + S.codigo);
+        await mostrarPainel(); return;
+      }
+    } catch (e) {
+      S.ocupado = false;
+      S.erro = e.mensagem || (e.status === 0 ? 'Sem conexão com o servidor.' : 'Não foi possível concluir. Tente de novo.');
+      render();
+    }
+  }
+
+  async function salvarRascunho(silencioso) {
+    const d = { ...S.d };
+    if (!S.id) {
+      const r = await B().criar(d);
+      S.id = r.id; S.codigo = r.codigo; S.status = r.status;
+    } else {
+      const r = await B().salvar(S.id, d);
+      S.status = r.status;
+    }
+    S.sujo = false;
+    if (!silencioso) toast(u('salvo'));
+    $('anArea').textContent = u('area') + ' · ' + S.codigo;
+  }
+
+  async function mostrarPainel() {
+    try { S.lista = await B().listar(); } catch (_) { S.lista = []; }
+    S.modo = 'painel'; S.erro = ''; render(); $('anCorpo').scrollTop = 0;
+  }
+
+  async function acao(nome) {
+    if (nome === 'sair') { B().sair(); S.lista = []; novoAnuncio(); S.passo = 0; S.erro = ''; return render(); }
+    if (nome === 'depois') { S.passo = 2; S.erro = ''; return render(); }
+    if (nome === 'salvar') { try { await salvarRascunho(false); render(); } catch (e) { S.erro = e.mensagem || ''; render(); } return; }
+    if (nome === 'geo') return geocodificar();
+  }
+
+  async function acaoItem(nome, id) {
+    try {
+      if (nome === 'editar') {
+        const a = await B().obter(id);
+        S.id = a.id; S.codigo = a.codigo; S.status = a.status; S.nota = a.nota; S.sujo = false;
+        S.d = { esp: {}, fin: {}, lastro: {}, fotos: [], ...a.dados };
+        S.modo = 'wizard'; S.passo = a.status === 'ajuste_solicitado' ? 6 : 3; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return;
+      }
+      if (nome === 'descartar') { await B().descartar(id); toast(u('descartado')); }
+      if (nome === 'aprovar') { await B().aprovar(id); toast(u('publicadoOk')); }
+      if (nome === 'ajuste') { await B().ajuste(id, u('notaAjuste')); }
+      if (nome === 'concluir') { await B().concluir(id); toast(u('concluidoOk')); }
+      if (nome === 'ver') { await fechar(); setTimeout(() => W().abrirImovel && W().abrirImovel(id), 320); return; }
+      await mostrarPainel();
+    } catch (e) { S.erro = e.mensagem || 'Erro'; toast(S.erro); }
+  }
+
+  // ---------- CEP (BrasilAPI) ----------
+  async function buscarCep(cep, onde) {
+    const dig = V.soDigitos(cep);
+    S.msgCep = u('cepBusca');
+    const dica = document.querySelector('#anCorpo .an-dica-cep'); if (dica) dica.textContent = S.msgCep;
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch('https://brasilapi.com.br/api/cep/v2/' + dig, { signal: ctl.signal }); clearTimeout(tm);
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      const alvo = onde === 'q' ? S.q : S.d;
+      if (j.state) alvo.uf = j.state; if (j.city) alvo.cidade = j.city; if (j.neighborhood) alvo.bairro = j.neighborhood; if (j.street) alvo.endereco = j.street;
+      const co = j.location && j.location.coordinates;
+      if (onde === 'd' && co && co.latitude && co.longitude) { S.d.lat = Number(co.latitude); S.d.lng = Number(co.longitude); }
+      S.msgCep = u('cepOk');
+      if (onde === 'd') S.sujo = true;
+    } catch (_) { S.msgCep = u('cepFalha'); }
+    render();
+    if (onde === 'd' && (S.d.lat === undefined || S.d.lat === '') && S.d.cidade) geocodificar(true);
+  }
+
+  // ---------- mapa (Leaflet) ----------
+  const CENTRO_PAIS = { brasil: [-14.2, -51.9, 4], portugal: [39.6, -8.0, 6], eua: [39.5, -98.4, 4], 'estados unidos': [39.5, -98.4, 4], espanha: [40.2, -3.6, 5], 'emirados arabes unidos': [24.3, 54.4, 7], emirados: [24.3, 54.4, 7], japao: [36.2, 138.3, 5] };
+  const semAcento = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  function posicionarPorPais() { /* só recentra; a posição do imóvel continua a ser escolhida no mapa */ }
+  function destruirMapa() { if (mapaMini) { try { mapaMini.remove(); } catch (_) { /* ok */ } mapaMini = null; marcadorMini = null; } }
+  function criarMapa() {
+    const el = $('anMapa'); if (!el || !window.L) return;
+    const tem = S.d.lat !== undefined && S.d.lat !== '' && !isNaN(Number(S.d.lat));
+    const c = CENTRO_PAIS[semAcento(S.d.pais)] || [20, 0, 2];
+    mapaMini = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView(tem ? [Number(S.d.lat), Number(S.d.lng)] : [c[0], c[1]], tem ? 15 : c[2]);
+    mapaMini.attributionControl.setPrefix('');
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(mapaMini);
+    const icone = L.divIcon({ className: 'mp-pino ativo', html: '<span class="mp-ponto"></span><span class="mp-onda"></span>', iconSize: [26, 26], iconAnchor: [13, 13] });
+    const por = ll => {
+      S.d.lat = Math.round(ll.lat * 1e6) / 1e6; S.d.lng = Math.round(ll.lng * 1e6) / 1e6; S.sujo = true;
+      if (!marcadorMini) { marcadorMini = L.marker(ll, { icon: icone, draggable: true }).addTo(mapaMini); marcadorMini.on('dragend', () => por(marcadorMini.getLatLng())); }
+      else marcadorMini.setLatLng(ll);
+      const co = document.querySelector('#anCorpo .an-coord'); if (co) co.textContent = `${S.d.lat.toFixed(5)}, ${S.d.lng.toFixed(5)}`;
+      atualizarBarra();
+    };
+    if (tem) por(L.latLng(Number(S.d.lat), Number(S.d.lng)));
+    mapaMini.on('click', e => por(e.latlng));
+    setTimeout(() => mapaMini && mapaMini.invalidateSize(), 120);
+  }
+  async function geocodificar(silencioso) {
+    const d = S.d, q = [d.endereco, d.bairro, d.cidade, d.uf, d.pais].filter(Boolean).join(', ');
+    if (!q) return;
+    const b = document.querySelector('#anCorpo [data-acao="geo"]'); if (b) b.textContent = u('localizando');
+    try {
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q), { headers: { 'Accept-Language': 'pt-BR' } });
+      const j = await r.json();
+      if (!j[0]) throw 0;
+      S.d.lat = Math.round(Number(j[0].lat) * 1e6) / 1e6; S.d.lng = Math.round(Number(j[0].lon) * 1e6) / 1e6; S.sujo = true;
+      render();
+    } catch (_) { if (!silencioso) toast(u('naoAchou')); if (b) b.textContent = u('localizar'); }
+  }
+
+  // ---------- fotos: reduz para no máximo 1000 px (JPEG) ----------
+  function comprimir(arq) {
+    return new Promise((ok, falha) => {
+      const url = URL.createObjectURL(arq), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1000 / Math.max(img.width, img.height));
+        const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+        ok(cv.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); falha(); };
+      img.src = url;
+    });
+  }
+  async function adicionarFotos(lista) {
+    const vagas = 6 - (S.d.fotos || []).length;
+    for (const f of [...lista].slice(0, vagas)) { try { S.d.fotos.push(await comprimir(f)); } catch (_) { /* ignora arquivo inválido */ } }
+    S.sujo = true; render();
+  }
+
+  // =====================================================
+  // INÍCIO
+  // =====================================================
+  function iniciar() {
+    const ov = $('anOverlay'); if (!ov) return;
+    $('anFechar').onclick = fechar;
+    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
+    $('anVoltar').onclick = () => { if (S.passo > 0) irPara(S.passo - 1); };
+    $('anAvancar').onclick = avancar;
+    $('anMeus').onclick = async () => { if (S.sujo && S.id) { try { await salvarRascunho(true); } catch (_) { /* ok */ } } mostrarPainel(); };
+    $('anPassos').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b && !b.disabled) irPara(Number(b.dataset.ir)); });
+    // troca de idioma com a tela aberta
+    new MutationObserver(() => { if (!ov.hidden) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  }
+  // anúncios aprovados na demonstração voltam para a vitrine
+  document.addEventListener('winvestor:pronto', () => { if (!online()) Local.publicados().forEach(im => W().publicar && W().publicar(im)); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+
+  window.Anunciar = { abrir, fechar };
+})();

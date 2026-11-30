@@ -18,7 +18,7 @@ if (!process.env.JWT_SEGREDO && (process.env.DATABASE_URL || process.env.POSTGRE
 
 app.disable('x-powered-by');
 app.use(cors({ origin: process.env.CORS_ORIGEM ? process.env.CORS_ORIGEM.split(',') : true }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '4mb' }));
 app.use(require('./src/auth').lerUsuario);
 
 app.get('/api/saude', (_req, res) => res.json({ ok: true, versao: require('./package.json').version, modo: 'mvp', armazenamento: armazenamento.tipo, camadas: prov.situacao() }));
