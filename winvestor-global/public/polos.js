@@ -50,7 +50,7 @@
     D('Irlanda', 'ie', L('na Irlanda', 'in Ireland', 'en Irlanda', 'في أيرلندا'), 'europa', 'europa', [53.2, -8, 2.5]),
     D('EAU', 'ae', L('nos Emirados Árabes Unidos', 'in the UAE', 'en los Emiratos Árabes Unidos', 'في الإمارات'), 'golfo', null, [24, 54.3, 2.6])
   ];
-  const POLO_DESTINO = { brasil: 'Brasil', eua: 'EUA', arabia: 'Arábia Saudita', india: 'Índia', europa: 'Europa' };
+  const POLO_DESTINO = { brasil: 'Brasil', eua: 'EUA', arabia: 'Arábia Saudita', india: 'Índia', europa: 'Europa', japao: 'Japão' };
   // sub-seletor da Europa: primeiro os destinos com maior concentração de brasileiros
   const EUROPA = ['Portugal', 'Reino Unido', 'Espanha', 'Itália', 'França', 'Alemanha', 'Irlanda', 'Suíça'];
   const destino = id => DESTINOS.find(d => d.id === id) || null;

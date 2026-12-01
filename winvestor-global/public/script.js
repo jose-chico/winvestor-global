@@ -1131,7 +1131,7 @@
   const uiP = k => (PW.UI[idioma] || PW.UI.pt)[k];
   const nomeDest = id => id === 'Europa' ? t('europa') : (DM ? DM.nomePais(id, idioma) : id);
   const noDestino = im => destinoAtivo === 'Europa' ? im.regiao === 'europa' : im.pais === destinoAtivo;
-  const rotulosAnel = () => ['Brasil', 'EUA', 'Arábia Saudita', 'Índia', 'Europa']
+  const rotulosAnel = () => ['Brasil', 'EUA', 'Arábia Saudita', 'Índia', 'Europa', 'Japão']
     .map(id => id === 'EUA' && idioma === 'pt' ? 'Estados Unidos' : nomeDest(id)).map(s => s.toUpperCase());
   function selecionarRegiao(regiao) {          // clique num polo do anel
     const id = regiao ? PW.POLO_DESTINO[regiao] : null;
@@ -1428,7 +1428,7 @@
       texturaDia: window.GLOBO_DIA || 'assets/globo-dia.jpg',
       texturaDados: window.GLOBO_DADOS || 'assets/globo-dados.jpg',
       aoPronto: () => { if (aberturaAtiva) rodarAbertura(); },
-      rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'ARÁBIA SAUDITA', 'ÍNDIA', 'EUROPA'],
+      rotulos: ['BRASIL', 'ESTADOS UNIDOS', 'ARÁBIA SAUDITA', 'ÍNDIA', 'EUROPA', 'JAPÃO'],
       aoClicarImovel: im => abrirExplorador(im.id),
       aoClicarPolo: regiao => { selecionarRegiao(regiao); mostrarTitulo(); },
       aoClicarPais: id => selecionarDestinoClique(destinoAtivo === id ? null : id),

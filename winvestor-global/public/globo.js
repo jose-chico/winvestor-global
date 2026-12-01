@@ -32,8 +32,8 @@
     LIM: [-12.05, -77.04], DKR: [14.69, -17.44], CPT: [-33.92, 18.42], ACC: [5.6, -0.19],
     HOU: [29.76, -95.37], CHI: [41.88, -87.63], JED: [21.49, 39.19], DMM: [26.43, 50.1], FUK: [33.59, 130.4], CTS: [43.06, 141.35], NGO: [35.18, 136.91]
   };
-  // anel enxuto (diretoria, Diretrizes de Front-End): Brasil, EUA, Arábia Saudita, Índia e Europa
-  const POLOS = { brasil: 'SP', eua: 'MIA', arabia: 'RUH', india: 'DEL', europa: 'LIS' };
+  // anel enxuto (diretoria, Diretrizes de Front-End): Brasil, EUA, Arábia Saudita, Índia, Europa e Japão
+  const POLOS = { brasil: 'SP', eua: 'MIA', arabia: 'RUH', india: 'DEL', europa: 'LIS', japao: 'TYO' };
   const CENTRO_REGIAO = { brasil: [-15, -48], eua: [33, -80], europa: [42, -6], arabia: [24, 45], india: [22, 79], golfo: [24.5, 54], japao: [36, 138] };
 
   let renderer, scene, camera, mundo, giro, anel, terra, canvas, palco, solRaios, solNucleo, solVeu;
@@ -593,7 +593,7 @@
 
   // ---------- anel ----------
   let anelTex, anelCanvas, anelFaixa, faixasRotulo = [];
-  const REGIOES_ANEL = ['brasil', 'eua', 'arabia', 'india', 'europa'];   // mesma ordem dos rótulos
+  const REGIOES_ANEL = ['brasil', 'eua', 'arabia', 'india', 'europa', 'japao'];   // mesma ordem dos rótulos
   GloboWG.definirRotulos = function (rotulos) {
     if (!anelCanvas) return;
     const g = anelCanvas.getContext('2d'), W = anelCanvas.width, H = anelCanvas.height;
