@@ -143,7 +143,7 @@
     if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
     if (J) renderizarJornada();
     if (window.GloboWG && GloboWG.definirRotulos) GloboWG.definirRotulos(rotulosAnel());
-    escreverTitulo(); renderizarPanorama(); renderizarSubEuropa();
+    escreverTitulo(); renderizarPanorama(); renderizarSubEuropa(); renderizarRodapePolos();
     try { localStorage.setItem('wg-idioma', novo); } catch (_) {}
   }
 
@@ -1133,6 +1133,13 @@
   const noDestino = im => destinoAtivo === 'Europa' ? im.regiao === 'europa' : im.pais === destinoAtivo;
   const rotulosAnel = () => ['Brasil', 'EUA', 'Arábia Saudita', 'Índia', 'Europa', 'Japão']
     .map(id => id === 'EUA' && idioma === 'pt' ? 'Estados Unidos' : nomeDest(id)).map(s => s.toUpperCase());
+  // rodapé: um link por polo do anel → leva ao "Invista no/na …" daquele polo
+  function renderizarRodapePolos() {
+    const el = $('rodapePolos'); if (!el) return;
+    el.innerHTML = ['brasil', 'eua', 'europa', 'arabia', 'india', 'japao'].map(r => PW.POLO_DESTINO[r]).filter(Boolean)
+      .map(id => `<button type="button" data-polo-dest="${esc(id)}">${esc(nomeDest(id))}</button>`).join('');
+    const ano = $('rodapeAno'); if (ano) ano.textContent = new Date().getFullYear();
+  }
   function selecionarRegiao(regiao) {          // clique num polo do anel
     const id = regiao ? PW.POLO_DESTINO[regiao] : null;
     selecionarDestino(id && destinoAtivo === id ? null : id);
@@ -1542,6 +1549,10 @@
     document.querySelectorAll('.sug[data-sug]').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));
     $('sugLimpar').addEventListener('click', limparFiltros);
     document.querySelectorAll('.polo').forEach(b => b.addEventListener('click', () => selecionarRegiao(regiaoAtiva === b.dataset.regiao ? null : b.dataset.regiao)));
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-polo-dest]'); if (!b) return;
+      selecionarDestino(b.dataset.poloDest); window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
     document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
       if (b.dataset.demo === 'anunciar' && window.Anunciar) return Anunciar.abrir();
       if (b.dataset.demo === 'mapear' && window.Mapear) return Mapear.abrir();

@@ -478,7 +478,8 @@
     if (cb) cb();
   }
 
-  async function abrir() {
+  async function abrir(perfilInicial) {
+    if (typeof perfilInicial !== 'string') perfilInicial = '';
     focoAntes = document.activeElement;
     S.acesso = null; S.conta = { ...S.conta, perfis: ['proprietario'] };
     S.erro = ''; novoAnuncio();
@@ -491,7 +492,8 @@
       else S.passo = (us.nivel || 1) < 2 ? 1 : 2;
     }
     // Etapa 1 (diretoria): perfil, pacote, prazo, Aceleração e regras, com OK antes do cadastro completo
-    if (S.modo === 'wizard' && PL) { S.modo = 'pacote'; iniciarPk(); }
+    if (perfilInicial && PL && PL.grupoDoPerfil(perfilInicial)) S.modo = 'wizard';   // veio do rodapé: vai direto ao pacote daquele perfil
+    if (S.modo === 'wizard' && PL) { S.modo = 'pacote'; iniciarPk(perfilInicial || undefined); }
     const ov = $('anOverlay'); ov.hidden = false;
     requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden';
@@ -1359,6 +1361,7 @@
   document.addEventListener('winvestor:pronto', () => { if (!online()) Local.publicados().forEach(im => W().publicar && W().publicar(im)); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
+  document.addEventListener('click', e => { const b = e.target.closest('[data-anunciar-perfil]'); if (b) abrir(b.dataset.anunciarPerfil); });
   window.Anunciar = { abrir, fechar, acesso };
   // usado pelo Data Room e pelo Painel de Governança
   window.WinConta = { backend: () => B(), online, ui: u, idioma: idi, esc };

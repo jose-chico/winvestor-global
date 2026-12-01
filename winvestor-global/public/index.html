@@ -249,23 +249,72 @@
 </main>
 
 <footer class="rodape">
-  <div class="secao-inner rodape-inner">
-    <div class="rodape-marca">
-      <img src="assets/logo-winvestor.png" alt="" width="40" height="27">
-      <div>
-        <strong><span class="v">W</span>INVESTOR<span class="v">.G</span>LOBAL</strong>
-        <p data-i18n="rodape">Infraestrutura de transações imobiliárias internacionais.</p>
+  <div class="secao-inner">
+    <div class="rodape-topo">
+      <div class="rodape-marca">
+        <img src="assets/logo-winvestor.png" alt="" width="40" height="27">
+        <div>
+          <strong><span class="v">W</span>INVESTOR<span class="v">.G</span>LOBAL</strong>
+          <p data-i18n="rodape">Infraestrutura de transações imobiliárias internacionais.</p>
+        </div>
       </div>
     </div>
-    <nav class="rodape-juridico" aria-labelledby="jurT">
-      <b id="jurT" data-i18n="jurT">Área jurídica</b>
-      <button type="button" data-juridico="anunciantes" data-i18n="jurAnunc">Contrato de Anunciantes</button>
-      <button type="button" data-juridico="empreendedores" data-i18n="jurEmp">Contrato de Empreendedores</button>
-      <button type="button" data-juridico="privacidade" data-i18n="jurPriv">Política de Privacidade</button>
-    </nav>
+    <div class="rodape-colunas">
+      <nav class="rodape-col" aria-labelledby="rcInst">
+        <b id="rcInst" data-i18n="rcInst">Institucional</b>
+        <a href="#" data-i18n="home">Home</a>
+        <a href="#oportunidades" data-i18n="oportunidades">Oportunidades</a>
+        <a href="#ecossistema" data-i18n="ecossistema">Ecossistema</a>
+        <a href="#governanca" data-i18n="governanca">Governança</a>
+        <button type="button" data-abrir="comprar" data-i18n="comprar">Comprar</button>
+        <button type="button" data-abrir="investir" data-i18n="investir">Investir</button>
+        <button type="button" data-demo="mapear" data-i18n="mapear">Mapear Demanda</button>
+      </nav>
+      <nav class="rodape-col" aria-labelledby="rcSol">
+        <b id="rcSol" data-i18n="rcSol">Soluções para</b>
+        <button type="button" data-anunciar-perfil="proprietario" data-i18n="rcProp">Proprietários</button>
+        <button type="button" data-anunciar-perfil="corretor" data-i18n="rcCorr">Corretores</button>
+        <button type="button" data-anunciar-perfil="imobiliaria" data-i18n="rcImob">Imobiliárias</button>
+        <button type="button" data-anunciar-perfil="incorporador" data-i18n="rcInc">Construtoras e Incorporadoras</button>
+        <button type="button" data-anunciar-perfil="empreendedor" data-i18n="rcEmp">Empreendedores</button>
+      </nav>
+      <nav class="rodape-col" aria-labelledby="rcPolos">
+        <b id="rcPolos" data-i18n="rcPolos">Polos</b>
+        <div id="rodapePolos" class="rodape-polos"></div>
+      </nav>
+      <nav class="rodape-col rodape-juridico" aria-labelledby="jurT">
+        <b id="jurT" data-i18n="jurT">Área jurídica</b>
+        <button type="button" data-juridico="anunciantes" data-i18n="jurAnunc">Contrato de Anunciantes</button>
+        <button type="button" data-juridico="empreendedores" data-i18n="jurEmp">Contrato de Empreendedores</button>
+        <button type="button" data-juridico="privacidade" data-i18n="jurPriv">Política de Privacidade</button>
+        <button type="button" data-cookies-pref data-i18n="rcCookies">Preferências de cookies</button>
+      </nav>
+    </div>
+    <p class="rodape-base"><span>© <span id="rodapeAno">2026</span> Winvestor.Global</span> · <span data-i18n="rcDireitos">Todos os direitos reservados.</span> · <span data-i18n="rcLgpd">Dados tratados conforme a LGPD (Lei nº 13.709/2018).</span></p>
   </div>
 </footer>
 
+
+<!-- ===== AVISO DE COOKIES (Política de Privacidade v2.0, item 4) ===== -->
+<div class="cookies" id="cookiesFaixa" role="region" aria-labelledby="ckTxt" hidden>
+  <p id="ckTxt"><b data-i18n="ckUsamos">Utilizamos cookies</b> <span data-i18n="ckTexto">para garantir o funcionamento do site, lembrar suas preferências e melhorar sua experiência. Saiba mais na nossa</span> <button type="button" class="ck-link" data-juridico="privacidade" data-i18n="jurPriv">Política de Privacidade</button>.</p>
+  <div class="ck-acoes">
+    <button type="button" class="ck-pref" data-cookies-pref data-i18n="ckAbrir">Abrir preferências</button>
+    <button type="button" class="ck-ok" id="ckAceitar" data-i18n="ckAceito">Aceito</button>
+  </div>
+</div>
+<div class="ck-overlay" id="ckOverlay" hidden>
+  <div class="ck-caixa" role="dialog" aria-modal="true" aria-labelledby="ckTitulo">
+    <div class="ck-cab"><h2 id="ckTitulo" data-i18n="ckTitulo">Preferências de cookies</h2><button type="button" class="ck-x" id="ckFechar" aria-label="Fechar">×</button></div>
+    <p class="ck-intro" data-i18n="ckIntro">Escolha quais categorias de cookies a Winvestor.Global pode usar. Os estritamente necessários ficam sempre ativos.</p>
+    <div class="ck-lista" id="ckLista"></div>
+    <div class="ck-rod">
+      <button type="button" class="ck-pref" id="ckSoNec" data-i18n="ckSoNec">Só os necessários</button>
+      <button type="button" class="ck-pref" id="ckSalvar" data-i18n="ckSalvar">Salvar escolhas</button>
+      <button type="button" class="ck-ok" id="ckTodos" data-i18n="ckTodos">Aceitar todos</button>
+    </div>
+  </div>
+</div>
 <!-- ===== TICKER ===== -->
 <div class="ticker" aria-label="Câmbio">
   <div class="ticker-tag"><i></i><span data-i18n="cambio">Câmbio</span><small id="tickerHora"></small></div>
