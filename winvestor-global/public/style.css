@@ -2160,3 +2160,8 @@ body.com-explorador { overflow: hidden; }
   .pg-opcoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pg-opcoes button { padding: 11px 12px; }
 }
+
+/* pacotes: valor do anúncio (por imóvel) em destaque; total do pacote em segundo plano */
+.pk-pacotes .pk-tot { font-size: 11.5px; color: var(--suave); opacity: .8; }
+.pk-demo .pk-destaque dt { color: var(--texto); font-weight: 600; }
+.pk-demo .pk-destaque dd { color: var(--ouro-claro); font-weight: 600; }
