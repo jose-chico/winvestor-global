@@ -419,6 +419,33 @@
     return mapa.unproject(p, zoom);
   }
 
+  // ---------- Galeria de fotos do painel do imóvel (anúncios com fotos reais) ----------
+  // A vitrine entrega só a capa; ao abrir o imóvel buscamos todas as fotos (GET /api/imoveis/:id).
+  async function carregarGaleria(im) {
+    let fotos = Array.isArray(im.fotos) ? im.fotos : [];
+    if (im.anuncianteId && window.WinAPI && WinAPI.online) {
+      try { const r = await WinAPI.req('GET', '/api/imoveis/' + im.id); if (r && r.imovel && r.imovel.fotos) fotos = r.imovel.fotos; } catch (_) { /* fica com a capa */ }
+    }
+    fotos = fotos.map(f => typeof f === 'string' ? f : f && f.url).filter(Boolean);
+    const box = document.querySelector('#mapaPainelConteudo .mp-img');
+    if (fotos.length < 2 || !box || box.querySelector('.gal')) return;
+    if (!box.isConnected || (document.querySelector('#mpTitulo') || {}).textContent !== tituloDe(im)) return;   // o painel já trocou de imóvel
+    let i = 0;
+    const g = document.createElement('div'); g.className = 'gal';
+    g.innerHTML = `<img class="gal-img" alt=""><button type="button" class="gal-seta ant" aria-label="←">‹</button><button type="button" class="gal-seta prox" aria-label="→">›</button><span class="gal-n"></span>
+      <div class="gal-mini">${fotos.map((f, k) => `<button type="button" data-k="${k}" aria-label="${k + 1}"><img src="${esc(f)}" alt="" loading="lazy"></button>`).join('')}</div>`;
+    const img = g.querySelector('.gal-img'), n = g.querySelector('.gal-n');
+    const ir = k => { i = (k + fotos.length) % fotos.length; img.src = fotos[i]; n.textContent = `${i + 1} / ${fotos.length}`;
+      g.querySelectorAll('.gal-mini button').forEach((b, j) => b.classList.toggle('ativo', j === i)); };
+    g.querySelector('.ant').onclick = () => ir(i - 1); g.querySelector('.prox').onclick = () => ir(i + 1);
+    g.querySelectorAll('.gal-mini button').forEach(b => b.onclick = () => ir(+b.dataset.k));
+    let x0 = null; g.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    g.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) ir(i + (dx < 0 ? 1 : -1)); });
+    g.setAttribute('tabindex', '0'); g.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') ir(i - 1); if (e.key === 'ArrowRight') ir(i + 1); });
+    box.querySelector('.arte') && (box.querySelector('.arte').style.display = 'none');
+    box.insertBefore(g, box.firstChild); ir(0);
+  }
+
   function renderizarPainelMapa(im) {
     const usd = im.precoBRL / cotacoes.USDBRL.valor, eur = im.precoBRL / cotacoes.EURBRL.valor;
     const corMatch = MT.nivel(im.match);
@@ -467,6 +494,7 @@
     $('mapaPainelConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
     const bSalvar = $('mapaPainelConteudo').querySelector('[data-salvar]');
     if (bSalvar) bSalvar.addEventListener('click', () => alternarFavorito(im));
+    carregarGaleria(im);
     $('mapaPainelConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => window.DataRoom && DataRoom.abrir(im)));
     $('mapaPainelConteudo').querySelectorAll('[data-jornada]').forEach(b => b.addEventListener('click', () => abrirJornada(im, b.dataset.jornada)));
     $('mapaPainelConteudo').querySelectorAll('[data-vizinho]').forEach(b => b.addEventListener('click', () => selecionarNoMapa(Number(b.dataset.vizinho), true)));

@@ -2336,3 +2336,15 @@ body.com-explorador { overflow: hidden; }
 .sel-lista button.sel-sub { padding-inline-start: 30px; font-size: 14.5px; color: var(--texto-2); }
 .sel-lista button.sel-sub.ativo { color: var(--ouro-claro); }
 .sel-lista button.sel-vazio.ativo { color: var(--ouro-claro); }
+
+/* Galeria de fotos do painel do imóvel */
+.mp-img .gal { position: absolute; inset: 0; background: #04060b; }
+.gal-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gal-seta { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); background: rgba(4,6,11,.6); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; backdrop-filter: blur(4px); }
+.gal-seta.ant { left: 8px; } .gal-seta.prox { right: 8px; }
+.gal-n { position: absolute; z-index: 3; left: 10px; bottom: 54px; padding: 2px 9px; border-radius: 999px; background: rgba(4,6,11,.65); color: #fff; font: 600 11.5px var(--f-dado); }
+.gal-mini { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; display: flex; gap: 5px; padding: 6px 8px; overflow-x: auto; background: linear-gradient(0deg, rgba(4,6,11,.85), transparent); }
+.gal-mini button { flex: none; width: 46px; height: 34px; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; opacity: .65; cursor: pointer; background: none; }
+.gal-mini button.ativo { border-color: var(--ouro-claro); opacity: 1; }
+.gal-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mp-img .card-topo, .mp-img .card-yield { z-index: 4; }
