@@ -174,6 +174,37 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   assert.equal((await chamar('DELETE', `/api/anuncios/${b.id}`, null, ta)).json.ok, true);
 });
 
+test('Solicitações ao comitê: anunciante pede alteração/remoção; comitê edita, tira do ar ou arquiva', async () => {
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  const ta = tokenAnunciante, id = idPublicado;
+  assert.equal((await chamar('POST', `/api/anuncios/${id}/solicitacoes`, { tipo: 'alterar', mensagem: 'oi' }, ta)).json.erro, 'mensagem_obrigatoria');
+  const s1 = (await chamar('POST', `/api/anuncios/${id}/solicitacoes`, { tipo: 'alterar', mensagem: 'Valor digitado errado: o correto é 900000' }, ta));
+  assert.equal(s1.status, 201); assert.equal(s1.json.solicitacao.status, 'aberta');
+  assert.equal((await chamar('POST', `/api/anuncios/${id}/solicitacoes`, { tipo: 'remover', mensagem: 'Quero remover' }, ta)).json.erro, 'ja_aberta');
+  assert.equal((await chamar('GET', '/api/governanca/solicitacoes', null, ta)).status, 403);
+  assert.equal((await chamar('GET', '/api/governanca/resumo', null, tc)).json.solicitacoes, 1);
+  const lista = (await chamar('GET', '/api/governanca/solicitacoes?status=aberta', null, tc)).json.solicitacoes;
+  assert.equal(lista.length, 1); assert.ok(lista[0].anunciante.email); assert.equal(lista[0].anuncio.id, id);
+  const antes = (await chamar('GET', `/api/imoveis/${id}`)).json.imovel.precoBRL;
+  const r = await chamar('POST', `/api/governanca/solicitacoes/${lista[0].id}/atender`, { acao: 'editar', nota: 'Valor corrigido', edicao: { valor: 900000, titulo: 'Título corrigido' } }, tc);
+  assert.equal(r.json.solicitacao.status, 'atendida');
+  const dep = (await chamar('GET', `/api/imoveis/${id}`)).json.imovel;
+  assert.equal(dep.status, 'publicado'); assert.equal(dep.titulo.pt, 'Título corrigido'); assert.notEqual(dep.precoBRL, antes);
+  assert.equal((await chamar('POST', `/api/governanca/solicitacoes/${lista[0].id}/atender`, { acao: 'atendida' }, tc)).json.erro, 'ja_atendida');
+  const s2 = (await chamar('POST', `/api/anuncios/${id}/solicitacoes`, { tipo: 'alterar', mensagem: 'Trocar as fotos depois' }, ta)).json.solicitacao;
+  assert.equal((await chamar('POST', `/api/governanca/solicitacoes/${s2.id}/atender`, { acao: 'atendida', nota: 'Combinado por telefone' }, tc)).json.solicitacao.resposta, 'Combinado por telefone');
+  assert.equal((await chamar('GET', '/api/anuncios/solicitacoes', null, ta)).json.solicitacoes.length, 2);
+  // alteração pelo formulário: campos bloqueados são recusados; o comitê aplica e o anúncio é republicado
+  assert.equal((await chamar('POST', `/api/anuncios/${id}/solicitacoes`, { tipo: 'alterar', mudancas: [{ campo: 'lastro.matricula', depois: true }] }, ta)).json.erro, 'campo_invalido');
+  const s4 = await chamar('POST', `/api/anuncios/${id}/solicitacoes`, { tipo: 'alterar', mudancas: [{ campo: 'titulo', rotulo: 'Título do anúncio', depois: 'Título pelo formulário' }, { campo: 'valor', rotulo: 'Valor pedido', depois: 850000 }] }, ta);
+  assert.equal(s4.status, 201); assert.equal(s4.json.solicitacao.mudancas.length, 2); assert.equal(s4.json.solicitacao.mudancas[0].antes, 'Título corrigido');
+  assert.equal((await chamar('POST', `/api/governanca/solicitacoes/${s4.json.solicitacao.id}/atender`, { acao: 'aplicar', nota: 'Conferido' }, tc)).json.solicitacao.acao, 'aplicar');
+  const ap = (await chamar('GET', `/api/imoveis/${id}`)).json.imovel; assert.equal(ap.titulo.pt, 'Título pelo formulário'); assert.equal(ap.status, 'publicado');
+  // pedido de remoção: o comitê tira do ar (fica aberto para o próximo teste, que encerra o anúncio)
+  const s3 = (await chamar('POST', `/api/anuncios/${id}/solicitacoes`, { tipo: 'remover', mensagem: 'Vendi por fora, quero remover' }, ta)).json.solicitacao;
+  assert.equal(s3.tipo, 'remover'); globalThis.__solRemover = s3.id; globalThis.__tcRemover = tc;
+});
+
 test('Data Room: KYC + NDA liberam documentos; LOI chega ao anunciante; concluir tira da vitrine', async () => {
   const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Rafael Costa', email: 'rafa@t.com', senha: 'segredo1', perfis: ['investidor'], pais: 'Portugal' })).json.token;
   assert.equal((await chamar('GET', `/api/dataroom/${idPublicado}`)).status, 401);
@@ -204,6 +235,9 @@ test('Data Room: KYC + NDA liberam documentos; LOI chega ao anunciante; concluir
   assert.ok((await chamar('GET', '/api/governanca/ndas', null, tc)).json.ndas.length >= 2);
   await chamar('POST', `/api/anuncios/${idPublicado}/concluir`, null, tokenAnunciante);
   assert.equal((await chamar('GET', `/api/imoveis/${idPublicado}`)).status, 404);
+  // pedido de remoção aberto no teste anterior: o comitê atende e o anúncio sai da vitrine
+  const rm = await chamar('POST', `/api/governanca/solicitacoes/${globalThis.__solRemover}/atender`, { acao: 'retirar', nota: 'Removido a pedido' }, globalThis.__tcRemover);
+  assert.equal(rm.json.anuncio.status, 'concluido'); assert.equal((await chamar('GET', `/api/imoveis/${idPublicado}`)).status, 404);
 });
 
 test('validações compartilhadas: CPF, CNPJ, completude', () => {

@@ -14,8 +14,9 @@
   const LOC = { pt: 'pt-BR', en: 'en-US', es: 'es-ES', ar: 'ar-AE' };
   const data = d => (d ? new Date(d).toLocaleString(LOC[idi()] || 'pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
 
+  const SOL = {"pt": {"solic": "Solicitações", "sNada": "Nenhuma solicitação por aqui.", "sAlterar": "Pediu alteração", "sRemover": "Pediu remoção", "sAberta": "Aberta", "sAtendida": "Atendida", "sEditar": "Editar anúncio", "sTirar": "Tirar do ar", "sMarcar": "Marcar como atendida", "sNota": "Anotação para o anunciante (opcional)", "sMsg": "Pedido do anunciante", "sTit": "Título", "sDesc": "Descrição", "sValor": "Valor", "sFotos": "Fotos (a primeira é a capa)", "sAddFoto": "+ Adicionar foto", "sSalvar": "Salvar alterações e publicar", "sCancelar": "Cancelar", "sFeito": "Solicitação atendida", "sConf": "Tirar este anúncio do ar? Ele sai da vitrine.", "sAcaoEditar": "Alterado", "sAcaoRetirar": "Tirado do ar", "sAcaoAtendida": "Atendida", "sAplicar": "Aprovar e aplicar", "sMud": "Alterações pedidas", "sAntes": "antes", "sDepois": "depois", "sDevolver": "Devolver sem aplicar", "sAcaoAplicar": "Alterações aplicadas", "sFotosN": "foto(s)", "sConfAp": "Aplicar estas alterações e republicar o anúncio?"}, "en": {"solic": "Requests", "sNada": "No requests here.", "sAlterar": "Requested a change", "sRemover": "Requested removal", "sAberta": "Open", "sAtendida": "Handled", "sEditar": "Edit listing", "sTirar": "Take offline", "sMarcar": "Mark as handled", "sNota": "Note for the advertiser (optional)", "sMsg": "Advertiser request", "sTit": "Title", "sDesc": "Description", "sValor": "Price", "sFotos": "Photos (first is the cover)", "sAddFoto": "+ Add photo", "sSalvar": "Save changes and publish", "sCancelar": "Cancel", "sFeito": "Request handled", "sConf": "Take this listing offline? It leaves the showcase.", "sAcaoEditar": "Changed", "sAcaoRetirar": "Taken offline", "sAcaoAtendida": "Handled", "sAplicar": "Approve and apply", "sMud": "Requested changes", "sAntes": "before", "sDepois": "after", "sDevolver": "Return without applying", "sAcaoAplicar": "Changes applied", "sFotosN": "photo(s)", "sConfAp": "Apply these changes and republish the listing?"}, "es": {"solic": "Solicitudes", "sNada": "No hay solicitudes.", "sAlterar": "Pidió cambio", "sRemover": "Pidió retiro", "sAberta": "Abierta", "sAtendida": "Atendida", "sEditar": "Editar anuncio", "sTirar": "Retirar de la vitrina", "sMarcar": "Marcar como atendida", "sNota": "Nota para el anunciante (opcional)", "sMsg": "Pedido del anunciante", "sTit": "Título", "sDesc": "Descripción", "sValor": "Valor", "sFotos": "Fotos (la primera es la portada)", "sAddFoto": "+ Añadir foto", "sSalvar": "Guardar cambios y publicar", "sCancelar": "Cancelar", "sFeito": "Solicitud atendida", "sConf": "¿Retirar este anuncio? Sale de la vitrina.", "sAcaoEditar": "Modificado", "sAcaoRetirar": "Retirado", "sAcaoAtendida": "Atendida", "sAplicar": "Aprobar y aplicar", "sMud": "Cambios pedidos", "sAntes": "antes", "sDepois": "después", "sDevolver": "Devolver sin aplicar", "sAcaoAplicar": "Cambios aplicados", "sFotosN": "fotos", "sConfAp": "¿Aplicar estos cambios y republicar el anuncio?"}, "ar": {"solic": "الطلبات", "sNada": "لا توجد طلبات.", "sAlterar": "طلب تعديل", "sRemover": "طلب إزالة", "sAberta": "مفتوح", "sAtendida": "تمت معالجته", "sEditar": "تعديل الإعلان", "sTirar": "إزالة من الواجهة", "sMarcar": "وضع علامة تمت المعالجة", "sNota": "ملاحظة للمعلن (اختيارية)", "sMsg": "طلب المعلن", "sTit": "العنوان", "sDesc": "الوصف", "sValor": "السعر", "sFotos": "الصور (الأولى هي الغلاف)", "sAddFoto": "+ إضافة صورة", "sSalvar": "حفظ التعديلات والنشر", "sCancelar": "إلغاء", "sFeito": "تمت معالجة الطلب", "sConf": "إزالة هذا الإعلان من الواجهة؟", "sAcaoEditar": "عُدّل", "sAcaoRetirar": "أُزيل", "sAcaoAtendida": "تمت المعالجة", "sAplicar": "الموافقة والتطبيق", "sMud": "التغييرات المطلوبة", "sAntes": "قبل", "sDepois": "بعد", "sDevolver": "إرجاع دون تطبيق", "sAcaoAplicar": "تم تطبيق التغييرات", "sFotosN": "صور", "sConfAp": "تطبيق هذه التغييرات وإعادة نشر الإعلان؟"}};
   const UI = {
-    pt: { area: 'Painel de Governança', titulo: 'Comitê de auditoria', loginT: 'Acesso restrito ao comitê', loginTxt: 'Entre com a conta do comitê de auditoria.', email: 'E-mail', senha: 'Senha', entrar: 'Entrar',
+    pt: { ...SOL.pt, area: 'Painel de Governança', titulo: 'Comitê de auditoria', loginT: 'Acesso restrito ao comitê', loginTxt: 'Entre com a conta do comitê de auditoria.', email: 'E-mail', senha: 'Senha', entrar: 'Entrar',
       demoBtn: 'Entrar como comitê (demonstração)', demoTxt: 'Na demonstração, o comitê audita os anúncios criados neste navegador.', sair: 'Sair do comitê', fechar: 'Fechar',
       demandas: 'Demandas', corredor: 'Corredor em expansão', mora: 'mora em', fx_ate1: 'até 1 mi', fx_1a5: '1 a 5 mi', fx_5a20: '5 a 20 mi', fx_20mais: 'acima de 20 mi', ob_renda: 'Objetivo: renda', ob_valorizacao: 'Objetivo: valorização', ob_moradia: 'Objetivo: moradia', fila: 'Fila de auditoria', ajustes: 'Em ajuste', publicados: 'Publicados', propostas: 'Propostas (LOI)', ndas: 'NDAs', vazio: 'Nada por aqui.', abrir: 'Auditar', voltar: '← Voltar à fila',
       enviado: 'Enviado em', anunciante: 'Anunciante', imovel: 'Imóvel', carac: 'Características', fin: 'Financeiro', lastro: 'Lastro documental', marcado: 'Informado pelo anunciante', naoMarcado: 'Não informado',
@@ -23,7 +24,7 @@
       precisaNota: 'Escreva o que o anunciante precisa ajustar.', aprovado: 'Anúncio aprovado e publicado na vitrine como Validado.', ajustado: 'Ajuste solicitado ao anunciante.', semKyc: 'Anunciante sem Nível 2 — não pode ser aprovado.',
       nivel: 'Nível', investidor: 'Investidor', valor: 'Valor', condicao: 'Condição', status: 'Status', aceiteEm: 'Aceite', parecerAnterior: 'Parecer anterior', faltam: 'Campos obrigatórios em aberto',
       st_rascunho: 'Rascunho', st_em_auditoria: 'Em auditoria', st_ajuste_solicitado: 'Ajuste solicitado', st_publicado: 'Publicado', st_concluido: 'Concluído', loi_enviada: 'Enviada', loi_aceita: 'Aceita', loi_recusada: 'Recusada' },
-    en: { area: 'Governance Panel', titulo: 'Audit committee', loginT: 'Committee-only access', loginTxt: 'Sign in with the audit committee account.', email: 'E-mail', senha: 'Password', entrar: 'Sign in',
+    en: { ...SOL.en, area: 'Governance Panel', titulo: 'Audit committee', loginT: 'Committee-only access', loginTxt: 'Sign in with the audit committee account.', email: 'E-mail', senha: 'Password', entrar: 'Sign in',
       demoBtn: 'Enter as committee (demo)', demoTxt: 'In the demo, the committee audits listings created in this browser.', sair: 'Leave committee', fechar: 'Close',
       demandas: 'Demands', corredor: 'Expansion corridor', mora: 'lives in', fx_ate1: 'up to 1M', fx_1a5: '1 to 5M', fx_5a20: '5 to 20M', fx_20mais: 'over 20M', ob_renda: 'Goal: income', ob_valorizacao: 'Goal: appreciation', ob_moradia: 'Goal: home', fila: 'Audit queue', ajustes: 'Changes requested', publicados: 'Published', propostas: 'Offers (LOI)', ndas: 'NDAs', vazio: 'Nothing here.', abrir: 'Audit', voltar: '← Back to queue',
       enviado: 'Submitted on', anunciante: 'Advertiser', imovel: 'Property', carac: 'Features', fin: 'Financials', lastro: 'Title documents', marcado: 'Provided by advertiser', naoMarcado: 'Not provided',
@@ -31,7 +32,7 @@
       precisaNota: 'Write what the advertiser needs to fix.', aprovado: 'Listing approved and published as Validated.', ajustado: 'Changes requested from the advertiser.', semKyc: 'Advertiser without Level 2 — cannot be approved.',
       nivel: 'Level', investidor: 'Investor', valor: 'Amount', condicao: 'Terms', status: 'Status', aceiteEm: 'Accepted', parecerAnterior: 'Previous opinion', faltam: 'Required fields missing',
       st_rascunho: 'Draft', st_em_auditoria: 'In audit', st_ajuste_solicitado: 'Changes requested', st_publicado: 'Published', st_concluido: 'Closed', loi_enviada: 'Sent', loi_aceita: 'Accepted', loi_recusada: 'Declined' },
-    es: { area: 'Panel de Gobernanza', titulo: 'Comité de auditoría', loginT: 'Acceso exclusivo del comité', loginTxt: 'Entre con la cuenta del comité de auditoría.', email: 'Correo', senha: 'Contraseña', entrar: 'Entrar',
+    es: { ...SOL.es, area: 'Panel de Gobernanza', titulo: 'Comité de auditoría', loginT: 'Acceso exclusivo del comité', loginTxt: 'Entre con la cuenta del comité de auditoría.', email: 'Correo', senha: 'Contraseña', entrar: 'Entrar',
       demoBtn: 'Entrar como comité (demostración)', demoTxt: 'En la demostración, el comité audita los anuncios creados en este navegador.', sair: 'Salir del comité', fechar: 'Cerrar',
       demandas: 'Demandas', corredor: 'Corredor en expansión', mora: 'vive en', fx_ate1: 'hasta 1 M', fx_1a5: '1 a 5 M', fx_5a20: '5 a 20 M', fx_20mais: 'más de 20 M', ob_renda: 'Objetivo: renta', ob_valorizacao: 'Objetivo: valorización', ob_moradia: 'Objetivo: vivienda', fila: 'Cola de auditoría', ajustes: 'En ajuste', publicados: 'Publicados', propostas: 'Propuestas (LOI)', ndas: 'NDAs', vazio: 'Nada por aquí.', abrir: 'Auditar', voltar: '← Volver a la cola',
       enviado: 'Enviado el', anunciante: 'Anunciante', imovel: 'Inmueble', carac: 'Características', fin: 'Financiero', lastro: 'Respaldo documental', marcado: 'Informado por el anunciante', naoMarcado: 'No informado',
@@ -39,7 +40,7 @@
       precisaNota: 'Escriba lo que el anunciante debe ajustar.', aprovado: 'Anuncio aprobado y publicado como Validado.', ajustado: 'Ajuste solicitado al anunciante.', semKyc: 'Anunciante sin Nivel 2 — no puede aprobarse.',
       nivel: 'Nivel', investidor: 'Inversor', valor: 'Valor', condicao: 'Condición', status: 'Estado', aceiteEm: 'Aceptado', parecerAnterior: 'Dictamen anterior', faltam: 'Campos obligatorios pendientes',
       st_rascunho: 'Borrador', st_em_auditoria: 'En auditoría', st_ajuste_solicitado: 'Ajuste solicitado', st_publicado: 'Publicado', st_concluido: 'Concluido', loi_enviada: 'Enviada', loi_aceita: 'Aceptada', loi_recusada: 'Rechazada' },
-    ar: { area: 'لوحة الحوكمة', titulo: 'لجنة التدقيق', loginT: 'وصول مخصص للجنة', loginTxt: 'ادخل بحساب لجنة التدقيق.', email: 'البريد الإلكتروني', senha: 'كلمة المرور', entrar: 'دخول',
+    ar: { ...SOL.ar, area: 'لوحة الحوكمة', titulo: 'لجنة التدقيق', loginT: 'وصول مخصص للجنة', loginTxt: 'ادخل بحساب لجنة التدقيق.', email: 'البريد الإلكتروني', senha: 'كلمة المرور', entrar: 'دخول',
       demoBtn: 'الدخول كلجنة (عرض تجريبي)', demoTxt: 'في العرض التجريبي، تدقق اللجنة الإعلانات المنشأة في هذا المتصفح.', sair: 'الخروج من اللجنة', fechar: 'إغلاق',
       demandas: 'الطلبات', corredor: 'ممر قيد التوسع', mora: 'يقيم في', fx_ate1: 'حتى مليون', fx_1a5: '1 إلى 5 ملايين', fx_5a20: '5 إلى 20 مليونًا', fx_20mais: 'أكثر من 20 مليونًا', ob_renda: 'الهدف: دخل', ob_valorizacao: 'الهدف: ارتفاع القيمة', ob_moradia: 'الهدف: سكن', fila: 'قائمة التدقيق', ajustes: 'قيد التعديل', publicados: 'منشورة', propostas: 'العروض (LOI)', ndas: 'اتفاقيات السرية', vazio: 'لا يوجد شيء هنا.', abrir: 'تدقيق', voltar: '→ العودة إلى القائمة',
       enviado: 'أُرسل في', anunciante: 'المعلن', imovel: 'العقار', carac: 'المواصفات', fin: 'المالية', lastro: 'المستندات', marcado: 'قدّمه المعلن', naoMarcado: 'غير مقدّم',
@@ -50,7 +51,7 @@
   };
   const u = k => (UI[idi()] || UI.pt)[k] || UI.pt[k] || k;
   const nomeTx = o => (TX && o ? TX.nome(o, idi()) : '');
-  const ABAS = [['fila', 'em_auditoria'], ['ajustes', 'ajuste_solicitado'], ['publicados', 'publicado,concluido'], ['propostas'], ['ndas'], ['demandas']];
+  const ABAS = [['fila', 'em_auditoria'], ['ajustes', 'ajuste_solicitado'], ['publicados', 'publicado,concluido'], ['propostas'], ['ndas'], ['demandas'], ['solic']];
 
   const S = { aba: 'fila', lista: [], resumo: null, dossie: null, check: {}, nota: '', erro: '', ocupado: false, login: {} };
   const G = () => C().backend().comite;
@@ -72,7 +73,7 @@
     try {
       S.resumo = await G().resumo();
       const aba = ABAS.find(a => a[0] === S.aba);
-      S.lista = S.aba === 'propostas' ? await G().lois() : S.aba === 'ndas' ? await G().ndas() : S.aba === 'demandas' ? await G().demandas() : await G().anuncios(aba[1]);
+      S.lista = S.aba === 'propostas' ? await G().lois() : S.aba === 'ndas' ? await G().ndas() : S.aba === 'demandas' ? await G().demandas() : S.aba === 'solic' ? await G().solicitacoes() : await G().anuncios(aba[1]);
     } catch (e) { S.erro = e.mensagem || 'Erro'; if (e.status === 401 || e.status === 403) G().sair(); }
     render();
   }
@@ -88,7 +89,7 @@
     abas.hidden = !logado || !!S.dossie;
     if (logado) {
       const r = S.resumo || { anuncios: {} }, n = r.anuncios || {};
-      const cont = { fila: n.em_auditoria || 0, ajustes: n.ajuste_solicitado || 0, publicados: (n.publicado || 0) + (n.concluido || 0), propostas: r.lois || 0, ndas: r.ndas || 0, demandas: r.demandas || 0 };
+      const cont = { fila: n.em_auditoria || 0, ajustes: n.ajuste_solicitado || 0, publicados: (n.publicado || 0) + (n.concluido || 0), propostas: r.lois || 0, ndas: r.ndas || 0, demandas: r.demandas || 0, solic: r.solicitacoes || 0 };
       abas.innerHTML = ABAS.map(([k]) => `<button type="button" role="tab" data-aba="${k}" class="${S.aba === k ? 'ativo' : ''}" aria-selected="${S.aba === k}">${esc(u(k))} <i>${cont[k]}</i></button>`).join('');
     }
     const corpo = $('govCorpo');
@@ -119,6 +120,21 @@
         <b class="an-item-t">${esc(nomeP(d.destino))} · ${esc(W().t ? W().t(d.tipo) : d.tipo)} · ${esc(d.moeda)} ${esc(u('fx_' + d.faixa))}</b>
         <span class="an-item-s">${esc(d.nome || '—')} · ${esc(d.contato)}${d.origem ? ' · ' + esc(u('mora')) + ' ' + esc(nomeP(d.origem)) : ''}</span>
         ${d.objetivo ? `<span class="an-item-s">${esc(u('ob_' + d.objetivo))}</span>` : ''}</li>`).join('')}</ul>`;
+    }
+    if (S.aba === 'solic') {
+      const mo = (v, m) => (W().moeda ? W().moeda(Number(v), m || 'BRL') : v);
+      return `<ul class="an-lista">${S.lista.map(x => {
+        const ab = x.status === 'aberta', an = x.anunciante || {}, ad = x.anuncio || {};
+        return `<li class="an-item"><div class="an-item-topo"><span class="an-cod">${esc(x.codigo || '')} · ${esc(data(x.criadaEm))}</span><em class="an-st ${ab ? 'st-em_auditoria' : 'st-concluido'}">${esc(u(ab ? 'sAberta' : 'sAtendida'))}</em></div>
+        <b class="an-item-t">${esc(u(x.tipo === 'remover' ? 'sRemover' : 'sAlterar'))} · ${esc(ad.titulo || '—')}</b>
+        <span class="an-item-s">${ad.cidade ? esc(ad.cidade) : ''}${Number(ad.valor) ? ' · ' + esc(mo(ad.valor, ad.moeda)) : ''}</span>
+        <span class="an-item-s">${esc(u('anunciante'))}: ${esc(an.nome || '—')} · ${esc(an.email || '')}${an.telefone ? ' · ' + esc(an.telefone) : ''}</span>
+        ${(x.mudancas || []).length ? `<p class="an-sub">${esc(u('sMud'))}</p><ul class="an-difs">${x.mudancas.map(c => `<li><b>${esc(c.rotulo)}</b><span class="an-dif-a">${esc(u('sAntes'))}: ${esc(fmtMud(c.campo, c.antes, ad.moeda))}</span><span class="an-dif-d">${esc(u('sDepois'))}: ${esc(fmtMud(c.campo, c.depois, ad.moeda))}</span>${c.campo === 'fotos' ? `<span class="an-dif-f">${(c.depois || []).map(f => `<img src="${esc(f)}" alt="">`).join('')}</span>` : ''}</li>`).join('')}</ul>` : ''}
+        ${x.mudancas && x.mudancas.length && x.mensagem === 'Alteração pelo formulário' ? '' : `<p class="an-dica"><b>${esc(u('sMsg'))}:</b> “${esc(x.mensagem)}”</p>`}
+        ${ab ? `<label class="larga"><span>${esc(u('sNota'))}</span><textarea rows="2" data-snota="${x.id}" maxlength="600">${esc((S.snota || {})[x.id] || '')}</textarea></label>
+          <div class="an-item-acoes">${(x.mudancas || []).length ? `<button type="button" class="j-nav principal" data-sacao="aplicar" data-sid="${x.id}">${esc(u('sAplicar'))}</button>` : `<button type="button" class="j-nav principal" data-sedit="${x.id}" data-aid="${esc(ad.id)}">${esc(u('sEditar'))}</button>`}<button type="button" class="j-nav" data-sacao="retirar" data-sid="${x.id}">${esc(u('sTirar'))}</button><button type="button" class="j-nav" data-sacao="atendida" data-sid="${x.id}">${esc(u((x.mudancas || []).length ? 'sDevolver' : 'sMarcar'))}</button></div>`
+          : `<p class="an-dica">${esc(u({ editar: 'sAcaoEditar', aplicar: 'sAcaoAplicar', retirar: 'sAcaoRetirar' }[x.acao] || 'sAcaoAtendida'))} · ${esc(data(x.atendidaEm))}${x.resposta ? ' — ' + esc(x.resposta) : ''}</p>`}
+        ${S.edit && S.edit.sid === x.id ? htmlEdicao() : ''}</li>`; }).join('')}</ul>`;
     }
     if (S.aba === 'ndas') {
       return `<ul class="an-lista">${S.lista.map(n => `<li class="an-item"><div class="an-item-topo"><span class="an-cod">${esc(n.versao)} · ${esc(data(n.em))}</span></div>
@@ -187,6 +203,31 @@
     return h;
   }
 
+  function fmtMud(k, v, moeda) {
+    if (k === 'fotos') return (v || []).length + ' ' + u('sFotosN');
+    if (v === '' || v === undefined || v === null) return '—';
+    if (['valor', 'iptu', 'condominio'].includes(k) && Number(v) && W().moeda) return W().moeda(Number(v), moeda || 'BRL');
+    return typeof v === 'object' ? JSON.stringify(v) : String(v);
+  }
+  function htmlEdicao() {
+    const e = S.edit;
+    return `<form class="an-solic" id="govEdicao" novalidate>
+      <label class="larga"><span>${esc(u('sTit'))}</span><input id="geTit" value="${esc(e.titulo)}" maxlength="140"></label>
+      <label class="larga"><span>${esc(u('sDesc'))}</span><textarea id="geDesc" rows="5">${esc(e.descricao)}</textarea></label>
+      <label><span>${esc(u('sValor'))} (${esc(e.moeda || 'BRL')})</span><input id="geVal" type="number" inputmode="decimal" min="0" value="${esc(e.valor)}"></label>
+      <p class="an-sub larga">${esc(u('sFotos'))}</p>
+      <div class="an-fotos">${e.fotos.map((f, i) => `<figure>${i === 0 ? '<em>★</em>' : ''}<img src="${esc(f)}" alt=""><button type="button" data-gefoto="${i}" aria-label="×">×</button></figure>`).join('')}
+        ${e.fotos.length < 6 ? `<label class="an-addfoto"><input type="file" id="geFotos" accept="image/*" multiple><span>${esc(u('sAddFoto'))}</span></label>` : ''}</div>
+      <div class="an-item-acoes"><button type="submit" class="j-nav principal">${esc(u('sSalvar'))}</button><button type="button" class="j-nav" data-gecancel>${esc(u('sCancelar'))}</button></div></form>`;
+  }
+  const comprimir = file => new Promise((ok, no) => {
+    const fr = new FileReader(); fr.onerror = no;
+    fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => {
+      const k = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); ok(c.toDataURL('image/jpeg', 0.82)); }; im.src = fr.result; };
+    fr.readAsDataURL(file);
+  });
+
   // ---------- eventos ----------
   function ligar() {
     const corpo = $('govCorpo');
@@ -194,6 +235,35 @@
     corpo.querySelectorAll('[data-dossie]').forEach(b => b.onclick = () => abrirDossie(Number(b.dataset.dossie)));
     corpo.querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { S.check[c.dataset.ck] = c.checked; S.erro = ''; });
     const nota = $('govNota'); if (nota) nota.oninput = () => { S.nota = nota.value; };
+    S.snota = S.snota || {};
+    corpo.querySelectorAll('[data-snota]').forEach(t => t.oninput = () => { S.snota[t.dataset.snota] = t.value; });
+    corpo.querySelectorAll('[data-sacao]').forEach(b => b.onclick = async () => {
+      const sid = Number(b.dataset.sid), ac = b.dataset.sacao;
+      if (ac === 'retirar' && !confirm(u('sConf'))) return;
+      if (ac === 'aplicar' && !confirm(u('sConfAp'))) return;
+      try { await G().atender(sid, ac, (S.snota[sid] || '').trim()); W().toast && W().toast(u('sFeito')); S.erro = ''; S.edit = null; } catch (e) { S.erro = e.mensagem || 'Erro'; }
+      carregar();
+    });
+    corpo.querySelectorAll('[data-sedit]').forEach(b => b.onclick = async () => {
+      const sid = Number(b.dataset.sedit);
+      if (S.edit && S.edit.sid === sid) { S.edit = null; return render(); }
+      try { const d = (await G().dossie(Number(b.dataset.aid))).anuncio.dados;
+        S.edit = { sid, titulo: typeof d.titulo === 'string' ? d.titulo : ((d.titulo || {}).pt || ''), descricao: d.descricao || '', valor: d.valor || '', moeda: d.moeda, fotos: (d.fotos || []).slice() }; S.erro = '';
+      } catch (e) { S.erro = e.mensagem || 'Erro'; }
+      render();
+    });
+    const fe = $('govEdicao');
+    if (fe) {
+      const ler = () => { S.edit.titulo = $('geTit').value; S.edit.descricao = $('geDesc').value; S.edit.valor = $('geVal').value; };
+      fe.querySelectorAll('[data-gefoto]').forEach(b => b.onclick = () => { ler(); S.edit.fotos.splice(Number(b.dataset.gefoto), 1); render(); });
+      const gf = $('geFotos'); if (gf) gf.onchange = async () => { ler(); for (const f of [...gf.files].slice(0, 6 - S.edit.fotos.length)) { try { S.edit.fotos.push(await comprimir(f)); } catch (_) { /* ignora */ } } render(); };
+      fe.querySelector('[data-gecancel]').onclick = () => { S.edit = null; render(); };
+      fe.onsubmit = async ev => {
+        ev.preventDefault(); ler(); const e = S.edit, sid = e.sid;
+        try { await G().atender(sid, 'editar', (S.snota[sid] || '').trim(), { titulo: e.titulo, descricao: e.descricao, valor: e.valor, fotos: e.fotos }); W().toast && W().toast(u('sFeito')); S.erro = ''; S.edit = null; } catch (er) { S.erro = er.mensagem || 'Erro'; }
+        carregar();
+      };
+    }
     corpo.querySelectorAll('[data-g]').forEach(b => b.onclick = () => acao(b.dataset.g));
     const f = $('govLogin'); if (f) f.onsubmit = async e => {
       e.preventDefault(); S.login.email = $('govEmail').value.trim();

@@ -16,6 +16,21 @@
   // ---------- textos da tela (4 idiomas; os rótulos técnicos dos campos ficam em português) ----------
   const UI = {
     pt: {
+      solicBtn: "Solicitar alteração ou remoção",
+      solicT: "O que você precisa?",
+      solicAlt: "Alterar dados, fotos ou preço",
+      solicRem: "Remover o anúncio",
+      solicMsg: "Descreva o que deve mudar (ex.: o valor correto é R$ 900.000) ou o motivo da remoção.",
+      solicEnv: "Enviar ao comitê",
+      solicCanc: "Cancelar",
+      solicOk: "Solicitação enviada ao comitê",
+      solicAb: "Solicitação enviada ao comitê, aguardando atendimento.",
+      solicAt: "Atendida pelo comitê",
+      solicNota: "O comitê faz a alteração ou a remoção por você e entra em contato se precisar de algo. Seu anúncio continua no ar até lá.",
+      st_solicitacao_alterar: "Pediu alteração",
+      st_solicitacao_remover: "Pediu remoção",
+      st_removido_pelo_comite: "Removido pelo comitê",
+      st_alterado_pelo_comite: "Alterado pelo comitê",
       aguardando: 'Aguardando decisão do comitê de auditoria.', propostas: 'Propostas (LOI)', semPropostas: 'Nenhuma proposta ainda.', aceitar: 'Aceitar', recusar: 'Recusar', loi_enviada: 'Nova', loi_aceita: 'Aceita', loi_recusada: 'Recusada', acessoT: 'Acesso do investidor', acessoTxt: 'Crie sua conta (Nível 1) e faça a qualificação (Nível 2) para abrir o Data Room.', 
       area: 'Área do anunciante', titulo: 'Anunciar imóvel', meus: 'Meus anúncios', novo: 'Novo anúncio',
       passos: ['Conta', 'Qualificação', 'Tipo', 'Dados', 'Detalhes', 'Lastro e mídia', 'Revisão'],
@@ -55,6 +70,21 @@
       notaAjuste: 'Envie a matrícula atualizada (emitida há menos de 30 dias).', sim: 'Sim', nao: 'Não', selecione: 'Selecione…', obrig: 'obrigatório'
     },
     en: {
+      solicBtn: "Request a change or removal",
+      solicT: "What do you need?",
+      solicAlt: "Change data, photos or price",
+      solicRem: "Remove the listing",
+      solicMsg: "Describe what should change (e.g. the correct price is R$ 900,000) or the reason for removal.",
+      solicEnv: "Send to the committee",
+      solicCanc: "Cancel",
+      solicOk: "Request sent to the committee",
+      solicAb: "Request sent to the committee, awaiting action.",
+      solicAt: "Handled by the committee",
+      solicNota: "The committee makes the change or removal for you and will contact you if needed. Your listing stays live until then.",
+      st_solicitacao_alterar: "Change requested",
+      st_solicitacao_remover: "Removal requested",
+      st_removido_pelo_comite: "Removed by the committee",
+      st_alterado_pelo_comite: "Changed by the committee",
       aguardando: 'Awaiting the audit committee decision.', propostas: 'Offers (LOI)', semPropostas: 'No offers yet.', aceitar: 'Accept', recusar: 'Decline', loi_enviada: 'New', loi_aceita: 'Accepted', loi_recusada: 'Declined', acessoT: 'Investor access', acessoTxt: 'Create your account (Level 1) and complete qualification (Level 2) to open the Data Room.', 
       area: 'Advertiser area', titulo: 'List a property', meus: 'My listings', novo: 'New listing',
       passos: ['Account', 'Qualification', 'Type', 'Details', 'Features', 'Documents & media', 'Review'],
@@ -94,6 +124,21 @@
       notaAjuste: 'Send the updated title deed (issued less than 30 days ago).', sim: 'Yes', nao: 'No', selecione: 'Select…', obrig: 'required'
     },
     es: {
+      solicBtn: "Solicitar cambio o retiro",
+      solicT: "¿Qué necesita?",
+      solicAlt: "Cambiar datos, fotos o precio",
+      solicRem: "Retirar el anuncio",
+      solicMsg: "Describa qué debe cambiar (p. ej., el valor correcto es R$ 900.000) o el motivo del retiro.",
+      solicEnv: "Enviar al comité",
+      solicCanc: "Cancelar",
+      solicOk: "Solicitud enviada al comité",
+      solicAb: "Solicitud enviada al comité, en espera de atención.",
+      solicAt: "Atendida por el comité",
+      solicNota: "El comité hace el cambio o el retiro por usted y le contactará si necesita algo. Su anuncio sigue publicado hasta entonces.",
+      st_solicitacao_alterar: "Pidió cambio",
+      st_solicitacao_remover: "Pidió retiro",
+      st_removido_pelo_comite: "Retirado por el comité",
+      st_alterado_pelo_comite: "Modificado por el comité",
       aguardando: 'Esperando la decisión del comité de auditoría.', propostas: 'Propuestas (LOI)', semPropostas: 'Aún no hay propuestas.', aceitar: 'Aceptar', recusar: 'Rechazar', loi_enviada: 'Nueva', loi_aceita: 'Aceptada', loi_recusada: 'Rechazada', acessoT: 'Acceso del inversor', acessoTxt: 'Cree su cuenta (Nivel 1) y complete la calificación (Nivel 2) para abrir el Data Room.', 
       area: 'Área del anunciante', titulo: 'Anunciar inmueble', meus: 'Mis anuncios', novo: 'Nuevo anuncio',
       passos: ['Cuenta', 'Calificación', 'Tipo', 'Datos', 'Detalles', 'Documentos y medios', 'Revisión'],
@@ -133,6 +178,21 @@
       notaAjuste: 'Envíe la matrícula actualizada (emitida hace menos de 30 días).', sim: 'Sí', nao: 'No', selecione: 'Seleccione…', obrig: 'obligatorio'
     },
     ar: {
+      solicBtn: "طلب تعديل أو إزالة",
+      solicT: "ماذا تحتاج؟",
+      solicAlt: "تعديل البيانات أو الصور أو السعر",
+      solicRem: "إزالة الإعلان",
+      solicMsg: "صف ما يجب تغييره (مثلاً: السعر الصحيح 900,000 ريال) أو سبب الإزالة.",
+      solicEnv: "إرسال إلى اللجنة",
+      solicCanc: "إلغاء",
+      solicOk: "تم إرسال الطلب إلى اللجنة",
+      solicAb: "تم إرسال الطلب إلى اللجنة وهو بانتظار المعالجة.",
+      solicAt: "عالجته اللجنة",
+      solicNota: "تجري اللجنة التعديل أو الإزالة نيابةً عنك وتتواصل معك عند الحاجة. يبقى إعلانك منشورًا حتى ذلك الحين.",
+      st_solicitacao_alterar: "طلب تعديل",
+      st_solicitacao_remover: "طلب إزالة",
+      st_removido_pelo_comite: "أزالته اللجنة",
+      st_alterado_pelo_comite: "عدّلته اللجنة",
       aguardando: 'بانتظار قرار لجنة التدقيق.', propostas: 'العروض (LOI)', semPropostas: 'لا توجد عروض بعد.', aceitar: 'قبول', recusar: 'رفض', loi_enviada: 'جديد', loi_aceita: 'مقبول', loi_recusada: 'مرفوض', acessoT: 'وصول المستثمر', acessoTxt: 'أنشئ حسابك (المستوى 1) وأكمل التأهيل (المستوى 2) لفتح غرفة البيانات.', 
       area: 'منطقة المعلن', titulo: 'أعلن عن عقار', meus: 'إعلاناتي', novo: 'إعلان جديد',
       passos: ['الحساب', 'التأهيل', 'النوع', 'البيانات', 'التفاصيل', 'المستندات والوسائط', 'المراجعة'],
@@ -245,6 +305,22 @@
     pg_pix: 'رمز QR ورمز نسخ ولصق مع تأكيد تلقائي', pg_cartao: 'دفعة واحدة أو أقساط حسب الخطة', pg_boleto: 'بتاريخ استحقاق وتسوية تلقائية', pg_ted: 'للباقات المؤسسية والمشاريع',
     pgKyc: 'أكمل فحص اعرف عميلك لتفعيل الدفع.', pgQr: 'رمز QR متاح قريباً'
   });
+  // formulário de alteração (anunciante muda os campos do próprio anúncio e envia ao comitê, que confere e aplica)
+  const ALT = {
+    pt: { solicAbrir: 'Abrir o formulário preenchido', solicAltTxt: 'Vamos abrir o mesmo formulário do seu anúncio, já preenchido. Mude só o que precisa e envie ao comitê. Seu anúncio continua no ar até o comitê aprovar.',
+      altT: 'Alteração do anúncio', altTxt: 'Tipo do imóvel, documentos e titularidade não mudam por aqui. Se precisar, fale com o comitê.', altLock: 'Bloqueado na alteração: documentos e titularidade.',
+      altEnviar: 'Enviar alteração ao comitê', altNenhum: 'Você ainda não mudou nenhum campo.', altMud: 'O que você mudou', altObs: 'Observação para o comitê (opcional)', altSair: 'Cancelar alteração', altAntes: 'antes', altDepois: 'agora', altFotos: 'foto(s)', altOk: 'Alteração enviada ao comitê' },
+    en: { solicAbrir: 'Open the pre-filled form', solicAltTxt: 'We will open the same form as your listing, already filled in. Change only what you need and send it to the committee. Your listing stays live until the committee approves.',
+      altT: 'Listing change', altTxt: 'Property type, documents and ownership cannot be changed here. Contact the committee if needed.', altLock: 'Locked in a change: documents and ownership.',
+      altEnviar: 'Send change to the committee', altNenhum: 'You have not changed any field yet.', altMud: 'What you changed', altObs: 'Note for the committee (optional)', altSair: 'Cancel change', altAntes: 'before', altDepois: 'now', altFotos: 'photo(s)', altOk: 'Change sent to the committee' },
+    es: { solicAbrir: 'Abrir el formulario completado', solicAltTxt: 'Abriremos el mismo formulario de su anuncio, ya completado. Cambie solo lo necesario y envíelo al comité. Su anuncio sigue publicado hasta que el comité lo apruebe.',
+      altT: 'Cambio del anuncio', altTxt: 'El tipo de inmueble, los documentos y la titularidad no se cambian aquí. Si es necesario, hable con el comité.', altLock: 'Bloqueado en un cambio: documentos y titularidad.',
+      altEnviar: 'Enviar cambio al comité', altNenhum: 'Aún no cambió ningún campo.', altMud: 'Lo que cambió', altObs: 'Nota para el comité (opcional)', altSair: 'Cancelar cambio', altAntes: 'antes', altDepois: 'ahora', altFotos: 'foto(s)', altOk: 'Cambio enviado al comité' },
+    ar: { solicAbrir: 'فتح النموذج المعبأ', solicAltTxt: 'سنفتح نفس نموذج إعلانك معبأً مسبقاً. غيّر ما تحتاجه فقط وأرسله إلى اللجنة. يبقى إعلانك منشوراً حتى توافق اللجنة.',
+      altT: 'تعديل الإعلان', altTxt: 'لا يمكن تغيير نوع العقار والمستندات والملكية من هنا. تواصل مع اللجنة عند الحاجة.', altLock: 'مقفل في التعديل: المستندات والملكية.',
+      altEnviar: 'إرسال التعديل إلى اللجنة', altNenhum: 'لم تغيّر أي حقل بعد.', altMud: 'ما الذي غيّرته', altObs: 'ملاحظة للجنة (اختياري)', altSair: 'إلغاء التعديل', altAntes: 'قبل', altDepois: 'الآن', altFotos: 'صور', altOk: 'تم إرسال التعديل إلى اللجنة' }
+  };
+  Object.keys(ALT).forEach(l => Object.assign(UI[l], ALT[l]));
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const meses = n => Number(n) === 1 ? u('pkMes1') : u('pkMeses').replace('{n}', n);   // "1 mês", não "1 meses"
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
@@ -259,7 +335,7 @@
   const Local = (() => {
     const CH = 'winv_anunciante_demo';
     const demandasDemo = () => { try { return JSON.parse(localStorage.getItem('winv_demandas_demo') || '[]'); } catch (_) { return []; } };
-    let st = { usuarios: [], sessao: null, anuncios: [], ndas: [], lois: [], comite: false, seq: 9001, seqLoi: 1 };
+    let st = { usuarios: [], sessao: null, anuncios: [], ndas: [], lois: [], solic: [], comite: false, seq: 9001, seqLoi: 1 };
     try { const s = JSON.parse(localStorage.getItem(CH) || 'null'); if (s) st = Object.assign(st, s); } catch (_) { /* sem armazenamento */ }
     // rascunhos antigos deste navegador → Lista de Tipos de Imóveis (5 categorias)
     if (TX.migrar) (st.anuncios || []).forEach(a => a.dados && TX.migrar(a.dados));
@@ -298,7 +374,7 @@
         const x = eu(); const p = V.qualificacao(q, x); if (p) erro(p);
         x.qualificacao = { ...q, documento: V.soDigitos(q.documento) }; x.nivel = 2; gravar(); return this.usuario();
       },
-      async listar() { return st.anuncios.filter(a => a.dono === st.sessao).map(a => ({ ...resumo(a), lois: st.lois.filter(l => l.imovelId === a.id).length, loisNovas: st.lois.filter(l => l.imovelId === a.id && l.status === 'enviada').length })).reverse(); },
+      async listar() { return st.anuncios.filter(a => a.dono === st.sessao).map(a => ({ ...resumo(a), lois: st.lois.filter(l => l.imovelId === a.id).length, loisNovas: st.lois.filter(l => l.imovelId === a.id && l.status === 'enviada').length, solicAberta: st.solic.find(x => x.anuncioId === a.id && x.status === 'aberta') || null, solicUltima: st.solic.slice().reverse().find(x => x.anuncioId === a.id && x.status === 'atendida') || null })).reverse(); },
       async obter(id) { const a = meu(id); return { ...resumo(a), dados: JSON.parse(JSON.stringify(a.dados)) }; },
       async criar(d) {
         const id = st.seq++;
@@ -326,6 +402,19 @@
         gravar(); return resumo(a);
       },
       async concluir(id) { const a = meu(id); a.status = 'concluido'; hist(a, 'concluido'); gravar(); W().retirar && W().retirar(id); return resumo(a); },
+      // solicitação ao comitê (alterar / remover um anúncio publicado)
+      async solicitar(id, tipo, mensagem, mudancas) {
+        const a = meu(id); if (a.status !== 'publicado') erro('Só anúncios publicados recebem solicitações ao comitê.');
+        const ms = Array.isArray(mudancas) && tipo !== 'remover' ? mudancas.filter(x => x && typeof x.campo === 'string') : [];
+        const plano = d => { const o = {}; Object.keys(d || {}).forEach(k => { const v = d[k]; if ((k === 'esp' || k === 'fin') && v && typeof v === 'object') Object.keys(v).forEach(s => { o[k + '.' + s] = v[s]; }); else o[k] = v; }); return o; };
+        const cur = plano(a.dados);
+        const m = String(mensagem || '').trim() || (ms.length ? 'Alteração pelo formulário' : ''); if (m.length < 5) erro('Descreva o que você quer alterar ou o motivo da remoção.');
+        if (st.solic.some(x => x.anuncioId === id && x.status === 'aberta')) erro('Já existe uma solicitação aberta para este anúncio. Aguarde o comitê.');
+        const x = { id: st.solic.reduce((n, y) => Math.max(n, y.id), 0) + 1, anuncioId: id, codigo: a.codigo, dono: st.sessao, tipo: tipo === 'remover' ? 'remover' : 'alterar', mensagem: m, status: 'aberta', criadaEm: agora() };
+        if (ms.length) x.mudancas = ms.map(y => ({ campo: y.campo, rotulo: String(y.rotulo || y.campo).slice(0, 80), antes: cur[y.campo] === undefined ? '' : cur[y.campo], depois: y.depois }));
+        st.solic.push(x); hist(a, 'solicitacao_' + x.tipo, m); gravar(); return x;
+      },
+      async solicitacoes() { return st.solic.filter(x => x.dono === st.sessao).slice().reverse(); },
       // anúncios aprovados na demonstração voltam para a vitrine ao recarregar a página
       publicados: () => st.anuncios.filter(a => a.status === 'publicado').map(vitrine),
       // ----- Data Room (investidor) -----
@@ -360,7 +449,7 @@
         logado: () => st.comite,
         async entrar() { st.comite = true; gravar(); },
         sair() { st.comite = false; gravar(); },
-        async resumo() { const c = {}; st.anuncios.forEach(a => { c[a.status] = (c[a.status] || 0) + 1; }); return { anuncios: c, lois: st.lois.length, ndas: st.ndas.length, demandas: demandasDemo().length }; },
+        async resumo() { const c = {}; st.anuncios.forEach(a => { c[a.status] = (c[a.status] || 0) + 1; }); return { solicitacoes: st.solic.filter(x => x.status === 'aberta').length, anuncios: c, lois: st.lois.length, ndas: st.ndas.length, demandas: demandasDemo().length }; },
         async anuncios(status) {
           return st.anuncios.filter(a => !status || status.split(',').includes(a.status)).map(a => {
             const d = st.usuarios.find(x => x.email === a.dono) || {};
@@ -391,6 +480,29 @@
             return { ...l, imovel: { id: l.imovelId, titulo: a ? a.dados.titulo : im ? im.titulo.pt : '', cidade: a ? a.dados.cidade : im ? im.cidade : '' }, investidor: { nome: inv.nome, email: inv.email, nivel: inv.nivel || 1 } }; }).reverse();
         },
         async demandas() { return demandasDemo().slice().reverse(); },
+        async solicitacoes() {
+          return st.solic.map(x => { const a = st.anuncios.find(y => y.id === x.anuncioId) || { dados: {} }; const d = st.usuarios.find(y => y.email === x.dono) || {};
+            return { ...x, anuncio: { id: a.id, status: a.status, titulo: a.dados.titulo || '', cidade: a.dados.cidade || '', valor: a.dados.valor, moeda: a.dados.moeda }, anunciante: { nome: d.nome, email: d.email, telefone: d.telefone || (d.qualificacao || {}).telefone || '' } }; })
+            .sort((p, q) => (p.status === 'aberta' ? 0 : 1) - (q.status === 'aberta' ? 0 : 1) || q.id - p.id);
+        },
+        async atender(id, acao, nota, edicao) {
+          const x = st.solic.find(y => y.id === id); if (!x) erro('Solicitação não encontrada.'); if (x.status !== 'aberta') erro('Esta solicitação já foi atendida.');
+          const a = st.anuncios.find(y => y.id === x.anuncioId); if (!a) erro('Anúncio não encontrado.');
+          if (acao === 'retirar') { a.status = 'concluido'; hist(a, 'removido_pelo_comite', nota || x.mensagem); W().retirar && W().retirar(a.id); }
+          if (acao === 'aplicar') {
+            const d = { ...a.dados, esp: { ...(a.dados.esp || {}) }, fin: { ...(a.dados.fin || {}) } };
+            (x.mudancas || []).forEach(m => { const [b, i] = m.campo.includes('.') ? m.campo.split('.') : [null, m.campo]; if (b) d[b][i] = m.depois; else d[i] = m.depois; });
+            if (Array.isArray(d.fotos)) d.fotos = d.fotos.slice(0, 6);
+            a.dados = d; hist(a, 'alterado_pelo_comite', nota || x.mensagem); W().publicar && W().publicar(vitrine(a));
+          }
+          if (acao === 'editar') {
+            const e = edicao || {}, d = { ...a.dados };
+            if (e.titulo && e.titulo.trim()) d.titulo = e.titulo.trim(); if (typeof e.descricao === 'string') d.descricao = e.descricao;
+            if (Number(e.valor) > 0) d.valor = Number(e.valor); if (Array.isArray(e.fotos)) d.fotos = e.fotos.slice(0, 6);
+            a.dados = d; hist(a, 'alterado_pelo_comite', nota || x.mensagem); W().publicar && W().publicar(vitrine(a));
+          }
+          x.status = 'atendida'; x.acao = acao; x.resposta = nota || ''; x.atendidaEm = agora(); gravar(); return x;
+        },
         async ndas() {
           return st.ndas.map(n => { const a = st.anuncios.find(x => x.id === n.imovelId); const im = !a && typeof IMOVEIS !== 'undefined' ? IMOVEIS.find(x => x.id === n.imovelId) : null; const inv = st.usuarios.find(x => x.email === n.dono) || {};
             return { ...n, imovel: { id: n.imovelId, titulo: a ? a.dados.titulo : im ? im.titulo.pt : '', cidade: a ? a.dados.cidade : im ? im.cidade : '' }, investidor: { nome: inv.nome, email: inv.email } }; }).reverse();
@@ -407,7 +519,12 @@
     sair: () => WinAPI.sair(),
     async perfis(perfis) { const r = await WinAPI.req('PUT', '/api/auth/perfis', { perfis }); WinAPI.trocarToken(r.token, r.usuario); return r.usuario; },
     async qualificar(q) { const r = await WinAPI.req('PUT', '/api/auth/qualificacao', q); WinAPI.atualizarUsuario(r.usuario); return r.usuario; },
-    async listar() { return (await WinAPI.req('GET', '/api/anuncios')).anuncios; },
+    async listar() {
+      const l = (await WinAPI.req('GET', '/api/anuncios')).anuncios;
+      try { const sl = (await WinAPI.req('GET', '/api/anuncios/solicitacoes')).solicitacoes; l.forEach(a => { const m = sl.filter(x => x.anuncioId === a.id); a.solicAberta = m.find(x => x.status === 'aberta') || null; a.solicUltima = m.find(x => x.status === 'atendida') || null; }); } catch (_) { /* sem solicitações */ }
+      return l;
+    },
+    async solicitar(id, tipo, mensagem, mudancas) { return (await WinAPI.req('POST', `/api/anuncios/${id}/solicitacoes`, { tipo, mensagem, mudancas })).solicitacao; },
     async obter(id) { return (await WinAPI.req('GET', '/api/anuncios/' + id)).anuncio; },
     async criar(d) { return (await WinAPI.req('POST', '/api/anuncios', d)).anuncio; },
     async salvar(id, d) { return (await WinAPI.req('PUT', '/api/anuncios/' + id, d)).anuncio; },
@@ -434,7 +551,15 @@
       async ajuste(id, nota, checklist) { return (await WinAPI.req('POST', `/api/governanca/anuncios/${id}/ajuste`, { nota, checklist })).anuncio; },
       async lois() { return (await WinAPI.req('GET', '/api/governanca/lois')).lois; },
       async ndas() { return (await WinAPI.req('GET', '/api/governanca/ndas')).ndas; },
-      async demandas() { return (await WinAPI.req('GET', '/api/governanca/demandas')).demandas; }
+      async demandas() { return (await WinAPI.req('GET', '/api/governanca/demandas')).demandas; },
+      async solicitacoes() { return (await WinAPI.req('GET', '/api/governanca/solicitacoes')).solicitacoes; },
+      async atender(id, acao, nota, edicao) {
+        const r = await WinAPI.req('POST', `/api/governanca/solicitacoes/${id}/atender`, { acao, nota, edicao });
+        const aid = r.solicitacao.anuncioId;
+        if (acao === 'retirar') W().retirar && W().retirar(aid);
+        if (acao === 'editar' || acao === 'aplicar') { try { const im = (await WinAPI.req('GET', '/api/imoveis/' + aid)).imovel; W().publicar && W().publicar(im); } catch (_) { /* atualiza no próximo carregamento */ } }
+        return r.solicitacao;
+      }
     },
     async concluir(id) { const r = (await WinAPI.req('POST', `/api/anuncios/${id}/concluir`)).anuncio; W().retirar && W().retirar(id); return r; }
   };
@@ -445,7 +570,7 @@
   // =====================================================
   const PASSOS = 7;
   const S = { modo: 'wizard', passo: 0, id: null, codigo: '', status: 'rascunho', nota: null, d: {}, q: {}, conta: { criar: true, tipoPessoa: 'pf', perfis: ['proprietario'], pais: 'Brasil' },
-    lista: [], erro: '', ocupado: false, sujo: false, foco: null, msgCep: '', lois: {}, loisAbertas: null, acesso: null, regraPerfil: 'proprietario', contrato: null, ctMarcado: false };
+    lista: [], alt: null, erro: '', ocupado: false, sujo: false, foco: null, msgCep: '', lois: {}, loisAbertas: null, acesso: null, regraPerfil: 'proprietario', contrato: null, ctMarcado: false };
   const RG = () => { const r = window.REGRAS_ANUNCIO || {}; return r[idi()] || r.pt; };
   const CT = () => window.CONTRATOS;
   // o aceite vale enquanto versão, perfil e modalidade forem os mesmos (mesma regra do servidor)
@@ -454,7 +579,7 @@
   let mapaMini = null, marcadorMini = null;
 
   function novoAnuncio() {
-    S.id = null; S.codigo = ''; S.status = 'rascunho'; S.nota = null; S.sujo = false; S.contrato = null; S.ctMarcado = false;
+    S.id = null; S.codigo = ''; S.status = 'rascunho'; S.nota = null; S.sujo = false; S.contrato = null; S.ctMarcado = false; S.alt = null;
     S.d = { pais: 'Brasil', moeda: 'BRL', pino: 'Exato', esp: {}, fin: {}, lastro: {}, fotos: [] };
   }
 
@@ -521,7 +646,7 @@
     if (S.modo === 'regras') $('anArea').textContent = RG().area;
     $('anMeus').hidden = !(us && anunciaReal(us)) || S.modo === 'painel' || S.modo === 'regras' || !!S.acesso;
     const et = $('anEtapas');
-    if (et) { et.hidden = !!S.acesso || !['wizard', 'pacote'].includes(S.modo); if (!et.hidden) et.innerHTML = htmlEtapas(); }
+    if (et) { et.hidden = !!S.acesso || !!S.alt || !['wizard', 'pacote'].includes(S.modo); if (!et.hidden) et.innerHTML = htmlEtapas(); }
     $('anMeus').textContent = u('meus');
     const passos = $('anPassos');
     passos.hidden = S.modo !== 'wizard' || (!S.acesso && S.passo >= 6);
@@ -543,6 +668,7 @@
 
   function podeIr(i) {
     const us = B().usuario();
+    if (S.alt) return i >= 3;
     if (i === 0) return true;
     if (!us || !anuncia(us)) return false;
     if (i <= 2) return true;
@@ -558,11 +684,11 @@
     }
     if (S.modo === 'regras') { v.hidden = true; c.textContent = ''; a.textContent = RG().botao; a.disabled = false; return; }
     if (S.modo === 'pacote') { v.hidden = true; c.textContent = u('etapaDe').replace('{a}', 1); a.textContent = u('pkOkBtn'); a.disabled = !!S.ocupado; return; }
-    v.hidden = false; v.disabled = S.passo === 0 || S.ocupado;
+    v.hidden = false; v.disabled = (S.passo === 0 && !S.alt) || S.ocupado;
     c.textContent = S.acesso ? u('passoDe').replace('{a}', S.passo + 1).replace('{b}', 2) : u('etapaDe').replace('{a}', etapaAtual() + 1) + (S.passo < 6 ? ' · ' + u('passoDe').replace('{a}', S.passo + 1).replace('{b}', PASSOS - 1) : '');
     const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
     a.disabled = S.ocupado;
-    a.textContent = S.passo === 6 ? (editavel ? u('enviar') : u('meus')) : S.passo === 0 && !B().usuario() ? (S.conta.criar ? u('criarBtn') : u('entrarBtn')) : S.passo === 1 && !nivel2() ? u('qualBtn') : u('continuar');
+    a.textContent = S.passo === 6 ? (S.alt ? u('altEnviar') : editavel ? u('enviar') : u('meus')) : S.passo === 0 && !B().usuario() ? (S.conta.criar ? u('criarBtn') : u('entrarBtn')) : S.passo === 1 && !nivel2() ? u('qualBtn') : u('continuar');
   }
   const nivel2 = () => { const us = B().usuario(); return !!us && (us.nivel || 1) >= 2; };
 
@@ -832,18 +958,18 @@
   // ---------- passo 5: lastro e mídia ----------
   function htmlLastro() {
     const d = S.d;
-    let h = `<h3>${esc(u('lastroT'))}</h3>${barraCompl()}<div class="an-docalerta"><b>${esc(u('docPergunta'))}</b><p>${esc(u('docAlerta'))}</p></div><p class="j-txt">${esc(u('lastroTxt'))}</p><ul class="an-lastro">`;
+    let h = `<h3>${esc(u('lastroT'))}</h3>${S.alt ? `<p class="an-nota">${esc(u('altLock'))}</p>` : ''}${barraCompl()}<div class="an-docalerta"><b>${esc(u('docPergunta'))}</b><p>${esc(u('docAlerta'))}</p></div><p class="j-txt">${esc(u('lastroTxt'))}</p><ul class="an-lastro">`;
     F.LASTRO.filter(c => ativo(c, d)).forEach(c => {
       const v = d.lastro[c.id];
-      h += `<li class="${v ? 'ok' : ''}"><label class="an-ck"><input type="checkbox" data-lastro="${c.id}" ${v ? 'checked' : ''}><span>${esc(c.rotulo)}${c.obrig ? ' <b class="an-ob">*</b>' : ''}</span></label>
-        <label class="an-anexo"><input type="file" data-lastroarq="${c.id}" accept="application/pdf,image/*"><span>${v && v.arquivo ? esc(v.arquivo) : esc(u('anexar'))}</span></label></li>`;
+      h += `<li class="${v ? 'ok' : ''}"><label class="an-ck"><input type="checkbox" data-lastro="${c.id}" ${v ? 'checked' : ''} ${S.alt ? 'disabled' : ''}><span>${esc(c.rotulo)}${c.obrig ? ' <b class="an-ob">*</b>' : ''}</span></label>
+        <label class="an-anexo"><input type="file" data-lastroarq="${c.id}" accept="application/pdf,image/*" ${S.alt ? 'disabled' : ''}><span>${v && v.arquivo ? esc(v.arquivo) : esc(u('anexar'))}</span></label></li>`;
     });
     h += '</ul>';
     if (F.intermediado(d)) {
       const ok = F.nomesConferem(d.donoMatricula, d.donoMandato), tem = (d.donoMatricula || '').trim() && (d.donoMandato || '').trim();
       h += `<div class="an-mandato"><h4>${esc(u('mandatoT'))}</h4><p class="j-txt">${esc(u('mandatoTxt'))}</p><div class="j-form an-form">
-        <label><span>${esc(u('donoMat'))}</span><input data-dono="donoMatricula" value="${esc(d.donoMatricula || '')}" autocomplete="off"></label>
-        <label><span>${esc(u('donoMand'))}</span><input data-dono="donoMandato" value="${esc(d.donoMandato || '')}" autocomplete="off"></label></div>
+        <label><span>${esc(u('donoMat'))}</span><input data-dono="donoMatricula" value="${esc(d.donoMatricula || '')}" autocomplete="off" ${S.alt ? 'disabled' : ''}></label>
+        <label><span>${esc(u('donoMand'))}</span><input data-dono="donoMandato" value="${esc(d.donoMandato || '')}" autocomplete="off" ${S.alt ? 'disabled' : ''}></label></div>
         <p class="an-confere ${ok ? 'ok' : tem ? 'erro' : ''}" id="anConfere" role="status">${tem ? esc(ok ? u('confere') : u('naoConfere')) : ''}</p><p class="an-dica">${esc(u('fase2'))}</p></div>`;
     }
     h += `<h3 class="an-h3b">${esc(u('midiaT'))}</h3><p class="j-txt">${esc(u('fotosTxt'))}</p><div class="an-fotos">`;
@@ -855,6 +981,7 @@
 
   // ---------- passo 6: revisão ----------
   function htmlRevisao() {
+    if (S.alt) return htmlRevAlt();
     const d = S.d, c = F.completude(d), cam = TX.caminho(d.subcategoria);
     const passoDoBloco = { base: 3, tipo: 2, esp: 4, fin: 4, lastro: 5, midia: 5 };
     const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
@@ -886,6 +1013,7 @@
   }
 
   function barraCompl() {
+    if (S.alt) return '';
     const p = F.completude(S.d).pct;
     return `<div class="an-barra" title="${esc(u('completude'))}"><span>${esc(u('completude'))}</span><i><b style="width:${p}%"></b></i><em>${p}%</em></div>${avisoChancela()}`;
   }
@@ -1063,7 +1191,7 @@
         rascunho: [['editar', u('editar')], ['descartar', u('descartar')]],
         ajuste_solicitado: [['editar', u('corrigir')]],
         em_auditoria: [],
-        publicado: [['ver', u('verVitrine')], ['lois', u('propostas') + (a.lois ? ` (${a.lois})` : '')], ['concluir', u('concluir')]],
+        publicado: [['ver', u('verVitrine')], ['lois', u('propostas') + (a.lois ? ` (${a.lois})` : '')], ...(a.solicAberta ? [] : [['solic', u('solicBtn')]])],
         concluido: []
       }[a.status] || [];
       return `<li class="an-item">
@@ -1075,10 +1203,22 @@
         <ol class="an-hist">${(a.historico || []).map(h => `<li class="st-${h.status}">${esc(u('st_' + h.status))}<time>${new Date(h.em).toLocaleDateString({ pt: 'pt-BR', en: 'en-US', es: 'es-ES', ar: 'ar-AE' }[idi()] || 'pt-BR')}</time></li>`).join('')}</ol>
         ${acoes.length ? `<div class="an-item-acoes">${acoes.map(([k, t]) => `<button type="button" class="j-nav ${k === 'editar' || k === 'ver' ? 'principal' : ''}" data-item="${k}" data-id="${a.id}">${esc(t)}</button>`).join('')}</div>` : ''}
         ${a.status === 'em_auditoria' ? `<p class="an-dica an-aguarda">${esc(u('aguardando'))}</p>` : ''}
+        ${a.solicAberta ? `<p class="an-dica an-aguarda">${esc(u('solicAb'))}<br><small>“${esc(a.solicAberta.mensagem)}”</small></p>` : ''}
+        ${!a.solicAberta && a.solicUltima && a.solicUltima.resposta ? `<p class="an-dica">${esc(u('solicAt'))}: ${esc(a.solicUltima.resposta)}</p>` : ''}
+        ${S.sol && S.sol.id === a.id ? htmlSolic() : ''}
         ${a.loisNovas ? `<em class="an-novas">${a.loisNovas} ${esc(u('loi_enviada'))}</em>` : ''}
         ${S.loisAbertas === a.id ? htmlLois(a.id) : ''}
       </li>`;
     }).join('')}</ul>`;
+  }
+
+  function htmlSolic() {
+    const t = S.sol.tipo;
+    return `<form class="an-solic" id="anSolic" novalidate><b>${esc(u('solicT'))}</b>
+      <div class="an-chips"><button type="button" data-soltipo="alterar" class="${t === 'alterar' ? 'ativo' : ''}">${esc(u('solicAlt'))}</button><button type="button" data-soltipo="remover" class="${t === 'remover' ? 'ativo' : ''}">${esc(u('solicRem'))}</button></div>
+      ${t === 'remover' ? `<textarea id="anSolMsg" rows="4" maxlength="1500" placeholder="${esc(u('solicMsg'))}">${esc(S.sol.msg || '')}</textarea><p class="an-dica">${esc(u('solicNota'))}</p>` : `<p class="an-dica">${esc(u('solicAltTxt'))}</p>`}
+      ${S.sol.erro ? `<p class="j-erro an-erro" role="alert">${esc(S.sol.erro)}</p>` : ''}
+      <div class="an-item-acoes">${t === 'remover' ? `<button type="submit" class="j-nav principal">${esc(u('solicEnv'))}</button>` : `<button type="button" class="j-nav principal" data-solabrir>${esc(u('solicAbrir'))}</button>`}<button type="button" class="j-nav" data-solcancel>${esc(u('solicCanc'))}</button></div></form>`;
   }
 
   function htmlLois(id) {
@@ -1188,8 +1328,21 @@
     corpo.querySelectorAll('[data-pkac]').forEach(b => b.onclick = () => pkSet({ acel: b.dataset.pkac }));
     const pkOk = $('pkOk'); if (pkOk) pkOk.onchange = () => { S.pk.marcado = pkOk.checked; if (S.erro === u('pkFaltaOk')) { S.erro = ''; render(); } };
     corpo.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { S.pg = b.dataset.pg; render(); });
+    const ao_ = $('anAltObs'); if (ao_) ao_.oninput = () => { S.alt.obs = ao_.value; };
+    corpo.querySelectorAll('[data-altsair]').forEach(b => b.onclick = sairAlt);
     const cta = $('ctAceite'); if (cta) cta.onchange = () => { S.ctMarcado = cta.checked; if (S.erro === u('ctMarque')) { S.erro = ''; render(); } };
     corpo.querySelectorAll('[data-item]').forEach(b => b.onclick = () => acaoItem(b.dataset.item, Number(b.dataset.id)));
+    const fs_ = $('anSolic');
+    if (fs_) {
+      fs_.querySelectorAll('[data-soltipo]').forEach(b => b.onclick = () => { if ($('anSolMsg')) S.sol.msg = $('anSolMsg').value; S.sol.tipo = b.dataset.soltipo; S.sol.erro = ''; render(); });
+      fs_.querySelector('[data-solcancel]').onclick = () => { S.sol = null; render(); };
+      const ab_ = fs_.querySelector('[data-solabrir]'); if (ab_) ab_.onclick = () => abrirAlteracao(S.sol.id);
+      fs_.onsubmit = async e => {
+        e.preventDefault(); if (S.sol.tipo !== 'remover') return; S.sol.msg = $('anSolMsg').value;
+        try { await B().solicitar(S.sol.id, S.sol.tipo, S.sol.msg); S.sol = null; toast(u('solicOk')); await mostrarPainel(); }
+        catch (er) { S.sol.erro = er.mensagem || 'Erro'; render(); }
+      };
+    }
     corpo.querySelectorAll('[data-loi]').forEach(b => b.onclick = async () => {
       const id = Number(b.dataset.id);
       try { await B().responder(id, Number(b.dataset.l), b.dataset.loi); S.lois[id] = await B().loisDe(id); S.lista = await B().listar(); } catch (e) { toast(e.mensagem || 'Erro'); }
@@ -1274,6 +1427,7 @@
         ocupar(true); await salvarRascunho(true); ocupar(false);
         S.passo++; S.msgCep = ''; render(); $('anCorpo').scrollTop = 0; return;
       }
+      if (S.passo === 6 && S.alt) return enviarAlteracao();
       if (S.passo === 6) {
         if (!['rascunho', 'ajuste_solicitado'].includes(S.status)) { await mostrarPainel(); return; }
         ocupar(true); await salvarRascunho(true);
@@ -1289,6 +1443,7 @@
   }
 
   async function salvarRascunho(silencioso) {
+    if (S.alt) { S.sujo = false; return; }   // na alteração nada é gravado até o comitê aprovar
     const d = { ...S.d };
     if (!S.id) {
       const r = await B().criar(d);
@@ -1323,6 +1478,49 @@
     if (nome === 'regras') { S.modo = 'regras'; S.regraPerfil = perfisAnuncio(B().usuario())[0] || S.conta.perfis.find(p => ANUNCIANTES.includes(p)) || 'proprietario'; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return; }
   }
 
+  // ---------- alteração do anúncio publicado (formulário pré-preenchido → comitê confere e aplica) ----------
+  const BLOQ_ALT = ['lastro', 'donoMatricula', 'donoMandato', 'plano', 'perfilAnuncio', 'modalidade', 'frente', 'categoria', 'subcategoria', 'situacao', 'mobiliario', 'id', 'status', 'codigo'];
+  const planoAlt = d => { const o = {}; Object.keys(d || {}).forEach(k => { if (BLOQ_ALT.includes(k)) return; const v = d[k]; if ((k === 'esp' || k === 'fin') && v && typeof v === 'object') Object.keys(v).forEach(s => { o[k + '.' + s] = v[s]; }); else o[k] = v; }); return o; };
+  const vazioAlt = v => (v === undefined || v === null || v === '' ? '' : v);
+  const igualAlt = (a, b) => JSON.stringify(vazioAlt(a)) === JSON.stringify(vazioAlt(b)) || (typeof vazioAlt(a) !== 'object' && String(vazioAlt(a)) === String(vazioAlt(b)));
+  const rotuloAlt = k => { const [b, i] = k.includes('.') ? k.split('.') : ['base', k]; const c = (F.campos(S.d) || []).find(x => x.id === i && (b === 'base' ? x.bloco === 'base' || x.bloco === 'midia' : x.bloco === b)); return k === 'fotos' ? 'Fotos' : k === 'lng' ? base('lat').rotulo : c ? c.rotulo : k; };
+  function mudancasAlt() {
+    const a = planoAlt(S.alt.original), b = planoAlt(S.d), out = [];
+    new Set([...Object.keys(a), ...Object.keys(b)]).forEach(k => { if (!igualAlt(a[k], b[k])) out.push({ campo: k, rotulo: rotuloAlt(k), antes: vazioAlt(a[k]), depois: vazioAlt(b[k]) }); });
+    return out;
+  }
+  const fmtAlt = (k, v) => {
+    if (k === 'fotos') return (v || []).length + ' ' + u('altFotos');
+    if (v === '' || v === undefined) return '—';
+    if (['valor', 'iptu', 'condominio'].includes(k) && Number(v) && W().moeda) return W().moeda(Number(v), S.d.moeda || 'BRL');
+    return typeof v === 'object' ? JSON.stringify(v) : String(v);
+  };
+  function htmlRevAlt() {
+    const m = mudancasAlt();
+    let h = `<h3>${esc(u('altT'))}</h3><p class="j-txt">${esc(u('altTxt'))}</p><p class="an-sub">${esc(u('altMud'))}</p>`;
+    h += m.length ? `<ul class="an-difs">${m.map(x => `<li><b>${esc(x.rotulo)}</b><span class="an-dif-a">${esc(u('altAntes'))}: ${esc(fmtAlt(x.campo, x.antes))}</span><span class="an-dif-d">${esc(u('altDepois'))}: ${esc(fmtAlt(x.campo, x.depois))}</span></li>`).join('')}</ul>` : `<p class="an-nota">${esc(u('altNenhum'))}</p>`;
+    h += `<label class="larga an-campo"><span>${esc(u('altObs'))}</span><textarea id="anAltObs" rows="3" maxlength="1500">${esc(S.alt.obs || '')}</textarea></label>`;
+    h += `<p class="an-acoes-l"><button type="button" class="j-nav" data-altsair>${esc(u('altSair'))}</button></p>`;
+    return h + erroHtml();
+  }
+  async function abrirAlteracao(id) {
+    try {
+      const a = await B().obter(id);
+      S.id = a.id; S.codigo = a.codigo; S.status = a.status; S.nota = null; S.sujo = false; S.contrato = a.contrato || null; S.ctMarcado = false;
+      S.d = { esp: {}, fin: {}, lastro: {}, fotos: [], ...a.dados }; if (TX.migrar) TX.migrar(S.d);
+      S.alt = { id: a.id, original: JSON.parse(JSON.stringify(S.d)), obs: '' }; S.sol = null;
+      S.modo = 'wizard'; S.passo = 3; S.erro = ''; render(); $('anCorpo').scrollTop = 0;
+    } catch (e) { S.erro = e.mensagem || 'Erro'; toast(S.erro); }
+  }
+  async function sairAlt() { S.alt = null; await mostrarPainel(); }
+  async function enviarAlteracao() {
+    const o = $('anAltObs'); if (o) S.alt.obs = o.value;
+    const m = mudancasAlt(); if (!m.length) { S.erro = u('altNenhum'); return render(); }
+    S.ocupado = true; rodape();
+    try { await B().solicitar(S.alt.id, 'alterar', (S.alt.obs || '').trim(), m.map(x => ({ campo: x.campo, rotulo: x.rotulo, depois: x.depois }))); S.ocupado = false; rodape(); S.alt = null; toast(u('altOk')); await mostrarPainel(); }
+    catch (e) { S.ocupado = false; rodape(); S.erro = e.mensagem || 'Erro'; render(); }
+  }
+
   async function acaoItem(nome, id) {
     try {
       if (nome === 'editar') {
@@ -1338,6 +1536,7 @@
         S.loisAbertas = id; S.lois[id] = null; render();
         S.lois[id] = await B().loisDe(id); return render();
       }
+      if (nome === 'solic') { S.sol = S.sol && S.sol.id === id ? null : { id, tipo: 'alterar', msg: '', erro: '' }; return render(); }
       if (nome === 'concluir') { await B().concluir(id); toast(u('concluidoOk')); }
       if (nome === 'ver') { await fechar(); setTimeout(() => W().abrirImovel && W().abrirImovel(id), 320); return; }
       await mostrarPainel();
@@ -1430,7 +1629,7 @@
     $('anFechar').onclick = fechar;
     ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
-    $('anVoltar').onclick = () => { if (S.passo > 0) irPara(S.passo - 1); };
+    $('anVoltar').onclick = () => { if (S.alt && S.passo <= 3) return sairAlt(); if (S.passo > 0) irPara(S.passo - 1); };
     $('anAvancar').onclick = avancar;
     $('anMeus').onclick = async () => { if (S.sujo && S.id) { try { await salvarRascunho(true); } catch (_) { /* ok */ } } mostrarPainel(); };
     $('anPassos').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b && !b.disabled) irPara(Number(b.dataset.ir)); });

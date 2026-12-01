@@ -50,6 +50,11 @@ r.get('/', exigirLogin('anunciante'), (req, res) => {
 });
 
 // GET /api/anuncios/:id → anúncio completo para continuar editando
+// GET /api/anuncios/solicitacoes → pedidos do anunciante logado
+r.get('/solicitacoes', exigirLogin('anunciante'), (req, res) => {
+  const meus = new Set(req.store.imoveis.filter(i => i.anuncianteId === req.usuario.id).map(i => i.id));
+  res.json({ solicitacoes: (req.store.db.solicitacoes || []).filter(x => meus.has(x.anuncioId)).reverse() });
+});
 r.get('/:id', exigirLogin('anunciante'), (req, res) => {
   const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
   res.json({ anuncio: { ...resumo(im), dados: im.dados, faltam: F.completude(im.dados) } });
@@ -162,6 +167,37 @@ r.post('/:id/concluir', exigirLogin('anunciante'), rota(async (req, res) => {
   if (im.status !== 'publicado') return erro(res, 409, 'nao_publicado', 'Só anúncios publicados podem ser concluídos.');
   im.status = 'concluido'; historico(im, 'concluido'); await req.store.salvar();
   res.json({ anuncio: resumo(im) });
+}));
+
+// ---- Solicitações do anunciante ao comitê (alterar dados/fotos/preço ou remover o anúncio) ----
+// O anunciante NÃO altera nem remove sozinho um anúncio publicado: ele avisa o comitê, que atende (edita, tira do ar ou arquiva).
+// POST /api/anuncios/:id/solicitacoes { tipo: 'alterar' | 'remover', mensagem }
+r.post('/:id/solicitacoes', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (im.status !== 'publicado') return erro(res, 409, 'nao_publicado', 'Só anúncios publicados recebem solicitações ao comitê.');
+  const tipo = (req.body || {}).tipo === 'remover' ? 'remover' : 'alterar';
+  // alteração pelo formulário: lista de campos { campo, rotulo, depois }; o "antes" vem do anúncio (não do cliente)
+  const BLOQ = ['lastro', 'donoMatricula', 'donoMandato', 'plano', 'perfilAnuncio', 'modalidade', 'frente', 'categoria', 'subcategoria', 'situacao', 'mobiliario', 'id', 'status', 'codigo'];
+  const plano = d => { const o = {}; Object.keys(d || {}).forEach(k => { const v = d[k]; if ((k === 'esp' || k === 'fin') && v && typeof v === 'object') Object.keys(v).forEach(x => { o[k + '.' + x] = v[x]; }); else o[k] = v; }); return o; };
+  const atual = plano(im.dados), mudancas = [];
+  if (tipo === 'alterar' && Array.isArray((req.body || {}).mudancas)) {
+    for (const m of req.body.mudancas.slice(0, 80)) {
+      const campo = m && typeof m.campo === 'string' ? m.campo : ''; const raiz = campo.split('.')[0];
+      if (!/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)?$/.test(campo) || BLOQ.includes(raiz) || (campo.includes('.') && !['esp', 'fin'].includes(raiz))) return erro(res, 400, 'campo_invalido', 'Campo não pode ser alterado por aqui: ' + campo.slice(0, 40));
+      let d = m.depois;
+      if (campo === 'fotos') { if (!Array.isArray(d)) return erro(res, 400, 'campo_invalido', 'Fotos inválidas.'); d = d.filter(f => typeof f === 'string' && (f.startsWith('data:image/') || f.startsWith('https://'))).slice(0, 6); }
+      else if (typeof d === 'string') d = d.slice(0, 4000); else if (!(typeof d === 'number' || typeof d === 'boolean')) d = '';
+      mudancas.push({ campo, rotulo: String(m.rotulo || campo).slice(0, 80), antes: atual[campo] === undefined ? '' : atual[campo], depois: d });
+    }
+  }
+  const mensagem = (String((req.body || {}).mensagem || '').trim() || (mudancas.length ? 'Alteração pelo formulário' : '')).slice(0, 1500);
+  if (mensagem.length < 5) return erro(res, 400, 'mensagem_obrigatoria', 'Descreva o que você quer alterar ou o motivo da remoção.');
+  const db = req.store.db; db.solicitacoes = db.solicitacoes || [];
+  if (db.solicitacoes.some(x => x.anuncioId === im.id && x.status === 'aberta')) return erro(res, 409, 'ja_aberta', 'Já existe uma solicitação aberta para este anúncio. Aguarde o comitê.');
+  const sol = { id: (db.solicitacoes.reduce((m, x) => Math.max(m, x.id), 0)) + 1, anuncioId: im.id, codigo: im.codigo, anuncianteId: req.usuario.id, tipo, mensagem, status: 'aberta', criadaEm: agora() };
+  if (mudancas.length) sol.mudancas = mudancas;
+  db.solicitacoes.push(sol); historico(im, 'solicitacao_' + tipo, mensagem); await req.store.salvar();
+  res.status(201).json({ solicitacao: sol });
 }));
 
 module.exports = r;

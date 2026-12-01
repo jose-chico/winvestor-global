@@ -17,7 +17,7 @@ const achar = req => anuncios(req).find(i => i.id === Number(req.params.id));
 r.get('/resumo', (req, res) => {
   const cont = {};
   anuncios(req).forEach(i => { cont[i.status] = (cont[i.status] || 0) + 1; });
-  res.json({ anuncios: cont, lois: (req.store.db.lois || []).length, ndas: (req.store.db.ndas || []).length, demandas: (req.store.db.demandas || []).length });
+  res.json({ anuncios: cont, lois: (req.store.db.lois || []).length, ndas: (req.store.db.ndas || []).length, demandas: (req.store.db.demandas || []).length, solicitacoes: (req.store.db.solicitacoes || []).filter(x => x.status === 'aberta').length });
 });
 
 // GET /api/governanca/anuncios?status=em_auditoria
@@ -61,6 +61,50 @@ r.post('/anuncios/:id/ajuste', rota(async (req, res) => {
   im.auditoria = { checklist: lerChecklist(req.body, im.dados), nota, por: 'Comitê de Auditoria', em: agora() };
   historico(im, 'ajuste_solicitado', nota); await req.store.salvar();
   res.json({ anuncio: resumo(im) });
+}));
+
+// GET /api/governanca/solicitacoes?status=aberta → pedidos dos anunciantes (alterar / remover), com o contato dele
+r.get('/solicitacoes', (req, res) => {
+  const st = req.query.status ? String(req.query.status).split(',') : null;
+  const lista = (req.store.db.solicitacoes || []).filter(x => !st || st.includes(x.status)).map(x => {
+    const im = req.store.imoveis.find(i => i.id === x.anuncioId) || {}; const u = req.store.db.usuarios.find(y => y.id === x.anuncianteId);
+    return { ...x, anuncio: { id: im.id, status: im.status, titulo: (im.dados && im.dados.titulo) || '', cidade: im.cidade || '', valor: im.dados && im.dados.valor, moeda: im.dados && im.dados.moeda },
+      anunciante: u ? { nome: u.nome, email: u.email, telefone: ((u.qualificacao || {}).telefone) || u.telefone || '' } : null };
+  }).sort((a, b) => (a.status === 'aberta' ? 0 : 1) - (b.status === 'aberta' ? 0 : 1) || b.id - a.id);
+  res.json({ solicitacoes: lista });
+});
+
+// POST /api/governanca/solicitacoes/:id/atender { acao: 'retirar' | 'editar' | 'atendida', nota?, edicao?: { titulo, descricao, valor, fotos } }
+r.post('/solicitacoes/:id/atender', rota(async (req, res) => {
+  const sol = (req.store.db.solicitacoes || []).find(x => x.id === Number(req.params.id));
+  if (!sol) return erro(res, 404, 'solicitacao_nao_encontrada', 'Solicitação não encontrada.');
+  if (sol.status !== 'aberta') return erro(res, 409, 'ja_atendida', 'Esta solicitação já foi atendida.');
+  const im = anuncios(req).find(i => i.id === sol.anuncioId); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  const b = req.body || {}, acao = ['retirar', 'editar', 'aplicar', 'atendida'].includes(b.acao) ? b.acao : 'atendida';
+  const nota = String(b.nota || '').trim().slice(0, 600);
+  if (acao === 'retirar') {
+    im.status = 'concluido'; historico(im, 'removido_pelo_comite', nota || sol.mensagem);
+  } else if (acao === 'aplicar') {
+    if (!(sol.mudancas || []).length) return erro(res, 400, 'sem_mudancas', 'Esta solicitação não tem campos para aplicar.');
+    const d = { ...im.dados, esp: { ...(im.dados.esp || {}) }, fin: { ...(im.dados.fin || {}) } };
+    for (const m of sol.mudancas) { const [bl, i] = m.campo.includes('.') ? m.campo.split('.') : [null, m.campo]; if (bl) d[bl][i] = m.depois; else d[i] = m.depois; }
+    if (Array.isArray(d.fotos)) d.fotos = d.fotos.slice(0, 6);
+    im.dados = d; im.atualizadoEm = agora();
+    await publicar(req, im, im.auditoria || { checklist: {}, nota: '', por: 'Comitê de Auditoria', em: agora() });
+    historico(im, 'alterado_pelo_comite', nota || sol.mensagem);
+  } else if (acao === 'editar') {
+    const e = b.edicao || {}, d = { ...im.dados };
+    if (typeof e.titulo === 'string' && e.titulo.trim()) d.titulo = e.titulo.trim().slice(0, 140);
+    if (typeof e.descricao === 'string') d.descricao = e.descricao.slice(0, 4000);
+    if (e.valor !== undefined && e.valor !== '' && Number(e.valor) > 0) d.valor = Number(e.valor);
+    if (Array.isArray(e.fotos)) d.fotos = e.fotos.filter(f => typeof f === 'string' && (f.startsWith('data:image/') || f.startsWith('https://'))).slice(0, 6);
+    im.dados = d; im.atualizadoEm = agora();
+    await publicar(req, im, im.auditoria || { checklist: {}, nota: '', por: 'Comitê de Auditoria', em: agora() });
+    historico(im, 'alterado_pelo_comite', nota || sol.mensagem);
+  }
+  sol.status = 'atendida'; sol.acao = acao; sol.resposta = nota; sol.atendidaEm = agora();
+  await req.store.salvar();
+  res.json({ solicitacao: sol, anuncio: resumo(im) });
 }));
 
 // GET /api/governanca/lois  → todas as propostas
