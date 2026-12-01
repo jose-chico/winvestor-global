@@ -2165,3 +2165,7 @@ body.com-explorador { overflow: hidden; }
 .pk-pacotes .pk-tot { font-size: 11.5px; color: var(--suave); opacity: .8; }
 .pk-demo .pk-destaque dt { color: var(--texto); font-weight: 600; }
 .pk-demo .pk-destaque dd { color: var(--ouro-claro); font-weight: 600; }
+/* tipo do imóvel no rodapé do card: nomes da Lista de Tipos são longos — até 2 linhas, sem cortar */
+.card-rodape .card-tipo { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.35; letter-spacing: .06em; max-width: 60%; }
+/* título do card: até 2 linhas em vez de cortar com "…" */
+.card h3 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }

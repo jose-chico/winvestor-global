@@ -276,7 +276,7 @@
             <span class="card-local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(im.cidade)}${im.uf && im.pais === 'Brasil' ? ' · ' + esc(im.uf) : ''} · ${esc(im.pais)}</span>
             <span class="card-docs">${ESCUDO()}${t('sl_docs')}</span>
             <span class="card-rodape">
-              <span class="card-tipo" title="${esc(txSub(im))}">${esc(txSub(im))}</span>
+              <span class="card-tipo" title="${esc(txSub(im))}">${esc(txSub(im).replace(/\s*\([^)]*\)\s*$/, ''))}</span>
               <span class="card-valor"><b>${compacto(usd, 'USD')}</b><small>${compacto(im.precoBRL, 'BRL')}</small></span>
             </span>
           </div>
