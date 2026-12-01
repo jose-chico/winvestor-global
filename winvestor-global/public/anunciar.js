@@ -619,11 +619,15 @@
   }
 
   // ---------- data de nascimento em Dia / Mês / Ano (inglês: Mês / Dia / Ano) ----------
+  function mesesNomes(loc) {
+    loc = loc || ({ pt: 'pt-BR', en: 'en-US', es: 'es', ar: 'ar' }[idi()] || 'pt-BR');
+    return Array.from({ length: 12 }, (_, i) => { const n = new Intl.DateTimeFormat(loc, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, i, 1))); return n[0].toUpperCase() + n.slice(1); });
+  }
   function campoNascimento(valor) {
     const [a, m, d] = String(valor || '').split('-');
     const P = S.nasc || (S.nasc = { d: d ? String(+d) : '', m: m ? String(+m) : '', a: a || '' });
     const lg = idi(), loc = { pt: 'pt-BR', en: 'en-US', es: 'es', ar: 'ar' }[lg] || 'pt-BR';
-    const meses = Array.from({ length: 12 }, (_, i) => { const n = new Intl.DateTimeFormat(loc, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, i, 1))); return n[0].toUpperCase() + n.slice(1); });
+    const meses = mesesNomes(loc);
     const anoMax = new Date().getFullYear() - 18;
     const op = (lista, sel) => lista.map(([v, t]) => `<option value="${v}" ${String(sel) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
     const caixa = { d: `<select data-nasc="d" aria-label="${esc(u('nDia'))}"><option value="">${esc(u('nDia'))}</option>${op(Array.from({ length: 31 }, (_, i) => [i + 1, i + 1]), P.d)}</select>`,
@@ -654,7 +658,12 @@
       case 'area_texto': return `<label class="larga">${rot}<textarea ${da} rows="3">${esc(vazio)}</textarea></label>`;
       case 'numero': case 'pct': return `<label>${rot}<input ${da} type="number" inputmode="decimal" step="any" min="0" value="${esc(vazio)}" ${c.tipo === 'pct' ? 'max="1000" placeholder="%"' : ''}></label>`;
       case 'moeda': return `<label>${rot}<span class="an-moeda"><i>${moedaCod}</i><input ${da} data-tipo="moeda" inputmode="numeric" autocomplete="off" value="${vazio === '' ? '' : esc(fmtInt(vazio))}"></span></label>`;
-      case 'data': return `<label>${rot}<input ${da} type="date" value="${esc(vazio)}"></label>`;
+      case 'data': {   // mês/ano em listas (sem o calendário padrão do celular); guarda AAAA-MM-01
+        const [ya, ma] = String(vazio).split('-'), hoje = new Date().getFullYear();
+        const ms = mesesNomes().map((n, i) => `<option value="${i + 1}" ${+ma === i + 1 ? 'selected' : ''}>${esc(n)}</option>`).join('');
+        const as = Array.from({ length: 16 }, (_, i) => hoje - 3 + i).map(a => `<option value="${a}" ${+ya === a ? 'selected' : ''}>${a}</option>`).join('');
+        return `<div class="an-campo">${rot}<div class="an-mesano" data-mesano="${id}"><select data-ma="m" aria-label="${esc(u('nMes'))}"><option value="">${esc(u('nMes'))}</option>${ms}</select><select data-ma="a" aria-label="${esc(u('nAno'))}"><option value="">${esc(u('nAno'))}</option>${as}</select><input type="hidden" ${da} value="${esc(vazio)}"></div></div>`;
+      }
       case 'url': return `<label class="larga">${rot}<input ${da} type="url" inputmode="url" placeholder="https://" value="${esc(vazio)}"></label>`;
       case 'sim_nao': return `<div class="an-campo">${rot}<div class="an-chips" role="group">${[['Sim', u('sim')], ['Não', u('nao')]].map(([v, t]) => `<button type="button" ${da.replace(`id="${id}"`, '')} data-v="${v}" class="${vazio === v ? 'ativo' : ''}" aria-pressed="${vazio === v}">${esc(t)}</button>`).join('')}</div></div>`;
       case 'opcoes':
@@ -1123,6 +1132,10 @@
     corpo.querySelectorAll('[data-mob]').forEach(b => b.onclick = () => { S.d.mobiliario = b.dataset.mob; S.sujo = true; S.erro = ''; render(); });
     corpo.querySelectorAll('[data-est]').forEach(b => b.onclick = () => { S.d.situacao = b.dataset.est; S.sujo = true; S.erro = ''; render(); });
     // campos do formulário dinâmico
+    corpo.querySelectorAll('[data-mesano]').forEach(w => w.querySelectorAll('select').forEach(sel => sel.addEventListener('change', () => {
+      const m = w.querySelector('[data-ma="m"]').value, a = w.querySelector('[data-ma="a"]').value, h = w.querySelector('input[type=hidden]');
+      h.value = m && a ? `${a}-${String(m).padStart(2, '0')}-01` : ''; h.dispatchEvent(new Event('input'));
+    })));
     corpo.querySelectorAll('[data-campo]').forEach(el => {
       const bloco = el.dataset.bloco, id = el.dataset.campo, alvo = () => (bloco === 'base' ? S.d : S.d[bloco] || (S.d[bloco] = {}));
       if (el.tagName === 'BUTTON') {

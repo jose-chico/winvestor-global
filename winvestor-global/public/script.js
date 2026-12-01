@@ -658,9 +658,11 @@
       </fieldset>
       <div class="j-fin-campos">
         <label><span>${t('finEntrada')}</span><input id="jFinEnt" type="number" inputmode="numeric" min="${L.entradaMinPct}" max="${L.entradaMaxPct}" step="5" value="${F.entrada}"></label>
-        <label><span>${t('finPrazo')}</span><select id="jFinPrazo">${L.prazosAnos.map(a => `<option value="${a}" ${a === F.prazo ? 'selected' : ''}>${a} ${t('finAnos')}</option>`).join('')}</select></label>
         <label><span>${t('finTaxa')}</span><input id="jFinTaxa" type="number" inputmode="decimal" min="${L.taxaMinAA}" max="${L.taxaMaxAA}" step="0.1" value="${finTaxa(F)}"></label>
       </div>
+      <fieldset class="j-cond j-prazos"><legend>${t('finPrazo')} (${t('finAnos')})</legend>
+        ${L.prazosAnos.map(a => `<button type="button" data-prazo="${a}" class="${a === F.prazo ? 'ativo' : ''}" aria-pressed="${a === F.prazo}" aria-label="${a} ${t('finAnos')}">${a}</button>`).join('')}
+      </fieldset>
       <fieldset class="j-cond j-sis"><legend>${t('finSistema')}</legend>
         <button type="button" data-sis="sac" class="${F.sistema === 'sac' ? 'ativo' : ''}">SAC <small>${t('finSacD')}</small></button>
         <button type="button" data-sis="price" class="${F.sistema === 'price' ? 'ativo' : ''}">Price <small>${t('finPriceD')}</small></button>
@@ -695,10 +697,14 @@
     c.querySelectorAll('[data-sis]').forEach(b => b.addEventListener('click', () => {
       F.sistema = b.dataset.sis; c.querySelectorAll('[data-sis]').forEach(x => x.classList.toggle('ativo', x === b)); atualizarFin(c);
     }));
-    const ent = c.querySelector('#jFinEnt'), pr = c.querySelector('#jFinPrazo'), tx = c.querySelector('#jFinTaxa'), L = FINC().LIMITES;
+    c.querySelectorAll('[data-prazo]').forEach(b => b.addEventListener('click', () => {
+      F.prazo = Number(b.dataset.prazo);
+      c.querySelectorAll('[data-prazo]').forEach(x => { x.classList.toggle('ativo', x === b); x.setAttribute('aria-pressed', x === b); });
+      atualizarFin(c);
+    }));
+    const ent = c.querySelector('#jFinEnt'), tx = c.querySelector('#jFinTaxa'), L = FINC().LIMITES;
     ent.addEventListener('input', () => { const n = Number(ent.value); if (n >= L.entradaMinPct && n <= L.entradaMaxPct) { F.entrada = n; atualizarFin(c); } });
     ent.addEventListener('change', () => { ent.value = F.entrada; });
-    pr.addEventListener('change', () => { F.prazo = Number(pr.value); atualizarFin(c); });
     tx.addEventListener('input', () => { const n = Number(tx.value); if (n >= L.taxaMinAA && n <= L.taxaMaxAA) { F.taxa = n; atualizarFin(c); } });
     tx.addEventListener('change', () => { tx.value = finTaxa(F); });
     const vi = c.querySelector('#jDeal input[name="valor"]'); if (vi) vi.addEventListener('input', () => atualizarFin(c));
