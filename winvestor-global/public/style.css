@@ -2365,3 +2365,7 @@ body.com-explorador { overflow: hidden; }
 .an-dif-f { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
 .an-dif-f img { width: 64px; height: 48px; object-fit: cover; border-radius: 6px; }
 .an-campo textarea { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: var(--painel); color: var(--texto); font: 400 15px var(--f-texto); resize: vertical; }
+
+/* painel do comitê: todas as abas visíveis, quebrando em linhas */
+#govAbas.gov-abas { flex-wrap: wrap; overflow-x: visible; gap: 4px; }
+#govAbas.gov-abas button { flex: 0 1 auto; }
