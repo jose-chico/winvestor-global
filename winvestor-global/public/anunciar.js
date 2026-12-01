@@ -32,7 +32,7 @@
       docPergunta: 'Você compraria um imóvel à distância sem documentação?', docAlerta: 'Investidores no Brasil e no exterior só compram com segurança jurídica. Sem os documentos obrigatórios (*), o anúncio não recebe chancela. Os arquivos ficam no cofre: a matrícula só é liberada no Data Room, sob NDA, e o mandato nunca é exibido.',
       mandatoT: 'Mandato do proprietário', mandatoTxt: 'Obrigatório e por escrito para corretores e imobiliárias. Autorização verbal não é aceita. Confira se o nome de quem assina o mandato é o mesmo proprietário da matrícula.',
       donoMat: 'Proprietário que consta na matrícula *', donoMand: 'Quem assina o mandato *', confere: 'Nomes conferem: mandato compatível com a matrícula.', naoConfere: 'Os nomes não conferem. O mandato precisa ser assinado pelo proprietário da matrícula (ou procurador com poderes, enviado junto).', fase2: 'Na Fase 2, a IA lê o mandato e a matrícula e faz esta conferência automaticamente.',
-      nome: 'Nome completo', razao: 'Razão social', email: 'E-mail', tel: 'Telefone com DDI', pais: 'País', senha: 'Senha (mín. 6)',
+      ddi: 'País / DDI', telInvalido: 'Confira o telefone: escolha o país e digite o número com DDD.', nasc: 'Data de nascimento', nDia: 'Dia', nMes: 'Mês', nAno: 'Ano', nome: 'Nome completo', razao: 'Razão social', email: 'E-mail', tel: 'Telefone com DDI', pais: 'País', senha: 'Senha (mín. 6)',
       criarBtn: 'Criar conta e continuar', entrarBtn: 'Entrar', conectado: 'Conectado como', sair: 'Sair', trocar: 'Usar outra conta',
       soInvestidor: 'Sua conta é só de investidor. Escolha um perfil de anunciante para continuar:', addPerfil: 'Adicionar perfil',
       precisaAnunciante: 'Para anunciar, marque ao menos um perfil de anunciante.',
@@ -71,7 +71,7 @@
       docPergunta: 'Would you buy a property from abroad without its documents?', docAlerta: 'Investors in Brazil and abroad only buy with legal certainty. Without the required documents (*), the listing gets no seal. Files stay in the vault: the deed is released only in the Data Room under NDA, and the mandate is never shown.',
       mandatoT: 'Owner’s mandate', mandatoTxt: 'Required, in writing, for brokers and agencies. Verbal authorization is not accepted. Check that the person signing the mandate is the owner on the title deed.',
       donoMat: 'Owner named on the title deed *', donoMand: 'Person signing the mandate *', confere: 'Names match: mandate consistent with the title deed.', naoConfere: 'Names do not match. The mandate must be signed by the owner on the deed (or an attorney-in-fact, with the power of attorney attached).', fase2: 'In Phase 2, AI reads the mandate and the deed and runs this check automatically.',
-      nome: 'Full name', razao: 'Company name', email: 'E-mail', tel: 'Phone with country code', pais: 'Country', senha: 'Password (min. 6)',
+      ddi: 'Country / code', telInvalido: 'Check the phone: choose the country and type the number with area code.', nasc: 'Date of birth', nDia: 'Day', nMes: 'Month', nAno: 'Year', nome: 'Full name', razao: 'Company name', email: 'E-mail', tel: 'Phone with country code', pais: 'Country', senha: 'Password (min. 6)',
       criarBtn: 'Create account and continue', entrarBtn: 'Sign in', conectado: 'Signed in as', sair: 'Sign out', trocar: 'Use another account',
       soInvestidor: 'Your account is investor-only. Choose an advertiser profile to continue:', addPerfil: 'Add profile',
       precisaAnunciante: 'To advertise, select at least one advertiser profile.',
@@ -110,7 +110,7 @@
       docPergunta: '¿Compraría un inmueble a distancia sin documentación?', docAlerta: 'Los inversores en Brasil y en el exterior solo compran con seguridad jurídica. Sin los documentos obligatorios (*), el anuncio no recibe el sello. Los archivos quedan en la bóveda: la matrícula solo se libera en el Data Room, bajo NDA, y el mandato nunca se muestra.',
       mandatoT: 'Mandato del propietario', mandatoTxt: 'Obligatorio y por escrito para corredores e inmobiliarias. La autorización verbal no se acepta. Verifique que quien firma el mandato sea el propietario de la matrícula.',
       donoMat: 'Propietario que figura en la matrícula *', donoMand: 'Quién firma el mandato *', confere: 'Los nombres coinciden: mandato compatible con la matrícula.', naoConfere: 'Los nombres no coinciden. El mandato debe firmarlo el propietario de la matrícula (o un apoderado, con el poder adjunto).', fase2: 'En la Fase 2, la IA lee el mandato y la matrícula y hace esta verificación automáticamente.',
-      nome: 'Nombre completo', razao: 'Razón social', email: 'Correo', tel: 'Teléfono con prefijo', pais: 'País', senha: 'Contraseña (mín. 6)',
+      ddi: 'País / prefijo', telInvalido: 'Revise el teléfono: elija el país y escriba el número con código de área.', nasc: 'Fecha de nacimiento', nDia: 'Día', nMes: 'Mes', nAno: 'Año', nome: 'Nombre completo', razao: 'Razón social', email: 'Correo', tel: 'Teléfono con prefijo', pais: 'País', senha: 'Contraseña (mín. 6)',
       criarBtn: 'Crear cuenta y continuar', entrarBtn: 'Entrar', conectado: 'Conectado como', sair: 'Salir', trocar: 'Usar otra cuenta',
       soInvestidor: 'Su cuenta es solo de inversor. Elija un perfil de anunciante para continuar:', addPerfil: 'Añadir perfil',
       precisaAnunciante: 'Para anunciar, elija al menos un perfil de anunciante.',
@@ -149,7 +149,7 @@
       docPergunta: 'هل تشتري عقارًا عن بُعد دون مستندات؟', docAlerta: 'المستثمرون في البرازيل وخارجها لا يشترون إلا مع أمان قانوني. دون المستندات الإلزامية (*) لا يحصل الإعلان على الختم. تبقى الملفات في الخزنة: يُتاح السند فقط في غرفة البيانات بموجب اتفاقية سرية، ولا يُعرض التفويض أبدًا.',
       mandatoT: 'تفويض المالك', mandatoTxt: 'إلزامي ومكتوب للوسطاء والوكالات. الإذن الشفهي غير مقبول. تأكد أن من يوقّع التفويض هو المالك المذكور في السند.',
       donoMat: 'المالك المذكور في السند *', donoMand: 'من يوقّع التفويض *', confere: 'الأسماء متطابقة: التفويض متوافق مع السند.', naoConfere: 'الأسماء غير متطابقة. يجب أن يوقّع التفويض مالك السند (أو وكيل مع إرفاق الوكالة).', fase2: 'في المرحلة 2، يقرأ الذكاء الاصطناعي التفويض والسند ويجري هذا التحقق تلقائيًا.',
-      nome: 'الاسم الكامل', razao: 'اسم الشركة', email: 'البريد الإلكتروني', tel: 'الهاتف مع رمز الدولة', pais: 'الدولة', senha: 'كلمة المرور (6 على الأقل)',
+      ddi: 'الدولة / الرمز', telInvalido: 'تحقق من الهاتف: اختر الدولة واكتب الرقم مع رمز المنطقة.', nasc: 'تاريخ الميلاد', nDia: 'اليوم', nMes: 'الشهر', nAno: 'السنة', nome: 'الاسم الكامل', razao: 'اسم الشركة', email: 'البريد الإلكتروني', tel: 'الهاتف مع رمز الدولة', pais: 'الدولة', senha: 'كلمة المرور (6 على الأقل)',
       criarBtn: 'إنشاء الحساب والمتابعة', entrarBtn: 'دخول', conectado: 'متصل باسم', sair: 'خروج', trocar: 'استخدام حساب آخر',
       soInvestidor: 'حسابك للمستثمر فقط. اختر ملف معلن للمتابعة:', addPerfil: 'إضافة ملف',
       precisaAnunciante: 'للإعلان، اختر ملف معلن واحدًا على الأقل.',
@@ -179,7 +179,7 @@
     pkT: 'Escolha o seu pacote', pkTese: 'Todo anúncio já conta com inteligência preditiva e comportamental e busca ativa de compradores, investidores e parceiros no Brasil e nos polos internacionais. Não existe taxa básica para ligar o motor da plataforma.',
     pkPerfil: 'Seu perfil', pkSouImob: 'Você é', pkFaixa: 'Pacote / faixa', pkModal: 'Modalidades', pkPrazo: 'Prazo do contrato', pkAcel: 'Aceleração (opcional)', pkSemAcel: 'Sem aceleração',
     pkAcelTxt: 'Mais visibilidade e pressão de campanha por uma janela de tempo. Cobrada à parte, sem duplicar comissões de fechamento nem os 0,5% do VGV.',
-    pkPorAnuncio: '/imóvel · mês', pkTotalPacote: 'Total do pacote (média): {v}/mês', pkValorAnuncio: 'Valor por anúncio', pkMes: '/mês', pkMeses: '{n} meses', pkMensal: 'Mensal', pkTrimestral: 'Trimestral', pkLongo: 'longo prazo', pkPorImovel: '≈ {v} por imóvel', pkXml: 'Integração XML / feed', pkAPartir: 'a partir de',
+    pkPorAnuncio: '/imóvel · mês', pkTotalPacote: 'Total do pacote (média): {v}/mês', pkValorAnuncio: 'Valor por anúncio', pkMes: '/mês', pkMes1: '1 mês', pkMeses: '{n} meses', pkMensal: 'Mensal', pkTrimestral: 'Trimestral', pkLongo: 'longo prazo', pkPorImovel: '≈ {v} por imóvel', pkXml: 'Integração XML / feed', pkAPartir: 'a partir de',
     pkRegras: 'Regras de fechamento do seu perfil', pkDocs: 'Documentos que serão exigidos', pkValor: 'Demonstrativo', pkEntrada: 'Entrada / curadoria', pkMensalidade: 'Mensalidade', pkMensalCur: 'conforme o porte do projeto (definida na curadoria)',
     pkAcelV: 'Aceleração', pkAgora: 'Primeira cobrança', pkContrato: 'Total do contrato ({n} meses)', pkRef: 'Valores de referência do Modelo Comercial 2026. A cobrança só começa quando o pagamento online estiver ativo.',
     pkOkChk: 'Li as regras do meu perfil e confirmo este pacote.', pkOkBtn: 'OK, confirmar pacote', pkFaltaPacote: 'Escolha o pacote ou a modalidade.', pkFaltaPrazo: 'Escolha o prazo do contrato.', pkFaltaOk: 'Marque a confirmação das regras para continuar.',
@@ -197,7 +197,7 @@
     pkT: 'Choose your package', pkTese: 'Every listing already includes predictive and behavioural intelligence and active search for buyers, investors and partners in Brazil and the international hubs. There is no basic fee to switch the platform engine on.',
     pkPerfil: 'Your profile', pkSouImob: 'You are', pkFaixa: 'Package / tier', pkModal: 'Models', pkPrazo: 'Contract term', pkAcel: 'Acceleration (optional)', pkSemAcel: 'No acceleration',
     pkAcelTxt: 'More visibility and campaign pressure for a time window. Charged separately, without duplicating closing fees or the 0.5% of GDV.',
-    pkPorAnuncio: '/property · month', pkTotalPacote: 'Package total (average): {v}/month', pkValorAnuncio: 'Price per listing', pkMes: '/month', pkMeses: '{n} months', pkMensal: 'Monthly', pkTrimestral: 'Quarterly', pkLongo: 'long term', pkPorImovel: '≈ {v} per property', pkXml: 'XML / feed integration', pkAPartir: 'from',
+    pkPorAnuncio: '/property · month', pkTotalPacote: 'Package total (average): {v}/month', pkValorAnuncio: 'Price per listing', pkMes: '/month', pkMes1: '1 month', pkMeses: '{n} months', pkMensal: 'Monthly', pkTrimestral: 'Quarterly', pkLongo: 'long term', pkPorImovel: '≈ {v} per property', pkXml: 'XML / feed integration', pkAPartir: 'from',
     pkRegras: 'Closing rules for your profile', pkDocs: 'Documents that will be required', pkValor: 'Breakdown', pkEntrada: 'Entry / curation', pkMensalidade: 'Monthly fee', pkMensalCur: 'according to project size (set at curation)',
     pkAcelV: 'Acceleration', pkAgora: 'First charge', pkContrato: 'Contract total ({n} months)', pkRef: 'Reference values from the 2026 Commercial Model. Charging starts only when online payment is live.',
     pkOkChk: 'I have read the rules for my profile and confirm this package.', pkOkBtn: 'OK, confirm package', pkFaltaPacote: 'Choose the package or model.', pkFaltaPrazo: 'Choose the contract term.', pkFaltaOk: 'Tick the confirmation of the rules to continue.',
@@ -215,7 +215,7 @@
     pkT: 'Elija su paquete', pkTese: 'Todo anuncio ya cuenta con inteligencia predictiva y conductual y búsqueda activa de compradores, inversores y socios en Brasil y en los polos internacionales. No existe una tarifa básica para encender el motor de la plataforma.',
     pkPerfil: 'Su perfil', pkSouImob: 'Usted es', pkFaixa: 'Paquete / rango', pkModal: 'Modalidades', pkPrazo: 'Plazo del contrato', pkAcel: 'Aceleración (opcional)', pkSemAcel: 'Sin aceleración',
     pkAcelTxt: 'Más visibilidad y presión de campaña durante una ventana de tiempo. Se cobra aparte, sin duplicar comisiones de cierre ni el 0,5% del VGV.',
-    pkPorAnuncio: '/inmueble · mes', pkTotalPacote: 'Total del paquete (promedio): {v}/mes', pkValorAnuncio: 'Valor por anuncio', pkMes: '/mes', pkMeses: '{n} meses', pkMensal: 'Mensual', pkTrimestral: 'Trimestral', pkLongo: 'largo plazo', pkPorImovel: '≈ {v} por inmueble', pkXml: 'Integración XML / feed', pkAPartir: 'desde',
+    pkPorAnuncio: '/inmueble · mes', pkTotalPacote: 'Total del paquete (promedio): {v}/mes', pkValorAnuncio: 'Valor por anuncio', pkMes: '/mes', pkMes1: '1 mes', pkMeses: '{n} meses', pkMensal: 'Mensual', pkTrimestral: 'Trimestral', pkLongo: 'largo plazo', pkPorImovel: '≈ {v} por inmueble', pkXml: 'Integración XML / feed', pkAPartir: 'desde',
     pkRegras: 'Reglas de cierre de su perfil', pkDocs: 'Documentos que se exigirán', pkValor: 'Detalle', pkEntrada: 'Entrada / curaduría', pkMensalidade: 'Mensualidad', pkMensalCur: 'según el tamaño del proyecto (definida en la curaduría)',
     pkAcelV: 'Aceleración', pkAgora: 'Primer cobro', pkContrato: 'Total del contrato ({n} meses)', pkRef: 'Valores de referencia del Modelo Comercial 2026. El cobro empieza solo cuando el pago en línea esté activo.',
     pkOkChk: 'He leído las reglas de mi perfil y confirmo este paquete.', pkOkBtn: 'OK, confirmar paquete', pkFaltaPacote: 'Elija el paquete o la modalidad.', pkFaltaPrazo: 'Elija el plazo del contrato.', pkFaltaOk: 'Marque la confirmación de las reglas para continuar.',
@@ -233,7 +233,7 @@
     pkT: 'اختر باقتك', pkTese: 'كل إعلان يتضمن مسبقاً الذكاء التنبؤي والسلوكي والبحث النشط عن المشترين والمستثمرين والشركاء في البرازيل والمراكز الدولية. لا توجد رسوم أساسية لتشغيل محرك المنصة.',
     pkPerfil: 'ملفك', pkSouImob: 'أنت', pkFaixa: 'الباقة / الشريحة', pkModal: 'النماذج', pkPrazo: 'مدة العقد', pkAcel: 'التسريع (اختياري)', pkSemAcel: 'بدون تسريع',
     pkAcelTxt: 'ظهور أكبر وضغط حملة لفترة زمنية. يُحتسب منفصلاً، دون تكرار عمولات الإغلاق أو نسبة 0.5% من إجمالي المبيعات.',
-    pkPorAnuncio: '/عقار · شهر', pkTotalPacote: 'إجمالي الباقة (متوسط): {v}/شهر', pkValorAnuncio: 'السعر لكل إعلان', pkMes: '/شهر', pkMeses: '{n} أشهر', pkMensal: 'شهري', pkTrimestral: 'ربع سنوي', pkLongo: 'طويل الأجل', pkPorImovel: '≈ {v} لكل عقار', pkXml: 'تكامل XML / تغذية', pkAPartir: 'ابتداءً من',
+    pkPorAnuncio: '/عقار · شهر', pkTotalPacote: 'إجمالي الباقة (متوسط): {v}/شهر', pkValorAnuncio: 'السعر لكل إعلان', pkMes: '/شهر', pkMes1: 'شهر واحد', pkMeses: '{n} أشهر', pkMensal: 'شهري', pkTrimestral: 'ربع سنوي', pkLongo: 'طويل الأجل', pkPorImovel: '≈ {v} لكل عقار', pkXml: 'تكامل XML / تغذية', pkAPartir: 'ابتداءً من',
     pkRegras: 'قواعد الإغلاق لملفك', pkDocs: 'المستندات المطلوبة', pkValor: 'التفصيل', pkEntrada: 'الدفعة الأولى / التقييم', pkMensalidade: 'الاشتراك الشهري', pkMensalCur: 'حسب حجم المشروع (يُحدد عند التقييم)',
     pkAcelV: 'التسريع', pkAgora: 'أول دفعة', pkContrato: 'إجمالي العقد ({n} أشهر)', pkRef: 'قيم مرجعية من النموذج التجاري 2026. يبدأ التحصيل فقط عند تفعيل الدفع الإلكتروني.',
     pkOkChk: 'قرأت قواعد ملفي وأؤكد هذه الباقة.', pkOkBtn: 'موافق، تأكيد الباقة', pkFaltaPacote: 'اختر الباقة أو النموذج.', pkFaltaPrazo: 'اختر مدة العقد.', pkFaltaOk: 'ضع علامة تأكيد القواعد للمتابعة.',
@@ -246,6 +246,7 @@
     pgKyc: 'أكمل فحص اعرف عميلك لتفعيل الدفع.', pgQr: 'رمز QR متاح قريباً'
   });
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
+  const meses = n => Number(n) === 1 ? u('pkMes1') : u('pkMeses').replace('{n}', n);   // "1 mês", não "1 meses"
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
   const ANUNCIANTES = ['proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
   const anunciaReal = us => !!us && (us.perfil === 'anunciante' || (us.perfis || []).some(p => ANUNCIANTES.includes(p)));
@@ -568,6 +569,78 @@
   // ---------- peças ----------
   const erroHtml = () => (S.erro ? `<p class="j-erro an-erro" role="alert">${esc(S.erro)}</p>` : '');
   const toggles = (nome, opcoes, atual, rot) => `<fieldset class="j-cond an-tg"><legend>${esc(rot)}</legend>${opcoes.map(([v, t]) => `<button type="button" data-tg="${esc(nome)}" data-v="${esc(v)}" class="${atual === v ? 'ativo' : ''}" aria-pressed="${atual === v}">${esc(t)}</button>`).join('')}</fieldset>`;
+
+  // ---------- telefone com DDI + máscara (diretoria, dez/2026) ----------
+  // [ddi, bandeira, nome pt] — os polos primeiro; o valor salvo continua "+DDI número" (E.164 legível)
+  const DDIS = [['55', '🇧🇷', 'Brasil'], ['1', '🇺🇸', 'EUA / Canadá'], ['351', '🇵🇹', 'Portugal'], ['34', '🇪🇸', 'Espanha'], ['44', '🇬🇧', 'Reino Unido'], ['33', '🇫🇷', 'França'],
+    ['39', '🇮🇹', 'Itália'], ['49', '🇩🇪', 'Alemanha'], ['353', '🇮🇪', 'Irlanda'], ['41', '🇨🇭', 'Suíça'], ['966', '🇸🇦', 'Arábia Saudita'], ['971', '🇦🇪', 'Emirados Árabes'],
+    ['974', '🇶🇦', 'Catar'], ['91', '🇮🇳', 'Índia'], ['81', '🇯🇵', 'Japão'], ['54', '🇦🇷', 'Argentina'], ['598', '🇺🇾', 'Uruguai'], ['56', '🇨🇱', 'Chile'], ['52', '🇲🇽', 'México'], ['595', '🇵🇾', 'Paraguai']];
+  const DDI_IDIOMA = { pt: '55', en: '1', es: '34', ar: '966' };
+  function separarTel(v) {
+    const t = String(v || '').trim(), dig = t.replace(/\D/g, '');
+    if (t.startsWith('+')) { const d = DDIS.map(x => x[0]).sort((a, b) => b.length - a.length).find(x => dig.startsWith(x)); if (d) return { ddi: d, num: dig.slice(d.length) }; }
+    return { ddi: DDI_IDIOMA[idi()] || '55', num: dig };
+  }
+  function formatarTel(ddi, num) {
+    const n = String(num || '').replace(/\D/g, '');
+    if (ddi === '55') {   // (11) 99999-9999 · (11) 3333-4444
+      const x = n.slice(0, 11);
+      if (x.length <= 2) return x.length ? `(${x}` : '';
+      const resto = x.slice(2), corte = x.length === 11 ? 5 : 4;
+      return `(${x.slice(0, 2)}) ${resto.length > corte ? resto.slice(0, corte) + '-' + resto.slice(corte) : resto}`;
+    }
+    if (ddi === '1') {   // (555) 555-5555
+      const x = n.slice(0, 10);
+      if (x.length <= 3) return x.length ? `(${x}` : '';
+      return `(${x.slice(0, 3)}) ${x.length > 6 ? x.slice(3, 6) + '-' + x.slice(6) : x.slice(3)}`;
+    }
+    return n.slice(0, 12).replace(/(\d{3})(?=\d)/g, '$1 ').trim();   // demais países: grupos de 3
+  }
+  function campoTel(valor) {
+    const { ddi, num } = separarTel(valor);
+    const ph = ddi === '55' ? '(11) 99999-9999' : ddi === '1' ? '(555) 555-5555' : '600 000 000';
+    return `<div class="an-campo an-tel"><span id="anTelRot">${esc(u('tel'))}</span><div class="an-tel-l">
+      <select id="anDdi" aria-label="${esc(u('ddi'))}">${DDIS.map(([d, b, n]) => `<option value="${d}" ${d === ddi ? 'selected' : ''}>${b} +${d} · ${esc(n)}</option>`).join('')}</select>
+      <input id="anTelNum" type="tel" inputmode="tel" autocomplete="tel-national" aria-labelledby="anTelRot" placeholder="${ph}" value="${esc(formatarTel(ddi, num))}">
+      <input type="hidden" data-q="telefone" id="anTel" value="${esc(num ? '+' + ddi + ' ' + formatarTel(ddi, num) : '')}"></div></div>`;
+  }
+  function ligarTel() {
+    const sel = $('anDdi'), inp = $('anTelNum'), hid = $('anTel'); if (!sel || !inp) return;
+    const sync = () => {
+      const pos = inp.value.length - inp.selectionStart;
+      inp.value = formatarTel(sel.value, inp.value);
+      try { const q = Math.max(0, inp.value.length - pos); inp.setSelectionRange(q, q); } catch (_) {}
+      const dig = inp.value.replace(/\D/g, '');
+      hid.value = dig ? `+${sel.value} ${inp.value}` : '';
+      S.conta.telefone = hid.value;
+      inp.placeholder = sel.value === '55' ? '(11) 99999-9999' : sel.value === '1' ? '(555) 555-5555' : '600 000 000';
+    };
+    inp.addEventListener('input', sync); sel.addEventListener('change', () => { sync(); inp.focus(); });
+  }
+
+  // ---------- data de nascimento em Dia / Mês / Ano (inglês: Mês / Dia / Ano) ----------
+  function campoNascimento(valor) {
+    const [a, m, d] = String(valor || '').split('-');
+    const P = S.nasc || (S.nasc = { d: d ? String(+d) : '', m: m ? String(+m) : '', a: a || '' });
+    const lg = idi(), loc = { pt: 'pt-BR', en: 'en-US', es: 'es', ar: 'ar' }[lg] || 'pt-BR';
+    const meses = Array.from({ length: 12 }, (_, i) => { const n = new Intl.DateTimeFormat(loc, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2000, i, 1))); return n[0].toUpperCase() + n.slice(1); });
+    const anoMax = new Date().getFullYear() - 18;
+    const op = (lista, sel) => lista.map(([v, t]) => `<option value="${v}" ${String(sel) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
+    const caixa = { d: `<select data-nasc="d" aria-label="${esc(u('nDia'))}"><option value="">${esc(u('nDia'))}</option>${op(Array.from({ length: 31 }, (_, i) => [i + 1, i + 1]), P.d)}</select>`,
+      m: `<select data-nasc="m" aria-label="${esc(u('nMes'))}"><option value="">${esc(u('nMes'))}</option>${op(meses.map((n, i) => [i + 1, n]), P.m)}</select>`,
+      a: `<select data-nasc="a" aria-label="${esc(u('nAno'))}"><option value="">${esc(u('nAno'))}</option>${op(Array.from({ length: anoMax - 1919 }, (_, i) => [anoMax - i, anoMax - i]), P.a)}</select>` };
+    const ordem = lg === 'en' ? ['m', 'd', 'a'] : ['d', 'm', 'a'];
+    return `<div class="an-campo an-nasc"><span id="anNascRot">${esc(u('nasc'))} *</span><div class="an-nasc-l ${lg === 'en' ? 'mda' : ''}" role="group" aria-labelledby="anNascRot">${ordem.map(k => caixa[k]).join('')}</div></div>`;
+  }
+  function ligarNascimento() {
+    document.querySelectorAll('[data-nasc]').forEach(el => el.addEventListener('change', () => {
+      const P = S.nasc || (S.nasc = {}); P[el.dataset.nasc] = el.value;
+      const ok = P.d && P.m && P.a, dias = ok ? new Date(Date.UTC(+P.a, +P.m, 0)).getUTCDate() : 31;
+      if (ok && +P.d > dias) { S.q.nascimento = ''; return; }   // ex.: 31 de fevereiro
+      S.q.nascimento = ok ? `${P.a}-${String(P.m).padStart(2, '0')}-${String(P.d).padStart(2, '0')}` : '';
+    }));
+  }
+
   const campoTxt = (nome, rot, valor, extra = '') => `<label><span>${esc(rot)}</span><input data-q="${esc(nome)}" value="${esc(valor || '')}" ${extra}></label>`;
 
   // campo genérico do formulário dinâmico (formularios.js)
@@ -624,7 +697,7 @@
     h += `<div class="an-campo larga"><span>${esc(u('perfis'))}</span><div class="an-chips" role="group">${[...ANUNCIANTES, 'investidor'].map(p => `<button type="button" data-perfil="${p}" class="${c.perfis.includes(p) ? 'ativo' : ''}" aria-pressed="${c.perfis.includes(p)}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;
     h += campoTxt('nome', c.tipoPessoa === 'pj' ? u('razao') : u('nome'), c.nome, 'autocomplete="name" class="an-larga"');
     h += campoTxt('email', u('email'), c.email, 'type="email" autocomplete="email" inputmode="email"');
-    h += campoTxt('telefone', u('tel'), c.telefone, 'type="tel" autocomplete="tel" inputmode="tel" placeholder="+55 11 99999-9999"');
+    h += campoTel(c.telefone);
     h += campoTxt('pais', u('pais'), c.pais, 'autocomplete="country-name"');
     h += campoTxt('senha', u('senha'), c.senha, 'type="password" autocomplete="new-password"');
     return h + erroHtml() + `<button type="submit" hidden></button></form>`;
@@ -648,7 +721,7 @@
     } else {
       h += campoTxt('documento', 'CPF *', q.documento, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
       h += campoTxt('nacionalidade', 'Nacionalidade *', q.nacionalidade);
-      h += `<label><span>Data de nascimento *</span><input type="date" data-q="nascimento" value="${esc(q.nascimento || '')}"></label>`;
+      h += campoNascimento(q.nascimento);
       h += sel('estadoCivil', 'Estado civil *', ['Solteiro(a)', 'Casado(a)', 'União estável', 'Divorciado(a)', 'Viúvo(a)']);
       if (['Casado(a)', 'União estável'].includes(q.estadoCivil)) {
         h += sel('regimeBens', 'Regime de bens', ['Comunhão parcial', 'Comunhão universal', 'Separação total', 'Participação final nos aquestos']);
@@ -877,7 +950,7 @@
     }).join('')}</div>`;
     if (emp) h += `<p class="an-dica">${esc(u('pkEntrada'))}: ${esc(u('pkAPartir'))} ${esc(brl(PL.ENTRADA_EMPREENDEDOR))} + ${esc(u('pkMensalidade').toLowerCase())} ${esc(u('pkMensalCur'))}.</p>`;
     // 3. prazo
-    h += `<p class="an-sub"><i class="pk-n">3</i>${esc(u('pkPrazo'))}</p><div class="an-chips" role="group">${PL.PRAZOS[g].map(m => `<button type="button" data-pkpr="${m}" class="${Number(k.prazo) === m ? 'ativo' : ''}" aria-pressed="${Number(k.prazo) === m}">${esc(g === 'proprietario' ? (m === 1 ? u('pkMensal') : u('pkTrimestral')) : u('pkMeses').replace('{n}', m))}${m === PL.LONGO_PRAZO ? ` <i>${esc(u('pkLongo'))}</i>` : ''}</button>`).join('')}</div>`;
+    h += `<p class="an-sub"><i class="pk-n">3</i>${esc(u('pkPrazo'))}</p><div class="an-chips" role="group">${PL.PRAZOS[g].map(m => `<button type="button" data-pkpr="${m}" class="${Number(k.prazo) === m ? 'ativo' : ''}" aria-pressed="${Number(k.prazo) === m}">${esc(g === 'proprietario' ? (m === 1 ? u('pkMensal') : u('pkTrimestral')) : meses(m))}${m === PL.LONGO_PRAZO ? ` <i>${esc(u('pkLongo'))}</i>` : ''}</button>`).join('')}</div>`;
     // 4. aceleração
     const ac = PL.ACELERACAO[g];
     h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><div class="pk-acel" role="radiogroup">`;
@@ -897,7 +970,7 @@
     const pcD = PL.pacote(pl.grupo, pl.pacote);
     if (pcD && pcD.porImovel && pcD.porImovel !== pcD.mensal) linhas.push([u('pkValorAnuncio'), brl(pcD.porImovel) + u('pkPorAnuncio'), 'pk-destaque']);
     linhas.push([u('pkMensalidade'), c.mensal ? (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.mensal) + u('pkMes') : c.mensalAConfirmar ? u('pkMensalCur') : '—']);
-    if (c.prazo) linhas.push([u('pkPrazo'), u('pkMeses').replace('{n}', c.prazo)]);
+    if (c.prazo) linhas.push([u('pkPrazo'), meses(c.prazo)]);
     if (c.acel) linhas.push([u('pkAcelV') + ' · ' + plNome((PL.JANELAS.find(j => j.id === pl.acel) || {}).nome), '+ ' + brl(c.acel)]);
     if (c.contrato) linhas.push([u('pkContrato').replace('{n}', c.prazo), (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.contrato)]);
     return `<div class="pk-demo"><h4>${esc(u('pkValor'))}</h4><dl>${linhas.map(([a, b, cl]) => `<div${cl ? ` class="${cl}"` : ''}><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}<div class="pk-total"><dt>${esc(u('pkAgora'))}</dt><dd>${c.agora ? (c.aPartirDe || c.mensalAConfirmar ? esc(u('pkAPartir')) + ' ' : '') + esc(brl(c.agora)) : '—'}</dd></div></dl><p class="an-dica">${esc(u('pkRef'))}</p></div>`;
@@ -907,7 +980,7 @@
     const pl = S.d.plano;
     if (!PL || !PL.completo(pl)) return `<p class="an-nota pk-pend">${esc(u('pkPendente'))} <button type="button" class="j-link" data-acao="pacote">${esc(u('pkIr'))} →</button></p>`;
     const g = PL.GRUPOS.find(x => x.id === pl.grupo), pc = PL.pacote(pl.grupo, pl.pacote), j = PL.JANELAS.find(x => x.id === pl.acel);
-    return `<div class="pk-resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><small>${esc(u('pkConfirmado'))}</small><b>${esc(u('p_' + pl.perfil))} · ${esc(plNome(pc.faixa))}</b><span>${esc(u('pkMeses').replace('{n}', pl.prazo))}${j ? ' · ' + esc(u('pkAcelV')) + ' ' + esc(plNome(j.nome)) : ''}</span></div><button type="button" class="j-link" data-acao="pacote">${esc(u('pkAlterar'))}</button></div>`;
+    return `<div class="pk-resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><small>${esc(u('pkConfirmado'))}</small><b>${esc(u('p_' + pl.perfil))} · ${esc(plNome(pc.faixa))}</b><span>${esc(meses(pl.prazo))}${j ? ' · ' + esc(u('pkAcelV')) + ' ' + esc(plNome(j.nome)) : ''}</span></div><button type="button" class="j-link" data-acao="pacote">${esc(u('pkAlterar'))}</button></div>`;
   }
   async function confirmarPacote() {
     const k = S.pk;
@@ -1026,6 +1099,7 @@
       try { await B().perfis([...new Set([...(us.perfis || []), b.dataset.addperfil])]); S.erro = ''; } catch (e) { S.erro = e.mensagem || 'Erro'; }
       S.ocupado = false; render();
     });
+    ligarTel(); ligarNascimento();
     const fc = $('anFormConta'); if (fc) fc.onsubmit = e => { e.preventDefault(); avancar(); };
     const fq = $('anFormQual'); if (fq) fq.onsubmit = e => { e.preventDefault(); avancar(); };
     // qualificação
@@ -1159,7 +1233,7 @@
           if (!c.nome || !c.nome.trim()) { S.erro = 'Informe o nome.'; ocupar(false); return render(); }
           if (!S.acesso && !c.perfis.some(p => ANUNCIANTES.includes(p))) { S.erro = u('precisaAnunciante'); ocupar(false); return render(); }
           if (!c.perfis.length) { S.erro = u('perfis'); ocupar(false); return render(); }
-          if (c.telefone && !V.telefone(c.telefone)) { S.erro = 'Informe o telefone com DDI, ex.: +55 11 99999-9999.'; ocupar(false); return render(); }
+          if (c.telefone && !V.telefone(c.telefone)) { S.erro = u('telInvalido'); ocupar(false); return render(); }
           await B().cadastrar({ nome: c.nome.trim(), email: c.email.trim(), senha: c.senha, tipoPessoa: c.tipoPessoa, perfis: c.perfis, telefone: (c.telefone || '').trim(), pais: (c.pais || '').trim() });
         }
         S.conta.senha = '';

@@ -549,7 +549,7 @@
 
   function abrirJornada(im, m) {
     J = { im, modo: m, passo: 0, feito: [false, false, false, false, false], kyc: null, checks: {}, rodando: false,
-          deal: { hist: [], acordo: null, cond: 'vista', esperando: false }, escrow: false, cart: 0, prot: null, hash: null, timers: [],
+          deal: { hist: [], acordo: null, cond: 'vista', esperando: false, fin: { banco: null, sistema: 'sac', entrada: 20, prazo: 30, taxa: null } }, escrow: false, cart: 0, prot: null, hash: null, timers: [],
           api: !!(window.WinAPI && WinAPI.online), jid: null, pedido: null, modoLogin: false, kycRes: null, ocupado: false };
     focoJornada = document.activeElement;
     $('jornada').hidden = false;
@@ -564,7 +564,7 @@
   function aplicarServidor(j) {
     if (!J) return;
     J.jid = j.id; J.pedido = j.pedidoUSD;
-    J.deal.hist = j.propostas.map(p => ({ quem: p.autor === 'vendedor' ? 'vend' : 'voce', valor: p.valorUSD, cond: p.condicao === 'financiado' ? 'fin' : 'vista', hora: horaDe(p.em) }));
+    J.deal.hist = j.propostas.map(p => ({ quem: p.autor === 'vendedor' ? 'vend' : 'voce', valor: p.valorUSD, cond: p.condicao === 'financiado' ? 'fin' : 'vista', fin: p.financiamento ? { banco: p.financiamento.banco, sistema: p.financiamento.sistema } : null, hora: horaDe(p.em) }));
     if (j.acordo) { J.deal.acordo = j.acordo.valorUSD; J.feito[2] = true; }
   }
   async function criarJornadaServidor() {
@@ -641,6 +641,70 @@
       ${listaChecks('dd', ['dd1', 'dd2', 'dd3', 'dd4', 'dd5', 'dd6'], 'ddNada')}
       ${J.feito[1] ? faixaOk('ddOk') : ''}`;
   }
+  // ---------- Financiamento (diretoria): banco + simulação SAC/Price. Só Brasil por ora. ----------
+  const FINC = () => window.FINANCIAMENTO;
+  const nomeBanco = id => id === 'outro' ? t('finOutro') : ((FINC() && FINC().banco(id)) || { nome: id }).nome;
+  const finDisponivel = () => !!(FINC() && J && FINC().disponivel(J.im.pais));
+  const finTaxa = F => F.taxa != null ? F.taxa : ((FINC().banco(F.banco || 'outro') || {}).taxaRefAA || 12);
+  function blocoFin(D) {
+    if (!FINC()) return '';
+    const vis = D.cond === 'fin' ? '' : 'hidden';
+    if (!finDisponivel()) return `<p class="j-fin-nota" id="jFin" ${vis}>${t('finSoBrasil')}</p>`;
+    const F = D.fin, L = FINC().LIMITES;
+    return `<div class="j-fin" id="jFin" ${vis}>
+      <p class="j-fin-tag">${t('finTag')}</p>
+      <fieldset class="j-cond j-bancos"><legend>${t('finBanco')}</legend>
+        ${FINC().BANCOS.map(b => `<button type="button" data-banco="${b.id}" class="${F.banco === b.id ? 'ativo' : ''}" aria-pressed="${F.banco === b.id}">${esc(nomeBanco(b.id))}</button>`).join('')}
+      </fieldset>
+      <div class="j-fin-campos">
+        <label><span>${t('finEntrada')}</span><input id="jFinEnt" type="number" inputmode="numeric" min="${L.entradaMinPct}" max="${L.entradaMaxPct}" step="5" value="${F.entrada}"></label>
+        <label><span>${t('finPrazo')}</span><select id="jFinPrazo">${L.prazosAnos.map(a => `<option value="${a}" ${a === F.prazo ? 'selected' : ''}>${a} ${t('finAnos')}</option>`).join('')}</select></label>
+        <label><span>${t('finTaxa')}</span><input id="jFinTaxa" type="number" inputmode="decimal" min="${L.taxaMinAA}" max="${L.taxaMaxAA}" step="0.1" value="${finTaxa(F)}"></label>
+      </div>
+      <fieldset class="j-cond j-sis"><legend>${t('finSistema')}</legend>
+        <button type="button" data-sis="sac" class="${F.sistema === 'sac' ? 'ativo' : ''}">SAC <small>${t('finSacD')}</small></button>
+        <button type="button" data-sis="price" class="${F.sistema === 'price' ? 'ativo' : ''}">Price <small>${t('finPriceD')}</small></button>
+      </fieldset>
+      <div class="j-fin-res" id="jFinRes" aria-live="polite"></div>
+      <p class="j-erro" id="jFinErro" hidden>${t('finEscolha')}</p>
+      <p class="j-fin-aviso">${t('finAviso')}</p>
+    </div>`;
+  }
+  function simFin(c) {
+    const F = J.deal.fin, inp = c.querySelector('#jDeal input[name="valor"]');
+    const v = Math.round(Number(inp && inp.value)) || 0, cot = cotacoes.USDBRL.valor;
+    return FINC().simular({ valorImovel: v * cot, entradaPct: F.entrada, prazoAnos: F.prazo, taxaAA: finTaxa(F), sistema: F.sistema });
+  }
+  function atualizarFin(c) {
+    const box = c.querySelector('#jFinRes'); if (!box) return;
+    const r = simFin(c), brl = v => moeda(v, 'BRL');
+    if (!r) { box.innerHTML = ''; return; }
+    const linhas = [['finImovel', brl(r.valorImovel)], ['finEntradaV', `${brl(r.entrada)} (${r.entradaPct}%)`], ['finFinanciado', brl(r.financiado)],
+      ...(r.sistema === 'sac' ? [['finPrimeira', brl(r.primeira), 1], ['finUltima', brl(r.ultima)]] : [['finParcela', brl(r.primeira), 1]]),
+      ['finTotal', brl(r.total)], ['finJuros', brl(r.juros)], ['finRenda', brl(r.rendaMinima)]];
+    box.innerHTML = `<dl>${linhas.map(([k, v, d]) => `<div class="${d ? 'dest' : ''}"><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <small>${t('finCot').replace('{v}', num(cotacoes.USDBRL.valor, 2))} · ${r.meses}× · ${num(r.taxaAM, 2)}% a.m.</small>`;
+  }
+  function ligarFin(c) {
+    const D = J.deal, F = D.fin; if (!c.querySelector('#jFinRes')) return;
+    c.querySelectorAll('[data-banco]').forEach(b => b.addEventListener('click', () => {
+      F.banco = b.dataset.banco; F.taxa = null;
+      c.querySelectorAll('[data-banco]').forEach(x => { x.classList.toggle('ativo', x === b); x.setAttribute('aria-pressed', x === b); });
+      c.querySelector('#jFinTaxa').value = finTaxa(F); c.querySelector('#jFinErro').hidden = true; atualizarFin(c);
+    }));
+    c.querySelectorAll('[data-sis]').forEach(b => b.addEventListener('click', () => {
+      F.sistema = b.dataset.sis; c.querySelectorAll('[data-sis]').forEach(x => x.classList.toggle('ativo', x === b)); atualizarFin(c);
+    }));
+    const ent = c.querySelector('#jFinEnt'), pr = c.querySelector('#jFinPrazo'), tx = c.querySelector('#jFinTaxa'), L = FINC().LIMITES;
+    ent.addEventListener('input', () => { const n = Number(ent.value); if (n >= L.entradaMinPct && n <= L.entradaMaxPct) { F.entrada = n; atualizarFin(c); } });
+    ent.addEventListener('change', () => { ent.value = F.entrada; });
+    pr.addEventListener('change', () => { F.prazo = Number(pr.value); atualizarFin(c); });
+    tx.addEventListener('input', () => { const n = Number(tx.value); if (n >= L.taxaMinAA && n <= L.taxaMaxAA) { F.taxa = n; atualizarFin(c); } });
+    tx.addEventListener('change', () => { tx.value = finTaxa(F); });
+    const vi = c.querySelector('#jDeal input[name="valor"]'); if (vi) vi.addEventListener('input', () => atualizarFin(c));
+    atualizarFin(c);
+  }
+
   function corpoDeal() {
     const D = J.deal, pedido = J.pedido || usdDe(J.im), ultimo = D.hist[D.hist.length - 1];
     const podeEnviar = !D.acordo && !D.esperando && (!ultimo || ultimo.quem === 'vend');
@@ -653,11 +717,12 @@
           <button type="button" data-cond="vista" class="${D.cond === 'vista' ? 'ativo' : ''}">${t('dealVista')}</button>
           <button type="button" data-cond="fin" class="${D.cond === 'fin' ? 'ativo' : ''}">${t('dealFin')}</button>
         </fieldset>
+        ${blocoFin(D)}
         <button type="submit" class="j-acao">${t('dealBtn')}</button>
       </form>` : ''}
       ${D.hist.length ? `<ol class="j-hist">${D.hist.map((h, i) => `
         <li class="${h.quem}"><span class="j-quem">${t(h.quem === 'voce' ? 'dealVoce' : 'dealVend')} · ${t(h.quem === 'voce' ? 'dealProp' : 'dealContra')}</span>
-          <b>${usd(h.valor)}</b><small>${t(h.cond === 'fin' ? 'dealFin' : 'dealVista')} · ${t('dealVersao')} ${i + 1} · ${h.hora}</small></li>`).join('')}
+          <b>${usd(h.valor)}</b><small>${t(h.cond === 'fin' ? 'dealFin' : 'dealVista')}${h.fin ? ' · ' + esc(nomeBanco(h.fin.banco)) + ' · ' + h.fin.sistema.toUpperCase().replace('PRICE', 'Price') : ''} · ${t('dealVersao')} ${i + 1} · ${h.hora}</small></li>`).join('')}
         ${D.esperando ? '<li class="vend digitando"><span class="j-pontos"><i></i><i></i><i></i></span></li>' : ''}</ol>` : ''}
       ${ultimo && ultimo.quem === 'vend' && !D.acordo ? `<div class="j-linha"><button type="button" class="j-acao verde" id="jAceitar">${t('dealAceitar')}</button></div>` : ''}
       ${D.acordo ? faixaOk('dealOk') : ''}`;
@@ -762,26 +827,31 @@
     c.querySelectorAll('[data-cond]').forEach(b => b.addEventListener('click', () => {
       J.deal.cond = b.dataset.cond;
       c.querySelectorAll('[data-cond]').forEach(x => x.classList.toggle('ativo', x === b));
+      const fb = c.querySelector('#jFin'); if (fb) { fb.hidden = J.deal.cond !== 'fin'; if (!fb.hidden) atualizarFin(c); }
     }));
+    ligarFin(c);
     const fd = c.querySelector('#jDeal');
     if (fd) fd.addEventListener('submit', async e => {
       e.preventDefault();
       const v = Math.round(Number(new FormData(fd).get('valor')));
       if (!(v > 0) || J.deal.esperando) return;
       const D = J.deal, pedido = J.pedido || usdDe(J.im);
+      const comFin = D.cond === 'fin' && finDisponivel();
+      if (comFin && !D.fin.banco) { const er = c.querySelector('#jFinErro'); er.hidden = false; er.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+      const finH = comFin ? { banco: D.fin.banco, sistema: D.fin.sistema } : null;
       if (API) {
-        D.hist.push({ quem: 'voce', valor: v, cond: D.cond, hora: agoraHora() });
+        D.hist.push({ quem: 'voce', valor: v, cond: D.cond, fin: finH, hora: agoraHora() });
         D.esperando = true; renderizarJornada(); rolarFim();
         const j0 = J;
         try {
-          const r = await WinAPI.req('POST', `/api/jornadas/${J.jid}/propostas`, { valorUSD: v, condicao: D.cond === 'fin' ? 'financiado' : 'vista' });
+          const r = await WinAPI.req('POST', `/api/jornadas/${J.jid}/propostas`, { valorUSD: v, condicao: D.cond === 'fin' ? 'financiado' : 'vista', ...(finH ? { financiamento: { banco: finH.banco, sistema: finH.sistema, entradaPct: D.fin.entrada, prazoAnos: D.fin.prazo, taxaAA: finTaxa(D.fin) } } : {}) });
           if (J !== j0) return;
           D.esperando = false; aplicarServidor(r.jornada);
         } catch (err) { D.hist.pop(); return falhaJ(err); }
         renderizarJornada(); rolarFim();
         return;
       }
-      D.hist.push({ quem: 'voce', valor: v, cond: D.cond, hora: agoraHora() });
+      D.hist.push({ quem: 'voce', valor: v, cond: D.cond, fin: finH, hora: agoraHora() });
       if (v >= pedido) { D.acordo = v; J.feito[2] = true; renderizarJornada(); return; }
       D.esperando = true; renderizarJornada();
       depois(1600, () => {
@@ -791,7 +861,7 @@
         contra = Math.max(contra, v);
         D.esperando = false;
         if (contra === v) { D.acordo = v; J.feito[2] = true; }
-        else D.hist.push({ quem: 'vend', valor: contra, cond: D.cond, hora: agoraHora() });
+        else D.hist.push({ quem: 'vend', valor: contra, cond: D.cond, fin: finH, hora: agoraHora() });
         renderizarJornada(); rolarFim();
       });
     });
@@ -1608,6 +1678,8 @@
     get idioma() { return idioma; },
     selecionarDestino: id => selecionarDestino(id),
     tocarDestino: id => selecionarDestinoClique(id),   // mesmo caminho do toque no anel / país (testes)   // destino do globo (anel/país) — também usado nos testes
+    // testes: abre a jornada de um imóvel já num passo (ex.: 2 = Deal Room)
+    _jornadaTeste(filtro, passo) { const im = IMOVEIS.find(filtro); abrirJornada(im, 'comprar'); J.api = false; for (let i = 0; i < passo; i++) J.feito[i] = true; J.passo = passo; renderizarJornada(); return im.pais; },
     cotacoes: () => ({ USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor, EURUSD: cotacoes.EURUSD.valor }),
     publicar(im) {
       const i = IMOVEIS.findIndex(x => x.id === im.id);

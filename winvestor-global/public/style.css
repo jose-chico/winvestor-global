@@ -2252,3 +2252,50 @@ body.com-explorador { overflow: hidden; }
 .ct-tab3 .ct-cab { background: none; border: 0; }
 .rodape-col a, .rodape-col button, .rodape-polos button { display: flex; align-items: center; margin: 0; }
 @media (max-width: 560px) { .rodape-col a, .rodape-col button, .rodape-polos button { min-height: 34px; padding-block: 4px; } }
+/* janela baixa (ex.: notebook com zoom): a barra de etapas/passos não pode encolher e esconder os nomes — quem rola é o corpo */
+.anunciar-ov .an-etapas-wrap, .anunciar-ov .an-passos { flex-shrink: 0; }
+
+/* telefone: país/DDI + número formatado · nascimento: Dia / Mês / Ano */
+.an-tel-l { display: grid; grid-template-columns: minmax(118px, 42%) minmax(0, 1fr); gap: 8px; }
+.an-tel-l select, .an-nasc-l select { min-width: 0; width: 100%; }
+.an-tel-l input { min-width: 0; width: 100%; box-sizing: border-box; }
+.an-nasc-l { display: grid; grid-template-columns: 0.8fr 1.6fr 1fr; gap: 8px; }
+.an-nasc-l.mda { grid-template-columns: 1.6fr 0.8fr 1fr; }
+.an-nasc-l select { padding-inline-start: 12px; }
+@media (max-width: 420px) { .an-tel-l { grid-template-columns: 112px minmax(0, 1fr); } .an-nasc-l, .an-nasc-l.mda { gap: 6px; } .an-nasc-l select { padding-inline: 10px 28px; font-size: 14px; } }
+
+/* contratos/política traduzidos: aviso + alternar para o original em português */
+.ct-trbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 9px 12px; margin: 0 0 12px; border: 1px solid rgba(212,175,55,.35); border-radius: 10px; background: rgba(212,175,55,.07); }
+.ct-trbar small { flex: 1 1 220px; font-size: 12px; line-height: 1.45; opacity: .85; }
+.ct-trbar .j-link { white-space: nowrap; font-weight: 600; }
+.ct-v[dir="rtl"] { text-align: right; }
+.ct-v[dir="rtl"] .ct-itens { padding-right: 18px; padding-left: 0; }
+
+/* Deal Room · financiamento (banco + simulação SAC/Price) */
+.j-fin, .j-fin-nota { grid-column: 1 / -1; }
+.j-fin { display: grid; gap: 14px; padding: 16px; border-radius: 14px; border: 1px solid rgba(217,174,98,.28); background: rgba(217,174,98,.04); min-width: 0; }
+.j-fin[hidden], .j-fin-nota[hidden] { display: none; }
+.j-fin-nota { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--painel); color: var(--texto-2); font-size: 13.5px; line-height: 1.5; }
+.j-fin-tag { margin: 0; justify-self: start; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(217,174,98,.45); color: var(--ouro-claro); font: 700 11px var(--f-marca); letter-spacing: .12em; text-transform: uppercase; }
+.j-bancos button { height: 40px; padding: 0 14px; font-size: 13.5px; }
+.j-sis button { height: auto; min-height: 46px; padding: 6px 16px; display: grid; justify-items: start; gap: 1px; }
+.j-sis button small { font: 400 11.5px var(--f-texto); color: var(--suave); }
+.j-fin-campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.j-form .j-fin-campos label:first-child { grid-column: auto; }
+.j-fin-campos input, .j-fin-campos select { width: 100%; min-width: 0; height: 46px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); background: var(--painel); color: var(--texto); font: 400 15px var(--f-dado); }
+.j-fin-campos select:focus { outline: none; border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(217,174,98,.18); }
+.j-fin-res dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.j-fin-res dl > div { padding: 10px 12px; border-radius: 10px; background: var(--painel); min-width: 0; }
+.j-fin-res dl > div.dest { border: 1px solid rgba(217,174,98,.45); }
+.j-fin-res dt { font-size: 11.5px; color: var(--suave); letter-spacing: .03em; }
+.j-fin-res dd { margin: 3px 0 0; font: 600 15.5px var(--f-dado); color: #fff; overflow-wrap: anywhere; }
+.j-fin-res .dest dd { color: var(--ouro-claro); font-size: 17px; }
+.j-fin-res small { display: block; margin-top: 8px; font-size: 11.5px; color: var(--suave); }
+.j-fin-aviso { margin: 0; font-size: 12px; line-height: 1.5; color: var(--suave); }
+@media (max-width: 560px) {
+  .j-fin { padding: 12px; }
+  .j-fin-campos { grid-template-columns: 1fr 1fr; }
+  .j-fin-campos label:last-child { grid-column: 1 / -1; }
+  .j-fin-res dd { font-size: 14px; overflow-wrap: normal; }
+  .j-fin-res .dest dd { font-size: 15px; }
+}

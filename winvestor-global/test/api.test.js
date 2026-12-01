@@ -70,8 +70,9 @@ test('jornada completa: identidade → due diligence → deal room → escrow �
   const d = (await chamar('POST', `/api/jornadas/${j0.id}/due-diligence`, null, token)).json.jornada;
   assert.equal(d.dd.certidoes.length, 6); assert.equal(d.etapaAtual, 'deal');
   const baixo = Math.round(d.pedidoUSD * 0.9);
-  const p = (await chamar('POST', `/api/jornadas/${j0.id}/propostas`, { valorUSD: baixo, condicao: 'financiado' }, token)).json.jornada;
+  const p = (await chamar('POST', `/api/jornadas/${j0.id}/propostas`, { valorUSD: baixo, condicao: 'financiado', financiamento: { banco: 'itau', entradaPct: 30, prazoAnos: 20, sistema: 'price' } }, token)).json.jornada;
   assert.equal(p.propostas.length, 2); assert.equal(p.propostas[1].autor, 'vendedor');
+  assert.equal(p.propostas[0].financiamento.bancoNome, 'Itaú'); assert.equal(p.propostas[0].financiamento.sistema, 'price'); assert.ok(p.propostas[0].financiamento.primeira > 0);
   assert.ok(p.propostas[1].valorUSD > baixo && p.propostas[1].valorUSD <= p.pedidoUSD);
   const a = (await chamar('POST', `/api/jornadas/${j0.id}/aceitar`, null, token)).json.jornada;
   assert.equal(a.acordo.valorUSD, p.propostas[1].valorUSD); assert.equal(a.assinatura.padrao, 'ICP-Brasil');
@@ -368,4 +369,16 @@ test('Contratos separados: perfil do anúncio, mandato escrito do proprietário 
   const c = F.completude({ frente: 'investimento', categoria: 'comercial', subcategoria: 'resort', perfilAnuncio: 'empreendedor' }).faltamObrig.map(x => x.id);
   ['modalidade', 'societario', 'tecnico', 'economico'].forEach(id => assert.ok(c.includes(id), id));
   assert.ok(!c.includes('projeto'));
+});
+
+test('simulador de financiamento (SAC e Price, só simulação)', async () => {
+  const bancos = (await chamar('GET', '/api/financiamento/bancos')).json;
+  assert.deepEqual(bancos.bancos.map(b => b.id), ['itau', 'bradesco', 'santander', 'bb', 'outro']);
+  assert.ok(bancos.bancos.every(b => b.parceiro === false));
+  const sac = (await chamar('POST', '/api/financiamento/simular', { valorImovel: 1000000, entradaPct: 20, prazoAnos: 30, taxaAA: 12, sistema: 'sac' })).json.simulacao;
+  assert.equal(sac.financiado, 800000); assert.ok(sac.primeira > sac.ultima); assert.ok(Math.abs(sac.primeira - 9813.26) < 0.01);
+  const price = (await chamar('POST', '/api/financiamento/simular', { valorImovel: 1000000, entradaPct: 20, prazoAnos: 30, taxaAA: 12, sistema: 'price', banco: 'bb' })).json.simulacao;
+  assert.equal(price.primeira, price.ultima); assert.ok(price.total > sac.total); assert.equal(price.simulacao, true);
+  assert.equal((await chamar('POST', '/api/financiamento/simular', { valorImovel: 0 })).status, 400);
+  assert.equal((await chamar('POST', '/api/financiamento/simular', { valorImovel: 1, banco: 'xpto' })).status, 400);
 });

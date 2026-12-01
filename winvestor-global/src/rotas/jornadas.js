@@ -2,6 +2,7 @@
 // Cada passo chama o provedor da sua camada (hoje simulado) e só libera o próximo quando conclui.
 const r = require('express').Router();
 const prov = require('../provedores');
+const F = require('../financiamento');
 const { exigirLogin } = require('../auth');
 const { erro, rota, agora, sha256, espera } = require('../util');
 const { publico } = require('./auth');
@@ -82,7 +83,16 @@ r.post('/:id/propostas', rota(async (req, res) => {
   if (!(valor > 0)) return erro(res, 400, 'valor_invalido', 'Informe o valor da proposta em US$.');
   const ultimaMinha = [...j.propostas].reverse().find(p => p.autor === 'investidor');
   if (ultimaMinha && valor < ultimaMinha.valorUSD) return erro(res, 400, 'valor_menor', 'A nova proposta não pode ser menor que a anterior.');
-  j.propostas.push({ versao: j.propostas.length + 1, autor: 'investidor', valorUSD: valor, condicao, em: agora() });
+  // financiado (só Brasil, por ora): guarda banco + simulação SAC/Price feita pelo provedor de bancos
+  let financiamento = null;
+  if (condicao === 'financiado' && req.body.financiamento) {
+    const f = req.body.financiamento, cot = await cotUSD();
+    const banco = F.banco(f.banco);
+    if (!banco) return erro(res, 400, 'banco_invalido', 'Escolha o banco: ' + F.BANCOS.map(b => b.nome).join(', ') + '.');
+    const sim = prov.bancos.simular({ valorImovel: valor * cot, entradaPct: f.entradaPct, prazoAnos: f.prazoAnos, taxaAA: f.taxaAA, sistema: f.sistema });
+    financiamento = { banco: banco.id, bancoNome: banco.nome, ...sim, cotacaoUSDBRL: cot };
+  }
+  j.propostas.push({ versao: j.propostas.length + 1, autor: 'investidor', valorUSD: valor, condicao, ...(financiamento ? { financiamento } : {}), em: agora() });
   if (valor >= j.pedidoUSD) {
     j.acordo = { valorUSD: valor, condicao, em: agora() };
   } else {

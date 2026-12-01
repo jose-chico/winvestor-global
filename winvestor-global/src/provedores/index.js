@@ -8,6 +8,7 @@ const CAMADAS = {
   dueDiligence: 'Camada 7 · Due Diligence jurídica',
   assinatura: 'Camada 8 · Deal Room & Assinatura digital',
   pagamentos: 'Camada 9 · Pagamentos, Split & Escrow',
+  bancos: 'Camada 9b · Bancos & Financiamento imobiliário',
   cartorio: 'Camada 10 · Cartórios digitais'
 };
 

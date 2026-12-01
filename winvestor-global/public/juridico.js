@@ -11,16 +11,16 @@
   const UI = {
     pt: { cookiesPref: 'Preferências de cookies', area: 'Área jurídica', titulo: 'Contratos e políticas', anunciantes: 'Contrato de Anunciantes', empreendedores: 'Contrato de Empreendedores', privacidade: 'Política de Privacidade',
       versao: 'Versão', oficial: '', quadroT: 'Quadro Resumo', quadroPub: 'O Quadro Resumo é preenchido automaticamente com os dados do seu cadastro (KYC) e do anúncio na hora do aceite.',
-      privT: 'Política de Privacidade em revisão', privTxt: 'A nova Política de Privacidade da Winvestor.Global (LGPD — Lei nº 13.709/2018) está em revisão pelo jurídico e será publicada aqui. Enquanto isso, seus dados seguem protegidos: documentos ficam no cofre de verificação e só são liberados no Data Room, sob NDA.', fechar: 'Fechar' },
+      privT: 'Política de Privacidade em revisão', privTxt: 'A nova Política de Privacidade da Winvestor.Global (LGPD — Lei nº 13.709/2018) está em revisão pelo jurídico e será publicada aqui. Enquanto isso, seus dados seguem protegidos: documentos ficam no cofre de verificação e só são liberados no Data Room, sob NDA.', fechar: 'Fechar', compT: 'Compromisso Institucional', preench: '[preenchido automaticamente no aceite]', verOrig: 'Ver original em português', verTrad: 'Ver tradução', trNota: '' },
     en: { cookiesPref: 'Cookie preferences', area: 'Legal', titulo: 'Contracts and policies', anunciantes: 'Advertiser Agreement', empreendedores: 'Entrepreneur Agreement', privacidade: 'Privacy Policy',
       versao: 'Version', oficial: 'The official version is in Portuguese.', quadroT: 'Summary Table', quadroPub: 'The Summary Table is filled in automatically with your sign-up (KYC) and listing data at the moment of acceptance.',
-      privT: 'Privacy Policy under review', privTxt: 'The new Winvestor.Global Privacy Policy (LGPD — Law 13,709/2018) is being reviewed by our legal team and will be published here. Meanwhile your data stays protected: documents stay in the verification vault and are only released in the Data Room under NDA.', fechar: 'Close' },
+      privT: 'Privacy Policy under review', privTxt: 'The new Winvestor.Global Privacy Policy (LGPD — Law 13,709/2018) is being reviewed by our legal team and will be published here. Meanwhile your data stays protected: documents stay in the verification vault and are only released in the Data Room under NDA.', fechar: 'Close', compT: 'Institutional Commitment', preench: '[filled in automatically at acceptance]', verOrig: 'View original in Portuguese', verTrad: 'View translation', trNota: 'Translation for reference only. The official version, which applies at acceptance and signature, is the Portuguese one.' },
     es: { cookiesPref: 'Preferencias de cookies', area: 'Área jurídica', titulo: 'Contratos y políticas', anunciantes: 'Contrato de Anunciantes', empreendedores: 'Contrato de Emprendedores', privacidade: 'Política de Privacidad',
       versao: 'Versión', oficial: 'La versión oficial está en portugués.', quadroT: 'Cuadro Resumen', quadroPub: 'El Cuadro Resumen se completa automáticamente con los datos de su registro (KYC) y del anuncio en el momento de la aceptación.',
-      privT: 'Política de Privacidad en revisión', privTxt: 'La nueva Política de Privacidad de Winvestor.Global (LGPD — Ley 13.709/2018) está en revisión por el equipo jurídico y se publicará aquí. Mientras tanto, sus datos siguen protegidos: los documentos quedan en la bóveda de verificación y solo se liberan en el Data Room, bajo NDA.', fechar: 'Cerrar' },
+      privT: 'Política de Privacidad en revisión', privTxt: 'La nueva Política de Privacidad de Winvestor.Global (LGPD — Ley 13.709/2018) está en revisión por el equipo jurídico y se publicará aquí. Mientras tanto, sus datos siguen protegidos: los documentos quedan en la bóveda de verificación y solo se liberan en el Data Room, bajo NDA.', fechar: 'Cerrar', compT: 'Compromiso Institucional', preench: '[se completa automáticamente en la aceptación]', verOrig: 'Ver original en portugués', verTrad: 'Ver traducción', trNota: 'Traducción solo para consulta. La versión oficial, que vale en la aceptación y la firma, es la portuguesa.' },
     ar: { cookiesPref: 'تفضيلات ملفات تعريف الارتباط', area: 'الشؤون القانونية', titulo: 'العقود والسياسات', anunciantes: 'عقد المعلنين', empreendedores: 'عقد روّاد الأعمال', privacidade: 'سياسة الخصوصية',
       versao: 'الإصدار', oficial: 'النسخة الرسمية باللغة البرتغالية.', quadroT: 'جدول الملخص', quadroPub: 'يُملأ جدول الملخص تلقائيًا ببيانات تسجيلك (KYC) والإعلان لحظة القبول.',
-      privT: 'سياسة الخصوصية قيد المراجعة', privTxt: 'سياسة الخصوصية الجديدة لـ Winvestor.Global (قانون LGPD رقم 13.709/2018) قيد المراجعة القانونية وستُنشر هنا. وفي الأثناء تبقى بياناتك محمية: المستندات في خزنة التحقق ولا تُتاح إلا في غرفة البيانات بموجب اتفاقية سرية.', fechar: 'إغلاق' }
+      privT: 'سياسة الخصوصية قيد المراجعة', privTxt: 'سياسة الخصوصية الجديدة لـ Winvestor.Global (قانون LGPD رقم 13.709/2018) قيد المراجعة القانونية وستُنشر هنا. وفي الأثناء تبقى بياناتك محمية: المستندات في خزنة التحقق ولا تُتاح إلا في غرفة البيانات بموجب اتفاقية سرية.', fechar: 'إغلاق', compT: 'الالتزام المؤسسي', preench: '[يُملأ تلقائيًا عند القبول]', verOrig: 'عرض الأصل بالبرتغالية', verTrad: 'عرض الترجمة', trNota: 'ترجمة للاطلاع فقط. النسخة الرسمية المعتمدة عند القبول والتوقيع هي النسخة البرتغالية.' }
   };
   const u = k => (UI[idi()] || UI.pt)[k] || UI.pt[k];
 
@@ -65,38 +65,58 @@
     ]
   };
   const COL_T = { pt: ['Categoria', 'Finalidade na Plataforma', 'Gestão pelo Usuário'] };
-  function htmlPriv() {
-    const P = PRIV, of = u('oficial');
-    let h = `<article class="ct-doc ct-privdoc" lang="pt"><p class="ct-ver">${esc(u('versao'))} ${esc(P.versao)}${of ? ' · ' + esc(of) : ''}</p>
+  const TR = l => (l !== 'pt' && window.JURIDICO_TR && window.JURIDICO_TR[l]) || null;
+  // tradução + original (oculto) com botão de alternância. A versão oficial é sempre a em português.
+  function bilingue(trad, orig, l) {
+    if (!trad) return orig;
+    const dir = l === 'ar' ? ' dir="rtl"' : '';
+    return `<div class="ct-bi" data-ver="tr"><div class="ct-trbar"><small>${esc(u('trNota'))}</small><button type="button" class="j-link" data-ct-alt data-a="${esc(u('verOrig'))}" data-b="${esc(u('verTrad'))}">${esc(u('verOrig'))}</button></div>`
+      + `<div class="ct-v ct-v-tr" lang="${l}"${dir}>${trad}</div><div class="ct-v ct-v-pt" lang="pt" dir="ltr" hidden>${orig}</div></div>`;
+  }
+  function privCorpo(P, cols, comp, rodape) {
+    let h = `<p class="ct-ver">${esc(u('versao'))} ${esc(PRIV.versao)}</p>
       <h3 class="ct-tit">${esc(P.titulo)}</h3><p class="ct-sub">${esc(P.sub)}</p>
-      <div class="ct-comp"><b>Compromisso Institucional:</b> ${esc(P.compromisso)}</div>`;
+      <div class="ct-comp"><b>${esc(comp)}:</b> ${esc(P.compromisso)}</div>`;
     P.secoes.forEach(sx => {
       h += `<h4${sx.id ? ` id="${sx.id}"` : ''}>${esc(sx.t)}</h4>` + (sx.p || []).map(x => `<p>${esc(x)}</p>`).join('');
       if (sx.itens) h += `<ul class="ct-itens">${sx.itens.map(([b, x]) => `<li><b>${esc(b)}:</b> ${esc(x)}</li>`).join('')}</ul>`;
       if (sx.lista) h += `<ul class="ct-itens">${sx.lista.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-      if (sx.tabela) h += `<div class="ct-tabela ct-tab3" role="table"><div class="ct-cab" role="row">${COL_T.pt.map(c => `<b role="columnheader">${esc(c)}</b>`).join('')}</div>${sx.tabela.map(r => `<div role="row"><b role="cell">${esc(r[0])}</b><p role="cell">${esc(r[1])}</p><small role="cell">${esc(r[2])}</small></div>`).join('')}</div>`
+      if (sx.tabela) h += `<div class="ct-tabela ct-tab3" role="table"><div class="ct-cab" role="row">${cols.map(c => `<b role="columnheader">${esc(c)}</b>`).join('')}</div>${sx.tabela.map(r => `<div role="row"><b role="cell">${esc(r[0])}</b><p role="cell">${esc(r[1])}</p><small role="cell">${esc(r[2])}</small></div>`).join('')}</div>`
         + `<p><button type="button" class="j-link" data-cookies-pref>${esc(u('cookiesPref'))} →</button></p>`;
       (sx.depois || []).forEach(x => { h += `<p>${esc(x)}</p>`; });
     });
-    return h + `<p class="ct-ver">Winvestor.Global — Política de Privacidade (v${esc(P.versao)})</p></article>`;
+    return h + `<p class="ct-ver">${esc(rodape)} (v${esc(PRIV.versao)})</p>`;
+  }
+  function htmlPriv() {
+    const l = idi(), T = TR(l);
+    const orig = privCorpo(PRIV, COL_T.pt, 'Compromisso Institucional', 'Winvestor.Global — Política de Privacidade');
+    const trad = T && T.privacidade ? (() => { const P = T.privacidade; return privCorpo(P, P.colunas, P.compromissoT.replace(/:$/, ''), P.rodape); })() : null;
+    return `<article class="ct-doc ct-privdoc">${bilingue(trad, orig, l)}</article>`;
   }
 
   // contrato completo em HTML. quadro: linhas [[campo, valor]] (opcional; sem ele mostra os campos do modelo)
-  function html(tipo, quadro) {
-    const C = CT(); if (!C) return '';
-    const T = C.TEXTOS[tipo];
-    const q = quadro || C.quadro({}, { dados: { perfilAnuncio: tipo === 'empreendedores' ? 'empreendedor' : '' } }).map(([k]) => [k, '[preenchido automaticamente no aceite]']);
-    let h = `<article class="ct-doc" lang="pt"><p class="ct-ver">${esc(u('versao'))} ${esc(C.VERSOES[tipo])}${u('oficial') ? ' · ' + esc(u('oficial')) : ''}</p>
+  function contratoCorpo(T, ver, q, publico) {
+    let h = `<p class="ct-ver">${esc(u('versao'))} ${esc(ver)}</p>
       <h3 class="ct-tit">${esc(T.titulo)}</h3><p class="ct-sub">${esc(T.subtitulo)}</p><p class="ct-pre">${esc(T.preambulo)}</p>`;
     T.clausulas.forEach(c => {
       h += `<h4>${esc(c.t)}</h4>` + c.p.map(p => `<p>${esc(p)}</p>`).join('');
-      if (c.quadro) h += `<div class="ct-quadro"><b>${esc(u('quadroT'))}</b><dl>${q.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${quadro ? '' : `<small>${esc(u('quadroPub'))}</small>`}</div>`;
+      if (c.quadro) h += `<div class="ct-quadro" dir="ltr" lang="pt"><b>${esc(u('quadroT'))}</b><dl>${q.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${publico ? `<small>${esc(u('quadroPub'))}</small>` : ''}</div>`;
       if (c.tabela) h += `<div class="ct-tabela">${c.tabela.map(r => `<div><b>${esc(r[0])}</b><p>${esc(r[1])}</p><small>${esc(r[2])}</small></div>`).join('')}</div>`;
     });
-    return h + `<p class="ct-aceite">☐ ${esc(T.aceite)}</p></article>`;
+    return h + `<p class="ct-aceite">☐ ${esc(T.aceite)}</p>`;
+  }
+  // contrato completo em HTML. quadro: linhas [[campo, valor]] (opcional; sem ele mostra os campos do modelo)
+  // Em EN/ES/AR mostra a tradução para consulta e o original em português (o que vale no aceite) com um toque.
+  function html(tipo, quadro) {
+    const C = CT(); if (!C) return '';
+    const l = idi(), TT = TR(l);
+    const q = quadro || C.quadro({}, { dados: { perfilAnuncio: tipo === 'empreendedores' ? 'empreendedor' : '' } }).map(([k]) => [k, u('preench')]);
+    const orig = contratoCorpo(C.TEXTOS[tipo], C.VERSOES[tipo], q, !quadro);
+    const trad = TT && TT[tipo] ? contratoCorpo(TT[tipo], C.VERSOES[tipo], q, !quadro) : null;
+    return `<article class="ct-doc">${bilingue(trad, orig, l)}</article>`;
   }
 
-  let aba = 'anunciantes', focoAntes = null;
+  let aba = 'anunciantes', focoAntes = null, tFechar = 0;
   function render() {
     $('jrArea').textContent = u('area'); $('jrTitulo').textContent = u('titulo'); $('jrFecharRod').textContent = u('fechar');
     $('jrAbas').innerHTML = ['anunciantes', 'empreendedores', 'privacidade'].map(k => `<button type="button" role="tab" data-jr="${k}" class="${aba === k ? 'ativo' : ''}" aria-selected="${aba === k}">${esc(u(k))}</button>`).join('');
@@ -105,12 +125,12 @@
   }
   function abrir(qual) {
     focoAntes = document.activeElement; aba = qual || 'anunciantes';
-    const ov = $('jrOverlay'); ov.hidden = false; requestAnimationFrame(() => ov.classList.add('aberto'));
+    const ov = $('jrOverlay'); clearTimeout(tFechar); ov.hidden = false; requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden'; render();
     setTimeout(() => $('jrFechar') && $('jrFechar').focus(), 60);
   }
   function fechar() {
-    const ov = $('jrOverlay'); ov.classList.remove('aberto'); setTimeout(() => { ov.hidden = true; }, 280);
+    const ov = $('jrOverlay'); ov.classList.remove('aberto'); clearTimeout(tFechar); tFechar = setTimeout(() => { ov.hidden = true; }, 280);
     document.body.style.overflow = ''; if (focoAntes && focoAntes.focus) focoAntes.focus();
   }
   function iniciar() {
@@ -118,6 +138,12 @@
     $('jrFechar').onclick = fechar; $('jrFecharRod').onclick = fechar;
     ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-ct-alt]'); if (!t) return;
+      e.preventDefault(); const bi = t.closest('.ct-bi'); const pt = bi.dataset.ver !== 'pt';
+      bi.dataset.ver = pt ? 'pt' : 'tr'; bi.querySelector('.ct-v-tr').hidden = pt; bi.querySelector('.ct-v-pt').hidden = !pt;
+      t.textContent = pt ? t.dataset.b : t.dataset.a;
+    });
     document.addEventListener('click', e => { const b = e.target.closest('[data-juridico]'); if (b) { e.preventDefault(); abrir(b.dataset.juridico); } });
   }
 
