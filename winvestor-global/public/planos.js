@@ -43,7 +43,7 @@
     empreendedor: [
       P('cri', L('CRI — ativo existente', 'CRI — existing asset', 'CRI — activo existente', 'CRI — أصل قائم'), 0, null, null,
         { regra: L('Anúncio + êxito sobre o capital captado. Sem os 0,5% do VGV.', 'Listing + success fee on capital raised. No 0.5% of GDV.', 'Anuncio + éxito sobre el capital captado. Sin el 0,5% del VGV.', 'إعلان + عمولة نجاح على رأس المال المجموع. دون 0.5% من إجمالي المبيعات.') }),
-      P('projeto_unico', L('Projeto para levantar', 'Project to fund', 'Proyecto a financiar', 'مشروع للتمويل'), 0, null, null,
+      P('projeto_unico', L('Projeto inicial', 'Initial project', 'Proyecto inicial', 'مشروع أولي'), 0, null, null,
         { regra: L('Anúncio + êxito sobre o capital captado + 0,5% do VGV.', 'Listing + success fee on capital raised + 0.5% of GDV.', 'Anuncio + éxito sobre el capital captado + 0,5% del VGV.', 'إعلان + عمولة نجاح على رأس المال + 0.5% من إجمالي المبيعات.') }),
       P('cotas', L('Sociedade / venda de cotas', 'Partnership / share sale', 'Sociedad / venta de cuotas', 'شراكة / بيع حصص'), 0, null, null,
         { regra: L('Anúncio + % sobre a cota vendida + 0,5% do VGV.', 'Listing + % of the share sold + 0.5% of GDV.', 'Anuncio + % sobre la cuota vendida + 0,5% del VGV.', 'إعلان + نسبة من الحصة المباعة + 0.5% من إجمالي المبيعات.') }),

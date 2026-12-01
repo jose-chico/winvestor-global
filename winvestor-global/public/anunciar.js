@@ -177,9 +177,9 @@
     passos: ['Conta', 'KYC', 'Tipo', 'Dados', 'Detalhes', 'Lastro e mídia', 'Resumo'],
     etapas: ['Pacote', 'Dados e KYC', 'Pagamento'], etapaDe: 'Etapa {a} de 3',
     pkT: 'Escolha o seu pacote', pkTese: 'Todo anúncio já conta com inteligência preditiva e comportamental e busca ativa de compradores, investidores e parceiros no Brasil e nos polos internacionais. Não existe taxa básica para ligar o motor da plataforma.',
-    pkPerfil: 'Seu perfil', pkSouImob: 'Você é', pkFaixa: 'Pacote / faixa', pkModal: 'Modalidade', pkPrazo: 'Prazo do contrato', pkAcel: 'Aceleração (opcional)', pkSemAcel: 'Sem aceleração',
+    pkPerfil: 'Seu perfil', pkSouImob: 'Você é', pkFaixa: 'Pacote / faixa', pkModal: 'Modalidades', pkPrazo: 'Prazo do contrato', pkAcel: 'Aceleração (opcional)', pkSemAcel: 'Sem aceleração',
     pkAcelTxt: 'Mais visibilidade e pressão de campanha por uma janela de tempo. Cobrada à parte, sem duplicar comissões de fechamento nem os 0,5% do VGV.',
-    pkPorAnuncio: '/imóvel · mês', pkTotalPacote: 'Total do pacote ≈ {v}/mês', pkValorAnuncio: 'Valor por anúncio', pkMes: '/mês', pkMeses: '{n} meses', pkMensal: 'Mensal', pkTrimestral: 'Trimestral', pkLongo: 'longo prazo', pkPorImovel: '≈ {v} por imóvel', pkXml: 'Integração XML / feed', pkAPartir: 'a partir de',
+    pkPorAnuncio: '/imóvel · mês', pkTotalPacote: 'Total do pacote (média): {v}/mês', pkValorAnuncio: 'Valor por anúncio', pkMes: '/mês', pkMeses: '{n} meses', pkMensal: 'Mensal', pkTrimestral: 'Trimestral', pkLongo: 'longo prazo', pkPorImovel: '≈ {v} por imóvel', pkXml: 'Integração XML / feed', pkAPartir: 'a partir de',
     pkRegras: 'Regras de fechamento do seu perfil', pkDocs: 'Documentos que serão exigidos', pkValor: 'Demonstrativo', pkEntrada: 'Entrada / curadoria', pkMensalidade: 'Mensalidade', pkMensalCur: 'conforme o porte do projeto (definida na curadoria)',
     pkAcelV: 'Aceleração', pkAgora: 'Primeira cobrança', pkContrato: 'Total do contrato ({n} meses)', pkRef: 'Valores de referência do Modelo Comercial 2026. A cobrança só começa quando o pagamento online estiver ativo.',
     pkOkChk: 'Li as regras do meu perfil e confirmo este pacote.', pkOkBtn: 'OK, confirmar pacote', pkFaltaPacote: 'Escolha o pacote ou a modalidade.', pkFaltaPrazo: 'Escolha o prazo do contrato.', pkFaltaOk: 'Marque a confirmação das regras para continuar.',
@@ -195,9 +195,9 @@
     passos: ['Account', 'KYC', 'Type', 'Details', 'Features', 'Documents & media', 'Summary'],
     etapas: ['Package', 'Details & KYC', 'Payment'], etapaDe: 'Stage {a} of 3',
     pkT: 'Choose your package', pkTese: 'Every listing already includes predictive and behavioural intelligence and active search for buyers, investors and partners in Brazil and the international hubs. There is no basic fee to switch the platform engine on.',
-    pkPerfil: 'Your profile', pkSouImob: 'You are', pkFaixa: 'Package / tier', pkModal: 'Model', pkPrazo: 'Contract term', pkAcel: 'Acceleration (optional)', pkSemAcel: 'No acceleration',
+    pkPerfil: 'Your profile', pkSouImob: 'You are', pkFaixa: 'Package / tier', pkModal: 'Models', pkPrazo: 'Contract term', pkAcel: 'Acceleration (optional)', pkSemAcel: 'No acceleration',
     pkAcelTxt: 'More visibility and campaign pressure for a time window. Charged separately, without duplicating closing fees or the 0.5% of GDV.',
-    pkPorAnuncio: '/property · month', pkTotalPacote: 'Package total ≈ {v}/month', pkValorAnuncio: 'Price per listing', pkMes: '/month', pkMeses: '{n} months', pkMensal: 'Monthly', pkTrimestral: 'Quarterly', pkLongo: 'long term', pkPorImovel: '≈ {v} per property', pkXml: 'XML / feed integration', pkAPartir: 'from',
+    pkPorAnuncio: '/property · month', pkTotalPacote: 'Package total (average): {v}/month', pkValorAnuncio: 'Price per listing', pkMes: '/month', pkMeses: '{n} months', pkMensal: 'Monthly', pkTrimestral: 'Quarterly', pkLongo: 'long term', pkPorImovel: '≈ {v} per property', pkXml: 'XML / feed integration', pkAPartir: 'from',
     pkRegras: 'Closing rules for your profile', pkDocs: 'Documents that will be required', pkValor: 'Breakdown', pkEntrada: 'Entry / curation', pkMensalidade: 'Monthly fee', pkMensalCur: 'according to project size (set at curation)',
     pkAcelV: 'Acceleration', pkAgora: 'First charge', pkContrato: 'Contract total ({n} months)', pkRef: 'Reference values from the 2026 Commercial Model. Charging starts only when online payment is live.',
     pkOkChk: 'I have read the rules for my profile and confirm this package.', pkOkBtn: 'OK, confirm package', pkFaltaPacote: 'Choose the package or model.', pkFaltaPrazo: 'Choose the contract term.', pkFaltaOk: 'Tick the confirmation of the rules to continue.',
@@ -213,9 +213,9 @@
     passos: ['Cuenta', 'KYC', 'Tipo', 'Datos', 'Detalles', 'Documentos y medios', 'Resumen'],
     etapas: ['Paquete', 'Datos y KYC', 'Pago'], etapaDe: 'Etapa {a} de 3',
     pkT: 'Elija su paquete', pkTese: 'Todo anuncio ya cuenta con inteligencia predictiva y conductual y búsqueda activa de compradores, inversores y socios en Brasil y en los polos internacionales. No existe una tarifa básica para encender el motor de la plataforma.',
-    pkPerfil: 'Su perfil', pkSouImob: 'Usted es', pkFaixa: 'Paquete / rango', pkModal: 'Modalidad', pkPrazo: 'Plazo del contrato', pkAcel: 'Aceleración (opcional)', pkSemAcel: 'Sin aceleración',
+    pkPerfil: 'Su perfil', pkSouImob: 'Usted es', pkFaixa: 'Paquete / rango', pkModal: 'Modalidades', pkPrazo: 'Plazo del contrato', pkAcel: 'Aceleración (opcional)', pkSemAcel: 'Sin aceleración',
     pkAcelTxt: 'Más visibilidad y presión de campaña durante una ventana de tiempo. Se cobra aparte, sin duplicar comisiones de cierre ni el 0,5% del VGV.',
-    pkPorAnuncio: '/inmueble · mes', pkTotalPacote: 'Total del paquete ≈ {v}/mes', pkValorAnuncio: 'Valor por anuncio', pkMes: '/mes', pkMeses: '{n} meses', pkMensal: 'Mensual', pkTrimestral: 'Trimestral', pkLongo: 'largo plazo', pkPorImovel: '≈ {v} por inmueble', pkXml: 'Integración XML / feed', pkAPartir: 'desde',
+    pkPorAnuncio: '/inmueble · mes', pkTotalPacote: 'Total del paquete (promedio): {v}/mes', pkValorAnuncio: 'Valor por anuncio', pkMes: '/mes', pkMeses: '{n} meses', pkMensal: 'Mensual', pkTrimestral: 'Trimestral', pkLongo: 'largo plazo', pkPorImovel: '≈ {v} por inmueble', pkXml: 'Integración XML / feed', pkAPartir: 'desde',
     pkRegras: 'Reglas de cierre de su perfil', pkDocs: 'Documentos que se exigirán', pkValor: 'Detalle', pkEntrada: 'Entrada / curaduría', pkMensalidade: 'Mensualidad', pkMensalCur: 'según el tamaño del proyecto (definida en la curaduría)',
     pkAcelV: 'Aceleración', pkAgora: 'Primer cobro', pkContrato: 'Total del contrato ({n} meses)', pkRef: 'Valores de referencia del Modelo Comercial 2026. El cobro empieza solo cuando el pago en línea esté activo.',
     pkOkChk: 'He leído las reglas de mi perfil y confirmo este paquete.', pkOkBtn: 'OK, confirmar paquete', pkFaltaPacote: 'Elija el paquete o la modalidad.', pkFaltaPrazo: 'Elija el plazo del contrato.', pkFaltaOk: 'Marque la confirmación de las reglas para continuar.',
@@ -231,9 +231,9 @@
     passos: ['الحساب', 'اعرف عميلك', 'النوع', 'البيانات', 'التفاصيل', 'المستندات والوسائط', 'الملخص'],
     etapas: ['الباقة', 'البيانات والتحقق', 'الدفع'], etapaDe: 'المرحلة {a} من 3',
     pkT: 'اختر باقتك', pkTese: 'كل إعلان يتضمن مسبقاً الذكاء التنبؤي والسلوكي والبحث النشط عن المشترين والمستثمرين والشركاء في البرازيل والمراكز الدولية. لا توجد رسوم أساسية لتشغيل محرك المنصة.',
-    pkPerfil: 'ملفك', pkSouImob: 'أنت', pkFaixa: 'الباقة / الشريحة', pkModal: 'النموذج', pkPrazo: 'مدة العقد', pkAcel: 'التسريع (اختياري)', pkSemAcel: 'بدون تسريع',
+    pkPerfil: 'ملفك', pkSouImob: 'أنت', pkFaixa: 'الباقة / الشريحة', pkModal: 'النماذج', pkPrazo: 'مدة العقد', pkAcel: 'التسريع (اختياري)', pkSemAcel: 'بدون تسريع',
     pkAcelTxt: 'ظهور أكبر وضغط حملة لفترة زمنية. يُحتسب منفصلاً، دون تكرار عمولات الإغلاق أو نسبة 0.5% من إجمالي المبيعات.',
-    pkPorAnuncio: '/عقار · شهر', pkTotalPacote: 'إجمالي الباقة ≈ {v}/شهر', pkValorAnuncio: 'السعر لكل إعلان', pkMes: '/شهر', pkMeses: '{n} أشهر', pkMensal: 'شهري', pkTrimestral: 'ربع سنوي', pkLongo: 'طويل الأجل', pkPorImovel: '≈ {v} لكل عقار', pkXml: 'تكامل XML / تغذية', pkAPartir: 'ابتداءً من',
+    pkPorAnuncio: '/عقار · شهر', pkTotalPacote: 'إجمالي الباقة (متوسط): {v}/شهر', pkValorAnuncio: 'السعر لكل إعلان', pkMes: '/شهر', pkMeses: '{n} أشهر', pkMensal: 'شهري', pkTrimestral: 'ربع سنوي', pkLongo: 'طويل الأجل', pkPorImovel: '≈ {v} لكل عقار', pkXml: 'تكامل XML / تغذية', pkAPartir: 'ابتداءً من',
     pkRegras: 'قواعد الإغلاق لملفك', pkDocs: 'المستندات المطلوبة', pkValor: 'التفصيل', pkEntrada: 'الدفعة الأولى / التقييم', pkMensalidade: 'الاشتراك الشهري', pkMensalCur: 'حسب حجم المشروع (يُحدد عند التقييم)',
     pkAcelV: 'التسريع', pkAgora: 'أول دفعة', pkContrato: 'إجمالي العقد ({n} أشهر)', pkRef: 'قيم مرجعية من النموذج التجاري 2026. يبدأ التحصيل فقط عند تفعيل الدفع الإلكتروني.',
     pkOkChk: 'قرأت قواعد ملفي وأؤكد هذه الباقة.', pkOkBtn: 'موافق، تأكيد الباقة', pkFaltaPacote: 'اختر الباقة أو النموذج.', pkFaltaPrazo: 'اختر مدة العقد.', pkFaltaOk: 'ضع علامة تأكيد القواعد للمتابعة.',
@@ -871,7 +871,7 @@
         ? `<em>${pc.aPartirDe ? `<small>${esc(u('pkAPartir'))}</small> ` : ''}${esc(brl(pc.porImovel))}<small>${esc(u('pkPorAnuncio'))}</small></em><span class="pk-tot">${esc(u('pkTotalPacote').replace('{v}', (pc.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(pc.mensal)))}</span>`
         : `<em>${esc(brl(pc.mensal))}<small>${esc(u('pkMes'))}</small></em>`;
       const det = emp ? `<span>${esc(plNome(pc.regra))}</span>` : `${pc.xml ? `<span class="pk-xml">${esc(u('pkXml'))}</span>` : ''}`;
-      return `<button type="button" role="radio" data-pkpc="${pc.id}" class="${k.pacote === pc.id ? 'ativo' : ''}" aria-checked="${k.pacote === pc.id}">${pc.nome ? `<small class="pk-nome">${esc(plNome(pc.nome))}</small>` : ''}<b>${esc(plNome(pc.faixa))}</b>${preco}${det}</button>`;
+      return `<button type="button" role="radio" data-pkpc="${pc.id}" class="${k.pacote === pc.id ? 'ativo' : ''}" aria-checked="${k.pacote === pc.id}">${pc.nome ? `<small class="pk-nome">${esc(plNome(pc.nome))}</small>` : ''}<b>${emp ? `<i class="pk-num">${pacotes.indexOf(pc) + 1}</i>` : ''}${esc(plNome(pc.faixa))}</b>${preco}${det}</button>`;
     }).join('')}</div>`;
     if (emp) h += `<p class="an-dica">${esc(u('pkEntrada'))}: ${esc(u('pkAPartir'))} ${esc(brl(PL.ENTRADA_EMPREENDEDOR))} + ${esc(u('pkMensalidade').toLowerCase())} ${esc(u('pkMensalCur'))}.</p>`;
     // 3. prazo
@@ -893,7 +893,7 @@
     const c = PL.calcular(pl), linhas = [];
     if (c.entrada) linhas.push([u('pkEntrada'), u('pkAPartir') + ' ' + brl(c.entrada)]);
     const pcD = PL.pacote(pl.grupo, pl.pacote);
-    if (pcD && pcD.porImovel && pcD.porImovel !== pcD.mensal) linhas.push([u('pkValorAnuncio'), '≈ ' + brl(pcD.porImovel) + u('pkPorAnuncio'), 'pk-destaque']);
+    if (pcD && pcD.porImovel && pcD.porImovel !== pcD.mensal) linhas.push([u('pkValorAnuncio'), brl(pcD.porImovel) + u('pkPorAnuncio'), 'pk-destaque']);
     linhas.push([u('pkMensalidade'), c.mensal ? (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.mensal) + u('pkMes') : c.mensalAConfirmar ? u('pkMensalCur') : '—']);
     if (c.prazo) linhas.push([u('pkPrazo'), u('pkMeses').replace('{n}', c.prazo)]);
     if (c.acel) linhas.push([u('pkAcelV') + ' · ' + plNome((PL.JANELAS.find(j => j.id === pl.acel) || {}).nome), '+ ' + brl(c.acel)]);

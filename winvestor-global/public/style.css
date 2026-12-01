@@ -2169,3 +2169,7 @@ body.com-explorador { overflow: hidden; }
 .card-rodape .card-tipo { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.35; letter-spacing: .06em; max-width: 60%; }
 /* título do card: até 2 linhas em vez de cortar com "…" */
 .card h3 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+
+/* total do pacote mais legível (cinza mais claro) + número das modalidades do empreendedor */
+.pk-pacotes .pk-tot { font-size: 12px; color: var(--texto-2); opacity: 1; }
+.pk-pacotes .pk-num { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-inline-end: 8px; border-radius: 50%; border: 1px solid var(--ouro); color: var(--ouro-claro); font: 600 11px var(--f-dado); font-style: normal; vertical-align: 1px; }

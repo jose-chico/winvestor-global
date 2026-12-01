@@ -35,7 +35,7 @@
   const D = (id, band, tit, regiao, tags, c) => ({ id, band, tit, regiao, tags, c });
   const DESTINOS = [
     D('Brasil', 'br', L('no Brasil', 'in Brazil', 'en Brasil', 'في البرازيل'), 'brasil', 'brasil', [-10, -53, 22]),
-    D('EUA', 'us', L('nos Estados Unidos', 'in the United States', 'en Estados Unidos', 'في الولايات المتحدة'), 'eua', 'eua', [39, -98, 22]),
+    D('EUA', 'us', L('nos EUA', 'in the USA', 'en EE. UU.', 'في الولايات المتحدة'), 'eua', 'eua', [39, -98, 22]),
     D('Arábia Saudita', 'sa', L('na Arábia Saudita', 'in Saudi Arabia', 'en Arabia Saudita', 'في السعودية'), 'arabia', 'arabia', [24, 45, 10]),
     D('Índia', 'in', L('na Índia', 'in India', 'en India', 'في الهند'), 'india', 'india', [22, 79, 12]),
     D('Europa', 'eu', L('na Europa', 'in Europe', 'en Europa', 'في أوروبا'), 'europa', 'europa', null),
