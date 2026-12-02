@@ -567,6 +567,15 @@
     const bSalvar = $('mapaPainelConteudo').querySelector('[data-salvar]');
     if (bSalvar) bSalvar.addEventListener('click', () => alternarFavorito(im));
     ligarRota($('mapaPainelConteudo'));
+    // dono do anúncio logado: bloco "Solicitar alteração ou remoção" (investidores e visitantes não veem)
+    if (window.Anunciar && Anunciar.meuAnuncio) Anunciar.meuAnuncio(im.id).then(d => {
+      const raiz = $('mapaPainelConteudo'), ref = raiz && raiz.querySelector('[data-rota-menu]');
+      if (!d || !ref || raiz.querySelector('.mp-dono')) return;
+      const el = document.createElement('div'); el.className = 'mp-dono';
+      el.innerHTML = `<p>${esc(d.titulo)}</p>` + (d.aberta ? `<small>${esc(d.aviso)}</small>` : `<button type="button" data-dono-solic>${esc(d.btn)}</button>`);
+      ref.insertAdjacentElement('afterend', el);
+      const b = el.querySelector('[data-dono-solic]'); if (b) b.addEventListener('click', () => Anunciar.abrirSolicitacao(im.id));
+    });
     $('mapaPainelConteudo').querySelectorAll('[data-simfin]').forEach(b => b.addEventListener('click', () => abrirSimulador(im)));
     carregarGaleria(im);
     $('mapaPainelConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => window.DataRoom && DataRoom.abrir(im)));

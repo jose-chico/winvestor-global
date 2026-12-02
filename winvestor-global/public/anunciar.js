@@ -307,16 +307,16 @@
   });
   // formulário de alteração (anunciante muda os campos do próprio anúncio e envia ao comitê, que confere e aplica)
   const ALT = {
-    pt: { solicAbrir: 'Abrir o formulário preenchido', solicAltTxt: 'Vamos abrir o mesmo formulário do seu anúncio, já preenchido. Mude só o que precisa e envie ao comitê. Seu anúncio continua no ar até o comitê aprovar.',
+    pt: { donoT: 'Você é o anunciante deste imóvel.', solicAbrir: 'Abrir o formulário preenchido', solicAltTxt: 'Vamos abrir o mesmo formulário do seu anúncio, já preenchido. Mude só o que precisa e envie ao comitê. Seu anúncio continua no ar até o comitê aprovar.',
       altT: 'Alteração do anúncio', altTxt: 'Tipo do imóvel, documentos e titularidade não mudam por aqui. Se precisar, fale com o comitê.', altLock: 'Bloqueado na alteração: documentos e titularidade.',
       altEnviar: 'Enviar alteração ao comitê', altNenhum: 'Você ainda não mudou nenhum campo.', altMud: 'O que você mudou', altObs: 'Observação para o comitê (opcional)', altSair: 'Cancelar alteração', altAntes: 'antes', altDepois: 'agora', altFotos: 'foto(s)', altOk: 'Alteração enviada ao comitê' },
-    en: { solicAbrir: 'Open the pre-filled form', solicAltTxt: 'We will open the same form as your listing, already filled in. Change only what you need and send it to the committee. Your listing stays live until the committee approves.',
+    en: { donoT: 'You are the advertiser of this property.', solicAbrir: 'Open the pre-filled form', solicAltTxt: 'We will open the same form as your listing, already filled in. Change only what you need and send it to the committee. Your listing stays live until the committee approves.',
       altT: 'Listing change', altTxt: 'Property type, documents and ownership cannot be changed here. Contact the committee if needed.', altLock: 'Locked in a change: documents and ownership.',
       altEnviar: 'Send change to the committee', altNenhum: 'You have not changed any field yet.', altMud: 'What you changed', altObs: 'Note for the committee (optional)', altSair: 'Cancel change', altAntes: 'before', altDepois: 'now', altFotos: 'photo(s)', altOk: 'Change sent to the committee' },
-    es: { solicAbrir: 'Abrir el formulario completado', solicAltTxt: 'Abriremos el mismo formulario de su anuncio, ya completado. Cambie solo lo necesario y envíelo al comité. Su anuncio sigue publicado hasta que el comité lo apruebe.',
+    es: { donoT: 'Usted es el anunciante de este inmueble.', solicAbrir: 'Abrir el formulario completado', solicAltTxt: 'Abriremos el mismo formulario de su anuncio, ya completado. Cambie solo lo necesario y envíelo al comité. Su anuncio sigue publicado hasta que el comité lo apruebe.',
       altT: 'Cambio del anuncio', altTxt: 'El tipo de inmueble, los documentos y la titularidad no se cambian aquí. Si es necesario, hable con el comité.', altLock: 'Bloqueado en un cambio: documentos y titularidad.',
       altEnviar: 'Enviar cambio al comité', altNenhum: 'Aún no cambió ningún campo.', altMud: 'Lo que cambió', altObs: 'Nota para el comité (opcional)', altSair: 'Cancelar cambio', altAntes: 'antes', altDepois: 'ahora', altFotos: 'foto(s)', altOk: 'Cambio enviado al comité' },
-    ar: { solicAbrir: 'فتح النموذج المعبأ', solicAltTxt: 'سنفتح نفس نموذج إعلانك معبأً مسبقاً. غيّر ما تحتاجه فقط وأرسله إلى اللجنة. يبقى إعلانك منشوراً حتى توافق اللجنة.',
+    ar: { donoT: 'أنت المعلن عن هذا العقار.', solicAbrir: 'فتح النموذج المعبأ', solicAltTxt: 'سنفتح نفس نموذج إعلانك معبأً مسبقاً. غيّر ما تحتاجه فقط وأرسله إلى اللجنة. يبقى إعلانك منشوراً حتى توافق اللجنة.',
       altT: 'تعديل الإعلان', altTxt: 'لا يمكن تغيير نوع العقار والمستندات والملكية من هنا. تواصل مع اللجنة عند الحاجة.', altLock: 'مقفل في التعديل: المستندات والملكية.',
       altEnviar: 'إرسال التعديل إلى اللجنة', altNenhum: 'لم تغيّر أي حقل بعد.', altMud: 'ما الذي غيّرته', altObs: 'ملاحظة للجنة (اختياري)', altSair: 'إلغاء التعديل', altAntes: 'قبل', altDepois: 'الآن', altFotos: 'صور', altOk: 'تم إرسال التعديل إلى اللجنة' }
   };
@@ -1648,7 +1648,20 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 
   document.addEventListener('click', e => { const b = e.target.closest('[data-anunciar-perfil]'); if (b) abrir(b.dataset.anunciarPerfil); });
-  window.Anunciar = { abrir, fechar, acesso };
+  // painel do imóvel: o botão de solicitação só aparece para o anunciante dono (sessão do navegador); outras pessoas não veem nada
+  async function meuAnuncio(id) {
+    try {
+      const us = B().usuario(); if (!us || !anuncia(us)) return null;
+      const a = (await B().listar()).find(x => x.id === id && x.status === 'publicado'); if (!a) return null;
+      return { aberta: !!a.solicAberta, titulo: u('donoT'), btn: u('solicBtn'), aviso: u('solicAb') };
+    } catch (_) { return null; }
+  }
+  async function abrirSolicitacao(id) {
+    await abrir(); if (S.modo !== 'painel') return;
+    const a = S.lista.find(x => x.id === id); if (!a || a.solicAberta) return;
+    S.sol = { id, tipo: 'alterar', msg: '', erro: '' }; render();
+  }
+  window.Anunciar = { abrir, fechar, acesso, meuAnuncio, abrirSolicitacao };
   // usado pelo Data Room e pelo Painel de Governança
   window.WinConta = { backend: () => B(), online, ui: u, idioma: idi, esc };
 })();

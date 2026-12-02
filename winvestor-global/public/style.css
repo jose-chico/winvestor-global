@@ -2412,3 +2412,10 @@ body.sim-aberto { overflow: hidden; }
 .j-fin-resumo .dest dd { color: var(--ouro-claro); }
 .j-fin-resumo small { font-size: 12px; color: var(--suave); }
 @media (max-width: 380px) { .j-fin-resumo dl { grid-template-columns: 1fr; } }
+
+/* painel do imóvel: bloco do anunciante dono */
+.mp-dono { margin-top: 10px; padding: 12px; border-radius: 12px; border: 1px dashed rgba(217,174,98,.45); background: rgba(217,174,98,.05); display: grid; gap: 8px; min-width: 0; }
+.mp-dono p { margin: 0; font-size: 13px; color: var(--ouro-claro); }
+.mp-dono small { font-size: 13px; color: var(--suave); }
+.mp-dono button { min-height: 44px; border-radius: 10px; border: 1px solid var(--ouro); background: transparent; color: var(--ouro-claro); font: 600 14px var(--f-texto); cursor: pointer; }
+.mp-dono button:hover { background: rgba(217,174,98,.12); }
