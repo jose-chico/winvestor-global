@@ -587,7 +587,6 @@
         <p class="mp-local">${PIN}${esc(im.cidade)}, ${esc(im.pais)}</p>
         ${htmlSelos(im)}
         <p class="mp-coord">${Math.abs(im.lat).toFixed(4)}° ${im.lat < 0 ? 'S' : 'N'} · ${Math.abs(im.lng).toFixed(4)}° ${im.lng < 0 ? 'W' : 'E'}</p>
-        <a class="mp-sv" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${Number(im.lat).toFixed(6)},${Number(im.lng).toFixed(6)}" target="_blank" rel="noopener noreferrer">${t('verRua')} ↗</a>
         <div class="mp-preco">
           <b>US$ ${num(usd, 0)}</b>
           <span>${moeda(im.precoBRL, 'BRL')} · ${moeda(eur, 'EUR')}</span>
@@ -608,6 +607,7 @@
           <button type="button" data-salvar class="${favoritos.has(im.id) ? 'salvo' : ''}">${favoritos.has(im.id) ? '♥ ' + t('salvo') : '♡ ' + t('salvar')}</button>
           <button type="button" class="dr-btn" data-dataroom>${CADEADO}Data Room</button>
           <button type="button" class="rota-btn" data-rota aria-expanded="false">📍 ${t('rotaT')}</button>
+          <a class="rota-btn sv-btn" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${Number(im.lat).toFixed(6)},${Number(im.lng).toFixed(6)}" target="_blank" rel="noopener noreferrer">${t('verRua')} ↗</a>
         </div>
         <div class="mp-rota" data-rota-menu hidden><p>${t('rotaEsc')}</p>
           <a href="https://www.google.com/maps/dir/?api=1&destination=${im.lat},${im.lng}" target="_blank" rel="noopener noreferrer">Google Maps</a>
