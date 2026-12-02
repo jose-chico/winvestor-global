@@ -637,3 +637,7 @@ Object.assign(TEXTOS.pt, {"rotaT": "Como chegar", "rotaEsc": "Escolha o aplicati
 Object.assign(TEXTOS.en, {"rotaT": "Get directions", "rotaEsc": "Choose your maps app", "rotaNota": "Approximate location provided by the advertiser."});
 Object.assign(TEXTOS.es, {"rotaT": "Cómo llegar", "rotaEsc": "Elija su aplicación de mapas", "rotaNota": "Ubicación aproximada informada por el anunciante."});
 Object.assign(TEXTOS.ar, {"rotaT": "كيفية الوصول", "rotaEsc": "اختر تطبيق الخرائط", "rotaNota": "الموقع تقريبي وفق ما أدخله المعلن."});
+Object.assign(TEXTOS.pt, {"simCta": "Comprar com financiamento", "simValor": "Valor do imóvel"});
+Object.assign(TEXTOS.en, {"simCta": "Buy with financing", "simValor": "Property value"});
+Object.assign(TEXTOS.es, {"simCta": "Comprar con financiamiento", "simValor": "Valor del inmueble"});
+Object.assign(TEXTOS.ar, {"simCta": "الشراء بالتمويل", "simValor": "قيمة العقار"});

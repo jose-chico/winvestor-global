@@ -2378,3 +2378,18 @@ body.com-explorador { overflow: hidden; }
 .mp-rota a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px; border-radius: 10px; border: 1px solid var(--linha-forte); color: var(--texto); text-decoration: none; font: 600 13px var(--f-texto); text-align: center; }
 .mp-rota a:hover { border-color: var(--ouro); color: var(--ouro-claro); }
 @media (max-width: 380px) { .mp-rota { grid-template-columns: 1fr; } }
+
+/* Simulador de financiamento no painel do imóvel */
+.sim-ov { position: fixed; inset: 0; z-index: 1150; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2,4,10,.66); }
+.sim-ov[hidden] { display: none; }
+.sim-folha { width: min(560px, 100%); max-height: min(92vh, 760px); display: flex; flex-direction: column; background: linear-gradient(180deg, #121927, #0b1019); border: 1px solid rgba(217,174,98,.28); border-radius: 18px; box-shadow: 0 24px 60px rgba(0,0,0,.55); min-width: 0; overflow: hidden; }
+.sim-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--linha); }
+.sim-cab > div { display: grid; gap: 4px; min-width: 0; }
+.sim-cab b { font: 700 18px var(--f-titulo, inherit); color: var(--texto); }
+.sim-cab small { font-size: 13px; color: var(--suave); overflow-wrap: anywhere; }
+.sim-x { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linha-forte); background: transparent; color: var(--texto); cursor: pointer; }
+.sim-corpo { padding: 14px 18px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.sim-rod { padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linha); }
+.sim-rod .primario { width: 100%; min-height: 48px; border-radius: 12px; border: 0; background: linear-gradient(180deg, #4f8dff, #2563eb); color: #fff; font: 700 15px var(--f-texto); cursor: pointer; }
+@media (max-width: 640px) { .sim-ov { align-items: flex-end; padding: 0; } .sim-folha { border-radius: 20px 20px 0 0; border-bottom: 0; max-height: 92vh; } }
+body.sim-aberto { overflow: hidden; }

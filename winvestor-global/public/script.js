@@ -351,7 +351,7 @@
         <div class="modal-botoes">
           <button type="button" class="primario" data-acao="comprar">${t('comprar')}</button>
           <button type="button" class="verde" data-acao="investir">${t('investir')}</button>
-          <button type="button" data-acao="simular">${t('simular')}</button>
+          <button type="button" data-simfin>${t('simular')}</button>
           <button type="button" data-acao="salvar">♡ ${t('salvar')}</button>
           <button type="button" class="dr-btn" data-dataroom>${CADEADO}Data Room</button>
           <button type="button" class="rota-btn" data-rota aria-expanded="false">📍 ${t('rotaT')}</button>
@@ -364,6 +364,7 @@
       </div>`;
     $('modalConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
     ligarRota($('modalConteudo'));
+    $('modalConteudo').querySelectorAll('[data-simfin]').forEach(b => b.addEventListener('click', () => abrirSimulador(im)));
     $('modalConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => { fecharDetalhes(); window.DataRoom && DataRoom.abrir(im); }));
     focoAntes = document.activeElement;
     $('modal').hidden = false;
@@ -428,6 +429,60 @@
 
   // ---------- Galeria de fotos do painel do imóvel (anúncios com fotos reais) ----------
   // A vitrine entrega só a capa; ao abrir o imóvel buscamos todas as fotos (GET /api/imoveis/:id).
+
+  // ---------- Simulador de financiamento direto no painel do imóvel (sem entrar no Deal Room) ----------
+  let simOv = null;
+  function abrirSimulador(im) {
+    if (!FINC()) return;
+    const L = FINC().LIMITES, br = FINC().disponivel(im.pais), brl = v => moeda(v, 'BRL');
+    const valor = Number(im.precoBRL) || 0, F = { banco: null, entrada: L.entradaMinPct, prazo: 30, sistema: 'sac', taxa: null };
+    if (!simOv) { simOv = document.createElement('div'); simOv.className = 'sim-ov'; simOv.hidden = true; document.body.appendChild(simOv);
+      simOv.addEventListener('click', e => { if (e.target === simOv || e.target.closest('[data-simx]')) fecharSimulador(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && simOv && !simOv.hidden) { e.stopPropagation(); fecharSimulador(); } }, true); }
+    const taxa = () => F.taxa != null ? F.taxa : ((F.banco && FINC().banco(F.banco)) || { taxaRefAA: 12 }).taxaRefAA;
+    const corpo = br && valor > 0 ? `<div class="j-fin" id="simFin">
+        <p class="j-fin-tag">${t('finTag')}</p>
+        <fieldset class="j-cond j-bancos"><legend>${t('finBanco')}</legend>${FINC().BANCOS.map(b => `<button type="button" data-banco="${b.id}" aria-pressed="false">${esc(nomeBanco(b.id))}</button>`).join('')}</fieldset>
+        <div class="j-fin-campos">
+          <label><span>${t('finEntrada')}</span><input id="simEnt" type="number" inputmode="numeric" min="${L.entradaMinPct}" max="${L.entradaMaxPct}" step="5" value="${F.entrada}"></label>
+          <label><span>${t('finTaxa')}</span><input id="simTaxa" type="number" inputmode="decimal" min="${L.taxaMinAA}" max="${L.taxaMaxAA}" step="0.1" value="${taxa()}"></label>
+        </div>
+        <fieldset class="j-cond j-prazos"><legend>${t('finPrazo')} (${t('finAnos')})</legend>${L.prazosAnos.map(a => `<button type="button" data-prazo="${a}" class="${a === F.prazo ? 'ativo' : ''}" aria-pressed="${a === F.prazo}" aria-label="${a} ${t('finAnos')}">${a}</button>`).join('')}</fieldset>
+        <fieldset class="j-cond j-sis"><legend>${t('finSistema')}</legend>
+          <button type="button" data-sis="sac" class="ativo">SAC <small>${t('finSacD')}</small></button>
+          <button type="button" data-sis="price">Price <small>${t('finPriceD')}</small></button></fieldset>
+        <div class="j-fin-res" id="simRes" aria-live="polite"></div>
+        <p class="j-fin-aviso">${t('finAviso')}</p></div>` : `<p class="j-fin-nota">${t('finSoBrasil')}</p>`;
+    simOv.innerHTML = `<div class="sim-folha" role="dialog" aria-modal="true" aria-labelledby="simTit">
+      <div class="sim-cab"><div><b id="simTit">${t('simular')}</b><small>${esc(tituloDe(im))} · ${t('simValor')}: ${brl(valor)}</small></div><button type="button" class="sim-x" data-simx aria-label="${t('fechar') || 'Fechar'}">✕</button></div>
+      <div class="sim-corpo">${corpo}</div>
+      ${br && valor > 0 ? `<div class="sim-rod"><button type="button" class="primario" data-simcta>${t('simCta')}</button></div>` : ''}</div>`;
+    simOv.dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+    simOv.hidden = false; document.body.classList.add('sim-aberto');
+    const c = simOv, res = c.querySelector('#simRes');
+    const atualizar = () => {
+      if (!res) return; const r = FINC().simular({ valorImovel: valor, entradaPct: F.entrada, prazoAnos: F.prazo, taxaAA: taxa(), sistema: F.sistema }); if (!r) { res.innerHTML = ''; return; }
+      const linhas = [['finImovel', brl(r.valorImovel)], ['finEntradaV', `${brl(r.entrada)} (${r.entradaPct}%)`], ['finFinanciado', brl(r.financiado)],
+        ...(r.sistema === 'sac' ? [['finPrimeira', brl(r.primeira), 1], ['finUltima', brl(r.ultima)]] : [['finParcela', brl(r.primeira), 1]]),
+        ['finTotal', brl(r.total)], ['finJuros', brl(r.juros)], ['finRenda', brl(r.rendaMinima)]];
+      res.innerHTML = `<dl>${linhas.map(([k, v, d]) => `<div class="${d ? 'dest' : ''}"><dt>${t(k)}</dt><dd>${v}</dd></div>`).join('')}</dl><small>${r.meses}× · ${num(r.taxaAM, 2)}% a.m.</small>`;
+    };
+    const marcar = (sel, fn) => c.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => { fn(b); c.querySelectorAll(sel).forEach(x => { x.classList.toggle('ativo', x === b); x.setAttribute('aria-pressed', String(x === b)); }); atualizar(); }));
+    if (res) {
+      marcar('[data-banco]', b => { F.banco = b.dataset.banco; F.taxa = null; c.querySelector('#simTaxa').value = taxa(); });
+      marcar('[data-prazo]', b => { F.prazo = Number(b.dataset.prazo); });
+      marcar('[data-sis]', b => { F.sistema = b.dataset.sis; });
+      const ent = c.querySelector('#simEnt'), tx = c.querySelector('#simTaxa');
+      ent.addEventListener('input', () => { const n = Number(ent.value); if (n >= L.entradaMinPct && n <= L.entradaMaxPct) { F.entrada = n; atualizar(); } });
+      ent.addEventListener('change', () => { ent.value = F.entrada; });
+      tx.addEventListener('input', () => { const n = Number(tx.value); if (n >= L.taxaMinAA && n <= L.taxaMaxAA) { F.taxa = n; atualizar(); } });
+      tx.addEventListener('change', () => { tx.value = taxa(); });
+      const cta = c.querySelector('[data-simcta]'); if (cta) cta.addEventListener('click', () => { fecharSimulador(); abrirJornada(im, 'comprar'); });
+      atualizar();
+    }
+    const x = c.querySelector('[data-simx]'); if (x) x.focus({ preventScroll: true });
+  }
+  function fecharSimulador() { if (simOv) { simOv.hidden = true; document.body.classList.remove('sim-aberto'); } }
   function ligarRota(raiz) {
     const b = raiz.querySelector('[data-rota]'), m = raiz.querySelector('[data-rota-menu]');
     if (b && m) b.addEventListener('click', () => { m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
@@ -490,7 +545,7 @@
         <div class="mp-botoes">
           <button type="button" class="primario" data-jornada="comprar">${t('comprar')}</button>
           <button type="button" class="verde" data-jornada="investir">${t('investir')}</button>
-          <button type="button" data-acao>${t('simular')}</button>
+          <button type="button" data-simfin>${t('simular')}</button>
           <button type="button" data-salvar class="${favoritos.has(im.id) ? 'salvo' : ''}">${favoritos.has(im.id) ? '♥ ' + t('salvo') : '♡ ' + t('salvar')}</button>
           <button type="button" class="dr-btn" data-dataroom>${CADEADO}Data Room</button>
           <button type="button" class="rota-btn" data-rota aria-expanded="false">📍 ${t('rotaT')}</button>
@@ -512,6 +567,7 @@
     const bSalvar = $('mapaPainelConteudo').querySelector('[data-salvar]');
     if (bSalvar) bSalvar.addEventListener('click', () => alternarFavorito(im));
     ligarRota($('mapaPainelConteudo'));
+    $('mapaPainelConteudo').querySelectorAll('[data-simfin]').forEach(b => b.addEventListener('click', () => abrirSimulador(im)));
     carregarGaleria(im);
     $('mapaPainelConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => window.DataRoom && DataRoom.abrir(im)));
     $('mapaPainelConteudo').querySelectorAll('[data-jornada]').forEach(b => b.addEventListener('click', () => abrirJornada(im, b.dataset.jornada)));
