@@ -2001,6 +2001,7 @@ body.com-explorador { overflow: hidden; }
 .sub-europa span { width: 100%; text-align: center; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #9aa3b2; }
 .sub-europa button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(143,211,255,.25); background: rgba(255,255,255,.04); color: #dfe3ea; font-size: 12px; cursor: pointer; }
 .sub-europa button svg { width: 16px; height: 11px; flex: none; }
+.sub-europa button svg { stroke: none; }   /* bandeiras sem contorno branco (linhas próprias da bandeira, como a cruz do Reino Unido, continuam) */
 .sub-europa button.ativo, .sub-europa button:hover { border-color: #8fd3ff; background: rgba(143,211,255,.12); color: #fff; }
 /* etiqueta flutuante: anel (dourada) x globo (azul) */
 .globo-tip.tip-anel { border-color: rgba(232,190,110,.8); box-shadow: 0 0 0 1px rgba(232,190,110,.2), 0 10px 30px rgba(0,0,0,.5); }
