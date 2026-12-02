@@ -835,6 +835,23 @@
       ${ultimo && ultimo.quem === 'vend' && !D.acordo ? `<div class="j-linha"><button type="button" class="j-acao verde" id="jAceitar">${t('dealAceitar')}</button></div>` : ''}
       ${D.acordo ? faixaOk('dealOk') : ''}`;
   }
+  // Resumo do financiamento escolhido no Deal Room (mostrado no Escrow e no Cartório)
+  function resumoFin() {
+    const D = J.deal, u = D.hist[D.hist.length - 1];
+    if (!D.acordo || !u || u.cond !== 'fin' || !FINC() || !finDisponivel()) return '';
+    const F = D.fin, b = (u.fin && u.fin.banco) || F.banco; if (!b) return '';
+    const sis = (u.fin && u.fin.sistema) || F.sistema, tx = F.taxa != null ? F.taxa : ((FINC().banco(b) || {}).taxaRefAA || 12);
+    const r = FINC().simular({ valorImovel: D.acordo * cotacoes.USDBRL.valor, entradaPct: F.entrada, prazoAnos: F.prazo, taxaAA: tx, sistema: sis });
+    if (!r) return '';
+    const brl = v => moeda(v, 'BRL');
+    return `<div class="j-fin-resumo"><p class="j-fin-tag">${t('finTag')} · ${t('resFinT')}</p>
+      <dl><div><dt>${t('resFinBanco')}</dt><dd>${esc(nomeBanco(b))}</dd></div>
+        <div><dt>${t('finSistema')}</dt><dd>${sis === 'price' ? 'Price' : 'SAC'} · ${r.prazoAnos} ${t('finAnos')}</dd></div>
+        <div><dt>${t('finEntradaV')}</dt><dd>${brl(r.entrada)} (${r.entradaPct}%)</dd></div>
+        <div><dt>${t('resFinValor')}</dt><dd>${brl(r.financiado)}</dd></div>
+        <div class="dest"><dt>${t(sis === 'sac' ? 'finPrimeira' : 'finParcela')}</dt><dd>${brl(r.primeira)}</dd></div></dl>
+      <small>${t('finAviso')}</small></div>`;
+  }
   function marcos() {
     const v = J.deal.acordo || usdDe(J.im);
     const lib = [J.escrow, J.cart >= 2, J.cart >= 3];
@@ -844,6 +861,7 @@
   function corpoEscrow() {
     return `<h3>${t('escT')}</h3><p class="j-txt">${t('escX')}</p>
       <p class="j-pedido"><span>${t('cartValor')}</span><b>${usd(J.deal.acordo)}</b></p>
+      ${resumoFin()}
       ${J.escrow ? '' : `<button type="button" class="j-acao" id="jEscrow">${t('escBtn')}</button>`}
       ${J.escrow ? marcos() + `<p class="j-split">${OK_SVG}<span>${t('escSplit')}</span></p>` + faixaOk('escOk') : ''}`;
   }
@@ -852,6 +870,7 @@
     return `<h3>${t('cartT')}</h3><p class="j-txt">${t('cartX')}</p>
       ${J.checks.cart === undefined ? `<button type="button" class="j-acao" id="jCart">${t('cartBtn')}</button>` : ''}
       ${listaChecks('cart', ['cart1', 'cart2', 'cart3'])}
+      ${resumoFin()}
       ${J.cart ? marcos() : ''}
       ${fim ? `${faixaOk('cartOk')}
         <dl class="j-resumo">
@@ -1316,6 +1335,11 @@
     const el = $('rodapePolos'); if (!el) return;
     el.innerHTML = ['brasil', 'eua', 'europa', 'arabia', 'india', 'japao'].map(r => PW.POLO_DESTINO[r]).filter(Boolean)
       .map(id => `<button type="button" data-polo-dest="${esc(id)}">${esc(nomeDest(id))}</button>`).join('');
+    // redes sociais e e-mail: por enquanto só o texto. Quando a diretoria enviar, é só preencher o endereço abaixo (vazio = fica só texto).
+    const REDES = [['Instagram', ''], ['LinkedIn', ''], ['YouTube', ''], ['Facebook', ''], ['WhatsApp', '']], EMAIL = '';
+    const lr = $('rodapeRedes');
+    if (lr) lr.innerHTML = REDES.map(([n, u]) => `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(n)}</a>` : `<span>${esc(n)}</span>`}</li>`).join('')
+      + (EMAIL ? `<li><a href="mailto:${esc(EMAIL)}">${esc(EMAIL)}</a></li>` : '');
     const ano = $('rodapeAno'); if (ano) ano.textContent = new Date().getFullYear();
   }
   function selecionarRegiao(regiao) {          // clique num polo do anel

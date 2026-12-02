@@ -2393,3 +2393,22 @@ body.com-explorador { overflow: hidden; }
 .sim-rod .primario { width: 100%; min-height: 48px; border-radius: 12px; border: 0; background: linear-gradient(180deg, #4f8dff, #2563eb); color: #fff; font: 700 15px var(--f-texto); cursor: pointer; }
 @media (max-width: 640px) { .sim-ov { align-items: flex-end; padding: 0; } .sim-folha { border-radius: 20px 20px 0 0; border-bottom: 0; max-height: 92vh; } }
 body.sim-aberto { overflow: hidden; }
+
+/* rodapé: redes sociais (texto até a diretoria enviar os links) */
+.rodape-redes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 16px 0; border-top: 1px solid var(--linha); }
+.rodape-redes > b { font: 600 11px var(--f-marca); letter-spacing: .14em; text-transform: uppercase; color: var(--ouro); }
+.rodape-redes ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.rodape-redes li { font-size: 14px; color: var(--suave); }
+.rodape-redes a { color: var(--suave); text-decoration: none; display: inline-block; min-height: 24px; }
+.rodape-redes a:hover { color: var(--ouro-claro); }
+
+/* resumo do financiamento no Escrow/Cartório */
+.j-fin-resumo { display: grid; gap: 10px; padding: 14px; border-radius: 14px; border: 1px solid rgba(217,174,98,.28); background: rgba(217,174,98,.04); margin: 12px 0; min-width: 0; }
+.j-fin-resumo dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.j-fin-resumo dl > div { padding: 10px 12px; border-radius: 10px; background: var(--painel); min-width: 0; overflow-wrap: anywhere; }
+.j-fin-resumo dt { font-size: 12px; color: var(--suave); }
+.j-fin-resumo dd { margin: 2px 0 0; font: 600 14px var(--f-dado); color: var(--texto); }
+.j-fin-resumo .dest { border: 1px solid rgba(217,174,98,.4); }
+.j-fin-resumo .dest dd { color: var(--ouro-claro); }
+.j-fin-resumo small { font-size: 12px; color: var(--suave); }
+@media (max-width: 380px) { .j-fin-resumo dl { grid-template-columns: 1fr; } }
