@@ -2369,3 +2369,12 @@ body.com-explorador { overflow: hidden; }
 /* painel do comitê: todas as abas visíveis, quebrando em linhas */
 #govAbas.gov-abas { flex-wrap: wrap; overflow-x: visible; gap: 4px; }
 #govAbas.gov-abas button { flex: 0 1 auto; }
+
+/* Como chegar (Google Maps / Waze / Apple Maps) */
+.mp-botoes .rota-btn { grid-column: 1 / -1; }
+.mp-rota { margin-top: 8px; padding: 12px; border-radius: 12px; border: 1px solid var(--linha); background: var(--painel); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; min-width: 0; }
+.mp-rota[hidden] { display: none; }
+.mp-rota p, .mp-rota small { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--suave); }
+.mp-rota a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px; border-radius: 10px; border: 1px solid var(--linha-forte); color: var(--texto); text-decoration: none; font: 600 13px var(--f-texto); text-align: center; }
+.mp-rota a:hover { border-color: var(--ouro); color: var(--ouro-claro); }
+@media (max-width: 380px) { .mp-rota { grid-template-columns: 1fr; } }

@@ -354,9 +354,16 @@
           <button type="button" data-acao="simular">${t('simular')}</button>
           <button type="button" data-acao="salvar">♡ ${t('salvar')}</button>
           <button type="button" class="dr-btn" data-dataroom>${CADEADO}Data Room</button>
+          <button type="button" class="rota-btn" data-rota aria-expanded="false">📍 ${t('rotaT')}</button>
         </div>
+        <div class="mp-rota" data-rota-menu hidden><p>${t('rotaEsc')}</p>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${im.lat},${im.lng}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+          <a href="https://waze.com/ul?ll=${im.lat},${im.lng}&navigate=yes" target="_blank" rel="noopener noreferrer">Waze</a>
+          <a href="https://maps.apple.com/?daddr=${im.lat},${im.lng}" target="_blank" rel="noopener noreferrer">Apple Maps</a>
+          <small>${t('rotaNota')}</small></div>
       </div>`;
     $('modalConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
+    ligarRota($('modalConteudo'));
     $('modalConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => { fecharDetalhes(); window.DataRoom && DataRoom.abrir(im); }));
     focoAntes = document.activeElement;
     $('modal').hidden = false;
@@ -421,6 +428,10 @@
 
   // ---------- Galeria de fotos do painel do imóvel (anúncios com fotos reais) ----------
   // A vitrine entrega só a capa; ao abrir o imóvel buscamos todas as fotos (GET /api/imoveis/:id).
+  function ligarRota(raiz) {
+    const b = raiz.querySelector('[data-rota]'), m = raiz.querySelector('[data-rota-menu]');
+    if (b && m) b.addEventListener('click', () => { m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  }
   async function carregarGaleria(im) {
     let fotos = Array.isArray(im.fotos) ? im.fotos : [];
     if (im.anuncianteId && window.WinAPI && WinAPI.online) {
@@ -482,7 +493,13 @@
           <button type="button" data-acao>${t('simular')}</button>
           <button type="button" data-salvar class="${favoritos.has(im.id) ? 'salvo' : ''}">${favoritos.has(im.id) ? '♥ ' + t('salvo') : '♡ ' + t('salvar')}</button>
           <button type="button" class="dr-btn" data-dataroom>${CADEADO}Data Room</button>
+          <button type="button" class="rota-btn" data-rota aria-expanded="false">📍 ${t('rotaT')}</button>
         </div>
+        <div class="mp-rota" data-rota-menu hidden><p>${t('rotaEsc')}</p>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=${im.lat},${im.lng}" target="_blank" rel="noopener noreferrer">Google Maps</a>
+          <a href="https://waze.com/ul?ll=${im.lat},${im.lng}&navigate=yes" target="_blank" rel="noopener noreferrer">Waze</a>
+          <a href="https://maps.apple.com/?daddr=${im.lat},${im.lng}" target="_blank" rel="noopener noreferrer">Apple Maps</a>
+          <small>${t('rotaNota')}</small></div>
         ${vizinhos.length ? `<h3 class="mp-sub">${t('naRegiao')}</h3>
         <ul class="mp-vizinhos">${vizinhos.map(o => `
           <li><button type="button" data-vizinho="${o.id}">
@@ -494,6 +511,7 @@
     $('mapaPainelConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
     const bSalvar = $('mapaPainelConteudo').querySelector('[data-salvar]');
     if (bSalvar) bSalvar.addEventListener('click', () => alternarFavorito(im));
+    ligarRota($('mapaPainelConteudo'));
     carregarGaleria(im);
     $('mapaPainelConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => window.DataRoom && DataRoom.abrir(im)));
     $('mapaPainelConteudo').querySelectorAll('[data-jornada]').forEach(b => b.addEventListener('click', () => abrirJornada(im, b.dataset.jornada)));
