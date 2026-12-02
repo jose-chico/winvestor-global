@@ -2027,8 +2027,8 @@ body.com-explorador { overflow: hidden; }
 }
 /* web: globo um pouco menor para o panorama (rótulo, número, fonte, tese e dica) caber na primeira tela */
 @media (min-width: 1021px) {
-  .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 222px); }
-  body.com-sub-europa .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 290px); }
+  .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 262px); }
+  body.com-sub-europa .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 330px); }
   .globo-base { gap: 8px; }
 }
 

@@ -147,7 +147,7 @@
     if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
     if (J) renderizarJornada();
     if (window.GloboWG && GloboWG.definirRotulos) GloboWG.definirRotulos(rotulosAnel());
-    escreverTitulo(); renderizarPanorama(); renderizarSubEuropa(); renderizarRodapePolos();
+    escreverTitulo(); renderizarPanorama(); renderizarPolosAnel(); renderizarSubEuropa(); renderizarRodapePolos();
     try { localStorage.setItem('wg-idioma', novo); } catch (_) {}
   }
 
@@ -1501,6 +1501,7 @@
     });
     escreverTitulo();
     renderizarPanorama();
+    renderizarPolosAnel();
     renderizarSubEuropa();
     renderizarFiltroPolo();
     atualizarRadar();
@@ -1527,6 +1528,17 @@
     $('poloTese').textContent = uiP('tese');
     $('globoDica').textContent = uiP(window.matchMedia('(hover: hover)').matches ? 'dicaWeb' : 'dicaToque');
     tagIdx = 0; proximaMicrotag();
+  }
+  // botões abaixo do globo: os mesmos nomes do anel (quem não quer esperar o país passar clica aqui)
+  function renderizarPolosAnel() {
+    const el = $('polosAnel'); if (!el) return;
+    const atual = (() => { const d = PW.destino(destinoAtivo || 'Brasil'); return d && d.regiao === 'europa' ? 'Europa' : (d ? d.id : 'Brasil'); })();
+    el.innerHTML = ['Brasil', 'EUA', 'Arábia Saudita', 'Índia', 'Europa', 'Japão'].map(id => {
+      const x = PW.destino(id); if (!x) return '';
+      const nome = id === 'EUA' && idioma === 'pt' ? 'Estados Unidos' : nomeDest(id);
+      return `<button type="button" data-anel="${esc(id)}" class="${id === atual ? 'ativo' : ''}" aria-pressed="${id === atual}"><svg viewBox="0 0 28 20" aria-hidden="true">${PW.BANDEIRAS[x.band]}</svg>${esc(nome)}</button>`;
+    }).join('');
+    el.querySelectorAll('[data-anel]').forEach(b => b.addEventListener('click', () => selecionarDestinoClique(b.dataset.anel)));
   }
   function renderizarSubEuropa() {
     const el = $('subEuropa'); if (!el) return;
