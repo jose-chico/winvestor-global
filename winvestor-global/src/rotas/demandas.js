@@ -8,7 +8,7 @@ const V = require('../validacao');
 
 const contatoValido = c => V.email(c) || V.telefone(c);
 // países com ativos publicados hoje (os demais são Corredor em Expansão)
-const habilitados = store => [...new Set(store.imoveis.filter(i => i.status === 'publicado').map(i => i.pais))];
+const habilitados = store => [...new Set([...store.imoveis.filter(i => i.status === 'publicado').map(i => i.pais), 'Índia'])];   // Índia: polo do anel do globo
 
 // POST /api/demandas { destino, tipo, faixa, moeda, objetivo, origem, nome, contato, aceite }
 r.post('/', rota(async (req, res) => {

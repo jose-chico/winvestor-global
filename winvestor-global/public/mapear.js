@@ -80,7 +80,7 @@
     if (v >= 1e6) return 'US$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
     return 'US$ ' + Math.round(v / 1e3) + ' mil';
   };
-  const habilitados = () => (typeof IMOVEIS !== 'undefined' && IMOVEIS.length ? [...new Set(IMOVEIS.map(i => i.pais))] : D.HABILITADOS);
+  const habilitados = () => (typeof IMOVEIS !== 'undefined' && IMOVEIS.length ? [...new Set([...IMOVEIS.map(i => i.pais), 'Índia'])] : D.HABILITADOS);   // Índia: polo do anel do globo
   const online = () => window.WinAPI && WinAPI.online;
   const locais = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || '[]'); } catch (_) { return []; } };
 
@@ -132,17 +132,18 @@
   }
 
   // ---------- telas ----------
-  function barras(itens, rot, total, marca) {
+  // valor (US$) e % do capital ao lado de cada país (origem = quanto sai de lá; destino = quanto vai para lá)
+  function barras(itens, rot, total, marca, capital) {
     const max = Math.max(1, ...itens.map(i => i[1]));
     return `<ul class="md-barras">${itens.map(i => `<li><span class="md-rot">${esc(rot(i[0]))}${marca && i[2] ? ` <em class="md-corr">${esc(u('corredor'))}</em>` : ''}</span>
-      <span class="md-barra"><i style="width:${Math.round(100 * i[1] / max)}%"></i></span><b>${i[1]}</b></li>`).join('')}</ul>`;
+      <span class="md-barra"><i style="width:${Math.round(100 * i[1] / max)}%"></i></span><b>${i[1]}</b>${capital && i[3] != null ? `<span class="md-val">${esc(usd(i[3]))} · ${i[3] > 0 && Math.round(100 * i[3] / capital) < 1 ? '<1' : Math.round(100 * i[3] / capital)}%</span>` : ''}</li>`).join('')}</ul>`;
   }
   function telaPainel() {
     const R = S.resumo, F = S.filtro;
     const chip = (campo, v, rot) => `<button type="button" class="${F[campo] === v ? 'ativo' : ''}" aria-pressed="${F[campo] === v}" data-mdf="${campo}:${v}">${esc(rot)}</button>`;
     let h = `<p class="selo-sb"><i></i>${esc(u('sandbox'))}</p>`;
     h += `<div class="md-filtros"><div class="an-campo"><span>${esc(u('tipologia'))}</span><div class="an-chips">${chip('tipo', '', u('todas'))}${D.TIPOS.map(v => chip('tipo', v, nomeTipo(v))).join('')}</div></div>
-      <div class="an-campo"><span>${esc(u('destino'))}</span><div class="an-chips">${chip('destino', '', u('todos'))}${['brasil', 'eua', 'europa', 'golfo', 'japao'].map(r => chip('destino', r, W().t ? W().t(r) : r)).join('')}${chip('destino', 'corredor', u('corredoresF'))}</div></div></div>`;
+      <div class="an-campo"><span>${esc(u('destino'))}</span><div class="an-chips">${chip('destino', '', u('todos'))}${['brasil', 'eua', 'europa', 'golfo', 'india', 'japao'].map(r => chip('destino', r, r === 'india' ? nomePais('Índia') : (W().t ? W().t(r) : r))).join('')}${chip('destino', 'corredor', u('corredoresF'))}</div></div></div>`;
     if (!R) return h + `<p class="j-txt">${esc(u('carregando'))}</p>`;
     h += `<p class="md-nota">${esc(fmt(u('sbNota'), { s: R.nSandbox, r: R.nReal }))}</p>`;
     h += `<div class="md-kpis">
@@ -151,8 +152,8 @@
       <div><small>${esc(u('kTicket'))}</small><b>${esc(usd(R.ticketMedioUSD))}</b></div>
       <div><small>${esc(u('kCorr'))}</small><b>${R.corredores} <em>${esc(u('paises'))}</em></b></div></div>`;
     h += `<div class="md-grade">
-      <section><h3>${esc(u('sOrigem'))}</h3>${barras(R.origem.slice(0, 8), nomePais, R.n)}</section>
-      <section><h3>${esc(u('sDestino'))}</h3>${barras(R.destino.slice(0, 8), nomePais, R.n, true)}</section>
+      <section><h3>${esc(u('sOrigem'))}</h3>${barras(R.origem.slice(0, 8), nomePais, R.n, false, R.capitalUSD)}</section>
+      <section><h3>${esc(u('sDestino'))}</h3>${barras(R.destino.slice(0, 8), nomePais, R.n, true, R.capitalUSD)}</section>
       <section><h3>${esc(u('sTipos'))}</h3>${barras(R.tipos, nomeTipo, R.n)}</section>
       <section><h3>${esc(u('sFaixas'))}</h3>${barras(R.faixas, f => 'US$ ' + u('fx_' + f), R.n)}<h3 class="md-h2">${esc(u('sObj'))}</h3>${barras(R.objetivos, o => u('ob_' + o), R.n)}</section>
     </div>`;

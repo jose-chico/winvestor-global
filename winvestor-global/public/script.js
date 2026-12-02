@@ -227,6 +227,14 @@
   // ---------- Taxonomia (Frente → Categoria → Subcategoria) ----------
   const TX = window.TAXONOMIA;
   const txNome = o => (TX && o ? TX.nome(o, idioma) : '');
+  // etiqueta curta do tipo do imóvel ("Apartamento", "Fazenda", "Chácara"…): nome do subtipo sem complementos; Fazendas usa o nome do grupo no singular
+  const FAZENDA = { pt: 'Fazenda', en: 'Farm', es: 'Finca', ar: 'مزرعة' };
+  function rotuloTipo(im) {
+    const c = TX && im.subcategoria ? TX.caminho(im.subcategoria) : null;
+    if (!c) return im.tipo ? (TEXTOS[idioma][im.tipo] || im.tipo) : '';
+    if (c.grupo && c.grupo.id === 'fazendas') return FAZENDA[idioma] || FAZENDA.pt;
+    return txNome(c.subcategoria).split(/\s*[(/]/)[0].trim();
+  }
   const txCam = im => (TX && im.subcategoria ? TX.caminho(im.subcategoria) : null);
   function txSub(im) { const c = txCam(im); return c ? txNome(c.subcategoria) : t(im.tipo); }
   function txSituacao(im) { const s = TX && TX.status(im.situacao); return s ? txNome(s) : ''; }
@@ -559,7 +567,8 @@
         <ul class="mp-vizinhos">${vizinhos.map(o => `
           <li><button type="button" data-vizinho="${o.id}">
             <span class="mp-viz-arte">${arte(o, 'mv' + o.id)}</span>
-            <span class="mp-viz-txt"><b>${esc(tituloDe(o))}</b><small>${esc(o.cidade)}${o.rentabilidade ? ' · Yield ' + num(o.rentabilidade, 1) + '%' : ''}</small></span>
+            <span class="mp-viz-txt"><span class="mp-viz-topo"><span class="mp-viz-sel"><i></i>${t('validado')}</span><span class="mp-viz-m ${MT.nivel(o.match)}">${t('matchScore')} <b>${o.match}%</b></span></span>
+              <b>${esc(tituloDe(o))}</b>${rotuloTipo(o) ? `<em class="mp-viz-tipo">${esc(rotuloTipo(o))}</em>` : ''}<small>${esc(o.cidade)}${o.rentabilidade ? ' · Yield ' + num(o.rentabilidade, 1) + '%' : ''}</small></span>
             <span class="mp-viz-valor">${compacto(o.precoBRL / cotacoes.USDBRL.valor, 'USD')}</span>
           </button></li>`).join('')}</ul>` : ''}
       </div>`;

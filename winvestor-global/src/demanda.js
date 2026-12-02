@@ -38,7 +38,7 @@
     { id: 'África do Sul', n: L('África do Sul', 'South Africa', 'Sudáfrica', 'جنوب أفريقيا'), regiao: 'africa', a: ['africa do sul', 'south africa', 'sudafrica'] }
   ];
   // países com ativos auditados hoje (o resto é Corredor em Expansão)
-  const HABILITADOS = ['Brasil', 'EUA', 'Portugal', 'Espanha', 'EAU', 'Arábia Saudita', 'Japão'];
+  const HABILITADOS = ['Brasil', 'EUA', 'Portugal', 'Espanha', 'EAU', 'Arábia Saudita', 'Japão', 'Índia'];   // mesmos polos do anel do globo
   // tipologia = as 5 categorias da Lista de Tipos de Imóveis (as demandas antigas são convertidas)
   const TIPOS = ['residencial', 'comercial', 'industrial', 'agro', 'terrenos'];
   const TIPO_ANTIGO = { Casa: 'residencial', Apartamento: 'residencial', Comercial: 'comercial', Resort: 'comercial', Terreno: 'terrenos' };
@@ -51,7 +51,7 @@
 
   const semAcento = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const pais = id => PAISES.find(p => p.id === id) || null;
-  const nomePais = (id, idioma) => { const p = pais(id); return p ? (p.n[idioma] || p.n.pt) : id; };
+  const nomePais = (id, idioma) => { if (id === 'Europa') return L('Europa', 'Europe', 'Europa', 'أوروبا')[idioma] || 'Europa'; const p = pais(id); return p ? (p.n[idioma] || p.n.pt) : id; };
   const habilitado = (id, lista) => (lista || HABILITADOS).includes(id);
   const corredores = lista => PAISES.filter(p => !habilitado(p.id, lista)).map(p => p.id);
 
@@ -77,7 +77,7 @@
     const sorteia = pesos => { const tot = pesos.reduce((t, p) => t + p[1], 0); let r = rnd() * tot; for (const [v, w] of pesos) { if ((r -= w) <= 0) return v; } return pesos[0][0]; };
     // onde vivem os brasileiros no exterior (proporção aproximada, só para a simulação)
     const ORIGEM = [['EUA', 30], ['Portugal', 14], ['Paraguai', 7], ['Reino Unido', 7], ['Japão', 7], ['Itália', 5], ['Espanha', 5], ['Alemanha', 4], ['Canadá', 4], ['França', 3], ['Suíça', 3], ['Irlanda', 3], ['Austrália', 2], ['Argentina', 2], ['EAU', 2], ['Catar', 1], ['Angola', 1]];
-    const DESTINO = [['Brasil', 62], ['EUA', 8], ['Portugal', 7], ['EAU', 4], ['Espanha', 3], ['Japão', 2], ['Arábia Saudita', 1], ['Argentina', 4], ['Uruguai', 3], ['Chile', 2], ['Paraguai', 1], ['México', 1], ['Reino Unido', 1], ['Itália', 1]];
+    const DESTINO = [['Brasil', 62], ['EUA', 8], ['Portugal', 7], ['EAU', 4], ['Espanha', 3], ['Japão', 2], ['Arábia Saudita', 1], ['Índia', 4], ['Argentina', 4], ['Uruguai', 3], ['Chile', 2], ['Paraguai', 1], ['México', 1], ['Reino Unido', 1], ['Itália', 1]];
     const TIPO = [['residencial', 52], ['comercial', 20], ['terrenos', 12], ['agro', 9], ['industrial', 7]];
     const FAIXA = [['ate1', 40], ['1a5', 38], ['5a20', 16], ['20mais', 6]];
     const OBJ = [['renda', 40], ['valorizacao', 35], ['moradia', 25]];
@@ -102,11 +102,18 @@
       return Object.entries(m).sort((a, b) => b[1] - a[1]);
     };
     const capital = l.reduce((s, d) => s + ticketUSD(d, cot), 0);
-    const destinos = conta('destino').map(([id, n]) => [id, n, !habilitado(id, hab)]);
+    // valor (US$) por país de origem e de destino; no destino a Europa é agrupada em um só polo, como no anel do globo
+    const soma = (campo, chave) => { const m = {}; l.forEach(d => { const k = d[campo] && chave(d[campo]); if (k) m[k] = (m[k] || 0) + ticketUSD(d, cot); }); return m; };
+    const EUROPA_R = ['europa', 'europa_x'], noEuropa = id => EUROPA_R.includes((pais(id) || {}).regiao);
+    const chaveDest = id => (noEuropa(id) ? 'Europa' : id);
+    const contaPor = (campo, chave) => { const m = {}; l.forEach(d => { const k = d[campo] && chave(d[campo]); if (k) m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+    const vOrig = soma('origem', x => x), vDest = soma('destino', chaveDest);
+    const origem = conta('origem').map(([id, n]) => [id, n, false, Math.round(vOrig[id] || 0)]);
+    const destinos = contaPor('destino', chaveDest).map(([id, n]) => [id, n, id === 'Europa' ? !l.some(d => noEuropa(d.destino) && habilitado(d.destino, hab)) : !habilitado(id, hab), Math.round(vDest[id] || 0)]);
     return {
       n: l.length, nSandbox: l.filter(d => d.sandbox).length, nReal: l.filter(d => !d.sandbox).length,
       capitalUSD: Math.round(capital), ticketMedioUSD: l.length ? Math.round(capital / l.length) : 0,
-      origem: conta('origem'), destino: destinos, tipos: conta('tipo'),
+      origem, destino: destinos, tipos: conta('tipo'),
       faixas: FAIXAS.map(f => [f, l.filter(d => d.faixa === f).length]),
       objetivos: OBJETIVOS.map(o => [o, l.filter(d => d.objetivo === o).length]),
       corredores: destinos.filter(d => d[2]).length

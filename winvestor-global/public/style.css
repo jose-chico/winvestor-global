@@ -2419,3 +2419,15 @@ body.sim-aberto { overflow: hidden; }
 .mp-dono small { font-size: 13px; color: var(--suave); }
 .mp-dono button { min-height: 44px; border-radius: 10px; border: 1px solid var(--ouro); background: transparent; color: var(--ouro-claro); font: 600 14px var(--f-texto); cursor: pointer; }
 .mp-dono button:hover { background: rgba(217,174,98,.12); }
+
+/* Mapear Demanda: valor (US$) e % do capital por país */
+.md-val { grid-column: 1 / -1; margin: -4px 0 2px; font: 500 12px var(--f-dado); color: var(--ouro-claro); text-align: end; }
+
+/* "Na mesma região": Validado + Match + tipo em cada imóvel */
+.mp-vizinhos .mp-viz-txt { display: block; min-width: 0; flex: 1; text-align: start; }
+.mp-viz-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 4px; }
+.mp-viz-sel { display: inline-flex; align-items: center; gap: 5px; font: 600 10px var(--f-marca); letter-spacing: .1em; text-transform: uppercase; color: #8fe3b6; }
+.mp-viz-sel i { width: 6px; height: 6px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 8px var(--verde); }
+.mp-viz-m { font: 600 10px var(--f-marca); letter-spacing: .08em; text-transform: uppercase; color: var(--suave); white-space: nowrap; }
+.mp-viz-txt .mp-viz-m b { display: inline; font: 700 11px var(--f-dado); color: var(--ouro-claro); letter-spacing: 0; }
+.mp-viz-tipo { display: block; font: 600 11px var(--f-marca); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--ouro-claro); margin: 1px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
