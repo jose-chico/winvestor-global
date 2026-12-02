@@ -59,7 +59,22 @@ const IMOVEIS = [
     titulo: { pt: "Edifício comercial em Umeda", en: "Commercial building in Umeda", es: "Edificio comercial en Umeda", ar: "مبنى تجاري في أوميدا" } },
   { id: 900, tipo: "Apartamento", cidade: "Mumbai",       pais: "Índia",    regiao: "india",  lat: 19.08,  lng: 72.88,  precoBRL: 7400000,  rentabilidade: 7.1,  match: 87, selo: "auditado", moedaForte: false, finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
-    titulo: { pt: "Apartamento em Bandra, Mumbai", en: "Apartment in Bandra, Mumbai", es: "Apartamento en Bandra, Bombay", ar: "شقة في باندرا، مومباي" } }
+    titulo: { pt: "Apartamento em Bandra, Mumbai", en: "Apartment in Bandra, Mumbai", es: "Apartamento en Bandra, Bombay", ar: "شقة في باندرا، مومباي" } },
+  { id: 901, tipo: "Apartamento", cidade: "Londres", pais: "Reino Unido", regiao: "europa", lat: 51.51, lng: -0.13, precoBRL: 8900000, rentabilidade: 5.4, match: 89, selo: "auditado", moedaForte: true, finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
+    titulo: { pt: "Apartamento em Kensington, Londres", en: "Apartment in Kensington, London", es: "Apartamento en Kensington, Londres", ar: "شقة في كنسينغتون، لندن" } },
+  { id: 902, tipo: "Apartamento", cidade: "Milão", pais: "Itália", regiao: "europa", lat: 45.46, lng: 9.19, precoBRL: 4700000, rentabilidade: 5.8, match: 86, selo: "auditado", moedaForte: true, finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "pronto", mobiliario: "semimobiliado", uf: null,
+    titulo: { pt: "Apartamento no centro de Milão", en: "Apartment in central Milan", es: "Apartamento en el centro de Milán", ar: "شقة في وسط ميلانو" } },
+  { id: 903, tipo: "Apartamento", cidade: "Paris", pais: "França", regiao: "europa", lat: 48.86, lng: 2.35, precoBRL: 7800000, rentabilidade: 4.6, match: 88, selo: "auditado", moedaForte: true, finalidade: "comprar",
+    frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "usado", mobiliario: "semimobiliado", uf: null,
+    titulo: { pt: "Apartamento no Marais, Paris", en: "Apartment in Le Marais, Paris", es: "Apartamento en Le Marais, París", ar: "شقة في لو ماريه، باريس" } },
+  { id: 904, tipo: "Comercial", cidade: "Berlim", pais: "Alemanha", regiao: "europa", lat: 52.52, lng: 13.4, precoBRL: 16500000, rentabilidade: 5.1, match: 85, selo: "auditado", moedaForte: true, finalidade: "investir",
+    frente: "compra", categoria: "comercial", subcategoria: "predio_monousuario", situacao: "pronto", mobiliario: "vazio", uf: null,
+    titulo: { pt: "Edifício comercial em Mitte, Berlim", en: "Commercial building in Mitte, Berlin", es: "Edificio comercial en Mitte, Berlín", ar: "مبنى تجاري في ميته، برلين" } },
+  { id: 905, tipo: "Apartamento", cidade: "Dublin", pais: "Irlanda", regiao: "europa", lat: 53.35, lng: -6.26, precoBRL: 4100000, rentabilidade: 6.0, match: 84, selo: "auditado", moedaForte: true, finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
+    titulo: { pt: "Apartamento no centro de Dublin", en: "Apartment in central Dublin", es: "Apartamento en el centro de Dublín", ar: "شقة في وسط دبلن" } }
 ];
 
 // Cotações de reserva, usadas se a internet/API falhar.
