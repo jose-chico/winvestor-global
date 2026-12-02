@@ -1619,9 +1619,9 @@
   let camadaAberta = -1;
   function renderizarEcossistema() {
     const camadas = [
-      ['c1', [['c1a', 'ativo'], ['c1b', 'ativo'], ['c1c', 'demo']]],
+      ['c1', [['c1a', 'ativo'], ['c1b', 'ativo'], ['c1c', 'demo'], ['c1d', 'demo']]],
       ['c2', [['c2a', 'sandbox'], ['c2b', 'demo'], ['c2c', 'ativo']]],
-      ['c3', [['c3a', 'sandbox'], ['c3b', 'sandbox'], ['c3c', 'ativo']]],
+      ['c3', [['c3a', 'sandbox'], ['c3b', 'sandbox'], ['c3c', 'ativo'], ['c3d', 'fase2'], ['c3e', 'fase2']]],
       ['c4', [['c4a', 'demo'], ['c4b', 'demo'], ['c4c', 'fase2']]]
     ];
     const rotulo = { ativo: 'st_ativo', sandbox: 'st_sandbox', demo: 'st_demo', fase2: 'st_fase2' };
