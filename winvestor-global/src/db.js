@@ -21,6 +21,8 @@ const copia = o => JSON.parse(JSON.stringify(o));
 // a partir da semente (vale para o banco da Vercel, que só recebe a semente na primeira vez).
 const CAMPOS_TAXONOMIA = ['frente', 'categoria', 'subcategoria', 'situacao', 'selo', 'uf'];
 function migrarImoveis(lista) {
+  // imóveis de demonstração novos da semente (ex.: Índia) entram também em bancos já existentes
+  SEMENTE_IMOVEIS.forEach(sem => { if (lista && !sem.anuncianteId && !lista.some(x => x.id === sem.id)) lista.push(copia(sem)); });
   (lista || []).forEach(im => {
     if (im.frente) return;
     const sem = SEMENTE_IMOVEIS.find(x => x.id === im.id && !im.anuncianteId);

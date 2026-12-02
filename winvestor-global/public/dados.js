@@ -56,7 +56,10 @@ const IMOVEIS = [
     titulo: { pt: "Apartamento em Minato", en: "Apartment in Minato", es: "Apartamento en Minato", ar: "شقة في ميناتو" } },
   { id: 17, tipo: "Comercial",   cidade: "Osaka",         pais: "Japão",    regiao: "japao",  lat: 34.69,  lng: 135.50, precoBRL: 21000000, rentabilidade: 6.3,  match: 84, selo: "auditado", moedaForte: true,  finalidade: "investir",
     frente: "compra", categoria: "comercial", subcategoria: "predio_monousuario", situacao: "pronto", mobiliario: "vazio", uf: null,
-    titulo: { pt: "Edifício comercial em Umeda", en: "Commercial building in Umeda", es: "Edificio comercial en Umeda", ar: "مبنى تجاري في أوميدا" } }
+    titulo: { pt: "Edifício comercial em Umeda", en: "Commercial building in Umeda", es: "Edificio comercial en Umeda", ar: "مبنى تجاري في أوميدا" } },
+  { id: 900, tipo: "Apartamento", cidade: "Mumbai",       pais: "Índia",    regiao: "india",  lat: 19.08,  lng: 72.88,  precoBRL: 7400000,  rentabilidade: 7.1,  match: 87, selo: "auditado", moedaForte: false, finalidade: "ambos",
+    frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
+    titulo: { pt: "Apartamento em Bandra, Mumbai", en: "Apartment in Bandra, Mumbai", es: "Apartamento en Bandra, Bombay", ar: "شقة في باندرا، مومباي" } }
 ];
 
 // Cotações de reserva, usadas se a internet/API falhar.

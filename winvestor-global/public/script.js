@@ -41,7 +41,8 @@
     eua:    ['#0e1d3d', '#1c3b78', '#7cc8ff'],
     europa: ['#2a1f12', '#5a4022', '#f2cd84'],
     golfo:  ['#2b1a0b', '#6b4113', '#ffd38a'],
-    japao:  ['#2a0f18', '#5c1f33', '#ffb3c1']
+    japao:  ['#2a0f18', '#5c1f33', '#ffb3c1'],
+    india:  ['#2a1208', '#7a3a10', '#ffb347']
   };
   // Imagem do imóvel: foto real (quando a API trouxer) → ilustração exclusiva → cena gerada por tipo
   const CENAS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);

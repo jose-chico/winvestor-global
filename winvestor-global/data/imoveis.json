@@ -505,5 +505,35 @@
     "selo": "auditado",
     "uf": null,
     "mobiliario": "vazio"
+  },
+  {
+    "id": 900,
+    "tipo": "Apartamento",
+    "cidade": "Mumbai",
+    "pais": "Índia",
+    "regiao": "india",
+    "lat": 19.08,
+    "lng": 72.88,
+    "precoBRL": 7400000,
+    "rentabilidade": 7.1,
+    "match": 87,
+    "moedaForte": false,
+    "finalidade": "ambos",
+    "titulo": {
+      "pt": "Apartamento em Bandra, Mumbai",
+      "en": "Apartment in Bandra, Mumbai",
+      "es": "Apartamento en Bandra, Bombay",
+      "ar": "شقة في باندرا، مومباي"
+    },
+    "fotos": [],
+    "status": "publicado",
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "residencial",
+    "subcategoria": "apto_alto_padrao",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": null,
+    "mobiliario": "mobiliado"
   }
 ]
