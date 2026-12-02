@@ -12,7 +12,7 @@ const os = require('os');
 
 const SEMENTE_IMOVEIS = require('../data/imoveis.json');
 const TX = require('./taxonomia');
-const VAZIO = () => ({ usuarios: [], favoritos: [], interesses: [], jornadas: [], anuncios: [], ndas: [], lois: [], demandas: [], solicitacoes: [], seq: {} });
+const VAZIO = () => ({ usuarios: [], favoritos: [], interesses: [], jornadas: [], anuncios: [], ndas: [], lois: [], demandas: [], solicitacoes: [], redefinicoes: [], seq: {} });
 const URL_BANCO = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
 const NA_VERCEL = !!process.env.VERCEL;
 const copia = o => JSON.parse(JSON.stringify(o));

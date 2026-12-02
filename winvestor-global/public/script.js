@@ -792,6 +792,7 @@
         ${conta ? campo('senha', 'kycSenha', 'password', login ? 'current-password' : 'new-password', '') : ''}
         ${travado ? '' : `<button type="submit" class="j-acao" ${J.ocupado ? 'disabled' : ''}>${t(login ? 'kycEntrar' : 'kycBtn')}</button>
           ${conta ? `<button type="button" class="j-link j-alterna" id="jAlterna">${t(login ? 'kycCriarConta' : 'kycTenhoConta')}</button>` : ''}
+          ${login && window.RecuperarSenha ? `<button type="button" class="j-link j-alterna" data-esqueci>${esc(RecuperarSenha.rotulo())}</button>` : ''}
           <p class="j-erro" id="jKycErro" ${J.erroKyc ? '' : 'hidden'}>${esc(J.erroKyc || t('kycErro'))}</p>`}
       </form>
       ${listaChecks('kyc', ['kyc1', 'kyc2', 'kyc3', 'kyc4'])}

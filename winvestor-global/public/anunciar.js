@@ -825,7 +825,7 @@
     let h = `<h3>${esc(u('contaT'))}</h3><p class="j-txt">${esc(S.acesso ? u('acessoTxt') : u('contaTxt'))}${S.acesso ? '' : ' ' + linkRegras()}</p>`;
     h += `<div class="an-abas" role="tablist"><button type="button" role="tab" data-aba="1" class="${c.criar ? 'ativo' : ''}" aria-selected="${c.criar}">${esc(u('criar'))}</button><button type="button" role="tab" data-aba="0" class="${!c.criar ? 'ativo' : ''}" aria-selected="${!c.criar}">${esc(u('entrar'))}</button></div>`;
     if (!c.criar) {
-      return h + `<form class="j-form an-form" id="anFormConta" novalidate>${campoTxt('email', u('email'), c.email, 'type="email" autocomplete="email" inputmode="email"')}${campoTxt('senha', u('senha'), c.senha, 'type="password" autocomplete="current-password"')}${erroHtml()}<button type="submit" hidden></button></form>`;
+      return h + `<form class="j-form an-form" id="anFormConta" novalidate>${campoTxt('email', u('email'), c.email, 'type="email" autocomplete="email" inputmode="email"')}${campoTxt('senha', u('senha'), c.senha, 'type="password" autocomplete="current-password"')}${erroHtml()}<button type="submit" hidden></button></form><p class="an-acoes-l"><button type="button" class="j-link" data-esqueci>${esc(window.RecuperarSenha ? RecuperarSenha.rotulo() : '')}</button></p>`;
     }
     h += `<form class="j-form an-form" id="anFormConta" novalidate>`;
     h += `<div class="larga">${toggles('tipoPessoa', [['pf', u('pf')], ['pj', u('pj')]], c.tipoPessoa, '')}</div>`;

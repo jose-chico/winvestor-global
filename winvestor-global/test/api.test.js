@@ -416,3 +416,30 @@ test('simulador de financiamento (SAC e Price, só simulação)', async () => {
   assert.equal((await chamar('POST', '/api/financiamento/simular', { valorImovel: 0 })).status, 400);
   assert.equal((await chamar('POST', '/api/financiamento/simular', { valorImovel: 1, banco: 'xpto' })).status, 400);
 });
+
+test('esqueci minha senha: link de uso único e senha nova', async () => {
+  process.env.EMAIL_TESTE = '1';
+  const E = require('../src/email');
+  await chamar('POST', '/api/auth/cadastro', { nome: 'Rita Teste', email: 'rita@teste.com', senha: 'antiga123', pais: 'Brasil' });
+  // e-mail inexistente: mesma resposta, nada enviado
+  let r = await chamar('POST', '/api/auth/esqueci', { email: 'ninguem@teste.com' });
+  assert.equal(r.status, 200); assert.equal(r.json.ok, true); assert.equal(E.caixaDeTeste.length, 0);
+  assert.equal((await chamar('POST', '/api/auth/esqueci', { email: 'invalido' })).status, 400);
+  r = await chamar('POST', '/api/auth/esqueci', { email: 'rita@teste.com', idioma: 'es' });
+  assert.equal(r.status, 200); assert.equal(E.caixaDeTeste.length, 1);
+  const token = (E.caixaDeTeste[0].texto.match(/redefinir=([a-f0-9]{64})/) || [])[1];
+  assert.ok(token, 'o e-mail traz o link');
+  // pedir de novo logo em seguida não manda outro e-mail
+  await chamar('POST', '/api/auth/esqueci', { email: 'rita@teste.com' }); assert.equal(E.caixaDeTeste.length, 1);
+  assert.equal((await chamar('POST', '/api/auth/redefinir', { token: 'errado', senha: 'nova12345' })).json.erro, 'link_invalido');
+  assert.equal((await chamar('POST', '/api/auth/redefinir', { token, senha: '123' })).json.erro, 'senha_curta');
+  assert.equal((await chamar('POST', '/api/auth/redefinir', { token, senha: 'nova12345' })).status, 200);
+  assert.equal((await chamar('POST', '/api/auth/login', { email: 'rita@teste.com', senha: 'antiga123' })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/login', { email: 'rita@teste.com', senha: 'nova12345' })).status, 200);
+  // o link só vale uma vez
+  assert.equal((await chamar('POST', '/api/auth/redefinir', { token, senha: 'outra12345' })).json.erro, 'link_invalido');
+  delete process.env.EMAIL_TESTE;
+  // sem provedor de e-mail configurado: a rota avisa que o envio está desligado
+  r = await chamar('POST', '/api/auth/esqueci', { email: 'rita@teste.com' });
+  assert.equal(r.json.envio, false);
+});

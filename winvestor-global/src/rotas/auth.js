@@ -3,6 +3,9 @@ const { gerarToken, hashSenha, conferirSenha, exigirLogin, PERFIS, ANUNCIANTES, 
 const { erro, rota, agora } = require('../util');
 const V = require('../validacao');
 const MATCH = require('../match');
+const EMAIL = require('../email');
+const crypto = require('crypto');
+const { sha256 } = require('../util');
 
 // dados públicos do usuário (nunca devolve senha; documentos saem mascarados)
 const mascara = d => (d ? String(d).replace(/\d(?=\d{2})/g, '•') : null);
@@ -57,6 +60,55 @@ r.post('/login', rota(async (req, res) => {
   const u = req.store.db.usuarios.find(x => x.email === String(email || '').trim().toLowerCase());
   if (!u || !(await conferirSenha(String(senha || ''), u.senhaHash))) return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.');
   res.json({ token: gerarToken(u), usuario: publico(u) });
+}));
+
+
+// ---------- Esqueci minha senha ----------
+// A senha é guardada embaralhada (bcrypt), então ela nunca é "lembrada": o usuário recebe um link de uso único, válido por 1 hora,
+// para criar uma senha nova. A resposta é sempre a mesma, exista ou não o e-mail, para ninguém descobrir quem tem conta.
+const VALIDADE_MS = 60 * 60 * 1000, INTERVALO_MS = 60 * 1000;
+
+// POST /api/auth/esqueci  { email, idioma }
+r.post('/esqueci', rota(async (req, res) => {
+  const em = String((req.body || {}).email || '').trim().toLowerCase();
+  if (!V.email(em)) return erro(res, 400, 'email_invalido', 'Informe um e-mail válido.');
+  const idioma = ['pt', 'en', 'es', 'ar'].includes((req.body || {}).idioma) ? req.body.idioma : 'pt';
+  const resposta = { ok: true, envio: EMAIL.ativo() };
+  if (!EMAIL.ativo() || em === COMITE_EMAIL) return res.json(resposta);
+  const { db } = req.store;
+  const u = db.usuarios.find(x => x.email === em);
+  if (!u) return res.json(resposta);
+  db.redefinicoes = (db.redefinicoes || []).filter(x => new Date(x.expira).getTime() > Date.now());
+  const recente = db.redefinicoes.find(x => x.usuarioId === u.id && Date.now() - new Date(x.criadoEm).getTime() < INTERVALO_MS);
+  if (recente) { await req.store.salvar(); return res.json(resposta); }
+  const token = crypto.randomBytes(32).toString('hex');
+  const reg = { usuarioId: u.id, hash: sha256(token), criadoEm: agora(), expira: new Date(Date.now() + VALIDADE_MS).toISOString() };
+  db.redefinicoes.push(reg);
+  await req.store.salvar();
+  try {
+    const m = EMAIL.redefinicao(idioma, u.nome, EMAIL.urlSite() + '/?redefinir=' + token);
+    await EMAIL.enviar({ para: u.email, ...m });
+  } catch (e) {
+    console.error('[esqueci] falha ao enviar e-mail:', e.message);
+    db.redefinicoes = db.redefinicoes.filter(x => x !== reg); await req.store.salvar();
+  }
+  res.json(resposta);
+}));
+
+// POST /api/auth/redefinir  { token, senha }
+r.post('/redefinir', rota(async (req, res) => {
+  const { token, senha } = req.body || {};
+  if (!senha || String(senha).length < 6) return erro(res, 400, 'senha_curta', 'A senha precisa ter pelo menos 6 caracteres.');
+  const { db } = req.store;
+  const lista = db.redefinicoes || [];
+  const h = sha256(String(token || ''));
+  const reg = lista.find(x => x.hash === h && new Date(x.expira).getTime() > Date.now());
+  const u = reg && db.usuarios.find(x => x.id === reg.usuarioId);
+  if (!reg || !u) return erro(res, 400, 'link_invalido', 'Este link venceu ou já foi usado. Peça um novo.');
+  u.senhaHash = await hashSenha(String(senha));
+  db.redefinicoes = lista.filter(x => x.usuarioId !== u.id && new Date(x.expira).getTime() > Date.now());
+  await req.store.salvar();
+  res.json({ ok: true });
 }));
 
 // GET /api/auth/eu
