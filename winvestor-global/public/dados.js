@@ -645,3 +645,7 @@ Object.assign(TEXTOS.pt, {"rcRedes": "Redes sociais", "rcContato": "Contato", "r
 Object.assign(TEXTOS.en, {"rcRedes": "Social media", "rcContato": "Contact", "resFinT": "Financing summary", "resFinBanco": "Bank", "resFinValor": "Financed amount", "resFinParc": "Installment"});
 Object.assign(TEXTOS.es, {"rcRedes": "Redes sociales", "rcContato": "Contacto", "resFinT": "Resumen del financiamiento", "resFinBanco": "Banco", "resFinValor": "Valor financiado", "resFinParc": "Cuota"});
 Object.assign(TEXTOS.ar, {"rcRedes": "وسائل التواصل الاجتماعي", "rcContato": "اتصل بنا", "resFinT": "ملخص التمويل", "resFinBanco": "البنك", "resFinValor": "المبلغ الممول", "resFinParc": "القسط"});
+Object.assign(TEXTOS.pt, {"verTodos": "Ver todos"});
+Object.assign(TEXTOS.en, {"verTodos": "View all"});
+Object.assign(TEXTOS.es, {"verTodos": "Ver todos"});
+Object.assign(TEXTOS.ar, {"verTodos": "عرض الكل"});

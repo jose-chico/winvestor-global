@@ -3,6 +3,7 @@
 // =====================================================
 (function () {
   let idioma = 'pt';
+  let verTodos = false;               // "Ver todos": mostra também os imóveis do outro modo
   let modo = 'comprar';              // "comprar" ou "investir"
   let regiaoAtiva = null;            // polo selecionado no globo
   let destinoAtivo = null;           // destino escolhido no anel ou no globo (null = abertura com o Brasil)
@@ -1311,8 +1312,8 @@
     listaAtual = IMOVEIS.filter(im => {
       if (!passaVitrine(im)) return false;
       if (f.corredor && im.pais !== 'Brasil') return false;
-      if (modo === 'comprar' && im.finalidade === 'investir') return false;
-      if (modo === 'investir' && im.finalidade === 'comprar') return false;
+      if (!verTodos && modo === 'comprar' && im.finalidade === 'investir') return false;
+      if (!verTodos && modo === 'investir' && im.finalidade === 'comprar') return false;
       if (destinoAtivo && !f.corredor && !noDestino(im)) return false;
       if (f.tipo && im.tipo !== f.tipo) return false;
       if (catPainel && im.categoria !== catPainel) return false;
@@ -1763,6 +1764,7 @@
     }));
     $('painelBusca').addEventListener('click', e => { if (e.target.id === 'painelBusca') fecharPainel(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('painelBusca').hidden) fecharPainel(); });
+    if ($('btnVerTodos')) $('btnVerTodos').addEventListener('click', e => { verTodos = !verTodos; e.currentTarget.setAttribute('aria-pressed', verTodos); e.currentTarget.classList.toggle('ativo', verTodos); buscar(); });
     $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); buscar(); });
     $('filtroTipo').addEventListener('change', buscar);
     $('filtroLocal').addEventListener('change', buscar);
