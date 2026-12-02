@@ -201,6 +201,18 @@
   }
   const num = v => { const x = Number(v); return isFinite(x) ? x : 0; };
   // cot: { USDBRL, EURBRL } (números)
+  // números públicos de empreendimento/loteamento (lotes, vendas, aprovação, entrega) para o painel do imóvel
+  function empDe(a) {
+    const esp = a.esp || {}, g = grupoDe(a.subcategoria);
+    if (!(g === 'loteamento' || g === 'incorporacao' || (a.frente === 'investimento' && EM_OBRA.includes(a.situacao)))) return null;
+    const N = v => (num(v) > 0 ? num(v) : null), e = {};
+    ['lotesTotal', 'lotesDisponiveis', 'loteMedio', 'areaGleba', 'unidades', 'vendasPct', 'areaConstruidaTotal'].forEach(k => { const v = N(esp[k]); if (v !== null) e[k] = v; });
+    if (esp.aprovacao) e.aprovacao = String(esp.aprovacao).slice(0, 40);
+    if (esp.entrega) e.entrega = String(esp.entrega).slice(0, 20);
+    if (Array.isArray(esp.infra)) e.infra = esp.infra.slice(0, 8).map(x => String(x).slice(0, 30));
+    e.tipo = g === 'loteamento' ? 'lotes' : 'unidades';
+    return e;
+  }
   function paraVitrine(a, cot) {
     const taxa = a.moeda === 'USD' ? num(cot && cot.USDBRL) || 5.4 : a.moeda === 'EUR' ? num(cot && cot.EURBRL) || 6.2 : 1;
     const fin = a.fin || {}, esp = a.esp || {};
@@ -215,7 +227,8 @@
       rentabilidade: Math.round(rent * 10) / 10, match: Math.min(98, Math.round(60 + c * 0.38)), completude: c,
       moedaForte: a.moeda === 'USD' || a.moeda === 'EUR',
       finalidade: a.frente === 'investimento' ? 'investir' : 'comprar',
-      titulo: typeof a.titulo === 'string' ? { pt: a.titulo } : a.titulo, fotos: a.fotos || []
+      titulo: typeof a.titulo === 'string' ? { pt: a.titulo } : a.titulo, fotos: a.fotos || [],
+      emp: empDe(a)
     };
   }
 

@@ -2431,3 +2431,25 @@ body.sim-aberto { overflow: hidden; }
 .mp-viz-m { font: 600 10px var(--f-marca); letter-spacing: .08em; text-transform: uppercase; color: var(--suave); white-space: nowrap; }
 .mp-viz-txt .mp-viz-m b { display: inline; font: 700 11px var(--f-dado); color: var(--ouro-claro); letter-spacing: 0; }
 .mp-viz-tipo { display: block; font: 600 11px var(--f-marca); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: var(--ouro-claro); margin: 1px 0 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Empreendimento / Loteamento no painel do imóvel */
+.mp-emp { margin: 16px 0 6px; padding: 14px; border: 1px solid rgba(217,174,98,.28); border-radius: 12px; background: rgba(255,255,255,.03); }
+.mp-emp .mp-sub { margin-top: 0; }
+.emp-barra { display: flex; height: 8px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.12); }
+.emp-barra .v, .emp-mapa .v, .emp-leg .v { background: #d9ae62; }
+.emp-barra .r, .emp-mapa .r, .emp-leg .r { background: #7cc8ff; }
+.emp-mapa .d, .emp-leg .d { background: #2fbf71; }
+.emp-pct { margin: 6px 0 10px; font-size: 13px; color: rgba(255,255,255,.75); }
+.emp-pct b { font-size: 18px; color: #fff; }
+.emp-n, .emp-d { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px 12px; margin: 0 0 12px; }
+.emp-n dt, .emp-d dt { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+.emp-n dd, .emp-d dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.emp-n dd { font-size: 18px; }
+.emp-mapa-t { margin: 4px 0 6px; font-size: 13px; font-weight: 600; }
+.emp-mapa-t small { font-weight: 400; color: rgba(255,255,255,.55); }
+.emp-mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(18px, 1fr)); gap: 3px; }
+.emp-mapa i { aspect-ratio: 1; border-radius: 3px; display: block; }
+.emp-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0 12px; font-size: 12px; color: rgba(255,255,255,.7); }
+.emp-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.emp-leg i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.emp-nota { display: block; color: rgba(255,255,255,.5); line-height: 1.4; }

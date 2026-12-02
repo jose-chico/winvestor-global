@@ -236,6 +236,45 @@
     if (c.grupo && c.grupo.id === 'fazendas') return FAZENDA[idioma] || FAZENDA.pt;
     return txNome(c.subcategoria).split(/\s*[(/]/)[0].trim();
   }
+  // ---------- Empreendimento / Loteamento: andamento das vendas + mapa de unidades ----------
+  const EMP_T = {
+    pt: { tl: 'Loteamento', te: 'Empreendimento', vend: 'Vendidos', res: 'Reservados', disp: 'Disponíveis', total: 'Total', lotes: 'lotes', unidades: 'unidades', mapaL: 'Mapa de lotes', mapaU: 'Mapa de unidades', aprov: 'Aprovação', entrega: 'Entrega prevista', infra: 'Infraestrutura', lote: 'Lote médio', gleba: 'Gleba', ilustr: 'Distribuição ilustrativa: o anunciante ainda não informou os números.' },
+    en: { tl: 'Subdivision', te: 'Development', vend: 'Sold', res: 'Reserved', disp: 'Available', total: 'Total', lotes: 'lots', unidades: 'units', mapaL: 'Lot map', mapaU: 'Unit map', aprov: 'Approval', entrega: 'Expected delivery', infra: 'Infrastructure', lote: 'Average lot', gleba: 'Tract', ilustr: 'Illustrative distribution: the advertiser has not provided the numbers yet.' },
+    es: { tl: 'Loteo', te: 'Emprendimiento', vend: 'Vendidos', res: 'Reservados', disp: 'Disponibles', total: 'Total', lotes: 'lotes', unidades: 'unidades', mapaL: 'Mapa de lotes', mapaU: 'Mapa de unidades', aprov: 'Aprobación', entrega: 'Entrega prevista', infra: 'Infraestructura', lote: 'Lote medio', gleba: 'Gleba', ilustr: 'Distribución ilustrativa: el anunciante aún no informó los números.' },
+    ar: { tl: 'تقسيم أراضٍ', te: 'مشروع عقاري', vend: 'مباعة', res: 'محجوزة', disp: 'متاحة', total: 'الإجمالي', lotes: 'قطع', unidades: 'وحدات', mapaL: 'خريطة القطع', mapaU: 'خريطة الوحدات', aprov: 'الاعتماد', entrega: 'موعد التسليم', infra: 'البنية التحتية', lote: 'متوسط القطعة', gleba: 'المساحة', ilustr: 'توزيع توضيحي: لم يُدخل المعلن الأرقام بعد.' }
+  };
+  function blocoEmpreendimento(im) {
+    const F = window.FORMULARIOS, g = F && F.grupoDe ? F.grupoDe(im.subcategoria) : null;
+    const obra = im.finalidade !== 'comprar' && ['na_planta', 'em_construcao'].includes(im.situacao);
+    if (!(im.emp || g === 'loteamento' || g === 'incorporacao' || obra)) return '';
+    const T = EMP_T[idioma] || EMP_T.pt, e = im.emp || {}, lote = (e.tipo || (g === 'loteamento' ? 'lotes' : 'unidades')) === 'lotes';
+    let total = Math.round(e.lotesTotal || e.unidades || 0), real = !!total, disp, vend, res;
+    let sd = Number(im.id) || 0; String(im.id).split('').forEach(c => { sd = (sd * 31 + c.charCodeAt(0)) % 9973; });
+    if (!total) total = 36 + (sd % 4) * 12;
+    if (e.lotesDisponiveis != null && e.lotesTotal) { disp = Math.min(total, Math.round(e.lotesDisponiveis)); res = 0; vend = total - disp; }
+    else if (e.vendasPct != null) { vend = Math.round(total * Math.min(100, e.vendasPct) / 100); res = Math.min(total - vend, Math.round(total * 0.06)); disp = total - vend - res; }
+    else { vend = Math.round(total * (0.25 + (sd % 40) / 100)); res = Math.round(total * 0.08); disp = total - vend - res; real = false; }
+    const pct = Math.round(vend * 100 / total), nome = lote ? T.lotes : T.unidades;
+    // mapa: cada quadradinho = 1 unidade; vendidos primeiro, depois reservados, depois disponíveis
+    let rank = 0; const cel = Array.from({ length: Math.min(total, 80) }, (_, i) => {
+      const f = total > 80 ? (i + 0.5) / 80 : (i + 0.5) / total, ate = vend / total, ate2 = (vend + res) / total;
+      return f <= ate ? 'v' : f <= ate2 ? 'r' : 'd';
+    });
+    const dado = (k, v) => v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '';
+    const area = e.areaGleba ? num(e.areaGleba, 0) + ' m²' : '', lmed = e.loteMedio ? num(e.loteMedio, 0) + ' m²' : '';
+    return `<section class="mp-emp" aria-label="${T[lote ? 'tl' : 'te']}">
+      <h3 class="mp-sub">${T[lote ? 'tl' : 'te']}</h3>
+      <div class="emp-barra" role="img" aria-label="${T.vend}: ${pct}%"><i class="v" style="width:${pct}%"></i><i class="r" style="width:${Math.round(res * 100 / total)}%"></i></div>
+      <p class="emp-pct"><b>${pct}%</b> ${T.vend.toLowerCase()}</p>
+      <dl class="emp-n"><div><dt>${T.total}</dt><dd>${total}</dd></div><div><dt>${T.vend}</dt><dd>${vend}</dd></div>${res ? `<div><dt>${T.res}</dt><dd>${res}</dd></div>` : ''}<div><dt>${T.disp}</dt><dd>${disp}</dd></div></dl>
+      <p class="emp-mapa-t">${lote ? T.mapaL : T.mapaU} <small>(${total} ${nome})</small></p>
+      <div class="emp-mapa" aria-hidden="true">${cel.map(c => `<i class="${c}"></i>`).join('')}</div>
+      <p class="emp-leg"><span><i class="v"></i>${T.vend}</span>${res ? `<span><i class="r"></i>${T.res}</span>` : ''}<span><i class="d"></i>${T.disp}</span></p>
+      <dl class="emp-d">${dado(T.aprov, e.aprovacao)}${dado(T.entrega, e.entrega)}${dado(T.gleba, area)}${dado(T.lote, lmed)}${e.infra && e.infra.length ? dado(T.infra, e.infra.join(', ')) : ''}</dl>
+      ${real ? '' : `<small class="emp-nota">${T.ilustr}</small>`}
+    </section>`;
+  }
+
   const txCam = im => (TX && im.subcategoria ? TX.caminho(im.subcategoria) : null);
   function txSub(im) { const c = txCam(im); return c ? txNome(c.subcategoria) : t(im.tipo); }
   function txSituacao(im) { const s = TX && TX.status(im.situacao); return s ? txNome(s) : ''; }
@@ -551,6 +590,7 @@
           ${txFicha(im, 'dl')}
         </dl>
         ${htmlComoMatch(im)}
+        ${blocoEmpreendimento(im)}
         <div class="mp-botoes">
           <button type="button" class="primario" data-jornada="comprar">${t('comprar')}</button>
           <button type="button" class="verde" data-jornada="investir">${t('investir')}</button>
