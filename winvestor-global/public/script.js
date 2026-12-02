@@ -432,7 +432,7 @@
 
 
   // ---------- Explorador: Globo → Mapa → Painel lateral ----------
-  let mapa = null, camadaSat = null, camadaRotulos = null, camadaRuas = null, marcadores = {}, imAberto = null, focoExplorador = null, tilesOk = false;
+  let mapa = null, camadaSat = null, camadaRotulos = null, camadaRuas = null, camadaRuasBase = null, marcadores = {}, imAberto = null, focoExplorador = null, tilesOk = false;
   const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   const telaEstreita = () => window.matchMedia('(max-width: 760px)').matches;
 
@@ -446,11 +446,13 @@
       maxZoom: 19, maxNativeZoom: 18, attribution: 'Imagens &copy; Esri, Maxar, Earthstar Geographics'
     });
     camadaRotulos = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, opacity: 0.9 });
-    camadaRuas = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19, subdomains: 'abcd', attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    // Ruas: camada escura da Esri (sem chave; a Carto passou a exigir chave e cobria o mapa com marca d'água)
+    camadaRuasBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 19, maxNativeZoom: 16, attribution: 'Mapa &copy; Esri, HERE, Garmin, OpenStreetMap contributors'
     });
+    camadaRuas = L.layerGroup([camadaRuasBase, L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 16 })]);
     let erros = 0;
-    [camadaSat, camadaRuas].forEach(c => {
+    [camadaSat, camadaRuasBase].forEach(c => {
       c.on('tileload', () => { tilesOk = true; $('mapaFalha').hidden = true; });
       c.on('tileerror', () => { if (!tilesOk && ++erros > 6) $('mapaFalha').hidden = false; });
     });
@@ -585,6 +587,7 @@
         <p class="mp-local">${PIN}${esc(im.cidade)}, ${esc(im.pais)}</p>
         ${htmlSelos(im)}
         <p class="mp-coord">${Math.abs(im.lat).toFixed(4)}° ${im.lat < 0 ? 'S' : 'N'} · ${Math.abs(im.lng).toFixed(4)}° ${im.lng < 0 ? 'W' : 'E'}</p>
+        <a class="mp-sv" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${Number(im.lat).toFixed(6)},${Number(im.lng).toFixed(6)}" target="_blank" rel="noopener noreferrer">${t('verRua')} ↗</a>
         <div class="mp-preco">
           <b>US$ ${num(usd, 0)}</b>
           <span>${moeda(im.precoBRL, 'BRL')} · ${moeda(eur, 'EUR')}</span>

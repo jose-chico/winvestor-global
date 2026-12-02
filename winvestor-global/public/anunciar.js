@@ -1575,7 +1575,8 @@
     const c = CENTRO_PAIS[semAcento(S.d.pais)] || [20, 0, 2];
     mapaMini = L.map(el, { zoomControl: true, attributionControl: true, scrollWheelZoom: false }).setView(tem ? [Number(S.d.lat), Number(S.d.lng)] : [c[0], c[1]], tem ? 15 : c[2]);
     mapaMini.attributionControl.setPrefix('');
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(mapaMini);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 16, attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors' }).addTo(mapaMini);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 16 }).addTo(mapaMini);
     const icone = L.divIcon({ className: 'mp-pino ativo', html: '<span class="mp-ponto"></span><span class="mp-onda"></span>', iconSize: [26, 26], iconAnchor: [13, 13] });
     const por = ll => {
       S.d.lat = Math.round(ll.lat * 1e6) / 1e6; S.d.lng = Math.round(ll.lng * 1e6) / 1e6; S.sujo = true;
