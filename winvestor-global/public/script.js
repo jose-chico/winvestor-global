@@ -1491,7 +1491,7 @@
     window.scrollTo({ top: Math.max(0, scrollY + r.top - alt - 12), behavior: calmo ? 'auto' : 'smooth' });
   }
   function selecionarDestinoClique(id) { selecionarDestino(id); mostrarTitulo(); }
-  function selecionarDestino(id) {
+  function selecionarDestino(id, semFoco) {
     const d = id ? PW.destino(id) : null;
     destinoAtivo = d ? d.id : null;
     regiaoAtiva = d ? d.regiao : null;
@@ -1505,7 +1505,7 @@
     renderizarSubEuropa();
     renderizarFiltroPolo();
     atualizarRadar();
-    if (d && window.GloboWG) {
+    if (d && window.GloboWG && !semFoco) {
       const polo = Object.keys(PW.POLO_DESTINO).find(k => PW.POLO_DESTINO[k] === d.id);
       if (polo) GloboWG.focarRegiao(polo); else if (d.c && GloboWG.focarPonto) GloboWG.focarPonto(d.c[0], d.c[1]);
     }
@@ -1944,7 +1944,7 @@
     let salvo = 'pt';
     try { salvo = localStorage.getItem('wg-idioma') || 'pt'; } catch (_) {}
     aplicarIdioma(TEXTOS[salvo] ? salvo : 'pt');
-    buscar();
+    selecionarDestino('Brasil', true);      // (sem mexer no globo: ele abre girando normalmente) ao abrir ou atualizar (F5), o site sempre começa no polo Brasil
     carregarCotacoes();
     setInterval(carregarCotacoes, 60000);       // atualiza a cada 1 minuto
     proximaMicrotag();
