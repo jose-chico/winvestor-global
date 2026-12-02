@@ -2453,3 +2453,20 @@ body.sim-aberto { overflow: hidden; }
 .emp-leg span { display: inline-flex; align-items: center; gap: 6px; }
 .emp-leg i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
 .emp-nota { display: block; color: rgba(255,255,255,.5); line-height: 1.4; }
+
+/* Perfil rápido e pontuação de interesse (aba "Interesse" do comitê) */
+.int-tit { margin: 12px 0 6px; }
+.int-regra { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 14px; }
+.int-regra caption { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.55); padding-bottom: 6px; }
+.int-regra th, .int-regra td { padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: left; font-weight: 500; }
+.int-regra td { text-align: right; font-weight: 700; color: #d9ae62; white-space: nowrap; padding-left: 12px; }
+.int-niveis { font-size: 12px; color: rgba(255,255,255,.6); margin: 4px 0 14px; }
+.int-aviso { font-size: 13px; }
+.int-pts { font-size: 18px; }
+.int-acoes { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.int-acao { font-size: 12px; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.07); }
+.int-acao b { color: #d9ae62; }
+.int-real { border-color: rgba(47,191,113,.5); }
+.an-st.int-curioso { background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
+.an-st.int-morno { background: rgba(124,200,255,.16); color: #bfe4ff; }
+.an-st.int-qual { background: rgba(47,191,113,.18); color: #bdf0d3; }

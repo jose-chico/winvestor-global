@@ -482,6 +482,7 @@
   let simOv = null;
   function abrirSimulador(im) {
     if (!FINC()) return;
+    if (window.Interesse) Interesse.registrar('simulacao');
     const L = FINC().LIMITES, br = FINC().disponivel(im.pais), brl = v => moeda(v, 'BRL');
     const valor = Number(im.precoBRL) || 0, F = { banco: null, entrada: L.entradaMinPct, prazo: 30, sistema: 'sac', taxa: null };
     if (!simOv) { simOv = document.createElement('div'); simOv.className = 'sim-ov'; simOv.hidden = true; document.body.appendChild(simOv);
@@ -709,6 +710,7 @@
   const agoraHora = () => new Date().toLocaleTimeString(LOCALE[idioma] || 'pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
   function abrirJornada(im, m) {
+    if (window.Interesse) Interesse.registrar('dossie');
     J = { im, modo: m, passo: 0, feito: [false, false, false, false, false], kyc: null, checks: {}, rodando: false,
           deal: { hist: [], acordo: null, cond: 'vista', esperando: false, fin: { banco: null, sistema: 'sac', entrada: 20, prazo: 30, taxa: null } }, escrow: false, cart: 0, prot: null, hash: null, timers: [],
           api: !!(window.WinAPI && WinAPI.online), jid: null, pedido: null, modoLogin: false, kycRes: null, ocupado: false };
@@ -1196,10 +1198,13 @@
       if (k === 'cat') { vf.sub = ''; vf.mob = ''; preencherVitrineFiltros(); }
       atualizarVfInfo(); buscar();
     }));
-    $('vfMoeda').addEventListener('change', () => { vf.moeda = $('vfMoeda').value; preencherVitrineFiltros(); buscar(); });
+    $('vfMoeda').addEventListener('change', () => { vf.moeda = $('vfMoeda').value; if (window.Interesse) Interesse.registrar('moeda'); preencherVitrineFiltros(); buscar(); });
     $('vfLimpar').addEventListener('click', () => { Object.assign(vf, VF_LIMPO); preencherVitrineFiltros(); buscar(); });
     $('vfAbrir').addEventListener('click', () => { const ab = $('vf').classList.toggle('aberto'); $('vfAbrir').setAttribute('aria-expanded', ab); });
     $('vfPerfil').addEventListener('click', () => abrirPerfilMatch($('vfPerfil')));
+    if ($('vfRapido')) $('vfRapido').addEventListener('click', () => abrirPerfilRapido($('vfRapido')));
+    // pontuação de interesse (escondida do investidor; só conta com o aceite dos cookies de desempenho)
+    document.addEventListener('click', e => { if (e.target.closest('[data-dataroom]') && window.Interesse) Interesse.registrar('dossie'); });
     document.addEventListener('click', e => { const b = e.target.closest('[data-perfil-match]'); if (b) abrirPerfilMatch(b); });
     $('mtFechar').addEventListener('click', fecharPerfilMatch);
     $('mtOverlay').addEventListener('click', e => { if (e.target.id === 'mtOverlay') fecharPerfilMatch(); });
@@ -1245,6 +1250,62 @@
       ${grupo(t('mtObjetivo'), MT.OBJETIVOS.map(v => chip('objetivo', v, t('ob_' + v), p.objetivo === v)).join(''))}
       <p class="mt-nota">(a) ${t('mtA')} 30 · (b) ${t('mtB')} 30 · (c) ${t('mtC')} 20 · (d) ${t('mtD')} 20</p>`;
   }
+  // ---------- Perfil rápido: 4 micro-perguntas (zero-party data); cada resposta ajusta o Match Score na hora ----------
+  let mqFoco = null;
+  const MQ_OBJ = ['renda', 'cambial', 'proprio'], MQ_PRAZO = ['p1', 'p3', 'p5', 'p5m'], MQ_VEIC = ['pf', 'pj'];
+  const mqPerfil = () => (window.Interesse && Interesse.perfil()) || {};
+  function mqGarantir() {
+    if ($('mqOverlay')) return;
+    const ov = document.createElement('div'); ov.className = 'jornada dr-ov'; ov.id = 'mqOverlay'; ov.hidden = true;
+    ov.innerHTML = `<div class="jornada-caixa" role="dialog" aria-modal="true" aria-labelledby="mqTitulo">
+      <header class="j-topo"><div><p class="j-imovel">Match Score</p><h2 id="mqTitulo"></h2></div>
+        <button type="button" class="j-fechar" id="mqFechar" aria-label="${esc(t('fechar'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+      <div class="j-corpo an-corpo" id="mqCorpo"></div>
+      <footer class="j-rodape"><span></span><button type="button" class="j-nav principal" id="mqOk"></button></footer></div>`;
+    document.body.appendChild(ov);
+    $('mqFechar').addEventListener('click', fecharPerfilRapido); $('mqOk').addEventListener('click', fecharPerfilRapido);
+    ov.addEventListener('click', e => { if (e.target === ov) fecharPerfilRapido(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fecharPerfilRapido(); });
+    $('mqCorpo').addEventListener('click', e => { const b = e.target.closest('[data-mq]'); if (!b) return; const [c, v] = b.dataset.mq.split(':'); mqAplicar(c, v); });
+  }
+  function abrirPerfilRapido(origem) {
+    mqGarantir(); mqFoco = origem || document.activeElement; renderizarMq();
+    const ov = $('mqOverlay'); ov.hidden = false; requestAnimationFrame(() => ov.classList.add('aberto'));
+    document.body.style.overflow = 'hidden'; $('mqFechar').focus();
+  }
+  function fecharPerfilRapido() {
+    const ov = $('mqOverlay'); if (!ov) return; ov.classList.remove('aberto');
+    setTimeout(() => { if (!ov.classList.contains('aberto')) ov.hidden = true; }, 280);
+    document.body.style.overflow = ''; if (mqFoco && mqFoco.focus && document.contains(mqFoco)) mqFoco.focus();
+  }
+  function renderizarMq() {
+    const r = mqPerfil(), simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[perfilMatch.moeda || 'BRL'];
+    const chip = (c, v, rot, on) => `<button type="button" class="${on ? 'ativo' : ''}" aria-pressed="${on}" data-mq="${c}:${v}">${esc(rot)}</button>`;
+    const q = (n, tit, html) => `<div class="mt-grupo"><h4>${n}. ${tit}</h4><div class="an-chips">${html}</div></div>`;
+    $('mqTitulo').textContent = t('mqTitulo'); $('mqOk').textContent = t('mqOk');
+    $('mqCorpo').innerHTML = `<p class="j-txt">${t('mqIntro')}</p>
+      ${q(1, t('mqQ1'), MQ_OBJ.map(v => chip('obj', v, t('mqObj_' + v), r.obj === v)).join(''))}
+      ${q(2, t('mqQ2'), MT.FAIXAS.map(f => chip('faixa', f.id, simb + ' ' + t('fx_' + f.id), r.faixa === f.id)).join(''))}
+      ${q(3, t('mqQ3'), MQ_PRAZO.map(v => chip('prazo', v, t('mqPrazo_' + v), r.prazo === v)).join(''))}
+      ${q(4, t('mqQ4'), MQ_VEIC.map(v => chip('veiculo', v, t('mqVeic_' + v), r.veiculo === v)).join(''))}
+      <p class="mt-nota">${t('mqNota')}</p>`;
+  }
+  function mqAplicar(campo, valor) {
+    const p = Object.assign({}, mqPerfil()); p[campo] = p[campo] === valor ? '' : valor;
+    if (window.Interesse) Interesse.salvarPerfil(p);
+    if (campo === 'obj' || campo === 'faixa') {
+      const m = JSON.parse(JSON.stringify(perfilMatch));
+      if (campo === 'obj') { m.objetivo = p.obj ? { renda: 'renda', cambial: 'valorizacao', proprio: 'moradia' }[p.obj] : ''; if (p.obj === 'cambial' && !m.moeda) m.moeda = 'USD'; }
+      else m.faixa = p.faixa || '';
+      perfilMatch = MT.limparPerfil(m);
+      try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfilMatch)); } catch (_) {}
+      atualizarVfInfo(); buscar();
+      if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
+    }
+    renderizarMq();
+    const ativo = document.querySelector('#mqCorpo [data-mq].ativo'); if (ativo) ativo.focus();
+  }
+
   async function salvarPerfilMatch(p) {
     perfilMatch = MT.limparPerfil(p);
     try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfilMatch)); } catch (_) {}

@@ -49,9 +49,11 @@
       nivel: 'المستوى', investidor: 'المستثمر', valor: 'القيمة', condicao: 'الشرط', status: 'الحالة', aceiteEm: 'القبول', parecerAnterior: 'الرأي السابق', faltam: 'حقول إلزامية ناقصة',
       st_rascunho: 'مسودة', st_em_auditoria: 'قيد التدقيق', st_ajuste_solicitado: 'تعديل مطلوب', st_publicado: 'منشور', st_concluido: 'مكتمل', loi_enviada: 'مُرسل', loi_aceita: 'مقبول', loi_recusada: 'مرفوض' }
   };
+  const INT_ABA = {"pt": "Interesse", "en": "Interest", "es": "Interés", "ar": "الاهتمام"};
+  Object.keys(INT_ABA).forEach(l => { if (UI[l]) UI[l].interesse = INT_ABA[l]; });
   const u = k => (UI[idi()] || UI.pt)[k] || UI.pt[k] || k;
   const nomeTx = o => (TX && o ? TX.nome(o, idi()) : '');
-  const ABAS = [['fila', 'em_auditoria'], ['ajustes', 'ajuste_solicitado'], ['publicados', 'publicado,concluido'], ['propostas'], ['ndas'], ['demandas'], ['solic']];
+  const ABAS = [['fila', 'em_auditoria'], ['ajustes', 'ajuste_solicitado'], ['publicados', 'publicado,concluido'], ['propostas'], ['ndas'], ['demandas'], ['solic'], ['interesse']];
 
   const S = { aba: 'fila', lista: [], resumo: null, dossie: null, check: {}, nota: '', erro: '', ocupado: false, login: {} };
   const G = () => C().backend().comite;
@@ -73,7 +75,7 @@
     try {
       S.resumo = await G().resumo();
       const aba = ABAS.find(a => a[0] === S.aba);
-      S.lista = S.aba === 'propostas' ? await G().lois() : S.aba === 'ndas' ? await G().ndas() : S.aba === 'demandas' ? await G().demandas() : S.aba === 'solic' ? await G().solicitacoes() : await G().anuncios(aba[1]);
+      S.lista = S.aba === 'interesse' ? [] : S.aba === 'propostas' ? await G().lois() : S.aba === 'ndas' ? await G().ndas() : S.aba === 'demandas' ? await G().demandas() : S.aba === 'solic' ? await G().solicitacoes() : await G().anuncios(aba[1]);
     } catch (e) { S.erro = e.mensagem || 'Erro'; if (e.status === 401 || e.status === 403) G().sair(); }
     render();
   }
@@ -89,7 +91,7 @@
     abas.hidden = !logado || !!S.dossie;
     if (logado) {
       const r = S.resumo || { anuncios: {} }, n = r.anuncios || {};
-      const cont = { fila: n.em_auditoria || 0, ajustes: n.ajuste_solicitado || 0, publicados: (n.publicado || 0) + (n.concluido || 0), propostas: r.lois || 0, ndas: r.ndas || 0, demandas: r.demandas || 0, solic: r.solicitacoes || 0 };
+      const cont = { fila: n.em_auditoria || 0, ajustes: n.ajuste_solicitado || 0, publicados: (n.publicado || 0) + (n.concluido || 0), propostas: r.lois || 0, ndas: r.ndas || 0, demandas: r.demandas || 0, solic: r.solicitacoes || 0, interesse: window.Interesse ? Interesse.total() : 0 };
       abas.innerHTML = ABAS.map(([k]) => `<button type="button" role="tab" data-aba="${k}" class="${S.aba === k ? 'ativo' : ''}" aria-selected="${S.aba === k}">${esc(u(k))} <i>${cont[k]}</i></button>`).join('');
     }
     const corpo = $('govCorpo');
@@ -107,6 +109,7 @@
 
   const stBadge = st => `<em class="an-st st-${st}">${esc(u('st_' + st))}</em>`;
   function htmlLista() {
+    if (S.aba === 'interesse') return window.Interesse ? Interesse.painel(idi()) : '';
     if (!S.lista.length) return `<p class="j-txt">${esc(u('vazio'))}</p>`;
     if (S.aba === 'propostas') {
       return `<ul class="an-lista">${S.lista.map(l => `<li class="an-item"><div class="an-item-topo"><span class="an-cod">LOI #${l.id} · ${esc(data(l.em))}</span><em class="an-st loi-${l.status}">${esc(u('loi_' + l.status))}</em></div>
