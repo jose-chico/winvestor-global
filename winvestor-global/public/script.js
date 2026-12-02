@@ -2,6 +2,9 @@
 // WINVESTOR.GLOBAL — HOME (MVP front-end)
 // =====================================================
 (function () {
+  // ao abrir ou atualizar (F5), o site sempre começa do início (topo), sem reabrir rolado onde o visitante parou
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (_) {}
+  if (!location.hash) { window.scrollTo(0, 0); window.addEventListener('load', () => { if (!location.hash) window.scrollTo(0, 0); }); }
   let idioma = 'pt';
   let verTodos = false;               // "Ver todos": mostra também os imóveis do outro modo
   let modo = 'comprar';              // "comprar" ou "investir"
