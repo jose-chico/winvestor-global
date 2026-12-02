@@ -1416,9 +1416,10 @@
     listaAtual = IMOVEIS.filter(im => {
       if (!passaVitrine(im)) return false;
       if (f.corredor && im.pais !== 'Brasil') return false;
-      if (!verTodos && modo === 'comprar' && im.finalidade === 'investir') return false;
-      if (!verTodos && modo === 'investir' && im.finalidade === 'comprar') return false;
-      if (destinoAtivo && !f.corredor && !noDestino(im)) return false;
+      const porPais = !!(destinoAtivo && !f.corredor);   // país escolhido no anel: mostra tudo o que está publicado nele (Comprar e Investir)
+      if (!verTodos && !porPais && modo === 'comprar' && im.finalidade === 'investir') return false;
+      if (!verTodos && !porPais && modo === 'investir' && im.finalidade === 'comprar') return false;
+      if (porPais && !noDestino(im)) return false;
       if (f.tipo && im.tipo !== f.tipo) return false;
       if (catPainel && im.categoria !== catPainel) return false;
       if (f.local && im.cidade !== f.local && im.pais !== f.local) return false;
@@ -1434,11 +1435,20 @@
     listaAtual.sort(cmp);
     if ($('vf')) atualizarVfInfo();
     renderizarCorredor(f.corredor || null, vf.cat || catPainel || (f.tipo && DM ? DM.tipoNovo(f.tipo) : ''));
+    rotularSugestoes(f.corredor || null);
     renderizarCarrossel(listaAtual);
     if (window.GloboWG && GloboWG.definirImoveis) GloboWG.definirImoveis(listaAtual);
     $('trilho').scrollTo({ left: 0 });
   }
 
+  // país do anel sem imóveis: a faixa de cima diz que são sugestões no Brasil (não imóveis daquele país)
+  const ROT_SUG = { pt: p => p + ': ainda sem imóveis · Sugestões no Brasil', en: p => p + ': no properties yet · Suggestions in Brazil', es: p => p + ': aún sin inmuebles · Sugerencias en Brasil', ar: p => p + ': لا عقارات بعد · اقتراحات في البرازيل' };
+  function rotularSugestoes(pais) {
+    const cab = document.querySelector('.vw-cab span'), tit = document.querySelector('.vitrine-topo h2, [data-i18n="vitrineTitulo"]');
+    const txt = pais && DM ? (ROT_SUG[idioma] || ROT_SUG.pt)(DM.nomePais(pais, idioma)) : null;
+    if (cab) cab.textContent = txt || t('validadosT');
+    if (tit) tit.textContent = txt || t('vitrineTitulo');
+  }
   function limparFiltros() {
     $('buscaTexto').value = ''; $('filtroTipo').value = ''; $('filtroLocal').value = '';
     Object.assign(vf, VF_LIMPO); preencherVitrineFiltros();
