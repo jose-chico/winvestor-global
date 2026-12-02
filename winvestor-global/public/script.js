@@ -47,7 +47,7 @@
   // Imagem do imóvel: foto real (quando a API trouxer) → ilustração exclusiva → cena gerada por tipo
   const CENAS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]);
   // Fotos da diretoria para imóveis de demonstração (substituem o desenho; o arquivo do desenho continua guardado)
-  const FOTOS_DEMO = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 900].map(n => [n, 'assets/fotos/' + n + '.jpg']));
+  const FOTOS_DEMO = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 900, 901, 902, 903, 904, 905, 906].map(n => [n, 'assets/fotos/' + n + '.jpg']));
   function arte(im, id) {
     const foto = (Array.isArray(im.fotos) && im.fotos[0]) || (!im.anuncianteId && FOTOS_DEMO[im.id]);
     if (foto) return `<img class="arte" src="${esc(typeof foto === 'string' ? foto : foto.url)}" alt="" loading="lazy">`;

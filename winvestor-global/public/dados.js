@@ -74,7 +74,10 @@ const IMOVEIS = [
     titulo: { pt: "Edifício comercial em Mitte, Berlim", en: "Commercial building in Mitte, Berlin", es: "Edificio comercial en Mitte, Berlín", ar: "مبنى تجاري في ميته، برلين" } },
   { id: 905, tipo: "Apartamento", cidade: "Dublin", pais: "Irlanda", regiao: "europa", lat: 53.35, lng: -6.26, precoBRL: 4100000, rentabilidade: 6.0, match: 84, selo: "auditado", moedaForte: true, finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
-    titulo: { pt: "Apartamento no centro de Dublin", en: "Apartment in central Dublin", es: "Apartamento en el centro de Dublín", ar: "شقة في وسط دبلن" } }
+    titulo: { pt: "Apartamento no centro de Dublin", en: "Apartment in central Dublin", es: "Apartamento en el centro de Dublín", ar: "شقة في وسط دبلن" } },
+  { id: 906, tipo: "Comercial", cidade: "Interlaken", pais: "Suíça", regiao: "europa", lat: 46.69, lng: 7.86, precoBRL: 28000000, rentabilidade: 6.2, match: 85, selo: "auditado", moedaForte: true, finalidade: "investir",
+    frente: "compra", categoria: "comercial", subcategoria: "resort", situacao: "pronto", mobiliario: "mobiliado", uf: null,
+    titulo: { pt: "Resort com piscina em Interlaken", en: "Resort with pool in Interlaken", es: "Resort con piscina en Interlaken", ar: "منتجع مع مسبح في إنترلاكن" } }
 ];
 
 // Cotações de reserva, usadas se a internet/API falhar.

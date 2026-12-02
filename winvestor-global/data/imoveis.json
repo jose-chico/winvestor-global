@@ -685,5 +685,35 @@
     "selo": "auditado",
     "uf": null,
     "mobiliario": "mobiliado"
+  },
+  {
+    "id": 906,
+    "tipo": "Comercial",
+    "cidade": "Interlaken",
+    "pais": "Suíça",
+    "regiao": "europa",
+    "lat": 46.69,
+    "lng": 7.86,
+    "precoBRL": 28000000,
+    "rentabilidade": 6.2,
+    "match": 85,
+    "moedaForte": true,
+    "finalidade": "investir",
+    "titulo": {
+      "pt": "Resort com piscina em Interlaken",
+      "en": "Resort with pool in Interlaken",
+      "es": "Resort con piscina en Interlaken",
+      "ar": "منتجع مع مسبح في إنترلاكن"
+    },
+    "fotos": [],
+    "status": "publicado",
+    "anuncianteId": null,
+    "frente": "compra",
+    "categoria": "comercial",
+    "subcategoria": "resort",
+    "situacao": "pronto",
+    "selo": "auditado",
+    "uf": null,
+    "mobiliario": "mobiliado"
   }
 ]

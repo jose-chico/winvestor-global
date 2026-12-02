@@ -2019,17 +2019,16 @@ body.com-explorador { overflow: hidden; }
   .microtag span { display: block; }
 }
 @media (min-width: 1021px) {
-  .sub-europa { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 1px 2px; gap: 5px; }
-  .sub-europa::-webkit-scrollbar { display: none; }
+  .sub-europa { flex-wrap: wrap; justify-content: center; max-width: 100%; padding: 1px 2px; gap: 5px; }
   .sub-europa span { display: none; }
   .sub-europa button { flex: none; padding: 4px 9px; font-size: 11.5px; }
-  body.com-sub-europa .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 196px); }
+  body.com-sub-europa .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 230px); }
   .polo-tese { font-size: 11.5px; }
 }
 /* web: globo um pouco menor para o panorama (rótulo, número, fonte, tese e dica) caber na primeira tela */
 @media (min-width: 1021px) {
   .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 222px); }
-  body.com-sub-europa .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 258px); }
+  body.com-sub-europa .globo-palco { max-height: calc(100vh - var(--topo-h) - var(--ticker-h) - 290px); }
   .globo-base { gap: 8px; }
 }
 
