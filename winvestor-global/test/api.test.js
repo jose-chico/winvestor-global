@@ -169,6 +169,7 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   assert.ok(pub.precoBRL > 850000); assert.equal(pub.dados, undefined); assert.equal(pub.contrato, undefined); assert.deepEqual(pub.selos, ['docs', 'matricula']); assert.equal(pub.historico, undefined); assert.equal(pub.ficha.esp.quartos, 3);
   const lista = (await chamar('GET', '/api/anuncios', null, ta)).json.anuncios;
   assert.deepEqual(lista[0].historico.map(h => h.status), ['rascunho', 'em_auditoria', 'ajuste_solicitado', 'em_auditoria', 'publicado']);
+  assert.equal((await chamar('DELETE', `/api/anuncios/${a.id}`, null, ta)).status, 409);   // publicado não se exclui
   // rascunho descartável
   const b = (await chamar('POST', '/api/anuncios', { frente: 'investimento', categoria: 'comercial', subcategoria: 'resort' }, ta)).json.anuncio;
   assert.equal((await chamar('DELETE', `/api/anuncios/${b.id}`, null, ta)).json.ok, true);
@@ -609,4 +610,12 @@ test('certidão simulada carrega pacote, tipo, documentos e mapa só como extras
   assert.ok(ex.dono.matricula.length > 3);
   assert.equal(L.limpar(m, { subcategoria: ex.tipo.subcategoria }).base.posse, 'Imediata');
   assert.deepEqual(L.extras({ plano: 'x', mapa: { lat: 999, lng: 0 } }), {});
+});
+
+test('EXCLUIR anúncio: rascunho e em auditoria saem; publicado não', async () => {
+  const ta = (await chamar('POST', '/api/auth/cadastro', { nome: 'Del Imob', email: 'del@exemplo.com', senha: 'segredo1', perfil: 'anunciante' })).json.token;
+  const novo = async () => (await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apto_padrao', titulo: 'Teste exclusão' }, ta)).json.anuncio;
+  const r = await novo();
+  assert.equal((await chamar('DELETE', `/api/anuncios/${r.id}`, null, ta)).status, 200);
+  assert.equal((await chamar('DELETE', `/api/anuncios/${r.id}`, null, ta)).status, 404);
 });

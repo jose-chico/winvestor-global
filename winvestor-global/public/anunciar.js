@@ -325,6 +325,14 @@
   Object.assign(UI.en, { pdfExtras: 'In the demo we also set: package, property type, documents and map position. Only the property price is left to you.', pdfFotos: 'Photos found in the PDF: {n}. They are in "Documents & media" — review and replace them if you wish.', pdfT: 'Fill in from a PDF', pdfOpc: 'optional', pdfTxt: 'Attach a brochure, data sheet or property certificate as a PDF and we fill in the fields we find. You review and correct everything before continuing. The property price stays up to you.', pdfBtn: 'Choose PDF', pdfExemplo: 'Download sample simulated certificate', pdfLendo: 'Reading the PDF…', pdfOk: 'Fields filled in: {n}. Please review before continuing.', pdfMant: '{n} field(s) you had already filled in were kept.', pdfNada: 'We found no data to fill in from this PDF. Please fill in manually.', pdfDemo: 'Simulated certificate (Sandbox): demonstration data.', pdfBreve: 'Automatic reading of real PDFs will be available soon. For now, fill in manually or use the sample simulated certificate.', pdfLimite: 'Daily reading limit reached. Fill in manually or try tomorrow.', pdfGrande: 'PDF too large (maximum 2.5 MB).', pdfInval: 'The file does not look like a PDF.', pdfErro: 'We could not read this PDF. You can fill in manually.', pdfLoc: 'If the address was filled in, use "Locate" on the map to mark the position.', });
   Object.assign(UI.es, { pdfExtras: 'En la demostración también marcamos: paquete, tipo de inmueble, documentos y posición en el mapa. Solo el precio queda de su parte.', pdfFotos: 'Fotos encontradas en el PDF: {n}. Están en "Documentos y medios" — revise y cámbielas si lo desea.', pdfT: 'Completar desde un PDF', pdfOpc: 'opcional', pdfTxt: 'Adjunte un folleto, una ficha o un certificado del inmueble en PDF y completamos los campos que encontremos. Usted revisa y corrige todo antes de continuar. El precio del inmueble queda de su parte.', pdfBtn: 'Elegir PDF', pdfExemplo: 'Descargar certificado simulado de ejemplo', pdfLendo: 'Leyendo el PDF…', pdfOk: 'Campos completados: {n}. Revise antes de continuar.', pdfMant: 'Se mantuvieron {n} campo(s) que usted ya había completado.', pdfNada: 'No encontramos datos para completar en este PDF. Complete manualmente.', pdfDemo: 'Certificado simulado (Sandbox): datos de demostración.', pdfBreve: 'La lectura automática de PDF reales estará disponible pronto. Por ahora, complete manualmente o use el certificado simulado de ejemplo.', pdfLimite: 'Se alcanzó el límite diario de lecturas. Complete manualmente o intente mañana.', pdfGrande: 'PDF demasiado grande (máximo 2,5 MB).', pdfInval: 'El archivo no parece ser un PDF.', pdfErro: 'No pudimos leer este PDF. Puede completar manualmente.', pdfLoc: 'Si se completó la dirección, use "Ubicar" en el mapa para marcar la posición.', });
   Object.assign(UI.ar, { pdfExtras: 'في العرض التجريبي حدّدنا أيضًا: الباقة ونوع العقار والمستندات وموقع الخريطة. يبقى سعر العقار عليك وحده.', pdfFotos: 'الصور الموجودة في الملف: {n}. ستجدها في «المستندات والوسائط» — راجعها واستبدلها إن رغبت.', pdfT: 'التعبئة من ملف PDF', pdfOpc: 'اختياري', pdfTxt: 'أرفق كتيبًا أو بطاقة بيانات أو شهادة العقار بصيغة PDF وسنملأ الحقول التي نجدها. ثم تراجع وتصحح كل شيء قبل المتابعة. يبقى سعر العقار عليك.', pdfBtn: 'اختيار ملف PDF', pdfExemplo: 'تنزيل شهادة تجريبية كمثال', pdfLendo: 'جارٍ قراءة الملف…', pdfOk: 'الحقول المعبأة: {n}. يرجى المراجعة قبل المتابعة.', pdfMant: 'تم الإبقاء على {n} حقل/حقول كنت قد عبأتها.', pdfNada: 'لم نجد بيانات للتعبئة في هذا الملف. عبّئ يدويًا.', pdfDemo: 'شهادة تجريبية (Sandbox): بيانات للعرض.', pdfBreve: 'ستتوفر القراءة التلقائية لملفات PDF الحقيقية قريبًا. حاليًا عبّئ يدويًا أو استخدم الشهادة التجريبية.', pdfLimite: 'تم بلوغ حد القراءات اليومي. عبّئ يدويًا أو جرّب غدًا.', pdfGrande: 'الملف كبير جدًا (الحد الأقصى 2.5 ميغابايت).', pdfInval: 'الملف لا يبدو بصيغة PDF.', pdfErro: 'تعذّرت قراءة هذا الملف. يمكنك التعبئة يدويًا.', pdfLoc: 'إذا عُبّئ العنوان فاستخدم «تحديد الموقع» على الخريطة.', });
+  Object.assign(UI.pt, { excluir: 'Excluir anúncio', excluirConf: 'Excluir este anúncio? Esta ação não pode ser desfeita.', excluido: 'Anúncio excluído.' });
+  Object.assign(UI.en, { excluir: 'Delete listing', excluirConf: 'Delete this listing? This cannot be undone.', excluido: 'Listing deleted.' });
+  Object.assign(UI.es, { excluir: 'Eliminar anuncio', excluirConf: '¿Eliminar este anuncio? Esta acción no se puede deshacer.', excluido: 'Anuncio eliminado.' });
+  Object.assign(UI.ar, { excluir: 'حذف الإعلان', excluirConf: 'هل تريد حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.', excluido: 'تم حذف الإعلان.' });
+  Object.assign(UI.pt, { pkAcelBenef: 'Destaque na página inicial: com a aceleração, o seu imóvel aparece logo na tela inicial, na faixa dos “Validados” (os 6 imóveis em evidência), em vez de ficar perdido no meio de centenas ou milhares de anúncios ou depender só da rotação normal.' });
+  Object.assign(UI.en, { pkAcelBenef: 'Homepage highlight: with acceleration, your property shows up right on the home screen, in the “Validated” strip (the 6 featured properties), instead of getting lost among hundreds or thousands of listings or depending only on the normal rotation.' });
+  Object.assign(UI.es, { pkAcelBenef: 'Destaque en la página de inicio: con la aceleración, su inmueble aparece en la pantalla inicial, en la franja de “Validados” (los 6 inmuebles destacados), en lugar de perderse entre cientos o miles de anuncios o depender solo de la rotación normal.' });
+  Object.assign(UI.ar, { pkAcelBenef: 'إبراز في الصفحة الرئيسية: مع التسريع يظهر عقارك مباشرة في الشاشة الرئيسية ضمن شريط «المعتمدة» (العقارات الستة المميزة)، بدلاً من أن يضيع بين مئات أو آلاف الإعلانات أو أن يعتمد على التناوب العادي فقط.' });
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const meses = n => Number(n) === 1 ? u('pkMes1') : u('pkMeses').replace('{n}', n);   // "1 mês", não "1 meses"
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
@@ -1179,7 +1187,7 @@
     h += `<p class="an-sub"><i class="pk-n">3</i>${esc(u('pkPrazo'))}</p><div class="an-chips" role="group">${PL.PRAZOS[g].map(m => `<button type="button" data-pkpr="${m}" class="${Number(k.prazo) === m ? 'ativo' : ''}" aria-pressed="${Number(k.prazo) === m}">${esc(g === 'proprietario' ? (m === 1 ? u('pkMensal') : u('pkTrimestral')) : meses(m))}${m === PL.LONGO_PRAZO ? ` <i>${esc(u('pkLongo'))}</i>` : ''}</button>`).join('')}</div>`;
     // 4. aceleração
     const ac = PL.ACELERACAO[g];
-    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><div class="pk-acel" role="radiogroup">`;
+    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><p class="pk-acel-benef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>${esc(u('pkAcelBenef'))}</span></p><div class="pk-acel" role="radiogroup">`;
     h += `<button type="button" role="radio" data-pkac="" class="${!k.acel ? 'ativo' : ''}" aria-checked="${!k.acel}"><b>${esc(u('pkSemAcel'))}</b><em>—</em></button>`;
     h += PL.JANELAS.map(j => `<button type="button" role="radio" data-pkac="${j.id}" class="${k.acel === j.id ? 'ativo' : ''}" aria-checked="${k.acel === j.id}"><b>${esc(plNome(j.nome))}</b><em>+ ${esc(brl(ac[j.id]))}</em></button>`).join('') + '</div>';
     // regras do perfil (fechamento e documentos)
@@ -1278,8 +1286,8 @@
       const cam = TX.caminho(a.subcategoria);
       const acoes = {
         rascunho: [['editar', u('editar')], ['descartar', u('descartar')]],
-        ajuste_solicitado: [['editar', u('corrigir')]],
-        em_auditoria: [],
+        ajuste_solicitado: [['editar', u('corrigir')], ['descartar', u('excluir')]],
+        em_auditoria: [['descartar', u('excluir')]],
         publicado: [['ver', u('verVitrine')], ['lois', u('propostas') + (a.lois ? ` (${a.lois})` : '')], ...(a.solicAberta ? [] : [['solic', u('solicBtn')]])],
         concluido: []
       }[a.status] || [];
@@ -1621,7 +1629,11 @@
         if (!S.d.perfilAnuncio) S.d.perfilAnuncio = perfisAnuncio(B().usuario())[0];
         S.modo = 'wizard'; S.passo = a.status === 'ajuste_solicitado' ? 6 : 3; S.erro = ''; render(); $('anCorpo').scrollTop = 0; return;
       }
-      if (nome === 'descartar') { await B().descartar(id); toast(u('descartado')); }
+      if (nome === 'descartar') {
+        const it = (S.lista || []).find(x => x.id === id), rasc = !it || it.status === 'rascunho';
+        if (!rasc && !window.confirm(u('excluirConf'))) return;
+        await B().descartar(id); toast(u(rasc ? 'descartado' : 'excluido'));
+      }
       if (nome === 'lois') {
         if (S.loisAbertas === id) { S.loisAbertas = null; return render(); }
         S.loisAbertas = id; S.lois[id] = null; render();

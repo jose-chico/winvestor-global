@@ -94,7 +94,7 @@ r.put('/:id', exigirLogin('anunciante'), rota(async (req, res) => {
 // DELETE /api/anuncios/:id → descarta um rascunho
 r.delete('/:id', exigirLogin('anunciante'), rota(async (req, res) => {
   const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
-  if (im.status !== 'rascunho') return erro(res, 409, 'nao_removivel', 'Só rascunhos podem ser descartados.');
+  if (!['rascunho', 'ajuste_solicitado', 'em_auditoria'].includes(im.status)) return erro(res, 409, 'nao_removivel', 'Anúncios publicados saem pela solicitação de remoção; só rascunhos, anúncios em auditoria ou com ajuste pedido podem ser excluídos.');
   req.store.imoveis.splice(req.store.imoveis.indexOf(im), 1); await req.store.salvar();
   res.json({ ok: true });
 }));

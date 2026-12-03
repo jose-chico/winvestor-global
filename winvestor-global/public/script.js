@@ -160,10 +160,15 @@
     // Lista de Tipos de Imóveis: o painel de busca começa pelas 5 categorias principais
     tipoSel.innerHTML = `<option value="">${t('catTodas')}</option>` +
       (TX ? TX.CATEGORIAS.map(c => `<option value="${c.id}">${esc(txNome(c))}</option>`).join('') : '');
-    const cidades = [...new Set(IMOVEIS.map(i => i.cidade))].sort((a, b) => a.localeCompare(b));
-    localSel.innerHTML = `<option value="">${t('localizacao')}</option>` + cidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-    if (DM) localSel.insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('corrGrupo'))}">${DM.corredores(paisesHabilitados()).map(id => `<option value="x:${esc(id)}">${esc(DM.nomePais(id, idioma))}</option>`).join('')}</optgroup>`);
-    tipoSel.value = tipoAtual; localSel.value = localAtual;
+    if (window.WinLocal) {
+      // hierarquia Continente → País → Cidade, só base ativa, busca por digitação (documento da diretoria)
+      WinLocal.montar(localSel, IMOVEIS, { idioma, nomePais: (id, ix) => (DM ? DM.nomePais(id, ix) : id), corredores: DM ? DM.corredores(paisesHabilitados()) : [] });
+    } else {
+      const cidades = [...new Set(IMOVEIS.map(i => i.cidade))].sort((a, b) => a.localeCompare(b));
+      localSel.innerHTML = `<option value="">${t('localizacao')}</option>` + cidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      if (DM) localSel.insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('corrGrupo'))}">${DM.corredores(paisesHabilitados()).map(id => `<option value="x:${esc(id)}">${esc(DM.nomePais(id, idioma))}</option>`).join('')}</optgroup>`);
+    }
+    tipoSel.value = tipoAtual; localSel.value = [...localSel.options].some(o => o.value === localAtual) ? localAtual : ''; if (window.WinLocal) WinLocal.atualizar(localSel);
     preencherVitrineFiltros();
   }
 
@@ -798,6 +803,7 @@
     };
     depois(700, passo);
   }
+  const rotChk = k => String(k)[0] === '@' ? esc(String(k).slice(1)) : t(k);   // '@texto' = texto já traduzido (checklist por país)
   function listaChecks(chave, itens, resultado) {
     const n = J.checks[chave];
     if (n === undefined) return '';
@@ -805,7 +811,7 @@
       let st = i < n ? 'ok' : i === n && J.rodando ? 'rodando' : 'espera';
       const negado = st === 'ok' && chave === 'kyc' && J.kycRes && J.kycRes.checks[i] && J.kycRes.checks[i].status === 'reprovado';
       if (negado) st = 'falha';
-      return `<li class="${st}"><span class="j-ico">${st === 'ok' ? OK_SVG : st === 'falha' ? '✕' : ''}</span><span>${t(k)}</span>${st === 'ok' && resultado ? `<em>${t(resultado)}</em>` : ''}${negado ? `<em>${t('kycNegado')}</em>` : ''}</li>`;
+      return `<li class="${st}"><span class="j-ico">${st === 'ok' ? OK_SVG : st === 'falha' ? '✕' : ''}</span><span>${rotChk(k)}</span>${st === 'ok' && resultado ? `<em>${rotChk(resultado)}</em>` : ''}${negado ? `<em>${t('kycNegado')}</em>` : ''}</li>`;
     }).join('')}</ul>`;
   }
   const rolarFim = () => requestAnimationFrame(() => { const c = $('jCorpo'); if (c) c.scrollTo({ top: c.scrollHeight, behavior: 'smooth' }); });
@@ -834,11 +840,18 @@
       ${J.kycFalhou && !J.rodando ? `<p class="j-erro j-falha">${t('kycReprovado')}</p>` : ''}
       ${J.feito[0] ? faixaOk('kycOk') : ''}`;
   }
+  // Due diligence por país (documento da diretoria): checklist da jurisdição do ativo; Brasil mantém "Nada consta"
+  const ddPais = () => (window.DUE_DILIGENCE && J && J.im) ? DUE_DILIGENCE.para(J.im.pais, idioma) : null;
   function corpoDd() {
+    const D = ddPais();
+    const itens = D ? D.itens.map(x => '@' + x) : ['dd1', 'dd2', 'dd3', 'dd4', 'dd5', 'dd6'];
+    const res = D && !D.brasil ? '@' + D.resultado : 'ddNada';
     return `<h3>${t('ddT')}</h3><p class="j-txt">${t('ddX')}</p>
+      ${D ? `<p class="j-dd-jur">${esc(D.jurisdicao)}: <b>${esc(nomeDest(J.im.pais) || J.im.pais)}</b></p>` : ''}
       ${J.checks.dd === undefined ? `<button type="button" class="j-acao" id="jDd">${t('ddBtn')}</button>` : ''}
-      ${listaChecks('dd', ['dd1', 'dd2', 'dd3', 'dd4', 'dd5', 'dd6'], 'ddNada')}
-      ${J.feito[1] ? faixaOk('ddOk') : ''}`;
+      ${listaChecks('dd', itens, res)}
+      ${J.feito[1] ? faixaOk('ddOk') : ''}
+      ${D ? `<p class="j-dd-aviso">${esc(D.aviso)}</p>` : ''}`;
   }
   // ---------- Financiamento (diretoria): banco + simulação SAC/Price. Só Brasil por ora. ----------
   const FINC = () => window.FINANCIAMENTO;
@@ -1046,7 +1059,7 @@
         try { await WinAPI.req('POST', `/api/jornadas/${J.jid}/due-diligence`); } catch (e) { return falhaJ(e); }
         J.ocupado = false;
       }
-      rodarChecks('dd', 6, () => { J.feito[1] = true; });
+      rodarChecks('dd', (ddPais() ? ddPais().itens.length : 6), () => { J.feito[1] = true; });
     });
     c.querySelectorAll('[data-cond]').forEach(b => b.addEventListener('click', () => {
       J.deal.cond = b.dataset.cond;
@@ -1448,7 +1461,13 @@
     const f = interpretarTexto($('buscaTexto').value.trim());
     const catPainel = $('filtroTipo').value;
     const localPainel = $('filtroLocal').value;
-    if (localPainel && !localPainel.startsWith('x:')) f.local = localPainel;
+    const regPainel = localPainel.startsWith('r:') ? localPainel.slice(2) : null;   // polo por região (ex.: Europa)
+    // local escolhido no filtro fora do polo ativo (ex.: polo Brasil + Lisboa) → libera o polo para a busca valer
+    if (localPainel && !localPainel.startsWith('x:') && destinoAtivo) {
+      const casa = im => regPainel ? im.regiao === regPainel : (im.cidade === localPainel || im.pais === localPainel);
+      if (!IMOVEIS.some(im => casa(im) && noDestino(im))) { selecionarDestino(null, true); return; }
+    }
+    if (localPainel && !localPainel.startsWith('x:') && !regPainel) f.local = localPainel;
     // Corredor em Expansão: país ainda sem ativos auditados → status + captura + sugestões no Brasil
     let corredor = vf.local.startsWith('x:') ? vf.local.slice(2) : localPainel.startsWith('x:') ? localPainel.slice(2) : null;
     if (!corredor && !f.local && DM) { const p = DM.paisNoTexto($('buscaTexto').value); if (p && !DM.habilitado(p, paisesHabilitados())) corredor = p; }
@@ -1467,6 +1486,7 @@
       if (f.tipo && im.tipo !== f.tipo) return false;
       if (catPainel && im.categoria !== catPainel) return false;
       if (f.local && im.cidade !== f.local && im.pais !== f.local) return false;
+      if (regPainel && im.regiao !== regPainel) return false;
       if (f.rentabMin && im.rentabilidade < f.rentabMin) return false;
       if (f.matchMin && im.match < f.matchMin) return false;
       if (f.moedaForte && !im.moedaForte) return false;
@@ -1494,7 +1514,7 @@
     if (tit) tit.textContent = txt || t('vitrineTitulo');
   }
   function limparFiltros() {
-    $('buscaTexto').value = ''; $('filtroTipo').value = ''; $('filtroLocal').value = '';
+    $('buscaTexto').value = ''; $('filtroTipo').value = ''; $('filtroLocal').value = ''; if (window.WinLocal) WinLocal.atualizar($('filtroLocal'));
     Object.assign(vf, VF_LIMPO); preencherVitrineFiltros();
     selecionarRegiao(null);
   }
