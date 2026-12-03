@@ -2472,3 +2472,18 @@ body.sim-aberto { overflow: hidden; }
 .an-st.int-curioso { background: rgba(255,255,255,.1); color: rgba(255,255,255,.75); }
 .an-st.int-morno { background: rgba(124,200,255,.16); color: #bfe4ff; }
 .an-st.int-qual { background: rgba(47,191,113,.18); color: #bdf0d3; }
+
+/* Parceiros institucionais B2B2C (cadastro público + aba do comitê) */
+.pc-sub { margin: 0 0 6px; font: 600 13px var(--f-marca); color: var(--ouro-claro); }
+.an-form label.pc-aceite { grid-column: 1 / -1; display: flex; flex-direction: row; align-items: flex-start; gap: 10px; }
+.an-form label.pc-aceite input { width: 20px; height: 20px; min-height: 0; padding: 0; margin: 2px 0 0; flex: none; accent-color: var(--ouro); }
+.an-form label.pc-aceite span { font: 400 12.5px/1.45 var(--f-corpo, inherit); text-transform: none; letter-spacing: normal; color: var(--suave); }
+.pc-filtros { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.pc-filtros button { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--linha); background: transparent; color: var(--texto); font: 600 12px var(--f-marca); cursor: pointer; }
+.pc-filtros button i { font-style: normal; color: var(--suave); margin-inline-start: 4px; }
+.pc-filtros button.ativo { border-color: var(--ouro); color: var(--ouro-claro); }
+.an-st.pc-family_office { color: #e3c36a; border-color: rgba(227,195,106,.45); }
+.an-st.pc-advogado { color: #8fd3ff; border-color: rgba(143,211,255,.4); }
+.an-st.pc-contador { color: #7fe0ad; border-color: rgba(127,224,173,.4); }
+.an-st.pc-consultor { color: #c9a6ff; border-color: rgba(201,166,255,.4); }
+.an-st.pc-outro { color: var(--suave); border-color: var(--linha); }

@@ -683,3 +683,7 @@ Object.assign(TEXTOS.pt, {"verRua": "Ver no Street View"});
 Object.assign(TEXTOS.en, {"verRua": "View on Street View"});
 Object.assign(TEXTOS.es, {"verRua": "Ver en Street View"});
 Object.assign(TEXTOS.ar, {"verRua": "عرض في ستريت فيو"});
+Object.assign(TEXTOS.pt, {"rcParc": "Parceiros institucionais"});
+Object.assign(TEXTOS.en, {"rcParc": "Institutional partners"});
+Object.assign(TEXTOS.es, {"rcParc": "Socios institucionales"});
+Object.assign(TEXTOS.ar, {"rcParc": "الشركاء المؤسسيون"});

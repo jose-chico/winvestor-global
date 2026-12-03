@@ -17,7 +17,7 @@ const achar = req => anuncios(req).find(i => i.id === Number(req.params.id));
 r.get('/resumo', (req, res) => {
   const cont = {};
   anuncios(req).forEach(i => { cont[i.status] = (cont[i.status] || 0) + 1; });
-  res.json({ anuncios: cont, lois: (req.store.db.lois || []).length, ndas: (req.store.db.ndas || []).length, demandas: (req.store.db.demandas || []).length, solicitacoes: (req.store.db.solicitacoes || []).filter(x => x.status === 'aberta').length });
+  res.json({ anuncios: cont, lois: (req.store.db.lois || []).length, ndas: (req.store.db.ndas || []).length, demandas: (req.store.db.demandas || []).length, parceiros: (req.store.db.parceiros || []).length, solicitacoes: (req.store.db.solicitacoes || []).filter(x => x.status === 'aberta').length });
 });
 
 // GET /api/governanca/anuncios?status=em_auditoria
@@ -118,6 +118,11 @@ r.get('/lois', (req, res) => {
 });
 
 // GET /api/governanca/ndas
+// GET /api/governanca/parceiros — leads B2B2C & Family Offices (com contato) para o comitê
+r.get('/parceiros', (req, res) => {
+  res.json({ parceiros: [...(req.store.db.parceiros || [])].reverse() });
+});
+
 // GET /api/governanca/demandas — intenções registradas (com contato) para o comitê dar retorno
 r.get('/demandas', (req, res) => {
   res.json({ demandas: [...(req.store.db.demandas || [])].reverse() });

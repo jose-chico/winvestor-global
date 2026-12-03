@@ -443,3 +443,20 @@ test('esqueci minha senha: link de uso único e senha nova', async () => {
   r = await chamar('POST', '/api/auth/esqueci', { email: 'rita@teste.com' });
   assert.equal(r.json.envio, false);
 });
+
+test('parceiros B2B2C: cadastro público, classificação por regras e leitura só do comitê', async () => {
+  const ruim = await chamar('POST', '/api/parceiros', { nome: 'Ana', email: 'x' });
+  assert.equal(ruim.status, 400);
+  const semAceite = await chamar('POST', '/api/parceiros', { nome: 'Ana Souza', email: 'ana@firma.com', empresa: 'Souza Advocacia', cargo: 'Sócia', pais: 'Brasil' });
+  assert.equal(semAceite.status, 400);
+  const ok = await chamar('POST', '/api/parceiros', { nome: 'Ana Souza', email: 'ANA@firma.com', empresa: 'Souza Advocacia', cargo: 'Sócia', pais: 'Brasil', aceite: true });
+  assert.equal(ok.status, 201); assert.equal(ok.json.parceiro.perfil, 'advogado');
+  // mesmo e-mail: atualiza, não duplica
+  await chamar('POST', '/api/parceiros', { nome: 'Ana Souza', email: 'ana@firma.com', empresa: 'Souza Single Family Office', cargo: 'CIO', pais: 'Brasil', aceite: true });
+  // a lista com contatos é do comitê: sem login não abre
+  assert.ok([401, 403].includes((await chamar('GET', '/api/governanca/parceiros')).status));
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  const lista = (await chamar('GET', '/api/governanca/parceiros', null, tc)).json.parceiros;
+  assert.equal(lista.length, 1); assert.equal(lista[0].perfil, 'advogado'.replace('advogado', 'family_office')); assert.equal(lista[0].email, 'ana@firma.com');
+  assert.equal((await chamar('GET', '/api/governanca/resumo', null, tc)).json.parceiros, 1);
+});

@@ -449,7 +449,7 @@
         logado: () => st.comite,
         async entrar() { st.comite = true; gravar(); },
         sair() { st.comite = false; gravar(); },
-        async resumo() { const c = {}; st.anuncios.forEach(a => { c[a.status] = (c[a.status] || 0) + 1; }); return { solicitacoes: st.solic.filter(x => x.status === 'aberta').length, anuncios: c, lois: st.lois.length, ndas: st.ndas.length, demandas: demandasDemo().length }; },
+        async resumo() { const c = {}; st.anuncios.forEach(a => { c[a.status] = (c[a.status] || 0) + 1; }); return { solicitacoes: st.solic.filter(x => x.status === 'aberta').length, anuncios: c, lois: st.lois.length, ndas: st.ndas.length, demandas: demandasDemo().length, parceiros: window.Parceiros ? Parceiros.total() : 0 }; },
         async anuncios(status) {
           return st.anuncios.filter(a => !status || status.split(',').includes(a.status)).map(a => {
             const d = st.usuarios.find(x => x.email === a.dono) || {};
@@ -480,6 +480,7 @@
             return { ...l, imovel: { id: l.imovelId, titulo: a ? a.dados.titulo : im ? im.titulo.pt : '', cidade: a ? a.dados.cidade : im ? im.cidade : '' }, investidor: { nome: inv.nome, email: inv.email, nivel: inv.nivel || 1 } }; }).reverse();
         },
         async demandas() { return demandasDemo().slice().reverse(); },
+        async parceiros() { return window.Parceiros ? Parceiros.lista() : []; },
         async solicitacoes() {
           return st.solic.map(x => { const a = st.anuncios.find(y => y.id === x.anuncioId) || { dados: {} }; const d = st.usuarios.find(y => y.email === x.dono) || {};
             return { ...x, anuncio: { id: a.id, status: a.status, titulo: a.dados.titulo || '', cidade: a.dados.cidade || '', valor: a.dados.valor, moeda: a.dados.moeda }, anunciante: { nome: d.nome, email: d.email, telefone: d.telefone || (d.qualificacao || {}).telefone || '' } }; })
@@ -552,6 +553,7 @@
       async lois() { return (await WinAPI.req('GET', '/api/governanca/lois')).lois; },
       async ndas() { return (await WinAPI.req('GET', '/api/governanca/ndas')).ndas; },
       async demandas() { return (await WinAPI.req('GET', '/api/governanca/demandas')).demandas; },
+      async parceiros() { return (await WinAPI.req('GET', '/api/governanca/parceiros')).parceiros; },
       async solicitacoes() { return (await WinAPI.req('GET', '/api/governanca/solicitacoes')).solicitacoes; },
       async atender(id, acao, nota, edicao) {
         const r = await WinAPI.req('POST', `/api/governanca/solicitacoes/${id}/atender`, { acao, nota, edicao });
