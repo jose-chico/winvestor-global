@@ -657,13 +657,32 @@
     } catch (e) { toast(e.mensagem || t('erroRede')); }
   }
 
+  // Zoom em etapas de 2 níveis com a animação NATIVA do Leaflet (CSS, GPU) e velocidade constante.
+  // O flyTo trocava o zoom a cada quadro em valores fracionados e as imagens "tremiam" até chegar.
+  let tokVoo = 0;
+  function aproximar(im, alvo) {
+    const tok = ++tokVoo;
+    const seguir = () => {
+      if (tok !== tokVoo || !mapa) return;
+      const z = mapa.getZoom();
+      if (z >= alvo - 0.01) { mapa.setView(centroLivre(im, alvo), alvo, { animate: true, duration: 0.6, easeLinearity: 0.4 }); return; }
+      const prox = Math.min(alvo, z + 2);
+      let feito = false;
+      const adiante = () => { if (feito) return; feito = true; mapa.off('zoomend', adiante); seguir(); };
+      mapa.on('zoomend', adiante);
+      setTimeout(adiante, 700);   // segurança caso o evento não dispare
+      mapa.setView(centroLivre(im, prox), prox, { animate: true });
+    };
+    seguir();
+  }
+
   function selecionarNoMapa(id, voar) {
     const im = IMOVEIS.find(i => i.id === id);
     if (!im) return;
     imAberto = im;
     Object.entries(marcadores).forEach(([k, m]) => { const a = Number(k) === id; m.setIcon(iconePino(a)); m.setZIndexOffset(a ? 1000 : 0); });
     renderizarPainelMapa(im);
-    if (mapa && voar) mapa.flyTo(centroLivre(im, 16), 16, { duration: 2.2 });
+    if (mapa && voar) aproximar(im, 16);
   }
 
   function mostrarExplorador(im, veioDoGlobo) {
@@ -677,7 +696,7 @@
     if (temMapa) {
       mapa.invalidateSize();
       mapa.setView([im.lat, im.lng], veioDoGlobo ? 4 : 3, { animate: false });
-      setTimeout(() => { mapa.invalidateSize(); mapa.flyTo(centroLivre(im, 16), 16, { duration: veioDoGlobo ? 3.4 : 3.8 }); }, 120);
+      setTimeout(() => { mapa.invalidateSize(); aproximar(im, 16); }, 120);
     } else $('mapaFalha').hidden = false;
     $('mapaVoltar').focus({ preventScroll: true });
   }
@@ -685,7 +704,7 @@
   // aquece o cache do navegador com os tiles do destino (durante o mergulho do globo), para o zoom final não chegar em mosaico
   function preaquecerTiles(im) {
     try {
-      [10, 13, 16].forEach(z => {
+      [8, 10, 12, 14, 16].forEach(z => {
         const n = 2 ** z, x0 = Math.floor((im.lng + 180) / 360 * n), r = im.lat * Math.PI / 180;
         const y0 = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
         for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {

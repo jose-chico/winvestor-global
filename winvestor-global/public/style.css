@@ -2523,3 +2523,7 @@ body.sim-aberto { overflow: hidden; }
 .an-pdf-ok small { opacity: .85; }
 .an-pdf-campo > span:first-child::after { content: ' · PDF'; font-size: 10px; letter-spacing: .06em; color: #7fd6a4; text-transform: uppercase; }
 .an-pdf-campo input, .an-pdf-campo select, .an-pdf-campo textarea { border-color: rgba(127,214,164,.55); }
+
+/* zoom do mapa: velocidade constante entre as etapas (sem frear a cada passo) */
+.explorador .leaflet-zoom-anim .leaflet-zoom-animated { transition: transform .26s linear !important; }
+.explorador .leaflet-zoom-anim .leaflet-tile, .explorador .leaflet-zoom-anim .leaflet-marker-icon { will-change: transform; }
