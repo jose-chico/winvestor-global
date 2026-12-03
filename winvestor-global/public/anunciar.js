@@ -321,10 +321,10 @@
       altEnviar: 'إرسال التعديل إلى اللجنة', altNenhum: 'لم تغيّر أي حقل بعد.', altMud: 'ما الذي غيّرته', altObs: 'ملاحظة للجنة (اختياري)', altSair: 'إلغاء التعديل', altAntes: 'قبل', altDepois: 'الآن', altFotos: 'صور', altOk: 'تم إرسال التعديل إلى اللجنة' }
   };
   Object.keys(ALT).forEach(l => Object.assign(UI[l], ALT[l]));
-  Object.assign(UI.pt, { pdfT: 'Preencher a partir de um PDF', pdfOpc: 'opcional', pdfTxt: 'Anexe um folder, uma ficha ou uma certidão do imóvel em PDF e nós preenchemos os campos que encontrarmos. Você confere e corrige tudo antes de continuar. O valor do imóvel continua por sua conta.', pdfBtn: 'Escolher PDF', pdfExemplo: 'Baixar certidão simulada de exemplo', pdfLendo: 'Lendo o PDF…', pdfOk: 'Campos preenchidos: {n}. Confira antes de continuar.', pdfMant: '{n} campo(s) já preenchido(s) por você foram mantidos.', pdfNada: 'Não encontramos dados para preencher neste PDF. Preencha manualmente.', pdfDemo: 'Certidão simulada (Sandbox): dados de demonstração.', pdfBreve: 'A leitura automática de PDFs reais estará disponível em breve. Por enquanto, preencha manualmente ou use a certidão simulada de exemplo.', pdfLimite: 'Limite diário de leituras atingido. Preencha manualmente ou tente amanhã.', pdfGrande: 'PDF grande demais (máximo de 2,5 MB).', pdfInval: 'O arquivo não parece ser um PDF.', pdfErro: 'Não conseguimos ler este PDF. Você pode preencher manualmente.', pdfLoc: 'Se o endereço foi preenchido, use "Localizar" no mapa para marcar a posição.', });
-  Object.assign(UI.en, { pdfT: 'Fill in from a PDF', pdfOpc: 'optional', pdfTxt: 'Attach a brochure, data sheet or property certificate as a PDF and we fill in the fields we find. You review and correct everything before continuing. The property price stays up to you.', pdfBtn: 'Choose PDF', pdfExemplo: 'Download sample simulated certificate', pdfLendo: 'Reading the PDF…', pdfOk: 'Fields filled in: {n}. Please review before continuing.', pdfMant: '{n} field(s) you had already filled in were kept.', pdfNada: 'We found no data to fill in from this PDF. Please fill in manually.', pdfDemo: 'Simulated certificate (Sandbox): demonstration data.', pdfBreve: 'Automatic reading of real PDFs will be available soon. For now, fill in manually or use the sample simulated certificate.', pdfLimite: 'Daily reading limit reached. Fill in manually or try tomorrow.', pdfGrande: 'PDF too large (maximum 2.5 MB).', pdfInval: 'The file does not look like a PDF.', pdfErro: 'We could not read this PDF. You can fill in manually.', pdfLoc: 'If the address was filled in, use "Locate" on the map to mark the position.', });
-  Object.assign(UI.es, { pdfT: 'Completar desde un PDF', pdfOpc: 'opcional', pdfTxt: 'Adjunte un folleto, una ficha o un certificado del inmueble en PDF y completamos los campos que encontremos. Usted revisa y corrige todo antes de continuar. El precio del inmueble queda de su parte.', pdfBtn: 'Elegir PDF', pdfExemplo: 'Descargar certificado simulado de ejemplo', pdfLendo: 'Leyendo el PDF…', pdfOk: 'Campos completados: {n}. Revise antes de continuar.', pdfMant: 'Se mantuvieron {n} campo(s) que usted ya había completado.', pdfNada: 'No encontramos datos para completar en este PDF. Complete manualmente.', pdfDemo: 'Certificado simulado (Sandbox): datos de demostración.', pdfBreve: 'La lectura automática de PDF reales estará disponible pronto. Por ahora, complete manualmente o use el certificado simulado de ejemplo.', pdfLimite: 'Se alcanzó el límite diario de lecturas. Complete manualmente o intente mañana.', pdfGrande: 'PDF demasiado grande (máximo 2,5 MB).', pdfInval: 'El archivo no parece ser un PDF.', pdfErro: 'No pudimos leer este PDF. Puede completar manualmente.', pdfLoc: 'Si se completó la dirección, use "Ubicar" en el mapa para marcar la posición.', });
-  Object.assign(UI.ar, { pdfT: 'التعبئة من ملف PDF', pdfOpc: 'اختياري', pdfTxt: 'أرفق كتيبًا أو بطاقة بيانات أو شهادة العقار بصيغة PDF وسنملأ الحقول التي نجدها. ثم تراجع وتصحح كل شيء قبل المتابعة. يبقى سعر العقار عليك.', pdfBtn: 'اختيار ملف PDF', pdfExemplo: 'تنزيل شهادة تجريبية كمثال', pdfLendo: 'جارٍ قراءة الملف…', pdfOk: 'الحقول المعبأة: {n}. يرجى المراجعة قبل المتابعة.', pdfMant: 'تم الإبقاء على {n} حقل/حقول كنت قد عبأتها.', pdfNada: 'لم نجد بيانات للتعبئة في هذا الملف. عبّئ يدويًا.', pdfDemo: 'شهادة تجريبية (Sandbox): بيانات للعرض.', pdfBreve: 'ستتوفر القراءة التلقائية لملفات PDF الحقيقية قريبًا. حاليًا عبّئ يدويًا أو استخدم الشهادة التجريبية.', pdfLimite: 'تم بلوغ حد القراءات اليومي. عبّئ يدويًا أو جرّب غدًا.', pdfGrande: 'الملف كبير جدًا (الحد الأقصى 2.5 ميغابايت).', pdfInval: 'الملف لا يبدو بصيغة PDF.', pdfErro: 'تعذّرت قراءة هذا الملف. يمكنك التعبئة يدويًا.', pdfLoc: 'إذا عُبّئ العنوان فاستخدم «تحديد الموقع» على الخريطة.', });
+  Object.assign(UI.pt, { pdfExtras: 'Na demonstração marcamos também: pacote, tipo do imóvel, documentos e posição no mapa. Só o valor do imóvel fica por sua conta.', pdfFotos: 'Fotos encontradas no PDF: {n}. Elas estão em "Lastro e mídia" — confira e troque se quiser.', pdfT: 'Preencher a partir de um PDF', pdfOpc: 'opcional', pdfTxt: 'Anexe um folder, uma ficha ou uma certidão do imóvel em PDF e nós preenchemos os campos que encontrarmos. Você confere e corrige tudo antes de continuar. O valor do imóvel continua por sua conta.', pdfBtn: 'Escolher PDF', pdfExemplo: 'Baixar certidão simulada de exemplo', pdfLendo: 'Lendo o PDF…', pdfOk: 'Campos preenchidos: {n}. Confira antes de continuar.', pdfMant: '{n} campo(s) já preenchido(s) por você foram mantidos.', pdfNada: 'Não encontramos dados para preencher neste PDF. Preencha manualmente.', pdfDemo: 'Certidão simulada (Sandbox): dados de demonstração.', pdfBreve: 'A leitura automática de PDFs reais estará disponível em breve. Por enquanto, preencha manualmente ou use a certidão simulada de exemplo.', pdfLimite: 'Limite diário de leituras atingido. Preencha manualmente ou tente amanhã.', pdfGrande: 'PDF grande demais (máximo de 2,5 MB).', pdfInval: 'O arquivo não parece ser um PDF.', pdfErro: 'Não conseguimos ler este PDF. Você pode preencher manualmente.', pdfLoc: 'Se o endereço foi preenchido, use "Localizar" no mapa para marcar a posição.', });
+  Object.assign(UI.en, { pdfExtras: 'In the demo we also set: package, property type, documents and map position. Only the property price is left to you.', pdfFotos: 'Photos found in the PDF: {n}. They are in "Documents & media" — review and replace them if you wish.', pdfT: 'Fill in from a PDF', pdfOpc: 'optional', pdfTxt: 'Attach a brochure, data sheet or property certificate as a PDF and we fill in the fields we find. You review and correct everything before continuing. The property price stays up to you.', pdfBtn: 'Choose PDF', pdfExemplo: 'Download sample simulated certificate', pdfLendo: 'Reading the PDF…', pdfOk: 'Fields filled in: {n}. Please review before continuing.', pdfMant: '{n} field(s) you had already filled in were kept.', pdfNada: 'We found no data to fill in from this PDF. Please fill in manually.', pdfDemo: 'Simulated certificate (Sandbox): demonstration data.', pdfBreve: 'Automatic reading of real PDFs will be available soon. For now, fill in manually or use the sample simulated certificate.', pdfLimite: 'Daily reading limit reached. Fill in manually or try tomorrow.', pdfGrande: 'PDF too large (maximum 2.5 MB).', pdfInval: 'The file does not look like a PDF.', pdfErro: 'We could not read this PDF. You can fill in manually.', pdfLoc: 'If the address was filled in, use "Locate" on the map to mark the position.', });
+  Object.assign(UI.es, { pdfExtras: 'En la demostración también marcamos: paquete, tipo de inmueble, documentos y posición en el mapa. Solo el precio queda de su parte.', pdfFotos: 'Fotos encontradas en el PDF: {n}. Están en "Documentos y medios" — revise y cámbielas si lo desea.', pdfT: 'Completar desde un PDF', pdfOpc: 'opcional', pdfTxt: 'Adjunte un folleto, una ficha o un certificado del inmueble en PDF y completamos los campos que encontremos. Usted revisa y corrige todo antes de continuar. El precio del inmueble queda de su parte.', pdfBtn: 'Elegir PDF', pdfExemplo: 'Descargar certificado simulado de ejemplo', pdfLendo: 'Leyendo el PDF…', pdfOk: 'Campos completados: {n}. Revise antes de continuar.', pdfMant: 'Se mantuvieron {n} campo(s) que usted ya había completado.', pdfNada: 'No encontramos datos para completar en este PDF. Complete manualmente.', pdfDemo: 'Certificado simulado (Sandbox): datos de demostración.', pdfBreve: 'La lectura automática de PDF reales estará disponible pronto. Por ahora, complete manualmente o use el certificado simulado de ejemplo.', pdfLimite: 'Se alcanzó el límite diario de lecturas. Complete manualmente o intente mañana.', pdfGrande: 'PDF demasiado grande (máximo 2,5 MB).', pdfInval: 'El archivo no parece ser un PDF.', pdfErro: 'No pudimos leer este PDF. Puede completar manualmente.', pdfLoc: 'Si se completó la dirección, use "Ubicar" en el mapa para marcar la posición.', });
+  Object.assign(UI.ar, { pdfExtras: 'في العرض التجريبي حدّدنا أيضًا: الباقة ونوع العقار والمستندات وموقع الخريطة. يبقى سعر العقار عليك وحده.', pdfFotos: 'الصور الموجودة في الملف: {n}. ستجدها في «المستندات والوسائط» — راجعها واستبدلها إن رغبت.', pdfT: 'التعبئة من ملف PDF', pdfOpc: 'اختياري', pdfTxt: 'أرفق كتيبًا أو بطاقة بيانات أو شهادة العقار بصيغة PDF وسنملأ الحقول التي نجدها. ثم تراجع وتصحح كل شيء قبل المتابعة. يبقى سعر العقار عليك.', pdfBtn: 'اختيار ملف PDF', pdfExemplo: 'تنزيل شهادة تجريبية كمثال', pdfLendo: 'جارٍ قراءة الملف…', pdfOk: 'الحقول المعبأة: {n}. يرجى المراجعة قبل المتابعة.', pdfMant: 'تم الإبقاء على {n} حقل/حقول كنت قد عبأتها.', pdfNada: 'لم نجد بيانات للتعبئة في هذا الملف. عبّئ يدويًا.', pdfDemo: 'شهادة تجريبية (Sandbox): بيانات للعرض.', pdfBreve: 'ستتوفر القراءة التلقائية لملفات PDF الحقيقية قريبًا. حاليًا عبّئ يدويًا أو استخدم الشهادة التجريبية.', pdfLimite: 'تم بلوغ حد القراءات اليومي. عبّئ يدويًا أو جرّب غدًا.', pdfGrande: 'الملف كبير جدًا (الحد الأقصى 2.5 ميغابايت).', pdfInval: 'الملف لا يبدو بصيغة PDF.', pdfErro: 'تعذّرت قراءة هذا الملف. يمكنك التعبئة يدويًا.', pdfLoc: 'إذا عُبّئ العنوان فاستخدم «تحديد الموقع» على الخريطة.', });
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const meses = n => Number(n) === 1 ? u('pkMes1') : u('pkMeses').replace('{n}', n);   // "1 mês", não "1 meses"
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
@@ -367,7 +367,7 @@
         for (let i = 0; i < bytes.length; i += 8192) txt += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
         if (!LP().ehPdf(txt)) throw { erro: 'pdf_invalido' };
         const m = LP().extrairMarca(txt); if (!m) throw { erro: 'leitura_desligada' };
-        return { modo: 'demonstracao', campos: LP().limpar(m, { subcategoria }) };
+        return { modo: 'demonstracao', campos: LP().limpar(m, { subcategoria: subcategoria || (m.tipo && m.tipo.subcategoria) || '' }), extras: LP().extras(m) };
       },
       async cadastrar(d) {
         if (st.usuarios.some(x => x.email === d.email.toLowerCase())) erro('Este e-mail já tem conta neste navegador. Use "Já tenho conta".');
@@ -963,11 +963,34 @@
     if (p.lendo) st = `<p class="an-pdf-st" role="status">${esc(u('pdfLendo'))}</p>`;
     else if (p.erro) st = ['pdfBreve', 'pdfLimite'].includes(p.erro) ? `<p class="an-dica" role="status">${esc(u(p.erro))}</p>` : `<p class="j-erro an-erro" role="alert">${esc(u(p.erro))}</p>`;
     else if (p.preenchidos) st = p.preenchidos.length
-      ? `<div class="j-ok an-pdf-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>${esc(u('pdfOk').replace('{n}', p.preenchidos.length))}</b>${p.modo === 'demonstracao' ? ' ' + esc(u('pdfDemo')) : ''}<br><small>${p.preenchidos.map(x => esc(x.rotulo)).join(' · ')}</small>${p.mantidos ? '<br><small>' + esc(u('pdfMant').replace('{n}', p.mantidos)) + '</small>' : ''}<br><small>${esc(u('pdfLoc'))}</small></span></div>`
-      : `<p class="an-dica">${esc(u('pdfNada'))}</p>`;
+      ? `<div class="j-ok an-pdf-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>${esc(u('pdfOk').replace('{n}', p.preenchidos.length))}</b>${p.modo === 'demonstracao' ? ' ' + esc(u('pdfDemo')) : ''}<br><small>${p.preenchidos.map(x => esc(x.rotulo)).join(' · ')}</small>${p.mantidos ? '<br><small>' + esc(u('pdfMant').replace('{n}', p.mantidos)) + '</small>' : ''}${p.fotos ? '<br><small>' + esc(u('pdfFotos').replace('{n}', p.fotos)) + '</small>' : ''}${p.extras && p.extras.length ? '<br><small>' + esc(u('pdfExtras')) + '</small>' : ''}<br><small>${esc(u('pdfLoc'))}</small></span></div>`
+      : (p.fotos ? `<div class="j-ok an-pdf-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><small>${esc(u('pdfFotos').replace('{n}', p.fotos))}</small></span></div>` : `<p class="an-dica">${esc(u('pdfNada'))}</p>`);
     return `<div class="larga an-pdf"><p class="an-sub">${esc(u('pdfT'))} <i class="an-un">(${esc(u('pdfOpc'))})</i></p><p class="an-dica">${esc(u('pdfTxt'))}</p>
       <div class="an-pdf-acoes"><input type="file" id="anPdf" accept="application/pdf,.pdf" hidden><button type="button" class="j-nav" data-acao="pdf" ${p.lendo ? 'disabled' : ''}>${esc(u('pdfBtn'))}</button>
       <a class="j-link" href="assets/exemplos/certidao-simulada-${/^(apto|duplex|triplex|cobertura|studio|garden|flat)/.test(S.d.subcategoria || '') ? 'apartamento' : 'casa'}.pdf" download>${esc(u('pdfExemplo'))}</a></div>${st}</div>`;
+  }
+  // só na certidão SIMULADA (demonstração): marca pacote, tipo, documentos e posição no mapa. Só preenche o que ainda está vazio.
+  function aplicarExtras(ex) {
+    const feito = [];
+    if (!ex) return feito;
+    const t = ex.tipo;
+    if (t && !S.d.subcategoria && TX.valida(t.frente, t.categoria, t.subcategoria)) {
+      S.d.frente = t.frente; S.d.categoria = t.categoria; S.d.subcategoria = t.subcategoria;
+      if (TX.STATUS.some(x => x.id === t.situacao)) S.d.situacao = t.situacao;
+      if (TX.pedeMobiliario(t.categoria) && TX.MOBILIARIO.some(x => x.id === t.mobiliario)) S.d.mobiliario = t.mobiliario;
+      feito.push('tipo');
+    }
+    if (ex.plano && PL && !PL.completo(S.d.plano)) {
+      const pl = PL.limpar({ ...ex.plano, ok: true, okEm: new Date().toISOString() });
+      if (PL.completo(pl)) { S.d.plano = pl; if (!S.d.perfilAnuncio) S.d.perfilAnuncio = pl.perfil; iniciarPk(); feito.push('pacote'); }
+    }
+    if (ex.lastro && ex.lastro.length) {
+      S.d.lastro = S.d.lastro || {}; const ativos = F.LASTRO.filter(c => !c.quando || c.quando(S.d)).map(c => c.id);
+      const novos = ex.lastro.filter(id => ativos.includes(id) && !S.d.lastro[id]); novos.forEach(id => { S.d.lastro[id] = true; });
+      if (novos.length) feito.push('lastro');
+    }
+    if (ex.mapa && (S.d.lat === undefined || S.d.lat === '' || S.d.lat === null)) { S.d.lat = ex.mapa.lat; S.d.lng = ex.mapa.lng; S.d.pino = S.d.pino || ex.mapa.pino; feito.push('mapa'); }
+    return feito;
   }
   async function lerPdfArquivo(f) {
     if (!f) return;
@@ -975,9 +998,18 @@
     try {
       if (f.size > LP().TAMANHO_MAX) throw { erro: 'pdf_grande' };
       const r = await B().lerPdf(f, S.d.subcategoria);
+      const extras = r.modo === 'demonstracao' ? aplicarExtras(r.extras) : [];
       const ap = LP().aplicar(S.d, r.campos, S.d);
-      if (ap.preenchidos.length) S.sujo = true;
-      S.pdf = { modo: r.modo, ...ap, ids: ap.preenchidos.map(x => x.bloco + '-' + x.id) };
+      if (ap.preenchidos.length || extras.length) S.sujo = true;
+      // fotos embutidas no PDF viram as fotos do anúncio (só se ainda não houver nenhuma; o limite de 6 e a redução de tamanho são os de sempre)
+      let fotos = 0;
+      if ((S.d.fotos || []).length === 0) {
+        try {
+          const achadas = LP().extrairFotos(new Uint8Array(await f.arrayBuffer()), { max: 6 });
+          if (achadas.length) { await adicionarFotos(achadas.map((x, i) => new File([x.bytes], 'foto-pdf-' + (i + 1) + '.jpg', { type: 'image/jpeg' }))); fotos = (S.d.fotos || []).length; }
+        } catch (_) { /* sem fotos: segue só com os campos */ }
+      }
+      S.pdf = { modo: r.modo, ...ap, fotos, extras, ids: ap.preenchidos.map(x => x.bloco + '-' + x.id) };
     } catch (e) {
       const m = { pdf_grande: 'pdfGrande', pdf_invalido: 'pdfInval', leitura_desligada: 'pdfBreve', limite_diario: 'pdfLimite' };
       S.pdf = { erro: m[e && e.erro] || 'pdfErro' };
@@ -1121,7 +1153,7 @@
   }
   function htmlPacote() {
     const k = S.pk, r = RG(), g = k.grupo, pacotes = PL.PACOTES[g], emp = g === 'empreendedor';
-    let h = `<div class="pk"><p class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${esc(u('pkTese'))}</span></p>`;
+    let h = `<div class="pk">${htmlPdf()}<p class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${esc(u('pkTese'))}</span></p>`;
     // 1. perfil
     h += `<p class="an-sub"><i class="pk-n">1</i>${esc(u('pkPerfil'))}</p><div class="pk-perfis" role="radiogroup">${PL.GRUPOS.map(x => `<button type="button" role="radio" data-pkg="${x.id}" class="${g === x.id ? 'ativo' : ''}" aria-checked="${g === x.id}"><b>${esc(plNome(x.nome))}</b><small>${esc(plNome(x.resumo))}</small></button>`).join('')}</div>`;
     if (g === 'imobiliaria') h += `<div class="an-campo pk-imob"><span>${esc(u('pkSouImob'))}</span><div class="an-chips" role="group">${['imobiliaria', 'incorporador'].map(p => `<button type="button" data-pkp="${p}" class="${k.perfil === p ? 'ativo' : ''}" aria-pressed="${k.perfil === p}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;

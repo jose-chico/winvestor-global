@@ -34,7 +34,7 @@ async function ler(req, buf, a) {
   if (buf.length > L.TAMANHO_MAX) throw falha(413, 'pdf_grande', 'PDF grande demais (máximo 2,5 MB).');
   // 1) certidão simulada
   const marca = L.extrairMarca(buf.toString('latin1'));
-  if (marca) return { modo: 'demonstracao', campos: L.limpar(marca, a) };
+  if (marca) return { modo: 'demonstracao', campos: L.limpar(marca, { subcategoria: a.subcategoria || (marca.tipo && marca.tipo.subcategoria) || '' }), extras: L.extras(marca) };
   // 2) PDF real
   if (!ligada()) throw falha(503, 'leitura_desligada', 'A leitura automática de PDF ainda não está ativa.');
   const db = req.store.db, hash = crypto.createHash('sha256').update(buf).digest('hex') + ':' + (a.subcategoria || '');

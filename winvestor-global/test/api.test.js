@@ -587,3 +587,24 @@ test('leitura de PDF no Anunciar: certidão simulada, validações, sem chave, I
   const d = { cidade: 'Porto', esp: { quartos: '' } }; const r = L.aplicar(d, { base: { cidade: 'Lisboa', cep: '1000-001' }, esp: { quartos: 3 } }, { subcategoria: 'casa_condominio' });
   assert.equal(d.cidade, 'Porto'); assert.equal(d.cep, '1000-001'); assert.equal(d.esp.quartos, 3); assert.equal(r.mantidos, 1);
 });
+
+test('certidões simuladas trazem fotos ilustrativas que o Anunciar extrai do PDF', () => {
+  const L = require('../src/leitura-pdf');
+  const f = n => new Uint8Array(fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', 'exemplos', n)));
+  const casa = L.extrairFotos(f('certidao-simulada-casa.pdf')), apto = L.extrairFotos(f('certidao-simulada-apartamento.pdf'));
+  assert.equal(casa.length, 3); assert.equal(apto.length, 4);
+  assert.ok(casa.every(x => x.w >= 300 && x.bytes[0] === 0xFF && x.bytes[1] === 0xD8));
+  assert.equal(L.extrairFotos(f('certidao-simulada-casa.pdf'), { max: 2 }).length, 2);
+  assert.equal(L.extrairFotos(new Uint8Array(Buffer.from('%PDF-1.4\nsem imagens\n%%EOF'))).length, 0);
+});
+
+test('certidão simulada carrega pacote, tipo, documentos e mapa só como extras de demonstração', () => {
+  const L = require('../src/leitura-pdf'), TXo = require('../src/taxonomia'), PLo = require('../src/planos');
+  const m = L.extrairMarca(fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', 'exemplos', 'certidao-simulada-casa.pdf')).toString('latin1'));
+  const ex = L.extras(m);
+  assert.ok(TXo.valida(ex.tipo.frente, ex.tipo.categoria, ex.tipo.subcategoria));
+  assert.ok(PLo.completo(PLo.limpar({ ...ex.plano, ok: true })));
+  assert.ok(ex.lastro.includes('matricula') && ex.mapa.lat < 0);
+  assert.equal(L.limpar(m, { subcategoria: ex.tipo.subcategoria }).base.posse, 'Imediata');
+  assert.deepEqual(L.extras({ plano: 'x', mapa: { lat: 999, lng: 0 } }), {});
+});
