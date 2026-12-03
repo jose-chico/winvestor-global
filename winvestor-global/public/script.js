@@ -661,19 +661,9 @@
   // O flyTo trocava o zoom a cada quadro em valores fracionados e as imagens "tremiam" até chegar.
   let tokVoo = 0;
   function aproximar(im, alvo) {
-    const tok = ++tokVoo;
-    const seguir = () => {
-      if (tok !== tokVoo || !mapa) return;
-      const z = mapa.getZoom();
-      if (z >= alvo - 0.01) { mapa.setView(centroLivre(im, alvo), alvo, { animate: true, duration: 0.6, easeLinearity: 0.4 }); return; }
-      const prox = Math.min(alvo, z + 2);
-      let feito = false;
-      const adiante = () => { if (feito) return; feito = true; mapa.off('zoomend', adiante); seguir(); };
-      mapa.on('zoomend', adiante);
-      setTimeout(adiante, 700);   // segurança caso o evento não dispare
-      mapa.setView(centroLivre(im, prox), prox, { animate: true });
-    };
-    seguir();
+    // sem animação de zoom: abre direto no local (o zoom animado tremia)
+    tokVoo++;
+    if (mapa) mapa.setView(centroLivre(im, alvo), alvo, { animate: false });
   }
 
   function selecionarNoMapa(id, voar) {
@@ -695,8 +685,8 @@
     selecionarNoMapa(im.id, false);
     if (temMapa) {
       mapa.invalidateSize();
-      mapa.setView([im.lat, im.lng], veioDoGlobo ? 4 : 3, { animate: false });
-      setTimeout(() => { mapa.invalidateSize(); aproximar(im, 16); }, 120);
+      aproximar(im, 16);
+      setTimeout(() => { mapa.invalidateSize(); aproximar(im, 16); }, 120);   // reajusta depois do painel assentar
     } else $('mapaFalha').hidden = false;
     $('mapaVoltar').focus({ preventScroll: true });
   }

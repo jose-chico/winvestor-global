@@ -307,12 +307,14 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
 }
 .globo-palco canvas.arrastando { cursor: grabbing; }
 .globo-poster {
-  position: absolute; left: 50%; top: 50%; width: 58%; aspect-ratio: 1; transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle at 42% 38%, #1a2440 0%, #0a1020 55%, #04060c 100%);
-  box-shadow: 0 0 90px rgba(90, 130, 220, .12);
-  transition: opacity 1s;
+  /* foto do globo no mesmo lugar/tamanho do canvas: aparece na hora e some quando o globo 3D fica pronto */
+  position: absolute; left: -8%; top: -6%; width: 116%; height: 112%; pointer-events: none;
+  background: url(assets/globo-poster-web.webp) center / auto 100% no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
+  transition: opacity .7s ease;
 }
+@media (max-width: 760px) { .globo-poster { background-image: url(assets/globo-poster-mob.webp); } }
 .globo-palco.pronto .globo-poster { opacity: 0; }
 .globo-tip {
   position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, calc(-100% - 14px));
