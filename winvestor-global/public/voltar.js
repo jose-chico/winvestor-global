@@ -8,7 +8,7 @@
   const lang = () => (document.documentElement.lang || 'pt').slice(0, 2);
   const rot = () => T[lang()] || T.pt;
   const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
-  const botao = (cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vt-voltar ' + (cls || ''); b.innerHTML = SETA + '<span>' + rot() + '</span>'; return b; };
+  const botao = (cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vt-voltar ' + (cls || ''); b.setAttribute('aria-label', rot()); b.title = rot(); b.innerHTML = SETA + '<span class="vt-txt">' + rot() + '</span>'; return b; };
 
   // janelas: [contêiner, onde entra o botão, como voltar]
   const clicar = (raiz, sel) => () => { const x = raiz.querySelector(sel); if (x) x.click(); };
@@ -28,16 +28,16 @@
     (raiz || document).querySelectorAll('.painel-caixa').forEach(c => janela(c, c.querySelector('.painel-cab > div'), clicar(c, '.painel-fechar'), 'vt-j'));
     (raiz || document).querySelectorAll('.sim-folha').forEach(c => janela(c, c.querySelector('.sim-cab > div'), clicar(c, '.sim-x'), 'vt-j'));
     (raiz || document).querySelectorAll('.modal-caixa').forEach(c => janela(c, c, clicar(c, '.modal-fechar'), 'vt-modal'));
-    // telas rolantes do site: voltam para o topo (globo)
+    // telas rolantes do site: voltam para a tela inicial (Brasil / globo)
     [['#oportunidades', '.vitrine-cab'], ['#ecossistema', '.secao-inner'], ['#governanca', '.secao-inner'], ['#anunciar', '.secao-inner']].forEach(([s, onde]) => {
       const sec = document.querySelector(s), alvo = sec && sec.querySelector(onde);
       if (sec && alvo && !sec.querySelector('.vt-voltar')) {
-        const b = botao('vt-secao'); b.addEventListener('click', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        const b = botao('vt-secao'); b.addEventListener('click', () => { if (window.WinVitrine && WinVitrine.voltarInicio) WinVitrine.voltarInicio(); else window.scrollTo(0, 0); });
         alvo.insertBefore(b, alvo.firstChild);
       }
     });
   }
-  function atualizarRotulos() { document.querySelectorAll('.vt-voltar span').forEach(s => { s.textContent = rot(); }); }
+  function atualizarRotulos() { document.querySelectorAll('.vt-voltar').forEach(b => { b.setAttribute('aria-label', rot()); b.title = rot(); const s = b.querySelector('.vt-txt'); if (s) s.textContent = rot(); }); }
   function iniciar() {
     varrer();
     // janelas criadas depois (simulador, parceiro, perfil rápido, senha…)

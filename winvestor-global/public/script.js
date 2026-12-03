@@ -1999,6 +1999,8 @@
     t, toast, moeda, esc,
     get idioma() { return idioma; },
     selecionarDestino: id => selecionarDestino(id),
+    // "Voltar" das seções: volta à tela inicial do Brasil (filtros limpos, destino padrão, topo da página) — igual a abrir o site
+    voltarInicio() { try { if (document.body.classList.contains('com-explorador')) fecharExplorador(); limparFiltros(); selecionarDestino(null); mostrarTitulo(); } catch (e) { /* segue para o topo */ } window.scrollTo(0, 0); },
     tocarDestino: id => selecionarDestinoClique(id),   // mesmo caminho do toque no anel / país (testes)   // destino do globo (anel/país) — também usado nos testes
     // testes: abre a jornada de um imóvel já num passo (ex.: 2 = Deal Room)
     _jornadaTeste(filtro, passo) { const im = IMOVEIS.find(filtro); abrirJornada(im, 'comprar'); J.api = false; for (let i = 0; i < passo; i++) J.feito[i] = true; J.passo = passo; renderizarJornada(); return im.pais; },
