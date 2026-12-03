@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="style.css">
+<link rel="preload" as="script" href="three.min.js">
 <link rel="preload" as="image" href="assets/globo-poster-web.webp" media="(min-width: 761px)">
 <link rel="preload" as="image" href="assets/globo-poster-mob.webp" media="(max-width: 760px)">
 <link rel="icon" href="assets/logo-winvestor.png">
@@ -562,7 +563,7 @@
 <div class="cortina" id="cortina" aria-hidden="true"></div>
 <button type="button" class="pular-abertura" id="pularAbertura" data-i18n="pular">Pular abertura</button>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
 <script src="taxonomia.js"></script>
 <script src="validacao.js"></script>
 <script src="formularios.js"></script>
@@ -571,7 +572,7 @@
 <script src="demanda.js"></script>
 <script src="parceiros.js"></script>
 <script src="dados.js"></script>
-<script src="globo-textura.js"></script>
+<script>/* texturas embutidas só para abrir o index.html direto do disco; no site publicado usa as imagens (carregam em paralelo e ficam em cache) */if(location.protocol==="file:")document.write('<script src="globo-textura.js"><\/script>');</script>
 <script src="leaflet.js"></script>
 <script src="api.js"></script>
 <script src="globo.js"></script>
