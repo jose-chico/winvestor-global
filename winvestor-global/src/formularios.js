@@ -120,7 +120,7 @@
   const PERFIS_ANUNCIO = ['proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
   const MODALIDADES = [
     { id: 'cri', rotulo: 'CRI (ativo existente)' },
-    { id: 'projeto_unico', rotulo: 'Projeto Único' },
+    { id: 'projeto_unico', rotulo: 'Projeto inicial' },
     { id: 'cotas', rotulo: 'Sociedade / Cotas' },
     { id: 'unidades', rotulo: 'Comercialização de unidades' }
   ];

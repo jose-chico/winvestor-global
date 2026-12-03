@@ -1192,7 +1192,7 @@
     h += PL.JANELAS.map(j => `<button type="button" role="radio" data-pkac="${j.id}" class="${k.acel === j.id ? 'ativo' : ''}" aria-checked="${k.acel === j.id}"><b>${esc(plNome(j.nome))}</b><em>+ ${esc(brl(ac[j.id]))}</em></button>`).join('') + '</div>';
     // regras do perfil (fechamento e documentos)
     const rp = r && r.perfis[k.perfil];
-    if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(u('pkRegras'))}</h4><ul>${rp.rem.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
+    if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(u('pkRegras'))}</h4><ul>${rp.rem.map((x, i) => `<li${emp && k.pacote && pacotes.findIndex(pc => pc.id === k.pacote) === i ? ' class="rg-ativa" aria-current="true"' : ''}>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
     // demonstrativo + OK
     h += htmlDemonstrativo(k);
     h += `<label class="an-aceite pk-ok"><input type="checkbox" id="pkOk" ${k.marcado ? 'checked' : ''}><span>${esc(u('pkOkChk'))}</span></label>`;
@@ -1200,6 +1200,7 @@
   }
   function htmlDemonstrativo(pl) {
     const c = PL.calcular(pl), linhas = [];
+    if (pl.grupo === 'empreendedor' && pl.pacote) { const pm = PL.pacote(pl.grupo, pl.pacote); if (pm) linhas.push([({ pt: 'Modalidade', en: 'Model', es: 'Modalidad', ar: 'النموذج' })[idi()] || 'Modalidade', plNome(pm.faixa)]); }
     if (c.entrada) linhas.push([u('pkEntrada'), u('pkAPartir') + ' ' + brl(c.entrada)]);
     const pcD = PL.pacote(pl.grupo, pl.pacote);
     if (pcD && pcD.porImovel && pcD.porImovel !== pcD.mensal) linhas.push([u('pkValorAnuncio'), brl(pcD.porImovel) + u('pkPorAnuncio'), 'pk-destaque']);
