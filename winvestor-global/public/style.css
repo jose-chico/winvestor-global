@@ -306,16 +306,6 @@ h1, h2, h3 { font-family: var(--f-marca); text-wrap: balance; margin: 0; }
           mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
 }
 .globo-palco canvas.arrastando { cursor: grabbing; }
-.globo-poster {
-  /* foto do globo no mesmo lugar/tamanho do canvas: aparece na hora e some quando o globo 3D fica pronto */
-  position: absolute; left: -8%; top: -6%; width: 116%; height: 112%; pointer-events: none;
-  background: url(assets/globo-poster-web.webp) center / auto 100% no-repeat;
-  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
-          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 66%, transparent 100%);
-  transition: opacity .7s ease;
-}
-@media (max-width: 760px) { .globo-poster { background-image: url(assets/globo-poster-mob.webp); } }
-.globo-palco.pronto .globo-poster { opacity: 0; }
 .globo-tip {
   position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, calc(-100% - 14px));
   background: rgba(7, 11, 18, .92); border: 1px solid var(--linha-forte); border-radius: 10px;
