@@ -2507,3 +2507,5 @@ body.sim-aberto { overflow: hidden; }
 .an-st.pc-nc{background:rgba(179,38,30,.2);color:#ff9a92}
 .pc-cform{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .pc-cform input{flex:1 1 220px;min-width:0}
+.pc-pol{text-decoration:underline;color:var(--ouro,#e6c978)}
+#jrOverlay{z-index:141}

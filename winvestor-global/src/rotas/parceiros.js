@@ -10,7 +10,7 @@ const D = require('../demanda');
 const V = require('../validacao');
 const { habilitados } = require('./demandas');
 
-const VERSAO_TEXTO = '2026-12-v1';   // versão do texto de consentimento mostrado no formulário (mude quando o jurídico aprovar outro)
+const VERSAO_TEXTO = '2026-12-v2';   // versão do texto de consentimento mostrado no formulário (mude quando o jurídico aprovar outro)
 const novoCodigo = () => crypto.randomBytes(5).toString('hex').toUpperCase();
 const lista = req => req.store.db.parceiros || (req.store.db.parceiros = []);
 const sessao = p => ({ id: 'pc' + p.id, perfil: 'parceiro', perfis: ['parceiro'] });
