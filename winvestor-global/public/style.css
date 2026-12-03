@@ -2487,3 +2487,13 @@ body.sim-aberto { overflow: hidden; }
 .an-st.pc-contador { color: #7fe0ad; border-color: rgba(127,224,173,.4); }
 .an-st.pc-consultor { color: #c9a6ff; border-color: rgba(201,166,255,.4); }
 .an-st.pc-outro { color: var(--suave); border-color: var(--linha); }
+
+/* painel do parceiro / convites */
+.pc-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.pc-sigilo{padding:10px 12px;border-left:3px solid var(--ouro,#c9a24b);background:rgba(201,162,75,.08);border-radius:6px}
+.pc-larga{grid-column:1/-1}
+.pc-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.pc-link code{flex:1 1 220px;min-width:0;word-break:break-all;font-size:.78rem;padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.pc-conv{margin-top:8px}
+.an-st.md-corr{background:rgba(201,162,75,.18);color:#e6c978}
+.pc-topo~.int-tit,.j-form~.int-tit{margin-top:22px}

@@ -33,4 +33,18 @@ function redefinicao(idioma, nome, link) {
     html: `<div dir="${idioma === 'ar' ? 'rtl' : 'ltr'}" style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111"><h2 style="margin:0 0 12px">Winvestor.Global</h2><p>${nome ? esc(nome) + ',<br><br>' : ''}${esc(T.t)}</p><p style="margin:24px 0"><a href="${esc(link)}" style="background:#d9ae62;color:#111;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:bold">${esc(T.b)}</a></p><p style="font-size:13px;color:#555">${esc(T.v)}</p></div>`
   };
 }
-module.exports = { ativo, enviar, redefinicao, urlSite, caixaDeTeste };
+const TXC = {
+  pt: { a: 'Seu convite de Parceiro Institucional · Winvestor.Global', t: 'Seu cadastro no programa de Parceiros Institucionais da Winvestor.Global foi aprovado. Ative seu acesso para registrar as demandas dos seus clientes com sigilo profissional.', b: 'Ativar meu acesso', v: 'O link vale por 7 dias e só funciona uma vez.' },
+  en: { a: 'Your Institutional Partner invitation · Winvestor.Global', t: 'Your registration in the Winvestor.Global Institutional Partner program was approved. Activate your access to register your clients’ demands with professional confidentiality.', b: 'Activate my access', v: 'The link is valid for 7 days and works only once.' },
+  es: { a: 'Su invitación de Socio Institucional · Winvestor.Global', t: 'Su registro en el programa de Socios Institucionales de Winvestor.Global fue aprobado. Active su acceso para registrar las demandas de sus clientes con secreto profesional.', b: 'Activar mi acceso', v: 'El enlace vale por 7 días y solo funciona una vez.' },
+  ar: { a: 'دعوتك كشريك مؤسسي · Winvestor.Global', t: 'تمت الموافقة على تسجيلك في برنامج الشركاء المؤسسيين في Winvestor.Global. فعّل وصولك لتسجيل طلبات عملائك بسرية مهنية.', b: 'تفعيل وصولي', v: 'الرابط صالح لمدة 7 أيام ويعمل مرة واحدة فقط.' }
+};
+function convite(idioma, nome, link) {
+  const T = TXC[idioma] || TXC.pt, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return {
+    assunto: T.a,
+    texto: `${nome ? nome + ',\n\n' : ''}${T.t}\n\n${link}\n\n${T.v}`,
+    html: `<div dir="${idioma === 'ar' ? 'rtl' : 'ltr'}" style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111"><h2 style="margin:0 0 12px">Winvestor.Global</h2><p>${nome ? esc(nome) + ',<br><br>' : ''}${esc(T.t)}</p><p><a href="${esc(link)}" style="display:inline-block;background:#d9b45a;color:#111;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${esc(T.b)}</a></p><p style="color:#555;font-size:13px">${esc(T.v)}</p></div>`
+  };
+}
+module.exports = { ativo, enviar, redefinicao, convite, urlSite, caixaDeTeste };

@@ -24,7 +24,7 @@ r.post('/', rota(async (req, res) => {
 // GET /api/demandas/resumo?tipo=&destino= — agregado anônimo: amostra Sandbox + demandas reais
 r.get('/resumo', (req, res) => {
   const hab = habilitados(req.store);
-  const reais = (req.store.db.demandas || []).map(({ nome, contato, usuarioId, ...resto }) => resto);
+  const reais = (req.store.db.demandas || []).map(({ nome, contato, usuarioId, parceiroId, referencia, ...resto }) => resto);
   const resumo = D.agregar([...D.amostra(), ...reais], { tipo: req.query.tipo || '', destino: req.query.destino || '' }, null, hab);
   res.json({ resumo, habilitados: hab, sandbox: true });
 });

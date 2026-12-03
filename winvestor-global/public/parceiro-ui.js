@@ -10,16 +10,36 @@
   const TX = {
     pt: { area: 'Programa B2B2C Partner', t: 'Seja um Parceiro Institucional', sub: 'Advogados, Contadores, Wealth Advisors e Family Offices', intro: 'Registre as demandas dos seus clientes com sigilo profissional e participe da originação. Preencha o cadastro e nossa equipe retorna em breve.',
       nome: 'Nome completo', email: 'E-mail corporativo', tel: 'Telefone / WhatsApp com DDI (opcional)', emp: 'Escritório ou empresa', cargo: 'Cargo', pais: 'País onde atua', lgpd: 'Autorizo a Winvestor.Global a entrar em contato e tratar estes dados para o programa de parceiros (LGPD/GDPR).',
-      enviar: 'Enviar cadastro', env: 'Enviando…', ok: 'Cadastro recebido', okTxt: 'Obrigado! Nossa equipe vai entrar em contato pelo e-mail informado.', fechar: 'Fechar', sb: 'Sandbox · Dados simulados', sbNota: 'Na demonstração o cadastro fica só neste navegador.', rede: 'Não foi possível enviar agora. Tente de novo.' },
+      enviar: 'Enviar cadastro', env: 'Enviando…', ok: 'Cadastro recebido', okTxt: 'Obrigado! Nossa equipe vai entrar em contato pelo e-mail informado.', fechar: 'Fechar', sb: 'Sandbox · Dados simulados', sbNota: 'Na demonstração o cadastro fica só neste navegador.', rede: 'Não foi possível enviar agora. Tente de novo.',
+      entrar: 'Já sou parceiro? Entrar', loginT: 'Entrar no painel do parceiro', loginTxt: 'Use o e-mail e a senha criados ao ativar seu convite.', senha: 'Senha', entrarB: 'Entrar', entrando: 'Entrando…', demoBtn: 'Ver painel de demonstração', demoTxt: 'Sem servidor, o painel funciona em modo demonstração, só neste navegador.', voltar: 'Voltar ao cadastro',
+      ativT: 'Ative seu acesso de parceiro', ativTxt: 'Seu cadastro foi aprovado. Crie uma senha para entrar no painel (mínimo de 6 caracteres).', conf: 'Repita a senha', ativB: 'Ativar acesso', curta: 'A senha precisa ter pelo menos 6 caracteres.', dif: 'As senhas não conferem.', venceu: 'Este convite venceu ou já foi usado. Peça um novo ao comitê.',
+      painelT: 'Painel do parceiro', ola: 'Olá', sigilo: 'Sigilo profissional: registre apenas uma referência interna do cliente (ex.: Cliente A). Não informe nome nem contato do cliente final.', dmT: 'Registrar demanda de cliente', dest: 'País de interesse', tipo: 'Tipo de imóvel', faixa: 'Faixa de ticket', moeda: 'Moeda', obj: 'Objetivo (opcional)', mora: 'País onde o cliente mora (opcional)', refc: 'Referência interna do cliente (opcional)', escolha: 'Escolha…', registrar: 'Registrar demanda', regOk: 'Demanda registrada. Ela alimenta o Mapear Demanda e o comitê dá o retorno a você.',
+      minhas: 'Minhas demandas', nenhuma: 'Você ainda não registrou demandas.', corr: 'Corredor em expansão', indT: 'Seu link de indicação', indTxt: 'Convide outros advogados, contadores e gestores de patrimônio. O cadastro feito por este link fica atrelado a você.', copiar: 'Copiar link', copiado: 'Link copiado', indN: 'indicados', comis: 'Participação (fee de originação): condições definidas em contrato pela Winvestor.Global.', sair: 'Sair',
+      fx: { ate1: 'até US$ 1 mi', '1a5': 'US$ 1 a 5 mi', '5a20': 'US$ 5 a 20 mi', '20mais': 'acima de US$ 20 mi' }, ob: { renda: 'Renda', valorizacao: 'Valorização', moradia: 'Moradia' } },
     en: { area: 'B2B2C Partner Program', t: 'Become an Institutional Partner', sub: 'Lawyers, Accountants, Wealth Advisors and Family Offices', intro: 'Register your clients’ demands with professional confidentiality and take part in origination. Fill in the form and our team will get back to you soon.',
       nome: 'Full name', email: 'Corporate e-mail', tel: 'Phone / WhatsApp with country code (optional)', emp: 'Firm or company', cargo: 'Job title', pais: 'Country where you operate', lgpd: 'I authorize Winvestor.Global to contact me and process this data for the partner program (LGPD/GDPR).',
-      enviar: 'Submit', env: 'Sending…', ok: 'Registration received', okTxt: 'Thank you! Our team will contact you at the e-mail provided.', fechar: 'Close', sb: 'Sandbox · Simulated data', sbNota: 'In the demo the registration stays in this browser only.', rede: 'Could not send right now. Please try again.' },
+      enviar: 'Submit', env: 'Sending…', ok: 'Registration received', okTxt: 'Thank you! Our team will contact you at the e-mail provided.', fechar: 'Close', sb: 'Sandbox · Simulated data', sbNota: 'In the demo the registration stays in this browser only.', rede: 'Could not send right now. Please try again.',
+      entrar: 'Already a partner? Sign in', loginT: 'Sign in to the partner dashboard', loginTxt: 'Use the e-mail and password you created when you activated your invitation.', senha: 'Password', entrarB: 'Sign in', entrando: 'Signing in…', demoBtn: 'View demo dashboard', demoTxt: 'Without a server, the dashboard runs in demo mode, in this browser only.', voltar: 'Back to registration',
+      ativT: 'Activate your partner access', ativTxt: 'Your registration was approved. Create a password to enter the dashboard (at least 6 characters).', conf: 'Repeat the password', ativB: 'Activate access', curta: 'The password must have at least 6 characters.', dif: 'The passwords do not match.', venceu: 'This invitation expired or was already used. Ask the committee for a new one.',
+      painelT: 'Partner dashboard', ola: 'Hello', sigilo: 'Professional confidentiality: register only an internal reference for the client (e.g. Client A). Do not enter the end client’s name or contact.', dmT: 'Register a client demand', dest: 'Country of interest', tipo: 'Property type', faixa: 'Ticket range', moeda: 'Currency', obj: 'Goal (optional)', mora: 'Country where the client lives (optional)', refc: 'Client internal reference (optional)', escolha: 'Choose…', registrar: 'Register demand', regOk: 'Demand registered. It feeds Demand Mapping and the committee will get back to you.',
+      minhas: 'My demands', nenhuma: 'You have not registered any demands yet.', corr: 'Expansion corridor', indT: 'Your referral link', indTxt: 'Invite other lawyers, accountants and wealth advisors. Registrations made through this link are tied to you.', copiar: 'Copy link', copiado: 'Link copied', indN: 'referred', comis: 'Participation (origination fee): terms set by contract with Winvestor.Global.', sair: 'Sign out',
+      fx: { ate1: 'up to US$ 1M', '1a5': 'US$ 1 to 5M', '5a20': 'US$ 5 to 20M', '20mais': 'over US$ 20M' }, ob: { renda: 'Income', valorizacao: 'Appreciation', moradia: 'Home' } },
     es: { area: 'Programa B2B2C Partner', t: 'Sea un Socio Institucional', sub: 'Abogados, Contadores, Wealth Advisors y Family Offices', intro: 'Registre las demandas de sus clientes con secreto profesional y participe en la originación. Complete el registro y nuestro equipo le responderá pronto.',
       nome: 'Nombre completo', email: 'Correo corporativo', tel: 'Teléfono / WhatsApp con código de país (opcional)', emp: 'Despacho o empresa', cargo: 'Cargo', pais: 'País donde opera', lgpd: 'Autorizo a Winvestor.Global a contactarme y tratar estos datos para el programa de socios (LGPD/GDPR).',
-      enviar: 'Enviar registro', env: 'Enviando…', ok: 'Registro recibido', okTxt: '¡Gracias! Nuestro equipo se pondrá en contacto por el correo informado.', fechar: 'Cerrar', sb: 'Sandbox · Datos simulados', sbNota: 'En la demostración el registro queda solo en este navegador.', rede: 'No fue posible enviar ahora. Inténtelo de nuevo.' },
+      enviar: 'Enviar registro', env: 'Enviando…', ok: 'Registro recibido', okTxt: '¡Gracias! Nuestro equipo se pondrá en contacto por el correo informado.', fechar: 'Cerrar', sb: 'Sandbox · Datos simulados', sbNota: 'En la demostración el registro queda solo en este navegador.', rede: 'No fue posible enviar ahora. Inténtelo de nuevo.',
+      entrar: '¿Ya es socio? Ingresar', loginT: 'Ingresar al panel del socio', loginTxt: 'Use el correo y la contraseña creados al activar su invitación.', senha: 'Contraseña', entrarB: 'Ingresar', entrando: 'Ingresando…', demoBtn: 'Ver panel de demostración', demoTxt: 'Sin servidor, el panel funciona en modo demostración, solo en este navegador.', voltar: 'Volver al registro',
+      ativT: 'Active su acceso de socio', ativTxt: 'Su registro fue aprobado. Cree una contraseña para entrar al panel (mínimo 6 caracteres).', conf: 'Repita la contraseña', ativB: 'Activar acceso', curta: 'La contraseña debe tener al menos 6 caracteres.', dif: 'Las contraseñas no coinciden.', venceu: 'Esta invitación venció o ya fue usada. Pida una nueva al comité.',
+      painelT: 'Panel del socio', ola: 'Hola', sigilo: 'Secreto profesional: registre solo una referencia interna del cliente (ej.: Cliente A). No informe nombre ni contacto del cliente final.', dmT: 'Registrar demanda de cliente', dest: 'País de interés', tipo: 'Tipo de inmueble', faixa: 'Rango de ticket', moeda: 'Moneda', obj: 'Objetivo (opcional)', mora: 'País donde vive el cliente (opcional)', refc: 'Referencia interna del cliente (opcional)', escolha: 'Elija…', registrar: 'Registrar demanda', regOk: 'Demanda registrada. Alimenta el Mapear Demanda y el comité le responderá.',
+      minhas: 'Mis demandas', nenhuma: 'Aún no registró demandas.', corr: 'Corredor en expansión', indT: 'Su enlace de referido', indTxt: 'Invite a otros abogados, contadores y gestores de patrimonio. Los registros hechos por este enlace quedan vinculados a usted.', copiar: 'Copiar enlace', copiado: 'Enlace copiado', indN: 'referidos', comis: 'Participación (fee de originación): condiciones definidas por contrato con Winvestor.Global.', sair: 'Salir',
+      fx: { ate1: 'hasta US$ 1 M', '1a5': 'US$ 1 a 5 M', '5a20': 'US$ 5 a 20 M', '20mais': 'más de US$ 20 M' }, ob: { renda: 'Renta', valorizacao: 'Valorización', moradia: 'Vivienda' } },
     ar: { area: 'برنامج الشركاء B2B2C', t: 'كن شريكًا مؤسسيًا', sub: 'المحامون والمحاسبون ومستشارو الثروات والمكاتب العائلية', intro: 'سجّل طلبات عملائك بسرية مهنية وشارك في التوليد. املأ النموذج وسيتواصل معك فريقنا قريبًا.',
       nome: 'الاسم الكامل', email: 'البريد الإلكتروني للعمل', tel: 'الهاتف / واتساب مع رمز الدولة (اختياري)', emp: 'المكتب أو الشركة', cargo: 'المسمى الوظيفي', pais: 'بلد العمل', lgpd: 'أفوّض Winvestor.Global بالتواصل معي ومعالجة هذه البيانات لبرنامج الشركاء (LGPD/GDPR).',
-      enviar: 'إرسال', env: 'جارٍ الإرسال…', ok: 'تم استلام التسجيل', okTxt: 'شكرًا لك! سيتواصل معك فريقنا عبر البريد المُدخل.', fechar: 'إغلاق', sb: 'بيئة تجريبية · بيانات محاكاة', sbNota: 'في العرض التجريبي يبقى التسجيل في هذا المتصفح فقط.', rede: 'تعذّر الإرسال الآن. حاول مرة أخرى.' }
+      enviar: 'إرسال', env: 'جارٍ الإرسال…', ok: 'تم استلام التسجيل', okTxt: 'شكرًا لك! سيتواصل معك فريقنا عبر البريد المُدخل.', fechar: 'إغلاق', sb: 'بيئة تجريبية · بيانات محاكاة', sbNota: 'في العرض التجريبي يبقى التسجيل في هذا المتصفح فقط.', rede: 'تعذّر الإرسال الآن. حاول مرة أخرى.',
+      entrar: 'هل أنت شريك؟ تسجيل الدخول', loginT: 'تسجيل الدخول إلى لوحة الشريك', loginTxt: 'استخدم البريد وكلمة المرور اللذين أنشأتهما عند تفعيل دعوتك.', senha: 'كلمة المرور', entrarB: 'دخول', entrando: 'جارٍ الدخول…', demoBtn: 'عرض لوحة تجريبية', demoTxt: 'بدون خادم تعمل اللوحة في وضع العرض التجريبي، في هذا المتصفح فقط.', voltar: 'العودة إلى التسجيل',
+      ativT: 'فعّل وصولك كشريك', ativTxt: 'تمت الموافقة على تسجيلك. أنشئ كلمة مرور للدخول إلى اللوحة (6 أحرف على الأقل).', conf: 'أعد كتابة كلمة المرور', ativB: 'تفعيل الوصول', curta: 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.', dif: 'كلمتا المرور غير متطابقتين.', venceu: 'انتهت صلاحية هذه الدعوة أو استُخدمت من قبل. اطلب دعوة جديدة من اللجنة.',
+      painelT: 'لوحة الشريك', ola: 'مرحبًا', sigilo: 'السرية المهنية: سجّل مرجعًا داخليًا للعميل فقط (مثل: العميل أ). لا تُدخل اسم العميل النهائي ولا بيانات اتصاله.', dmT: 'تسجيل طلب عميل', dest: 'بلد الاهتمام', tipo: 'نوع العقار', faixa: 'شريحة التذكرة', moeda: 'العملة', obj: 'الهدف (اختياري)', mora: 'بلد إقامة العميل (اختياري)', refc: 'المرجع الداخلي للعميل (اختياري)', escolha: 'اختر…', registrar: 'تسجيل الطلب', regOk: 'تم تسجيل الطلب. يغذّي خريطة الطلب وستتواصل معك اللجنة.',
+      minhas: 'طلباتي', nenhuma: 'لم تسجّل أي طلبات بعد.', corr: 'ممر قيد التوسع', indT: 'رابط الإحالة الخاص بك', indTxt: 'ادعُ محامين ومحاسبين ومستشاري ثروات آخرين. التسجيلات عبر هذا الرابط تُنسب إليك.', copiar: 'نسخ الرابط', copiado: 'تم نسخ الرابط', indN: 'محالون', comis: 'المشاركة (رسوم التوليد): الشروط تُحدَّد بعقد مع Winvestor.Global.', sair: 'خروج',
+      fx: { ate1: 'حتى مليون دولار', '1a5': '1 إلى 5 ملايين دولار', '5a20': '5 إلى 20 مليون دولار', '20mais': 'أكثر من 20 مليون دولار' }, ob: { renda: 'دخل', valorizacao: 'ارتفاع القيمة', moradia: 'سكن' } }
   };
   const idioma = () => (window.WinVitrine && WinVitrine.idioma) || (function () { try { return localStorage.getItem('wg-idioma') || 'pt'; } catch (_) { return 'pt'; } })();
   const T = k => (TX[idioma()] || TX.pt)[k] || TX.pt[k];
@@ -28,18 +48,27 @@
   const locais = () => { try { return JSON.parse(localStorage.getItem(CHAVE) || '[]'); } catch (_) { return []; } };
   // lista para o painel do comitê no modo demonstração: cadastros feitos neste navegador + amostra Sandbox
   const lista = () => [...locais().slice().reverse(), ...P.AMOSTRA];
-  async function registrar(d) {
-    const v = P.limpar(d, { telefone: V && V.telefone });
-    if (v.erro) throw { mensagem: v.erro };
-    if (online()) return (await WinAPI.req('POST', '/api/parceiros', d)).parceiro;
-    const l = locais(); const i = l.findIndex(p => p.email === v.parceiro.email);
-    const reg = { ...v.parceiro, id: i >= 0 ? l[i].id : 'P-' + String(200 + l.length + 1), criadoEm: new Date().toISOString() };
-    if (i >= 0) l[i] = reg; else l.push(reg);
-    try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch (_) { /* segue só nesta sessão */ }
-    return { perfil: v.parceiro.perfil };
-  }
 
-  let S = { f: {}, erro: '', ocupado: false, feito: false, foco: null };
+  // ---------- API própria do parceiro (sessão separada da conta de investidor/anunciante e do comitê) ----------
+  const BASE = (window.WINVESTOR_API_URL || '').replace(/\/$/, '');
+  const SK = 'winv_parc_tk', RK = 'winv_ref';
+  const tokenP = () => { try { return sessionStorage.getItem(SK) || ''; } catch (_) { return ''; } };
+  const guardarTk = t => { try { t ? sessionStorage.setItem(SK, t) : sessionStorage.removeItem(SK); } catch (_) {} };
+  const refSalvo = () => { try { return localStorage.getItem(RK) || ''; } catch (_) { return ''; } };
+  async function api(metodo, rota, corpo, comToken) {
+    let r;
+    try { r = await fetch(BASE + rota, { method: metodo, headers: { 'Content-Type': 'application/json', ...(comToken && tokenP() ? { Authorization: 'Bearer ' + tokenP() } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined }); }
+    catch (_) { throw { status: 0, mensagem: T('rede') }; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw { status: r.status, ...j };
+    return j;
+  }
+  // modo demonstração (sem servidor): painel e demandas ficam só neste navegador
+  const DK = 'winv_parc_demo';
+  const demoLer = () => { try { return JSON.parse(localStorage.getItem(DK) || '[]'); } catch (_) { return []; } };
+  const demoGravar = l => { try { localStorage.setItem(DK, JSON.stringify(l)); } catch (_) {} };
+
+  let S = { modo: 'form', f: {}, erro: '', ocupado: false, feito: false, foco: null, token: '', p: null, dm: [], aviso: '' };
   function garantir() {
     if (document.getElementById('pcOverlay')) return;
     const ov = document.createElement('div'); ov.className = 'jornada dr-ov'; ov.id = 'pcOverlay'; ov.hidden = true;
@@ -52,9 +81,10 @@
     ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) { e.stopPropagation(); fechar(); } }, true);
   }
-  function abrir() {
+  async function abrir(modo, token) {
     garantir();
-    S = { f: {}, erro: '', ocupado: false, feito: false, foco: document.activeElement };
+    S = { modo: modo || 'form', f: {}, erro: '', ocupado: false, feito: false, foco: document.activeElement, token: token || '', p: null, dm: [], aviso: '' };
+    if (!modo && tokenP() && online()) { try { await entrarPainel(); } catch (_) { guardarTk(''); } }
     desenhar();
     const ov = document.getElementById('pcOverlay'); ov.hidden = false; requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden';
@@ -67,30 +97,70 @@
     if (S.foco && S.foco.focus && document.contains(S.foco)) S.foco.focus();
   }
   const campo = (id, rot, tipo, extra) => `<label><span>${esc(T(rot))}</span><input id="pc_${id}" type="${tipo || 'text'}" value="${esc(S.f[id] || '')}" ${extra || ''}></label>`;
+  const nomePais = id => (window.DEMANDA ? DEMANDA.nomePais(id, idioma()) : id);
+  const nomeTipo = v => { const TX = window.TAXONOMIA, c = TX && TX.categoria(DEMANDA.tipoNovo ? DEMANDA.tipoNovo(v) : v); return c ? TX.nome(c, idioma()) : v; };
+  const sel = (id, rot, opcoes, valor, extra) => `<label><span>${esc(T(rot))}</span><select id="pc_${id}" ${extra || ''}><option value="">${esc(T('escolha'))}</option>${opcoes.map(([v, n]) => `<option value="${esc(v)}" ${v === valor ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>`;
+  const linkInd = () => (S.p && S.p.refCode ? location.origin + location.pathname + '?ref=' + S.p.refCode : '');
   function desenhar() {
+    const m = S.modo;
     document.getElementById('pcArea').textContent = T('area');
-    document.getElementById('pcTitulo').textContent = T('t');
+    document.getElementById('pcTitulo').textContent = T(m === 'painel' ? 'painelT' : m === 'login' ? 'loginT' : m === 'ativar' ? 'ativT' : 't');
     document.getElementById('pcFechar').setAttribute('aria-label', T('fechar'));
     const erro = S.erro ? `<p class="j-erro an-erro" role="alert">${esc(S.erro)}</p>` : '';
     const sb = online() ? '' : `<p class="selo-sb"><i></i>${esc(T('sb'))}</p><p class="sb-nota">${esc(T('sbNota'))}</p>`;
     const c = document.getElementById('pcCorpo');
-    if (S.feito) {
+    if (m === 'form' && S.feito) {
       c.innerHTML = `<div class="j-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>${esc(T('ok'))}</b> ${esc(T('okTxt'))}</span></div><button type="button" class="j-acao" data-pc="fechar">${esc(T('fechar'))}</button>`;
       c.querySelector('[data-pc]').onclick = fechar; return;
     }
-    const paises = (window.DEMANDA ? DEMANDA.PAISES : []).map(p => `<option value="${esc(DEMANDA.nomePais(p.id, idioma()))}">`).join('');
+    if (m === 'login') {
+      c.innerHTML = `${sb}<p class="j-txt">${esc(T('loginTxt'))}</p><form class="j-form an-form" id="pcForm" novalidate>
+        ${campo('email', 'email', 'email', 'autocomplete="username"')}${campo('senha', 'senha', 'password', 'autocomplete="current-password"')}
+        ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T(S.ocupado ? 'entrando' : 'entrarB'))}</button></form>
+        ${online() ? '' : `<p class="j-txt">${esc(T('demoTxt'))}</p><button type="button" class="j-link" data-pc="demo">${esc(T('demoBtn'))}</button>`}
+        <button type="button" class="j-link" data-pc="cadastro">${esc(T('voltar'))}</button>`;
+      document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); ler(); entrar(); }; ligarAcoes(c); return;
+    }
+    if (m === 'ativar') {
+      c.innerHTML = `<p class="j-txt">${esc(T('ativTxt'))}</p><form class="j-form an-form" id="pcForm" novalidate>
+        ${campo('senha', 'senha', 'password', 'autocomplete="new-password" minlength="6"')}${campo('conf', 'conf', 'password', 'autocomplete="new-password" minlength="6"')}
+        ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T('ativB'))}</button></form>`;
+      document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); ler(); ativar(); }; return;
+    }
+    if (m === 'painel') { c.innerHTML = htmlPainel(sb, erro); ligarPainel(c); return; }
+    const paises = (window.DEMANDA ? DEMANDA.PAISES : []).map(p => `<option value="${esc(nomePais(p.id))}">`).join('');
     c.innerHTML = `${sb}<p class="pc-sub">${esc(T('sub'))}</p><p class="j-txt">${esc(T('intro'))}</p>
       <form class="j-form an-form" id="pcForm" novalidate>
         ${campo('nome', 'nome', 'text', 'autocomplete="name"')}${campo('email', 'email', 'email', 'autocomplete="email" inputmode="email"')}
         ${campo('telefone', 'tel', 'tel', 'autocomplete="tel" inputmode="tel"')}${campo('empresa', 'emp', 'text', 'autocomplete="organization"')}
         ${campo('cargo', 'cargo', 'text', 'autocomplete="organization-title"')}${campo('pais', 'pais', 'text', 'list="pcPaises"')}<datalist id="pcPaises">${paises}</datalist>
         <label class="pc-aceite"><input id="pc_aceite" type="checkbox" ${S.f.aceite ? 'checked' : ''}><span>${esc(T('lgpd'))}</span></label>
-        ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T(S.ocupado ? 'env' : 'enviar'))}</button></form>`;
-    document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); enviar(); };
+        ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T(S.ocupado ? 'env' : 'enviar'))}</button></form>
+      <button type="button" class="j-link" data-pc="login">${esc(T('entrar'))}</button>`;
+    document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); enviar(); }; ligarAcoes(c);
+  }
+  function ligarAcoes(c) {
+    c.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => {
+      const a = b.dataset.pc;
+      if (a === 'login') { ler(); S.modo = 'login'; S.erro = ''; desenhar(); }
+      else if (a === 'cadastro') { S.modo = 'form'; S.erro = ''; desenhar(); }
+      else if (a === 'demo') { demoPainel(); }
+    });
   }
   function ler() {
     const g = id => (document.getElementById('pc_' + id) || {}).value || '';
-    S.f = { nome: g('nome'), email: g('email'), telefone: g('telefone'), empresa: g('empresa'), cargo: g('cargo'), pais: g('pais'), aceite: !!(document.getElementById('pc_aceite') || {}).checked };
+    S.f = { ...S.f, nome: g('nome') || S.f.nome, email: g('email') || S.f.email, telefone: g('telefone'), empresa: g('empresa'), cargo: g('cargo'), pais: g('pais'), senha: g('senha'), conf: g('conf'), aceite: !!(document.getElementById('pc_aceite') || {}).checked };
+  }
+  async function registrar(d) {
+    const v = P.limpar(d, { telefone: V && V.telefone });
+    if (v.erro) throw { mensagem: v.erro };
+    const ref = refSalvo();
+    if (online()) return (await api('POST', '/api/parceiros', { ...d, ref })).parceiro;
+    const l = locais(); const i = l.findIndex(p => p.email === v.parceiro.email);
+    const reg = { ...v.parceiro, id: i >= 0 ? l[i].id : 'P-' + String(200 + l.length + 1), criadoEm: new Date().toISOString() };
+    if (i >= 0) l[i] = reg; else l.push(reg);
+    try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch (_) { /* segue só nesta sessão */ }
+    return { perfil: v.parceiro.perfil };
   }
   async function enviar() {
     ler(); S.ocupado = true; S.erro = ''; desenhar();
@@ -98,16 +168,84 @@
     catch (e) { S.erro = (e && e.mensagem) || T('rede'); }
     S.ocupado = false; desenhar();
   }
+  async function entrarPainel() {
+    const r = await api('GET', '/api/parceiros/eu', null, true);
+    S.p = r.parceiro; S.dm = (await api('GET', '/api/parceiros/demandas', null, true)).demandas; S.modo = 'painel';
+  }
+  async function entrar() {
+    S.ocupado = true; S.erro = ''; desenhar();
+    try {
+      if (!online()) throw { mensagem: T('demoTxt') };
+      const r = await api('POST', '/api/parceiros/login', { email: S.f.email, senha: S.f.senha }); guardarTk(r.token);
+      await entrarPainel();
+    } catch (e) { S.erro = (e && e.mensagem) || T('rede'); }
+    S.ocupado = false; desenhar();
+  }
+  async function ativar() {
+    if ((S.f.senha || '').length < 6) { S.erro = T('curta'); return desenhar(); }
+    if (S.f.senha !== S.f.conf) { S.erro = T('dif'); return desenhar(); }
+    S.ocupado = true; S.erro = ''; desenhar();
+    try {
+      const r = await api('POST', '/api/parceiros/ativar', { token: S.token, senha: S.f.senha }); guardarTk(r.token);
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (_) {}
+      await entrarPainel();
+    } catch (e) { S.erro = e && e.erro === 'link_invalido' ? T('venceu') : (e && e.mensagem) || T('rede'); }
+    S.ocupado = false; desenhar();
+  }
+  function demoPainel() {
+    S.p = { nome: 'Parceiro Demo', empresa: 'Escritório Demo', refCode: 'DEMO1234', indicados: 0 }; S.dm = demoLer().slice().reverse(); S.modo = 'painel'; S.erro = ''; desenhar();
+  }
+  const dmData = d => { try { return new Date(d).toLocaleDateString(idioma() === 'pt' ? 'pt-BR' : idioma()); } catch (_) { return ''; } };
+  function htmlPainel(sb, erro) {
+    const D = window.DEMANDA, p = S.p || {};
+    const paises = D.PAISES.map(x => [x.id, nomePais(x.id)]);
+    const fx = D.FAIXAS.map(f => [f, T('fx')[f]]), ob = D.OBJETIVOS.map(o => [o, T('ob')[o]]), tp = D.TIPOS.map(v => [v, nomeTipo(v)]), mo = D.MOEDAS.map(m => [m, m]);
+    const dm = S.dm.length ? `<ul class="an-lista">${S.dm.map(d => `<li class="an-item"><div class="an-item-topo"><span class="an-cod">${esc(dmData(d.criadoEm))}</span>${d.corredor ? `<em class="an-st md-corr">${esc(T('corr'))}</em>` : ''}</div>
+        <b class="an-item-t">${esc(nomePais(d.destino))} · ${esc(nomeTipo(d.tipo))} · ${esc(d.moeda)} ${esc(T('fx')[d.faixa] || '')}</b>
+        <span class="an-item-s">${[d.referencia, d.objetivo && T('ob')[d.objetivo], d.origem && nomePais(d.origem)].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul>` : `<p class="j-txt">${esc(T('nenhuma'))}</p>`;
+    const ind = linkInd();
+    return `${sb}<div class="pc-topo"><span>${esc(T('ola'))}, <b>${esc(p.nome || '')}</b>${p.empresa ? ' · ' + esc(p.empresa) : ''}</span><button type="button" class="j-link" data-pcp="sair">${esc(T('sair'))}</button></div>
+      <p class="j-txt pc-sigilo">${esc(T('sigilo'))}</p>
+      <h3 class="int-tit">${esc(T('dmT'))}</h3>
+      <form class="j-form an-form" id="pcDm" novalidate>
+        ${sel('dest', 'dest', paises, '')}${sel('tipo', 'tipo', tp, '')}${sel('faixa', 'faixa', fx, '')}${sel('moeda', 'moeda', mo, 'USD'.length ? 'BRL' : '')}
+        ${sel('obj', 'obj', ob, '')}${sel('mora', 'mora', paises, '')}
+        <label class="pc-larga"><span>${esc(T('refc'))}</span><input id="pc_refc" type="text" maxlength="40"></label>
+        ${erro}${S.aviso ? `<div class="j-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>${esc(S.aviso)}</span></div>` : ''}
+        <button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T('registrar'))}</button></form>
+      <h3 class="int-tit">${esc(T('minhas'))}</h3>${dm}
+      <h3 class="int-tit">${esc(T('indT'))}</h3><p class="j-txt">${esc(T('indTxt'))}</p>
+      <div class="pc-link"><code>${esc(ind)}</code><button type="button" class="j-nav" data-pcp="copiar">${esc(T('copiar'))}</button></div>
+      <p class="an-item-s">${Number(p.indicados || 0)} ${esc(T('indN'))}</p><p class="j-txt">${esc(T('comis'))}</p>`;
+  }
+  function ligarPainel(c) {
+    c.querySelector('[data-pcp="sair"]').onclick = () => { guardarTk(''); S.modo = 'login'; S.p = null; S.erro = ''; S.aviso = ''; desenhar(); };
+    c.querySelector('[data-pcp="copiar"]').onclick = async e => { try { await navigator.clipboard.writeText(linkInd()); e.target.textContent = T('copiado'); } catch (_) { /* sem permissão */ } };
+    document.getElementById('pcDm').onsubmit = ev => { ev.preventDefault(); registrarDemanda(); };
+  }
+  async function registrarDemanda() {
+    const g = id => (document.getElementById('pc_' + id) || {}).value || '';
+    const d = { destino: g('dest'), tipo: g('tipo'), faixa: g('faixa'), moeda: g('moeda') || 'BRL', objetivo: g('obj'), origem: g('mora'), referencia: g('refc') };
+    S.ocupado = true; S.erro = ''; S.aviso = '';
+    try {
+      const v = DEMANDA.limpar({ ...d, nome: '', contato: 'parceiro@demo.invalid', aceite: true }, c => !!c);
+      if (v.erro) throw { mensagem: v.erro };
+      if (online()) { await api('POST', '/api/parceiros/demandas', d, true); S.dm = (await api('GET', '/api/parceiros/demandas', null, true)).demandas; }
+      else { const l = demoLer(); l.push({ ...d, corredor: !DEMANDA.habilitado(d.destino, DEMANDA.HABILITADOS), criadoEm: new Date().toISOString() }); demoGravar(l); S.dm = l.slice().reverse(); }
+      S.aviso = T('regOk');
+    } catch (e) { S.erro = (e && e.mensagem) || T('rede'); if (e && e.status === 401) { guardarTk(''); S.modo = 'login'; } }
+    S.ocupado = false; desenhar();
+  }
 
   // ---------- painel do comitê: aba "Leads B2B2C & Family Offices" ----------
   const PT = {
-    pt: { tit: 'Leads B2B2C & Family Offices', nota: 'Parceiros institucionais que se cadastraram. O perfil é classificado automaticamente por regras (cargo e empresa); o comitê pode conferir e dar retorno.', todos: 'Todos', vazio: 'Ainda sem leads.', corp: 'E-mail corporativo', pessoal: 'E-mail pessoal', sb: 'Sandbox · Dados simulados', ori: 'Origem',
+    pt: { conv: 'Gerar convite', convR: 'Gerar novo convite', st: { novo: 'Novo', convidado: 'Convidado', ativo: 'Ativo' }, stL: 'Status', link: 'Link de ativação (válido por 7 dias)', enviado: 'E-mail enviado ao parceiro.', semMail: 'E-mail não configurado: copie o link e envie ao parceiro.', copia: 'Copiar link', copiado: 'Copiado', erroC: 'Não foi possível gerar o convite.', ind: 'indicados', via: 'Indicado por', tit: 'Leads B2B2C & Family Offices', nota: 'Parceiros institucionais que se cadastraram. O perfil é classificado automaticamente por regras (cargo e empresa); o comitê pode conferir e dar retorno.', todos: 'Todos', vazio: 'Ainda sem leads.', corp: 'E-mail corporativo', pessoal: 'E-mail pessoal', sb: 'Sandbox · Dados simulados', ori: 'Origem',
       perfil: { family_office: 'Family Office', advogado: 'Advogado', contador: 'Contador', consultor: 'Consultor / Wealth Advisor', outro: 'A classificar' }, origem: { site: 'Site (parceiro)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Câmara de comércio', indicacao: 'Indicação', outro: 'Outra' } },
-    en: { tit: 'B2B2C & Family Office leads', nota: 'Institutional partners who registered. The profile is classified automatically by rules (job title and company); the committee can review and follow up.', todos: 'All', vazio: 'No leads yet.', corp: 'Corporate e-mail', pessoal: 'Personal e-mail', sb: 'Sandbox · Simulated data', ori: 'Source',
+    en: { conv: 'Generate invite', convR: 'Generate new invite', st: { novo: 'New', convidado: 'Invited', ativo: 'Active' }, stL: 'Status', link: 'Activation link (valid for 7 days)', enviado: 'E-mail sent to the partner.', semMail: 'E-mail not configured: copy the link and send it to the partner.', copia: 'Copy link', copiado: 'Copied', erroC: 'Could not generate the invitation.', ind: 'referrals', via: 'Referred by', tit: 'B2B2C & Family Office leads', nota: 'Institutional partners who registered. The profile is classified automatically by rules (job title and company); the committee can review and follow up.', todos: 'All', vazio: 'No leads yet.', corp: 'Corporate e-mail', pessoal: 'Personal e-mail', sb: 'Sandbox · Simulated data', ori: 'Source',
       perfil: { family_office: 'Family Office', advogado: 'Lawyer', contador: 'Accountant', consultor: 'Consultant / Wealth Advisor', outro: 'To classify' }, origem: { site: 'Website (partner)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Chamber of commerce', indicacao: 'Referral', outro: 'Other' } },
-    es: { tit: 'Leads B2B2C y Family Offices', nota: 'Socios institucionales que se registraron. El perfil se clasifica automáticamente por reglas (cargo y empresa); el comité puede revisar y responder.', todos: 'Todos', vazio: 'Aún sin leads.', corp: 'Correo corporativo', pessoal: 'Correo personal', sb: 'Sandbox · Datos simulados', ori: 'Origen',
+    es: { conv: 'Generar invitación', convR: 'Generar nueva invitación', st: { novo: 'Nuevo', convidado: 'Invitado', ativo: 'Activo' }, stL: 'Estado', link: 'Enlace de activación (válido por 7 días)', enviado: 'Correo enviado al socio.', semMail: 'Correo no configurado: copie el enlace y envíelo al socio.', copia: 'Copiar enlace', copiado: 'Copiado', erroC: 'No se pudo generar la invitación.', ind: 'referidos', via: 'Referido por', tit: 'Leads B2B2C y Family Offices', nota: 'Socios institucionales que se registraron. El perfil se clasifica automáticamente por reglas (cargo y empresa); el comité puede revisar y responder.', todos: 'Todos', vazio: 'Aún sin leads.', corp: 'Correo corporativo', pessoal: 'Correo personal', sb: 'Sandbox · Datos simulados', ori: 'Origen',
       perfil: { family_office: 'Family Office', advogado: 'Abogado', contador: 'Contador', consultor: 'Consultor / Wealth Advisor', outro: 'Por clasificar' }, origem: { site: 'Sitio (socio)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Cámara de comercio', indicacao: 'Referido', outro: 'Otra' } },
-    ar: { tit: 'عملاء B2B2C والمكاتب العائلية', nota: 'الشركاء المؤسسيون الذين سجّلوا. يُصنَّف الملف تلقائيًا بالقواعد (المسمى الوظيفي والشركة)، ويمكن للجنة المراجعة والمتابعة.', todos: 'الكل', vazio: 'لا عملاء بعد.', corp: 'بريد العمل', pessoal: 'بريد شخصي', sb: 'بيئة تجريبية · بيانات محاكاة', ori: 'المصدر',
+    ar: { conv: 'إنشاء دعوة', convR: 'إنشاء دعوة جديدة', st: { novo: 'جديد', convidado: 'مدعو', ativo: 'نشط' }, stL: 'الحالة', link: 'رابط التفعيل (صالح لمدة 7 أيام)', enviado: 'تم إرسال البريد إلى الشريك.', semMail: 'البريد غير مُفعَّل: انسخ الرابط وأرسله إلى الشريك.', copia: 'نسخ الرابط', copiado: 'تم النسخ', erroC: 'تعذّر إنشاء الدعوة.', ind: 'إحالات', via: 'بإحالة من', tit: 'عملاء B2B2C والمكاتب العائلية', nota: 'الشركاء المؤسسيون الذين سجّلوا. يُصنَّف الملف تلقائيًا بالقواعد (المسمى الوظيفي والشركة)، ويمكن للجنة المراجعة والمتابعة.', todos: 'الكل', vazio: 'لا عملاء بعد.', corp: 'بريد العمل', pessoal: 'بريد شخصي', sb: 'بيئة تجريبية · بيانات محاكاة', ori: 'المصدر',
       perfil: { family_office: 'مكتب عائلي', advogado: 'محامٍ', contador: 'محاسب', consultor: 'مستشار / مستشار ثروات', outro: 'قيد التصنيف' }, origem: { site: 'الموقع (شريك)', linkedin_ads: 'إعلانات لينكدإن', apollo: 'Apollo / Sales Navigator', camara: 'غرفة التجارة', indicacao: 'إحالة', outro: 'أخرى' } }
   };
   const dataCurta = d => { try { return new Date(d).toLocaleDateString(idioma() === 'pt' ? 'pt-BR' : idioma()); } catch (_) { return ''; } };
@@ -120,10 +258,32 @@
         <b class="an-item-t">${esc(p.nome)} · ${esc(p.cargo)}</b>
         <span class="an-item-s">${esc(p.empresa)} · ${esc(p.pais)}</span>
         <span class="an-item-s">${esc(p.email)}${p.telefone ? ' · ' + esc(p.telefone) : ''} · ${esc(p.corporativo ? I.corp : I.pessoal)}</span>
-        <span class="an-item-s">${esc(I.ori)}: ${esc(I.origem[p.origem] || p.origem)}${p.sandbox ? ' · ' + esc(I.sb) : ''}</span></li>`).join('')}</ul>` : `<p class="j-txt">${esc(I.vazio)}</p>`;
+        <span class="an-item-s">${esc(I.stL)}: <b>${esc(I.st[p.status || 'novo'] || p.status)}</b>${p.indicados ? ' · ' + p.indicados + ' ' + esc(I.ind) : ''}${p.indicadoPor ? ' · ' + esc(I.via) + ' ' + esc(p.indicadoPor) : ''}</span>
+        <span class="an-item-s">${esc(I.ori)}: ${esc(I.origem[p.origem] || p.origem)}${p.sandbox ? ' · ' + esc(I.sb) : ''}</span>${p.sandbox || !online() ? '' : `<div class="pc-conv" data-pcid="${esc(p.id)}"><button type="button" class="j-nav" data-pconvite="${esc(p.id)}">${esc(p.status === 'novo' || !p.status ? I.conv : I.convR)}</button></div>`}</li>`).join('')}</ul>` : `<p class="j-txt">${esc(I.vazio)}</p>`;
     return `<h3 class="int-tit">${esc(I.tit)}</h3><p class="j-txt">${esc(I.nota)}</p>${filtros}${lis}`;
   }
-  window.ParceirosPainel = { html };
+  // botão "Gerar convite" (aba do comitê): usa a sessão do comitê (WinAPI.req)
+  function ligar(corpo, idi) {
+    const I = PT[idi] || PT.pt;
+    corpo.querySelectorAll('[data-pconvite]').forEach(b => b.onclick = async () => {
+      const box = b.closest('.pc-conv'); b.disabled = true;
+      try {
+        const r = await WinAPI.req('POST', '/api/governanca/parceiros/' + encodeURIComponent(b.dataset.pconvite) + '/convite', { idioma: idi });
+        box.innerHTML = `<p class="j-txt">${esc(r.enviado ? I.enviado : I.semMail)}</p><p class="an-item-s">${esc(I.link)}</p><div class="pc-link"><code>${esc(r.link)}</code><button type="button" class="j-nav">${esc(I.copia)}</button></div>`;
+        box.querySelector('button').onclick = async e => { try { await navigator.clipboard.writeText(r.link); e.target.textContent = I.copiado; } catch (_) {} };
+      } catch (e) { b.disabled = false; box.insertAdjacentHTML('beforeend', `<p class="j-erro an-erro">${esc((e && e.mensagem) || I.erroC)}</p>`); }
+    });
+  }
+  window.ParceirosPainel = { html, ligar };
+
+  // convites e links: ?parceiro=TOKEN abre a ativação; ?ref=CODE guarda a indicação e abre o cadastro
+  function iniciar() {
+    let q; try { q = new URLSearchParams(location.search); } catch (_) { return; }
+    const tk = q.get('parceiro') || '', ref = (q.get('ref') || '').toUpperCase();
+    if (ref && /^[A-F0-9]{6,12}$/.test(ref)) { try { localStorage.setItem(RK, ref); } catch (_) {} setTimeout(() => abrir('form'), 700); }
+    if (/^[a-f0-9]{64}$/.test(tk)) setTimeout(() => abrir('ativar', tk), 700);
+  }
   document.addEventListener('click', e => { const b = e.target.closest('[data-parceiro]'); if (b) { e.preventDefault(); abrir(); } });
   window.Parceiros = { abrir, fechar, registrar, lista, total: () => lista().length };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

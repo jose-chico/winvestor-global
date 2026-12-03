@@ -119,9 +119,28 @@ r.get('/lois', (req, res) => {
 
 // GET /api/governanca/ndas
 // GET /api/governanca/parceiros — leads B2B2C & Family Offices (com contato) para o comitê
+const semSegredo = ({ senhaHash, convite, ...p }) => ({ ...p, convidadoEm: convite ? convite.criadoEm : undefined });
 r.get('/parceiros', (req, res) => {
-  res.json({ parceiros: [...(req.store.db.parceiros || [])].reverse() });
+  res.json({ parceiros: [...(req.store.db.parceiros || [])].reverse().map(semSegredo) });
 });
+
+// POST /api/governanca/parceiros/:id/convite { idioma } — gera o link de ativação (válido por 7 dias) e, se o e-mail estiver ligado, envia
+r.post('/parceiros/:id/convite', rota(async (req, res) => {
+  const p = (req.store.db.parceiros || []).find(x => x.id === Number(req.params.id));
+  if (!p) return erro(res, 404, 'nao_encontrado', 'Parceiro não encontrado.');
+  const crypto = require('crypto'), EMAIL = require('../email'), { sha256 } = require('../util');
+  const token = crypto.randomBytes(32).toString('hex');
+  p.convite = { hash: sha256(token), criadoEm: agora(), expira: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString() };
+  if (p.status !== 'ativo') p.status = 'convidado';
+  await req.store.salvar();
+  const link = EMAIL.urlSite() + '/?parceiro=' + token;
+  let enviado = false;
+  if (EMAIL.ativo()) {
+    try { const idioma = ['pt', 'en', 'es', 'ar'].includes((req.body || {}).idioma) ? req.body.idioma : 'pt'; await EMAIL.enviar({ para: p.email, ...EMAIL.convite(idioma, p.nome, link) }); enviado = true; }
+    catch (e) { console.error('[convite] falha ao enviar e-mail:', e.message); }
+  }
+  res.json({ link, enviado, status: p.status });
+}));
 
 // GET /api/governanca/demandas — intenções registradas (com contato) para o comitê dar retorno
 r.get('/demandas', (req, res) => {

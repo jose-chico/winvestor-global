@@ -460,3 +460,39 @@ test('parceiros B2B2C: cadastro público, classificação por regras e leitura s
   assert.equal(lista.length, 1); assert.equal(lista[0].perfil, 'advogado'.replace('advogado', 'family_office')); assert.equal(lista[0].email, 'ana@firma.com');
   assert.equal((await chamar('GET', '/api/governanca/resumo', null, tc)).json.parceiros, 1);
 });
+
+test('parceiro B2B2C: convite do comitê, ativação, demanda sigilosa e indicação', async () => {
+  process.env.EMAIL_TESTE = '1';
+  const EMAIL = require('../src/email');
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  await chamar('POST', '/api/parceiros', { nome: 'Paulo Lima', email: 'paulo@limatax.com', empresa: 'Lima Tax', cargo: 'Tax Partner', pais: 'EUA', aceite: true });
+  const lead = (await chamar('GET', '/api/governanca/parceiros', null, tc)).json.parceiros.find(p => p.email === 'paulo@limatax.com');
+  assert.ok(lead && !lead.senhaHash);
+  // sem convite, nada de login
+  assert.equal((await chamar('POST', '/api/parceiros/login', { email: 'paulo@limatax.com', senha: 'segredo1' })).status, 401);
+  // só o comitê gera convite
+  assert.ok([401, 403].includes((await chamar('POST', `/api/governanca/parceiros/${lead.id}/convite`, {})).status));
+  const cv = await chamar('POST', `/api/governanca/parceiros/${lead.id}/convite`, { idioma: 'pt' }, tc);
+  assert.equal(cv.status, 200); assert.equal(cv.json.enviado, true);
+  const tk = /parceiro=([a-f0-9]{64})/.exec(cv.json.link)[1];
+  assert.ok(EMAIL.caixaDeTeste.some(m => m.para === 'paulo@limatax.com'));
+  assert.equal((await chamar('POST', '/api/parceiros/ativar', { token: tk, senha: '123' })).status, 400);
+  const at = await chamar('POST', '/api/parceiros/ativar', { token: tk, senha: 'segredo1' });
+  assert.equal(at.status, 200); assert.equal(at.json.parceiro.status, 'ativo'); assert.ok(at.json.parceiro.refCode);
+  assert.equal((await chamar('POST', '/api/parceiros/ativar', { token: tk, senha: 'outra123' })).status, 400);   // uso único
+  const tp = (await chamar('POST', '/api/parceiros/login', { email: 'paulo@limatax.com', senha: 'segredo1' })).json.token;
+  // demanda sigilosa: entra no Mapear Demanda e o comitê vê "Via parceiro", sem identificar o cliente final
+  assert.equal((await chamar('POST', '/api/parceiros/demandas', { destino: 'Portugal', tipo: 'residencial', faixa: '1a5' })).status, 401);
+  const dm = await chamar('POST', '/api/parceiros/demandas', { destino: 'Portugal', tipo: 'residencial', faixa: '1a5', moeda: 'EUR', referencia: 'Cliente A' }, tp);
+  assert.equal(dm.status, 201);
+  assert.equal((await chamar('POST', '/api/parceiros/demandas', { destino: 'Marte', tipo: 'residencial', faixa: '1a5' }, tp)).status, 400);
+  assert.equal((await chamar('GET', '/api/parceiros/demandas', null, tp)).json.demandas.length, 1);
+  const noComite = (await chamar('GET', '/api/governanca/demandas', null, tc)).json.demandas.find(d => d.parceiroId === lead.id);
+  assert.ok(/Via parceiro · Lima Tax · Cliente A/.test(noComite.nome));
+  const agregado = JSON.stringify((await chamar('GET', '/api/demandas/resumo')).json);
+  assert.ok(!/Lima Tax|Cliente A|paulo@/.test(agregado));
+  // indicação: novo cadastro com o código do Paulo
+  const ref = at.json.parceiro.refCode;
+  await chamar('POST', '/api/parceiros', { nome: 'Rita Costa', email: 'rita@costafo.com', empresa: 'Costa Family Office', cargo: 'CIO', pais: 'Portugal', aceite: true, ref });
+  assert.equal((await chamar('GET', '/api/parceiros/eu', null, tp)).json.parceiro.indicados, 1);
+});

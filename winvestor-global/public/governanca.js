@@ -238,6 +238,7 @@
   function ligar() {
     const corpo = $('govCorpo');
     $('govAbas').querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { S.aba = b.dataset.aba; S.erro = ''; carregar(); });
+    if (window.ParceirosPainel && ParceirosPainel.ligar) ParceirosPainel.ligar(corpo, idi());
     corpo.querySelectorAll('[data-pfiltro]').forEach(b => b.onclick = () => { S.pfiltro = b.dataset.pfiltro; render(); });
     corpo.querySelectorAll('[data-dossie]').forEach(b => b.onclick = () => abrirDossie(Number(b.dataset.dossie)));
     corpo.querySelectorAll('[data-ck]').forEach(c => c.onchange = () => { S.check[c.dataset.ck] = c.checked; S.erro = ''; });
