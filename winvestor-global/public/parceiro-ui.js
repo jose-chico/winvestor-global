@@ -8,7 +8,7 @@
   const P = window.PARCEIROS, V = window.VALIDACAO;
   const CHAVE = 'winv_parceiros';
   const TX = {
-    pt: { area: 'Programa B2B2C Partner', t: 'Seja um Parceiro Institucional', sub: 'Advogados, Contadores, Wealth Advisors e Family Offices', intro: 'Registre as demandas dos seus clientes com sigilo profissional e participe da originação. Preencha o cadastro e nossa equipe retorna em breve.',
+    pt: {iscaT:'Guia Fiscal do Investidor Internacional', iscaSub:'Brasil · Estados Unidos · Portugal', iscaTxt:'Receba o guia (material de demonstração) e conheça o programa de parceiros. Preencha seus dados para liberar o download.', iscaB:'Liberar o guia', iscaOk:'Guia liberado', iscaOkTxt:'Baixe o material abaixo. Nossa equipe também poderá entrar em contato pelo e-mail informado.', baixar:'Baixar o guia (PDF)', iscaSim:'Documento de demonstração · sem valor legal',  area: 'Programa B2B2C Partner', t: 'Seja um Parceiro Institucional', sub: 'Advogados, Contadores, Wealth Advisors e Family Offices', intro: 'Registre as demandas dos seus clientes com sigilo profissional e participe da originação. Preencha o cadastro e nossa equipe retorna em breve.',
       nome: 'Nome completo', email: 'E-mail corporativo', tel: 'Telefone / WhatsApp com DDI (opcional)', emp: 'Escritório ou empresa', cargo: 'Cargo', pais: 'País onde atua', lgpd: 'Autorizo a Winvestor.Global a entrar em contato e tratar estes dados para o programa de parceiros (LGPD/GDPR).',
       enviar: 'Enviar cadastro', env: 'Enviando…', ok: 'Cadastro recebido', okTxt: 'Obrigado! Nossa equipe vai entrar em contato pelo e-mail informado.', fechar: 'Fechar', sb: 'Sandbox · Dados simulados', sbNota: 'Na demonstração o cadastro fica só neste navegador.', rede: 'Não foi possível enviar agora. Tente de novo.',
       entrar: 'Já sou parceiro? Entrar', loginT: 'Entrar no painel do parceiro', loginTxt: 'Use o e-mail e a senha criados ao ativar seu convite.', senha: 'Senha', entrarB: 'Entrar', entrando: 'Entrando…', demoBtn: 'Ver painel de demonstração', demoTxt: 'Sem servidor, o painel funciona em modo demonstração, só neste navegador.', voltar: 'Voltar ao cadastro',
@@ -16,7 +16,7 @@
       painelT: 'Painel do parceiro', ola: 'Olá', sigilo: 'Sigilo profissional: registre apenas uma referência interna do cliente (ex.: Cliente A). Não informe nome nem contato do cliente final.', dmT: 'Registrar demanda de cliente', dest: 'País de interesse', tipo: 'Tipo de imóvel', faixa: 'Faixa de ticket', moeda: 'Moeda', obj: 'Objetivo (opcional)', mora: 'País onde o cliente mora (opcional)', refc: 'Referência interna do cliente (opcional)', escolha: 'Escolha…', registrar: 'Registrar demanda', regOk: 'Demanda registrada. Ela alimenta o Mapear Demanda e o comitê dá o retorno a você.',
       minhas: 'Minhas demandas', nenhuma: 'Você ainda não registrou demandas.', corr: 'Corredor em expansão', indT: 'Seu link de indicação', indTxt: 'Convide outros advogados, contadores e gestores de patrimônio. O cadastro feito por este link fica atrelado a você.', copiar: 'Copiar link', copiado: 'Link copiado', indN: 'indicados', comis: 'Participação (fee de originação): condições definidas em contrato pela Winvestor.Global.', sair: 'Sair',
       fx: { ate1: 'até US$ 1 mi', '1a5': 'US$ 1 a 5 mi', '5a20': 'US$ 5 a 20 mi', '20mais': 'acima de US$ 20 mi' }, ob: { renda: 'Renda', valorizacao: 'Valorização', moradia: 'Moradia' } },
-    en: { area: 'B2B2C Partner Program', t: 'Become an Institutional Partner', sub: 'Lawyers, Accountants, Wealth Advisors and Family Offices', intro: 'Register your clients’ demands with professional confidentiality and take part in origination. Fill in the form and our team will get back to you soon.',
+    en: {iscaT:'Tax Guide for the International Investor', iscaSub:'Brazil · United States · Portugal', iscaTxt:'Get the guide (demonstration material) and learn about the partner program. Fill in your details to unlock the download.', iscaB:'Unlock the guide', iscaOk:'Guide unlocked', iscaOkTxt:'Download the material below. Our team may also contact you at the e-mail provided.', baixar:'Download the guide (PDF)', iscaSim:'Demonstration document · no legal value',  area: 'B2B2C Partner Program', t: 'Become an Institutional Partner', sub: 'Lawyers, Accountants, Wealth Advisors and Family Offices', intro: 'Register your clients’ demands with professional confidentiality and take part in origination. Fill in the form and our team will get back to you soon.',
       nome: 'Full name', email: 'Corporate e-mail', tel: 'Phone / WhatsApp with country code (optional)', emp: 'Firm or company', cargo: 'Job title', pais: 'Country where you operate', lgpd: 'I authorize Winvestor.Global to contact me and process this data for the partner program (LGPD/GDPR).',
       enviar: 'Submit', env: 'Sending…', ok: 'Registration received', okTxt: 'Thank you! Our team will contact you at the e-mail provided.', fechar: 'Close', sb: 'Sandbox · Simulated data', sbNota: 'In the demo the registration stays in this browser only.', rede: 'Could not send right now. Please try again.',
       entrar: 'Already a partner? Sign in', loginT: 'Sign in to the partner dashboard', loginTxt: 'Use the e-mail and password you created when you activated your invitation.', senha: 'Password', entrarB: 'Sign in', entrando: 'Signing in…', demoBtn: 'View demo dashboard', demoTxt: 'Without a server, the dashboard runs in demo mode, in this browser only.', voltar: 'Back to registration',
@@ -24,7 +24,7 @@
       painelT: 'Partner dashboard', ola: 'Hello', sigilo: 'Professional confidentiality: register only an internal reference for the client (e.g. Client A). Do not enter the end client’s name or contact.', dmT: 'Register a client demand', dest: 'Country of interest', tipo: 'Property type', faixa: 'Ticket range', moeda: 'Currency', obj: 'Goal (optional)', mora: 'Country where the client lives (optional)', refc: 'Client internal reference (optional)', escolha: 'Choose…', registrar: 'Register demand', regOk: 'Demand registered. It feeds Demand Mapping and the committee will get back to you.',
       minhas: 'My demands', nenhuma: 'You have not registered any demands yet.', corr: 'Expansion corridor', indT: 'Your referral link', indTxt: 'Invite other lawyers, accountants and wealth advisors. Registrations made through this link are tied to you.', copiar: 'Copy link', copiado: 'Link copied', indN: 'referred', comis: 'Participation (origination fee): terms set by contract with Winvestor.Global.', sair: 'Sign out',
       fx: { ate1: 'up to US$ 1M', '1a5': 'US$ 1 to 5M', '5a20': 'US$ 5 to 20M', '20mais': 'over US$ 20M' }, ob: { renda: 'Income', valorizacao: 'Appreciation', moradia: 'Home' } },
-    es: { area: 'Programa B2B2C Partner', t: 'Sea un Socio Institucional', sub: 'Abogados, Contadores, Wealth Advisors y Family Offices', intro: 'Registre las demandas de sus clientes con secreto profesional y participe en la originación. Complete el registro y nuestro equipo le responderá pronto.',
+    es: {iscaT:'Guía Fiscal del Inversor Internacional', iscaSub:'Brasil · Estados Unidos · Portugal', iscaTxt:'Reciba la guía (material de demostración) y conozca el programa de socios. Complete sus datos para liberar la descarga.', iscaB:'Liberar la guía', iscaOk:'Guía liberada', iscaOkTxt:'Descargue el material a continuación. Nuestro equipo también podrá contactarlo por el correo informado.', baixar:'Descargar la guía (PDF)', iscaSim:'Documento de demostración · sin valor legal',  area: 'Programa B2B2C Partner', t: 'Sea un Socio Institucional', sub: 'Abogados, Contadores, Wealth Advisors y Family Offices', intro: 'Registre las demandas de sus clientes con secreto profesional y participe en la originación. Complete el registro y nuestro equipo le responderá pronto.',
       nome: 'Nombre completo', email: 'Correo corporativo', tel: 'Teléfono / WhatsApp con código de país (opcional)', emp: 'Despacho o empresa', cargo: 'Cargo', pais: 'País donde opera', lgpd: 'Autorizo a Winvestor.Global a contactarme y tratar estos datos para el programa de socios (LGPD/GDPR).',
       enviar: 'Enviar registro', env: 'Enviando…', ok: 'Registro recibido', okTxt: '¡Gracias! Nuestro equipo se pondrá en contacto por el correo informado.', fechar: 'Cerrar', sb: 'Sandbox · Datos simulados', sbNota: 'En la demostración el registro queda solo en este navegador.', rede: 'No fue posible enviar ahora. Inténtelo de nuevo.',
       entrar: '¿Ya es socio? Ingresar', loginT: 'Ingresar al panel del socio', loginTxt: 'Use el correo y la contraseña creados al activar su invitación.', senha: 'Contraseña', entrarB: 'Ingresar', entrando: 'Ingresando…', demoBtn: 'Ver panel de demostración', demoTxt: 'Sin servidor, el panel funciona en modo demostración, solo en este navegador.', voltar: 'Volver al registro',
@@ -32,7 +32,7 @@
       painelT: 'Panel del socio', ola: 'Hola', sigilo: 'Secreto profesional: registre solo una referencia interna del cliente (ej.: Cliente A). No informe nombre ni contacto del cliente final.', dmT: 'Registrar demanda de cliente', dest: 'País de interés', tipo: 'Tipo de inmueble', faixa: 'Rango de ticket', moeda: 'Moneda', obj: 'Objetivo (opcional)', mora: 'País donde vive el cliente (opcional)', refc: 'Referencia interna del cliente (opcional)', escolha: 'Elija…', registrar: 'Registrar demanda', regOk: 'Demanda registrada. Alimenta el Mapear Demanda y el comité le responderá.',
       minhas: 'Mis demandas', nenhuma: 'Aún no registró demandas.', corr: 'Corredor en expansión', indT: 'Su enlace de referido', indTxt: 'Invite a otros abogados, contadores y gestores de patrimonio. Los registros hechos por este enlace quedan vinculados a usted.', copiar: 'Copiar enlace', copiado: 'Enlace copiado', indN: 'referidos', comis: 'Participación (fee de originación): condiciones definidas por contrato con Winvestor.Global.', sair: 'Salir',
       fx: { ate1: 'hasta US$ 1 M', '1a5': 'US$ 1 a 5 M', '5a20': 'US$ 5 a 20 M', '20mais': 'más de US$ 20 M' }, ob: { renda: 'Renta', valorizacao: 'Valorización', moradia: 'Vivienda' } },
-    ar: { area: 'برنامج الشركاء B2B2C', t: 'كن شريكًا مؤسسيًا', sub: 'المحامون والمحاسبون ومستشارو الثروات والمكاتب العائلية', intro: 'سجّل طلبات عملائك بسرية مهنية وشارك في التوليد. املأ النموذج وسيتواصل معك فريقنا قريبًا.',
+    ar: {iscaT:'الدليل الضريبي للمستثمر الدولي', iscaSub:'البرازيل · الولايات المتحدة · البرتغال', iscaTxt:'احصل على الدليل (مادة تجريبية) وتعرّف على برنامج الشركاء. املأ بياناتك لفتح التنزيل.', iscaB:'فتح الدليل', iscaOk:'تم فتح الدليل', iscaOkTxt:'نزّل المادة أدناه. قد يتواصل معك فريقنا أيضًا عبر البريد المُدخل.', baixar:'تنزيل الدليل (PDF)', iscaSim:'وثيقة تجريبية · بلا قيمة قانونية',  area: 'برنامج الشركاء B2B2C', t: 'كن شريكًا مؤسسيًا', sub: 'المحامون والمحاسبون ومستشارو الثروات والمكاتب العائلية', intro: 'سجّل طلبات عملائك بسرية مهنية وشارك في التوليد. املأ النموذج وسيتواصل معك فريقنا قريبًا.',
       nome: 'الاسم الكامل', email: 'البريد الإلكتروني للعمل', tel: 'الهاتف / واتساب مع رمز الدولة (اختياري)', emp: 'المكتب أو الشركة', cargo: 'المسمى الوظيفي', pais: 'بلد العمل', lgpd: 'أفوّض Winvestor.Global بالتواصل معي ومعالجة هذه البيانات لبرنامج الشركاء (LGPD/GDPR).',
       enviar: 'إرسال', env: 'جارٍ الإرسال…', ok: 'تم استلام التسجيل', okTxt: 'شكرًا لك! سيتواصل معك فريقنا عبر البريد المُدخل.', fechar: 'إغلاق', sb: 'بيئة تجريبية · بيانات محاكاة', sbNota: 'في العرض التجريبي يبقى التسجيل في هذا المتصفح فقط.', rede: 'تعذّر الإرسال الآن. حاول مرة أخرى.',
       entrar: 'هل أنت شريك؟ تسجيل الدخول', loginT: 'تسجيل الدخول إلى لوحة الشريك', loginTxt: 'استخدم البريد وكلمة المرور اللذين أنشأتهما عند تفعيل دعوتك.', senha: 'كلمة المرور', entrarB: 'دخول', entrando: 'جارٍ الدخول…', demoBtn: 'عرض لوحة تجريبية', demoTxt: 'بدون خادم تعمل اللوحة في وضع العرض التجريبي، في هذا المتصفح فقط.', voltar: 'العودة إلى التسجيل',
@@ -68,7 +68,7 @@
   const demoLer = () => { try { return JSON.parse(localStorage.getItem(DK) || '[]'); } catch (_) { return []; } };
   const demoGravar = l => { try { localStorage.setItem(DK, JSON.stringify(l)); } catch (_) {} };
 
-  let S = { modo: 'form', f: {}, erro: '', ocupado: false, feito: false, foco: null, token: '', p: null, dm: [], aviso: '' };
+  let S = { isca: false, modo: 'form', f: {}, erro: '', ocupado: false, feito: false, foco: null, token: '', p: null, dm: [], aviso: '' };
   function garantir() {
     if (document.getElementById('pcOverlay')) return;
     const ov = document.createElement('div'); ov.className = 'jornada dr-ov'; ov.id = 'pcOverlay'; ov.hidden = true;
@@ -83,7 +83,8 @@
   }
   async function abrir(modo, token) {
     garantir();
-    S = { modo: modo || 'form', f: {}, erro: '', ocupado: false, feito: false, foco: document.activeElement, token: token || '', p: null, dm: [], aviso: '' };
+    const isca = modo === 'isca'; if (isca) modo = 'form';
+    S = { isca, modo: modo || 'form', f: {}, erro: '', ocupado: false, feito: false, foco: document.activeElement, token: token || '', p: null, dm: [], aviso: '' };
     if (!modo && tokenP() && online()) { try { await entrarPainel(); } catch (_) { guardarTk(''); } }
     desenhar();
     const ov = document.getElementById('pcOverlay'); ov.hidden = false; requestAnimationFrame(() => ov.classList.add('aberto'));
@@ -104,12 +105,13 @@
   function desenhar() {
     const m = S.modo;
     document.getElementById('pcArea').textContent = T('area');
-    document.getElementById('pcTitulo').textContent = T(m === 'painel' ? 'painelT' : m === 'login' ? 'loginT' : m === 'ativar' ? 'ativT' : 't');
+    document.getElementById('pcTitulo').textContent = T(m === 'painel' ? 'painelT' : m === 'login' ? 'loginT' : m === 'ativar' ? 'ativT' : S.isca ? 'iscaT' : 't');
     document.getElementById('pcFechar').setAttribute('aria-label', T('fechar'));
     const erro = S.erro ? `<p class="j-erro an-erro" role="alert">${esc(S.erro)}</p>` : '';
     const sb = online() ? '' : `<p class="selo-sb"><i></i>${esc(T('sb'))}</p><p class="sb-nota">${esc(T('sbNota'))}</p>`;
     const c = document.getElementById('pcCorpo');
     if (m === 'form' && S.feito) {
+      if (S.isca) { c.innerHTML = `<div class="j-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>${esc(T('iscaOk'))}</b> ${esc(T('iscaOkTxt'))}</span></div><a class="j-acao" id="pcBaixar" href="assets/guia-fiscal-${['pt', 'en', 'es', 'ar'].includes(idioma()) ? idioma() : 'en'}.pdf" download target="_blank" rel="noopener">${esc(T('baixar'))}</a><p class="an-item-s">${esc(T('iscaSim'))}</p><button type="button" class="j-link" data-pc="fechar">${esc(T('fechar'))}</button>`; c.querySelector('[data-pc]').onclick = fechar; return; }
       c.innerHTML = `<div class="j-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>${esc(T('ok'))}</b> ${esc(T('okTxt'))}</span></div><button type="button" class="j-acao" data-pc="fechar">${esc(T('fechar'))}</button>`;
       c.querySelector('[data-pc]').onclick = fechar; return;
     }
@@ -129,14 +131,14 @@
     }
     if (m === 'painel') { c.innerHTML = htmlPainel(sb, erro); ligarPainel(c); return; }
     const paises = (window.DEMANDA ? DEMANDA.PAISES : []).map(p => `<option value="${esc(nomePais(p.id))}">`).join('');
-    c.innerHTML = `${sb}<p class="pc-sub">${esc(T('sub'))}</p><p class="j-txt">${esc(T('intro'))}</p>
+    c.innerHTML = `${sb}<p class="pc-sub">${esc(T(S.isca ? 'iscaSub' : 'sub'))}</p><p class="j-txt">${esc(T(S.isca ? 'iscaTxt' : 'intro'))}</p>
       <form class="j-form an-form" id="pcForm" novalidate>
         ${campo('nome', 'nome', 'text', 'autocomplete="name"')}${campo('email', 'email', 'email', 'autocomplete="email" inputmode="email"')}
         ${campo('telefone', 'tel', 'tel', 'autocomplete="tel" inputmode="tel"')}${campo('empresa', 'emp', 'text', 'autocomplete="organization"')}
         ${campo('cargo', 'cargo', 'text', 'autocomplete="organization-title"')}${campo('pais', 'pais', 'text', 'list="pcPaises"')}<datalist id="pcPaises">${paises}</datalist>
         <label class="pc-aceite"><input id="pc_aceite" type="checkbox" ${S.f.aceite ? 'checked' : ''}><span>${esc(T('lgpd'))}</span></label>
-        ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T(S.ocupado ? 'env' : 'enviar'))}</button></form>
-      <button type="button" class="j-link" data-pc="login">${esc(T('entrar'))}</button>`;
+        ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T(S.ocupado ? 'env' : S.isca ? 'iscaB' : 'enviar'))}</button></form>
+      ${S.isca ? '' : `<button type="button" class="j-link" data-pc="login">${esc(T('entrar'))}</button>`}`;
     document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); enviar(); }; ligarAcoes(c);
   }
   function ligarAcoes(c) {
@@ -164,7 +166,7 @@
   }
   async function enviar() {
     ler(); S.ocupado = true; S.erro = ''; desenhar();
-    try { await registrar({ ...S.f, origem: 'site' }); S.feito = true; }
+    try { await registrar({ ...S.f, origem: S.isca ? 'guia_fiscal' : 'site' }); S.feito = true; }
     catch (e) { S.erro = (e && e.mensagem) || T('rede'); }
     S.ocupado = false; desenhar();
   }
@@ -240,13 +242,13 @@
   // ---------- painel do comitê: aba "Leads B2B2C & Family Offices" ----------
   const PT = {
     pt: { conv: 'Gerar convite', convR: 'Gerar novo convite', st: { novo: 'Novo', convidado: 'Convidado', ativo: 'Ativo' }, stL: 'Status', link: 'Link de ativação (válido por 7 dias)', enviado: 'E-mail enviado ao parceiro.', semMail: 'E-mail não configurado: copie o link e envie ao parceiro.', copia: 'Copiar link', copiado: 'Copiado', erroC: 'Não foi possível gerar o convite.', ind: 'indicados', via: 'Indicado por', tit: 'Leads B2B2C & Family Offices', nota: 'Parceiros institucionais que se cadastraram. O perfil é classificado automaticamente por regras (cargo e empresa); o comitê pode conferir e dar retorno.', todos: 'Todos', vazio: 'Ainda sem leads.', corp: 'E-mail corporativo', pessoal: 'E-mail pessoal', sb: 'Sandbox · Dados simulados', ori: 'Origem',
-      perfil: { family_office: 'Family Office', advogado: 'Advogado', contador: 'Contador', consultor: 'Consultor / Wealth Advisor', outro: 'A classificar' }, origem: { site: 'Site (parceiro)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Câmara de comércio', indicacao: 'Indicação', outro: 'Outra' } },
+      perfil: { family_office: 'Family Office', advogado: 'Advogado', contador: 'Contador', consultor: 'Consultor / Wealth Advisor', outro: 'A classificar' }, origem: { guia_fiscal: 'Guia Fiscal (isca)', site: 'Site (parceiro)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Câmara de comércio', indicacao: 'Indicação', outro: 'Outra' } },
     en: { conv: 'Generate invite', convR: 'Generate new invite', st: { novo: 'New', convidado: 'Invited', ativo: 'Active' }, stL: 'Status', link: 'Activation link (valid for 7 days)', enviado: 'E-mail sent to the partner.', semMail: 'E-mail not configured: copy the link and send it to the partner.', copia: 'Copy link', copiado: 'Copied', erroC: 'Could not generate the invitation.', ind: 'referrals', via: 'Referred by', tit: 'B2B2C & Family Office leads', nota: 'Institutional partners who registered. The profile is classified automatically by rules (job title and company); the committee can review and follow up.', todos: 'All', vazio: 'No leads yet.', corp: 'Corporate e-mail', pessoal: 'Personal e-mail', sb: 'Sandbox · Simulated data', ori: 'Source',
-      perfil: { family_office: 'Family Office', advogado: 'Lawyer', contador: 'Accountant', consultor: 'Consultant / Wealth Advisor', outro: 'To classify' }, origem: { site: 'Website (partner)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Chamber of commerce', indicacao: 'Referral', outro: 'Other' } },
+      perfil: { family_office: 'Family Office', advogado: 'Lawyer', contador: 'Accountant', consultor: 'Consultant / Wealth Advisor', outro: 'To classify' }, origem: { guia_fiscal: 'Tax Guide (lead magnet)', site: 'Website (partner)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Chamber of commerce', indicacao: 'Referral', outro: 'Other' } },
     es: { conv: 'Generar invitación', convR: 'Generar nueva invitación', st: { novo: 'Nuevo', convidado: 'Invitado', ativo: 'Activo' }, stL: 'Estado', link: 'Enlace de activación (válido por 7 días)', enviado: 'Correo enviado al socio.', semMail: 'Correo no configurado: copie el enlace y envíelo al socio.', copia: 'Copiar enlace', copiado: 'Copiado', erroC: 'No se pudo generar la invitación.', ind: 'referidos', via: 'Referido por', tit: 'Leads B2B2C y Family Offices', nota: 'Socios institucionales que se registraron. El perfil se clasifica automáticamente por reglas (cargo y empresa); el comité puede revisar y responder.', todos: 'Todos', vazio: 'Aún sin leads.', corp: 'Correo corporativo', pessoal: 'Correo personal', sb: 'Sandbox · Datos simulados', ori: 'Origen',
-      perfil: { family_office: 'Family Office', advogado: 'Abogado', contador: 'Contador', consultor: 'Consultor / Wealth Advisor', outro: 'Por clasificar' }, origem: { site: 'Sitio (socio)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Cámara de comercio', indicacao: 'Referido', outro: 'Otra' } },
+      perfil: { family_office: 'Family Office', advogado: 'Abogado', contador: 'Contador', consultor: 'Consultor / Wealth Advisor', outro: 'Por clasificar' }, origem: { guia_fiscal: 'Guía Fiscal (cebo)', site: 'Sitio (socio)', linkedin_ads: 'LinkedIn Ads', apollo: 'Apollo / Sales Navigator', camara: 'Cámara de comercio', indicacao: 'Referido', outro: 'Otra' } },
     ar: { conv: 'إنشاء دعوة', convR: 'إنشاء دعوة جديدة', st: { novo: 'جديد', convidado: 'مدعو', ativo: 'نشط' }, stL: 'الحالة', link: 'رابط التفعيل (صالح لمدة 7 أيام)', enviado: 'تم إرسال البريد إلى الشريك.', semMail: 'البريد غير مُفعَّل: انسخ الرابط وأرسله إلى الشريك.', copia: 'نسخ الرابط', copiado: 'تم النسخ', erroC: 'تعذّر إنشاء الدعوة.', ind: 'إحالات', via: 'بإحالة من', tit: 'عملاء B2B2C والمكاتب العائلية', nota: 'الشركاء المؤسسيون الذين سجّلوا. يُصنَّف الملف تلقائيًا بالقواعد (المسمى الوظيفي والشركة)، ويمكن للجنة المراجعة والمتابعة.', todos: 'الكل', vazio: 'لا عملاء بعد.', corp: 'بريد العمل', pessoal: 'بريد شخصي', sb: 'بيئة تجريبية · بيانات محاكاة', ori: 'المصدر',
-      perfil: { family_office: 'مكتب عائلي', advogado: 'محامٍ', contador: 'محاسب', consultor: 'مستشار / مستشار ثروات', outro: 'قيد التصنيف' }, origem: { site: 'الموقع (شريك)', linkedin_ads: 'إعلانات لينكدإن', apollo: 'Apollo / Sales Navigator', camara: 'غرفة التجارة', indicacao: 'إحالة', outro: 'أخرى' } }
+      perfil: { family_office: 'مكتب عائلي', advogado: 'محامٍ', contador: 'محاسب', consultor: 'مستشار / مستشار ثروات', outro: 'قيد التصنيف' }, origem: { guia_fiscal: 'الدليل الضريبي', site: 'الموقع (شريك)', linkedin_ads: 'إعلانات لينكدإن', apollo: 'Apollo / Sales Navigator', camara: 'غرفة التجارة', indicacao: 'إحالة', outro: 'أخرى' } }
   };
   const dataCurta = d => { try { return new Date(d).toLocaleDateString(idioma() === 'pt' ? 'pt-BR' : idioma()); } catch (_) { return ''; } };
   function html(itens, idi, S) {
@@ -281,9 +283,10 @@
     let q; try { q = new URLSearchParams(location.search); } catch (_) { return; }
     const tk = q.get('parceiro') || '', ref = (q.get('ref') || '').toUpperCase();
     if (ref && /^[A-F0-9]{6,12}$/.test(ref)) { try { localStorage.setItem(RK, ref); } catch (_) {} setTimeout(() => abrir('form'), 700); }
+    if (q.get('guia')) setTimeout(() => abrir('isca'), 700);
     if (/^[a-f0-9]{64}$/.test(tk)) setTimeout(() => abrir('ativar', tk), 700);
   }
-  document.addEventListener('click', e => { const b = e.target.closest('[data-parceiro]'); if (b) { e.preventDefault(); abrir(); } });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-parceiro],[data-isca]'); if (b) { e.preventDefault(); abrir(b.hasAttribute('data-isca') ? 'isca' : undefined); } });
   window.Parceiros = { abrir, fechar, registrar, lista, total: () => lista().length };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

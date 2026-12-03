@@ -687,3 +687,7 @@ Object.assign(TEXTOS.pt, {"rcParc": "Parceiros institucionais"});
 Object.assign(TEXTOS.en, {"rcParc": "Institutional partners"});
 Object.assign(TEXTOS.es, {"rcParc": "Socios institucionales"});
 Object.assign(TEXTOS.ar, {"rcParc": "الشركاء المؤسسيون"});
+Object.assign(TEXTOS.pt, {"rcGuia": "Guia Fiscal"});
+Object.assign(TEXTOS.en, {"rcGuia": "Tax Guide"});
+Object.assign(TEXTOS.es, {"rcGuia": "Guía Fiscal"});
+Object.assign(TEXTOS.ar, {"rcGuia": "الدليل الضريبي"});

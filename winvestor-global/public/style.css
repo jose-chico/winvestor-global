@@ -2497,3 +2497,4 @@ body.sim-aberto { overflow: hidden; }
 .pc-conv{margin-top:8px}
 .an-st.md-corr{background:rgba(201,162,75,.18);color:#e6c978}
 .pc-topo~.int-tit,.j-form~.int-tit{margin-top:22px}
+#pcBaixar{display:block;text-align:center;text-decoration:none;margin:12px 0}

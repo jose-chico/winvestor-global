@@ -6,7 +6,7 @@
 // =====================================================
 (function (raiz) {
   const PERFIS = ['family_office', 'advogado', 'contador', 'consultor', 'outro'];
-  const ORIGENS = ['site', 'linkedin_ads', 'apollo', 'camara', 'indicacao', 'outro'];
+  const ORIGENS = ['site', 'linkedin_ads', 'apollo', 'camara', 'indicacao', 'guia_fiscal', 'outro'];
   // ordem importa: Family Office primeiro; depois jurídico; depois contábil/fiscal; depois consultoria/patrimônio
   const REGRAS = [
     ['family_office', /family\s*office|single\s*family|multi\s*family|\bmfo\b|\bsfo\b|escritorio\s+de\s+familia|oficina\s+familiar|gestora?\s+de\s+familia/],
