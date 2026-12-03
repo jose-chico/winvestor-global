@@ -989,6 +989,11 @@
       const novos = ex.lastro.filter(id => ativos.includes(id) && !S.d.lastro[id]); novos.forEach(id => { S.d.lastro[id] = true; });
       if (novos.length) feito.push('lastro');
     }
+    // corretor / imobiliária: o proprietário da matrícula e quem assina o mandato (na certidão simulada são a mesma pessoa)
+    if (ex.dono && F.intermediado(S.d)) {
+      if (!S.d.donoMatricula && ex.dono.matricula) { S.d.donoMatricula = ex.dono.matricula; feito.push('dono'); }
+      if (!S.d.donoMandato && ex.dono.mandato) { S.d.donoMandato = ex.dono.mandato; feito.push('dono'); }
+    }
     if (ex.mapa && (S.d.lat === undefined || S.d.lat === '' || S.d.lat === null)) { S.d.lat = ex.mapa.lat; S.d.lng = ex.mapa.lng; S.d.pino = S.d.pino || ex.mapa.pino; feito.push('mapa'); }
     return feito;
   }

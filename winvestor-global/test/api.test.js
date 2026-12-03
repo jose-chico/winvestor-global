@@ -604,7 +604,9 @@ test('certidão simulada carrega pacote, tipo, documentos e mapa só como extras
   const ex = L.extras(m);
   assert.ok(TXo.valida(ex.tipo.frente, ex.tipo.categoria, ex.tipo.subcategoria));
   assert.ok(PLo.completo(PLo.limpar({ ...ex.plano, ok: true })));
-  assert.ok(ex.lastro.includes('matricula') && ex.mapa.lat < 0);
+  assert.ok(ex.lastro.includes('matricula') && ex.lastro.includes('mandato') && ex.mapa.lat < 0);
+  assert.equal(ex.dono.matricula, ex.dono.mandato);
+  assert.ok(ex.dono.matricula.length > 3);
   assert.equal(L.limpar(m, { subcategoria: ex.tipo.subcategoria }).base.posse, 'Imediata');
   assert.deepEqual(L.extras({ plano: 'x', mapa: { lat: 999, lng: 0 } }), {});
 });

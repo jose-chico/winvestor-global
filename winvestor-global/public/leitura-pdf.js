@@ -77,6 +77,7 @@
     if (marca.plano && typeof marca.plano === 'object') o.plano = { grupo: t(marca.plano.grupo), perfil: t(marca.plano.perfil), pacote: t(marca.plano.pacote), prazo: Number(marca.plano.prazo) || 0, acel: t(marca.plano.acel) };
     if (marca.tipo && typeof marca.tipo === 'object') o.tipo = { frente: t(marca.tipo.frente), categoria: t(marca.tipo.categoria), subcategoria: t(marca.tipo.subcategoria), situacao: t(marca.tipo.situacao), mobiliario: t(marca.tipo.mobiliario) };
     if (Array.isArray(marca.lastro)) o.lastro = marca.lastro.map(x => t(x)).slice(0, 20);
+    if (marca.dono && typeof marca.dono === 'object') o.dono = { matricula: t(marca.dono.matricula, 120), mandato: t(marca.dono.mandato, 120) };
     const m = marca.mapa; if (m && isFinite(Number(m.lat)) && isFinite(Number(m.lng)) && Math.abs(m.lat) <= 90 && Math.abs(m.lng) <= 180) o.mapa = { lat: Number(m.lat), lng: Number(m.lng), pino: m.pino === 'Aproximado' ? 'Aproximado' : 'Exato' };
     return o;
   }
