@@ -443,12 +443,14 @@
     mapa.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
     L.control.zoom({ position: 'bottomleft' }).addTo(mapa);
     camadaSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19, maxNativeZoom: 18, attribution: 'Imagens &copy; Esri, Maxar, Earthstar Geographics'
+      maxZoom: 19, maxNativeZoom: 18, attribution: 'Imagens &copy; Esri, Maxar, Earthstar Geographics',
+      updateWhenZooming: false, updateInterval: 250, keepBuffer: 4
     });
-    camadaRotulos = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, opacity: 0.9 });
+    camadaRotulos = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 18, opacity: 0.9, updateWhenZooming: false, keepBuffer: 4 });
     // Ruas: camada escura da Esri (sem chave; a Carto passou a exigir chave e cobria o mapa com marca d'água)
     camadaRuasBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19, maxNativeZoom: 16, attribution: 'Mapa &copy; Esri, HERE, Garmin, OpenStreetMap contributors'
+      maxZoom: 19, maxNativeZoom: 16, attribution: 'Mapa &copy; Esri, HERE, Garmin, OpenStreetMap contributors',
+      updateWhenZooming: false, keepBuffer: 4
     });
     camadaRuas = L.layerGroup([camadaRuasBase, L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 16 })]);
     let erros = 0;
@@ -675,15 +677,30 @@
     if (temMapa) {
       mapa.invalidateSize();
       mapa.setView([im.lat, im.lng], veioDoGlobo ? 4 : 3, { animate: false });
-      setTimeout(() => { mapa.invalidateSize(); mapa.flyTo(centroLivre(im, 16), 16, { duration: veioDoGlobo ? 2.6 : 3.4 }); }, 120);
+      setTimeout(() => { mapa.invalidateSize(); mapa.flyTo(centroLivre(im, 16), 16, { duration: veioDoGlobo ? 3.4 : 3.8 }); }, 120);
     } else $('mapaFalha').hidden = false;
     $('mapaVoltar').focus({ preventScroll: true });
+  }
+
+  // aquece o cache do navegador com os tiles do destino (durante o mergulho do globo), para o zoom final não chegar em mosaico
+  function preaquecerTiles(im) {
+    try {
+      [10, 13, 16].forEach(z => {
+        const n = 2 ** z, x0 = Math.floor((im.lng + 180) / 360 * n), r = im.lat * Math.PI / 180;
+        const y0 = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+          const i = new Image(); i.decoding = 'async';
+          i.src = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y0 + dy}/${((x0 + dx) % n + n) % n}`;
+        }
+      });
+    } catch (e) { /* só otimização */ }
   }
 
   function abrirExplorador(id) {
     const im = IMOVEIS.find(i => i.id === id);
     if (!im || document.body.classList.contains('mergulhando')) return;
     focoExplorador = document.activeElement;
+    preaquecerTiles(im);
     const palco = $('globo') ? $('globo').getBoundingClientRect() : null;
     const globoNaTela = palco && palco.bottom > 80 && palco.top < window.innerHeight - 80 && palco.width > 0;
     const calmo = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
