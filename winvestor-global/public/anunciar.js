@@ -1754,7 +1754,14 @@
     const a = S.lista.find(x => x.id === id); if (!a || a.solicAberta) return;
     S.sol = { id, tipo: 'alterar', msg: '', erro: '' }; render();
   }
-  window.Anunciar = { abrir, fechar, acesso, meuAnuncio, abrirSolicitacao };
+  // "Voltar" do cabeçalho: um passo para trás dentro do anunciar; na primeira tela, fecha a janela
+  function voltar() {
+    const v = $('anVoltar');
+    if (S.modo === 'wizard' && v && !v.hidden && !v.disabled) return v.click();
+    if (S.modo === 'regras') { if (S.lista && S.lista.length) return mostrarPainel(); S.modo = 'wizard'; S.erro = ''; return render(); }
+    fechar();
+  }
+  window.Anunciar = { abrir, fechar, acesso, meuAnuncio, abrirSolicitacao, voltar };
   // usado pelo Data Room e pelo Painel de Governança
   window.WinConta = { backend: () => B(), online, ui: u, idioma: idi, esc };
 })();

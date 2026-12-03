@@ -2522,3 +2522,14 @@ body.sim-aberto { overflow: hidden; }
 
 .an-sair { font-size: 13px; white-space: nowrap; margin-inline-start: 4px; }
 @media (max-width: 760px) { .an-sair { font-size: 12px; } }
+
+/* botão Voltar (voltar.js) */
+.vt-voltar { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--linha); background: rgba(255,255,255,.03); color: var(--ouro-claro, #e8c987); font: 600 12.5px var(--f-texto, inherit); letter-spacing: .02em; padding: 6px 12px 6px 9px; border-radius: 999px; cursor: pointer; }
+.vt-voltar svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.vt-voltar:hover { border-color: var(--linha-forte); background: rgba(217,174,98,.1); }
+[dir="rtl"] .vt-voltar svg { transform: scaleX(-1); }
+.vt-j { margin: 0 0 10px; }
+.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start: 14px; background: rgba(7,11,18,.78); backdrop-filter: blur(6px); }
+.vt-secao { margin: 0 0 14px; }
+.vitrine-cab > .vt-voltar { align-self: flex-start; margin: 0 14px 0 0; }
+@media (max-width: 760px) { .vt-voltar { font-size: 12px; padding: 5px 10px 5px 8px; } }
