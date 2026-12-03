@@ -45,7 +45,8 @@
 <script>(function(){try{var l=localStorage.getItem('wg-idioma')||'pt',T={en:['We are what was missing for you','Legal Security and Intelligence for Investing in Real Estate'],es:['Somos lo que te faltaba','Seguridad Jurídica e Inteligencia para Invertir en Inmuebles'],ar:['نحن ما كان ينقصك','الأمان القانوني والذكاء للاستثمار في العقارات']}[l];if(T){document.getElementById('abTag').textContent=T[0];document.getElementById('abSub').textContent=T[1];if(l==='ar')document.getElementById('abertura').dir='rtl'}}catch(e){}})();</script>
 <script>
 // sai quando a página terminou de carregar e o globo ficou pronto (mínimo ~1,8 s, some suave em 3,2 s; máximo 7 s)
-(function(){var t0=Date.now(),el=document.getElementById('abertura');function conector(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var n=el.querySelector('.ab-nome').getBoundingClientRect(),x0=n.left+n.width/2,y0=n.top+n.height/2,W=innerWidth,H=innerHeight;
+(function(){var t0=Date.now(),el=document.getElementById('abertura');try{if(localStorage.getItem('wg-abertura')==='1'){if(el&&el.parentNode)el.parentNode.removeChild(el);return}}catch(e){}   // já viu a abertura neste aparelho: abre direto
+function conector(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var n=el.querySelector('.ab-nome').getBoundingClientRect(),x0=n.left+n.width/2,y0=n.top+n.height/2,W=innerWidth,H=innerHeight;
 var pa=document.getElementById('globoPalco'),g=pa&&pa.getBoundingClientRect(),ult={x:g&&g.width?g.left+g.width/2:W/2,y:g&&g.height?g.top+g.height/2:H/2};
 function alvo(){var q=window.GloboWG&&GloboWG.posTela&&GloboWG.posTela('SP');if(q)ult=q;return{x:Math.max(24,Math.min(W-24,ult.x)),y:Math.max(24,Math.min(H-24,ult.y))}}
 var NS='http://www.w3.org/2000/svg',s=document.createElementNS(NS,'svg');s.id='abertura-conector';s.setAttribute('aria-hidden','true');
@@ -56,7 +57,7 @@ function curva(){var t=alvo(),cx=(x0+t.x)/2,cy=Math.max(12,Math.min(y0,t.y)-Math
 (function f(){var tt=(Date.now()-T0)/DUR;var t=curva();if(tt<0){return requestAnimationFrame(f)}if(tt>1)tt=1;var L=p.getTotalLength(),e=tt<.5?4*tt*tt*tt:1-Math.pow(-2*tt+2,3)/2,head=L*e,vis=Math.min(head,L*.36),pt=p.getPointAtLength(head);
 p.style.strokeDasharray=vis+' '+(L*2);p.style.strokeDashoffset=-(head-vis);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.style.opacity=1;a.setAttribute('cx',t.x);a.setAttribute('cy',t.y);
 if(tt<1)return requestAnimationFrame(f);if(!fim){fim=true;c.style.opacity=0;p.style.opacity=0;a.setAttribute('class','ac-anel vai');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},1100)}})()}catch(e){}}
-function sair(){if(!el)return;if(window.GloboWG&&GloboWG.liberar)GloboWG.liberar();conector();el.classList.add('saiu');setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null},3300)}
+function sair(){if(!el)return;try{localStorage.setItem('wg-abertura','1')}catch(e){}if(window.GloboWG&&GloboWG.liberar)GloboWG.liberar();conector();el.classList.add('saiu');setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null},3300)}
 function ver(){var pa=document.getElementById('globoPalco'),pronto=!pa||pa.classList.contains('pronto'),idade=Date.now()-t0;if((loaded&&pronto&&idade>1800)||idade>7000)return sair();setTimeout(ver,120)}
 var loaded=document.readyState==='complete';window.addEventListener('load',function(){loaded=true});ver()})();
 </script>
@@ -490,6 +491,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       </div>
       <div class="an-topo-acoes">
         <button type="button" class="j-link an-meus" id="anMeus" hidden></button>
+        <button type="button" class="j-link an-sair" id="anSair" hidden></button>
         <button type="button" class="j-fechar" id="anFechar" data-i18n-aria="fechar" aria-label="Fechar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>

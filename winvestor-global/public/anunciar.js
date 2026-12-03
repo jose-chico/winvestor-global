@@ -667,6 +667,8 @@
     const et = $('anEtapas');
     if (et) { et.hidden = !!S.acesso || !!S.alt || !['wizard', 'pacote'].includes(S.modo); if (!et.hidden) et.innerHTML = htmlEtapas(); }
     $('anMeus').textContent = u('meus');
+    $('anSair').hidden = !us || !!S.acesso;   // botão Sair sempre à vista enquanto a pessoa estiver logada
+    $('anSair').textContent = u('sair');
     const passos = $('anPassos');
     passos.hidden = S.modo !== 'wizard' || (!S.acesso && S.passo >= 6);
     if (S.modo === 'wizard') {
@@ -1721,6 +1723,7 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
     $('anVoltar').onclick = () => { if (S.alt && S.passo <= 3) return sairAlt(); if (S.passo > 0) irPara(S.passo - 1); };
     $('anAvancar').onclick = avancar;
+    $('anSair').onclick = () => { B().sair(); S.lista = []; novoAnuncio(); S.passo = 0; S.erro = ''; S.modo = 'wizard'; S.alt = null; S.sol = null; S.loisAbertas = null; render(); if ($('anCorpo')) $('anCorpo').scrollTop = 0; };
     $('anMeus').onclick = async () => { if (S.sujo && S.id) { try { await salvarRascunho(true); } catch (_) { /* ok */ } } mostrarPainel(); };
     $('anPassos').addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b && !b.disabled) irPara(Number(b.dataset.ir)); });
     if ($('anEtapas')) $('anEtapas').addEventListener('click', e => {

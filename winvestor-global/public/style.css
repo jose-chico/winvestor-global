@@ -2519,3 +2519,6 @@ body.sim-aberto { overflow: hidden; }
 /* zoom do mapa: velocidade constante entre as etapas (sem frear a cada passo) */
 .explorador .leaflet-zoom-anim .leaflet-zoom-animated { transition: transform .26s linear !important; }
 .explorador .leaflet-zoom-anim .leaflet-tile, .explorador .leaflet-zoom-anim .leaflet-marker-icon { will-change: transform; }
+
+.an-sair { font-size: 13px; white-space: nowrap; margin-inline-start: 4px; }
+@media (max-width: 760px) { .an-sair { font-size: 12px; } }
