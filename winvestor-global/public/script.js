@@ -1117,9 +1117,20 @@
   const MT = window.MATCH;
   const CHAVE_PERFIL = 'winv_perfil_match';
   let perfilMatch = (() => { try { return MT.limparPerfil(JSON.parse(localStorage.getItem(CHAVE_PERFIL) || '{}')); } catch (_) { return MT.limparPerfil({}); } })();
+  const MATCH_DEMO = { 2: 95, 14: 92, 11: 91, 8: 90 };   // id do ativo de exemplo → Match mostrado (sem perfil declarado)
   function recalcularMatch() {
     const ctx = { cot: { USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor }, universo: IMOVEIS };
-    IMOVEIS.forEach(im => { const r = MT.calcular(im, perfilMatch, ctx); im.match = r.total; im._mt = r; });
+    IMOVEIS.forEach(im => {
+      const r = MT.calcular(im, perfilMatch, ctx);
+      // SANDBOX (dados simulados): alguns ativos de exemplo aparecem com Match alto para a apresentação, só enquanto o visitante NÃO declarou perfil.
+      // Ao declarar o perfil, vale o cálculo real da regra. Remover MATCH_DEMO antes do lançamento com anúncios reais.
+      const alvo = MATCH_DEMO[im.id];
+      if (alvo && !r.personalizado && r.total < alvo) {
+        let extra = alvo - r.total; const ga = Math.min(extra - Math.floor(extra / 2), r.grupos.a.max - r.grupos.a.pts), gb = Math.min(extra - ga, r.grupos.b.max - r.grupos.b.pts);
+        r.grupos.a.pts += ga; r.grupos.b.pts += gb; r.total += ga + gb;
+      }
+      im.match = r.total; im._mt = r;
+    });
   }
   function htmlComoMatch(im) {
     const r = im._mt; if (!r) return '';

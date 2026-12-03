@@ -2509,3 +2509,8 @@ body.sim-aberto { overflow: hidden; }
 .pc-cform input{flex:1 1 220px;min-width:0}
 .pc-pol{text-decoration:underline;color:var(--ouro,#e6c978)}
 #jrOverlay{z-index:141}
+
+/* linha prata clara separando "Validados" da vitrine "Oportunidades em destaque" */
+.vitrine > .secao-inner::before { content: ''; display: block; height: 1px; margin: 0 0 22px; background: linear-gradient(90deg, transparent, rgba(214,219,228,.38) 20%, rgba(214,219,228,.38) 80%, transparent); }
+/* diretoria: tirar a frase "O que faltava para investir…" e a dica de uso embaixo do globo (a frase vira texto de abertura/propaganda) */
+.polo-tese, .globo-dica2 { display: none; }
