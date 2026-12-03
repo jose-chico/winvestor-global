@@ -120,6 +120,12 @@ r.get('/lois', (req, res) => {
 // GET /api/governanca/ndas
 // GET /api/governanca/parceiros — leads B2B2C & Family Offices (com contato) para o comitê
 const semSegredo = ({ senhaHash, convite, ...p }) => ({ ...p, convidadoEm: convite ? convite.criadoEm : undefined });
+// POST /api/governanca/parceiros/importar { origem, linhas: [...] } — leads de planilha (CSV do LinkedIn Ads, Apollo…)
+r.post('/parceiros/importar', rota(async (req, res) => {
+  const b = req.body || {};
+  if (!Array.isArray(b.linhas) || !b.linhas.length) return erro(res, 400, 'sem_linhas', 'Nenhuma linha para importar.');
+  res.status(201).json(await require('../ingestao').ingerir(req, b.linhas, b.origem));
+}));
 r.get('/parceiros', (req, res) => {
   res.json({ parceiros: [...(req.store.db.parceiros || [])].reverse().map(semSegredo) });
 });

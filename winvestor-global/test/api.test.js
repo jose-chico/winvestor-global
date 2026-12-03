@@ -496,3 +496,25 @@ test('parceiro B2B2C: convite do comitê, ativação, demanda sigilosa e indica�
   await chamar('POST', '/api/parceiros', { nome: 'Rita Costa', email: 'rita@costafo.com', empresa: 'Costa Family Office', cargo: 'CIO', pais: 'Portugal', aceite: true, ref });
   assert.equal((await chamar('GET', '/api/parceiros/eu', null, tp)).json.parceiro.indicados, 1);
 });
+
+test('leads de fora: importação do comitê e webhook protegido por segredo', async () => {
+  const P = require('../src/parceiros');
+  const csv = 'First Name,Last Name,Work Email,Company,Job Title,Country\n"Pedro","Lima",pedro@limatax.com.br,"Lima Tax","Tax Partner",Brasil\nSem Email,,,x,y,z\nAna,Souza,ana@firma.com,Souza,CIO,Brasil\n';
+  const linhas = P.lerCsv(csv);
+  assert.equal(linhas.length, 3); assert.equal(linhas[0].nome, 'Pedro Lima'); assert.equal(linhas[0].empresa, 'Lima Tax');
+  assert.ok([401, 403].includes((await chamar('POST', '/api/governanca/parceiros/importar', { linhas })).status));
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  const r = await chamar('POST', '/api/governanca/parceiros/importar', { origem: 'linkedin_ads', linhas }, tc);
+  assert.equal(r.status, 201); assert.deepEqual(r.json, { importados: 1, jaExistiam: 1, ignorados: 1 });
+  const l = (await chamar('GET', '/api/governanca/parceiros', null, tc)).json.parceiros.find(p => p.email === 'pedro@limatax.com.br');
+  assert.equal(l.origem, 'linkedin_ads'); assert.equal(l.perfil, 'contador'); assert.equal(l.status, 'novo');
+  // webhook: desligado sem segredo; com segredo errado nega; certo grava
+  delete process.env.LEADS_WEBHOOK_SECRET;
+  assert.equal((await chamar('POST', '/api/integracoes/leads', { nome: 'Rui Alves', email: 'rui@alves.pt' })).status, 503);
+  process.env.LEADS_WEBHOOK_SECRET = 's3gredo';
+  const h = (seg, corpo) => fetch(base + '/api/integracoes/leads', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-webhook-secret': seg }, body: JSON.stringify(corpo) });
+  assert.equal((await h('errado', { nome: 'Rui Alves', email: 'rui@alves.pt' })).status, 401);
+  const ok = await h('s3gredo', { origem: 'apollo', leads: [{ nome: 'Rui Alves', email: 'rui@alves.pt', cargo: 'Advogado', pais: 'Portugal' }] });
+  assert.equal(ok.status, 201); assert.equal((await ok.json()).importados, 1);
+  delete process.env.LEADS_WEBHOOK_SECRET;
+});
