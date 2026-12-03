@@ -12,7 +12,7 @@
 /* tela de abertura (layout da diretoria): aparece antes de tudo e sai quando a página termina de carregar */
 #abertura{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
   background:#03040a;color:#f4f4f4;overflow:hidden;
-  transition:opacity 3.2s ease-in-out,visibility 3.2s;animation:aberturaSeguranca .5s ease 9s forwards}
+  transition:opacity 3.2s ease-in-out,visibility 3.2s;animation:aberturaSeguranca .5s ease 11s forwards}
 #abertura::before,#abertura::after{content:"";position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
 #abertura::before{width:34vmax;height:34vmax;right:-8vmax;top:6vmax;background:radial-gradient(closest-side,rgba(95,150,10,.55),rgba(95,150,10,0));opacity:.8}
 #abertura::after{width:30vmax;height:30vmax;left:-12vmax;bottom:-10vmax;background:radial-gradient(closest-side,rgba(95,150,10,.5),rgba(95,150,10,0));opacity:.75}
@@ -44,7 +44,7 @@
 <div id="abertura" role="status" aria-label="Carregando Winvestor.Global"><img class="ab-logo" src="assets/logo-winvestor.png" alt=""><div class="ab-nome">WINVESTOR<i>.</i>GLOBAL</div><div class="ab-tag" id="abTag">Somos o que faltava para você</div><div class="ab-sub" id="abSub">Segurança Jurídica e Inteligência para Investir em Imóveis</div></div>
 <script>(function(){try{var l=localStorage.getItem('wg-idioma')||'pt',T={en:['We are what was missing for you','Legal Security and Intelligence for Investing in Real Estate'],es:['Somos lo que te faltaba','Seguridad Jurídica e Inteligencia para Invertir en Inmuebles'],ar:['نحن ما كان ينقصك','الأمان القانوني والذكاء للاستثمار في العقارات']}[l];if(T){document.getElementById('abTag').textContent=T[0];document.getElementById('abSub').textContent=T[1];if(l==='ar')document.getElementById('abertura').dir='rtl'}}catch(e){}})();</script>
 <script>
-// sai quando a página terminou de carregar e o globo ficou pronto (mínimo ~1,8 s, some suave em 3,2 s; máximo 7 s)
+// sai quando a página terminou de carregar e o globo ficou pronto (mínimo ~3,5 s, some suave em 3,2 s; máximo 8 s)
 (function(){var t0=Date.now(),el=document.getElementById('abertura');try{if(localStorage.getItem('wg-abertura')==='1'){if(el&&el.parentNode)el.parentNode.removeChild(el);return}}catch(e){}   // já viu a abertura neste aparelho: abre direto
 function conector(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var n=el.querySelector('.ab-nome').getBoundingClientRect(),x0=n.left+n.width/2,y0=n.top+n.height/2,W=innerWidth,H=innerHeight;
 var pa=document.getElementById('globoPalco'),g=pa&&pa.getBoundingClientRect(),ult={x:g&&g.width?g.left+g.width/2:W/2,y:g&&g.height?g.top+g.height/2:H/2};
@@ -58,7 +58,7 @@ function curva(){var t=alvo(),cx=(x0+t.x)/2,cy=Math.max(12,Math.min(y0,t.y)-Math
 p.style.strokeDasharray=vis+' '+(L*2);p.style.strokeDashoffset=-(head-vis);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.style.opacity=1;a.setAttribute('cx',t.x);a.setAttribute('cy',t.y);
 if(tt<1)return requestAnimationFrame(f);if(!fim){fim=true;c.style.opacity=0;p.style.opacity=0;a.setAttribute('class','ac-anel vai');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},1100)}})()}catch(e){}}
 function sair(){if(!el)return;try{localStorage.setItem('wg-abertura','1')}catch(e){}if(window.GloboWG&&GloboWG.liberar)GloboWG.liberar();conector();el.classList.add('saiu');setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el);el=null},3300)}
-function ver(){var pa=document.getElementById('globoPalco'),pronto=!pa||pa.classList.contains('pronto'),idade=Date.now()-t0;if((loaded&&pronto&&idade>1800)||idade>7000)return sair();setTimeout(ver,120)}
+function ver(){var pa=document.getElementById('globoPalco'),pronto=!pa||pa.classList.contains('pronto'),idade=Date.now()-t0;if((loaded&&pronto&&idade>3500)||idade>8000)return sair();setTimeout(ver,120)}
 var loaded=document.readyState==='complete';window.addEventListener('load',function(){loaded=true});ver()})();
 </script>
 <link rel="icon" href="assets/logo-winvestor.png">
