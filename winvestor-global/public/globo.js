@@ -41,6 +41,9 @@
   let cabecas, cabecasPos, cabecasCor;
   let opcoes = {};
   let t = 0, ultimo = 0, visivel = true;
+  // enquanto a tela de abertura (logo) cobre o site, o relógio do globo fica parado: a sequência dos conectores começa quando ela sai
+  let segurado = (function () { const a = document.getElementById('abertura'); return !!a && !a.classList.contains('saiu'); })();
+  setTimeout(() => { segurado = false; }, 12000);   // segurança
   let rotAlvo = null, inclAlvo = null, pausaAuto = 0;
   let arrasto = null, velArrasto = 0;
   const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -356,7 +359,7 @@
   // uma única linha sai do sol e bate no Brasil; é nesse instante que o Brasil dispara o seu leque.
   // Ela vive no espaço da cena (o sol não gira com o globo), então a curva é refeita a cada quadro
   // enquanto está visível, sempre presa a São Paulo onde quer que o globo esteja.
-  const SOL_INI = 0.4, SOL_DUR = 1.9, SOL_BATE = SOL_INI + SOL_DUR, SOL_FICA = 3.5, SOL_SOME = 1.4;
+  const SOL_INI = 0.65, SOL_DUR = 2.5, SOL_BATE = SOL_INI + SOL_DUR, SOL_FICA = 3.5, SOL_SOME = 1.4;
   let linhaSol = null;
   const _s1 = new THREE.Vector3(), _s2 = new THREE.Vector3(), _s3 = new THREE.Vector3();
   function montarLinhaSol() {
@@ -371,7 +374,7 @@
   function atualizarLinhaSol(ct, apaga) {
     if (!linhaSol) return;
     const fimSol = SOL_BATE + SOL_FICA;
-    const vis = ct > SOL_INI && ct < fimSol + SOL_SOME;
+    const vis = false;   // a linha que saía do sol foi retirada: quem chega ao Brasil agora é o conector da tela de abertura (SOL_BATE)
     linhaSol.meshes.forEach(m => { m.visible = vis; });
     if (!vis) return;
     giro.updateMatrixWorld();
@@ -842,6 +845,19 @@
     giro.rotation.y = melhor.y; mundo.rotation.x = melhor.x; mundo.updateMatrixWorld(true);
     intro.xIni = melhor.x;
   }
+  // posição (px da janela) de uma cidade na tela; null se estiver atrás da Terra. Usado pela tela de abertura.
+  GloboWG.posTela = function (cod) {
+    try {
+      const c = CIDADES[cod || 'SP']; if (!c || !canvas) return null;
+      giro.updateMatrixWorld(); camera.updateMatrixWorld();
+      const p = giro.localToWorld(ll(...c, RAIO * 1.004)), n = p.clone().normalize();
+      if (n.dot(camera.position.clone().sub(p)) <= 0) return null;
+      p.project(camera);
+      const r = canvas.getBoundingClientRect();
+      return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height };
+    } catch (e) { return null; }
+  };
+  GloboWG.liberar = function () { segurado = false; };
   GloboWG.pularAbertura = function () { if (intro) intro.t0 = Math.min(intro.t0, t - intro.dur * 0.985); };
   GloboWG.acompanharTamanho = function (v) { acompanharTamanho = v; if (!v) ajustar(); };
   function passoAbertura(dt) {
@@ -1014,7 +1030,7 @@
     const dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
     if (!visivel || document.hidden) return;
     const k = reduzir.matches ? 0.3 : 1;
-    t += dt * k;
+    if (!segurado) t += dt * k;
 
     if (rotAlvo) {
       const p = Math.min(1, (t - rotAlvo.t0) / rotAlvo.dur), e = suave(p);
