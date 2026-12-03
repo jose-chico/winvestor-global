@@ -2514,3 +2514,12 @@ body.sim-aberto { overflow: hidden; }
 .vitrine > .secao-inner::before { content: ''; display: block; height: 1px; margin: 0 0 22px; background: linear-gradient(90deg, transparent, rgba(214,219,228,.38) 20%, rgba(214,219,228,.38) 80%, transparent); }
 /* diretoria: tirar a frase "O que faltava para investir…" e a dica de uso embaixo do globo (a frase vira texto de abertura/propaganda) */
 .polo-tese, .globo-dica2 { display: none; }
+
+/* preencher a partir de um PDF */
+.an-pdf { padding: 12px 14px; border: 1px dashed rgba(214,219,228,.35); border-radius: 10px; background: rgba(255,255,255,.03); display: grid; gap: 8px; }
+.an-pdf .an-sub { margin: 0; }
+.an-pdf-acoes { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.an-pdf-st { margin: 0; font-size: 13px; color: var(--texto-2); }
+.an-pdf-ok small { opacity: .85; }
+.an-pdf-campo > span:first-child::after { content: ' · PDF'; font-size: 10px; letter-spacing: .06em; color: #7fd6a4; text-transform: uppercase; }
+.an-pdf-campo input, .an-pdf-campo select, .an-pdf-campo textarea { border-color: rgba(127,214,164,.55); }

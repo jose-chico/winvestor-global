@@ -61,6 +61,14 @@ r.get('/:id', exigirLogin('anunciante'), (req, res) => {
 });
 
 // POST /api/anuncios → cria um rascunho (precisa só do tipo: frente → categoria → subcategoria)
+// POST /api/anuncios/leitura-pdf { pdf (base64), subcategoria } — lê o PDF e devolve campos para PRÉ-PREENCHER o formulário (nada é gravado no anúncio)
+r.post('/leitura-pdf', exigirLogin('anunciante'), rota(async (req, res) => {
+  const b = req.body || {};
+  const buf = Buffer.from(String(b.pdf || '').replace(/^data:[^,]*,/, ''), 'base64');
+  try { res.json(await require('../leituraPdf').ler(req, buf, { subcategoria: String(b.subcategoria || '') })); }
+  catch (e) { if (e.codigo) return erro(res, e.status, e.codigo, e.mensagem); throw e; }
+}));
+
 r.post('/', exigirLogin('anunciante'), rota(async (req, res) => {
   const d = limpar(req.body || {});
   if (!TX.valida(d.frente, d.categoria, d.subcategoria))

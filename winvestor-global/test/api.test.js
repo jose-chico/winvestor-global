@@ -543,3 +543,47 @@ test('LGPD (base: consentimento): registro do aceite, bloqueio sem consentimento
   await chamar('POST', `/api/governanca/parceiros/${lia.id}/nao-contatar`, { valor: false }, tc);
   assert.equal((await ach('lia@costaadv.pt')).naoContatar, false);
 });
+
+test('leitura de PDF no Anunciar: certidão simulada, validações, sem chave, IA simulada com cache e limite diário', async () => {
+  const L = require('../src/leitura-pdf');
+  const ta = (await chamar('POST', '/api/auth/cadastro', { nome: 'Dono Pdf', email: 'donopdf@t.com', senha: 'segredo1', perfis: ['proprietario'] })).json.token;
+  const pdfB64 = nome => fs.readFileSync(path.join(__dirname, '..', 'public', 'assets', 'exemplos', nome)).toString('base64');
+  assert.ok([401, 403].includes((await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: 'x' })).status));
+  // certidão simulada: lê sem chave e NUNCA traz valor
+  const ok = await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: pdfB64('certidao-simulada-casa.pdf'), subcategoria: 'casa_condominio' }, ta);
+  assert.equal(ok.status, 200); assert.equal(ok.json.modo, 'demonstracao');
+  assert.equal(ok.json.campos.base.cidade, 'Florianópolis'); assert.equal(ok.json.campos.esp.quartos, 4); assert.equal(ok.json.campos.base.valor, undefined);
+  // subcategoria de apartamento descarta campos de casa
+  const ap = await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: pdfB64('certidao-simulada-casa.pdf'), subcategoria: 'apto_padrao' }, ta);
+  assert.equal(ap.json.campos.esp.areaTerreno, undefined);
+  // arquivo que não é PDF e PDF real sem chave
+  assert.equal((await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: Buffer.from('nao sou pdf '.repeat(20)).toString('base64') }, ta)).status, 400);
+  const real = Buffer.from('%PDF-1.4\n' + 'conteudo '.repeat(60)).toString('base64');
+  delete process.env.ANTHROPIC_API_KEY;
+  assert.equal((await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: real, subcategoria: 'casa_condominio' }, ta)).status, 503);
+  // com chave (API simulada): preenche, usa cache no mesmo arquivo e respeita o limite por dia
+  process.env.ANTHROPIC_API_KEY = 'chave-de-teste'; process.env.LEITURA_PDF_LIMITE_DIA = '2';
+  const fetchOriginal = global.fetch; let chamadas = 0;
+  global.fetch = async (url, opt) => {
+    if (String(url).startsWith('https://api.anthropic.com')) {
+      chamadas++; const corpo = JSON.parse(opt.body); assert.equal(corpo.messages[0].content[0].type, 'document'); assert.equal(opt.headers['x-api-key'], 'chave-de-teste');
+      return { ok: true, json: async () => ({ content: [{ type: 'text', text: 'Segue: {"base":{"cidade":"Lisboa","valor":999,"titulo":"Casa teste"},"esp":{"quartos":"3","suites":"tres","areaTerreno":"250"}}' }] }) };
+    }
+    return fetchOriginal(url, opt);
+  };
+  try {
+    const a1 = await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: real, subcategoria: 'casa_condominio' }, ta);
+    assert.equal(a1.status, 200); assert.equal(a1.json.modo, 'ia');
+    assert.deepEqual(a1.json.campos, { base: { cidade: 'Lisboa', titulo: 'Casa teste' }, esp: { quartos: 3, areaTerreno: 250 } });
+    assert.equal((await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: real, subcategoria: 'casa_condominio' }, ta)).json.modo, 'cache'); assert.equal(chamadas, 1);
+    const outro = n => Buffer.from('%PDF-1.4\n' + ('outro' + n).repeat(60)).toString('base64');
+    assert.equal((await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: outro(1), subcategoria: 'casa_condominio' }, ta)).status, 200);
+    assert.equal((await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: outro(2), subcategoria: 'casa_condominio' }, ta)).status, 429);
+    // falha da IA vira mensagem amigável
+    process.env.LEITURA_PDF_LIMITE_DIA = '9'; global.fetch = async (url, opt) => String(url).startsWith('https://api.anthropic.com') ? { ok: false, status: 500, json: async () => ({}) } : fetchOriginal(url, opt);
+    assert.equal((await chamar('POST', '/api/anuncios/leitura-pdf', { pdf: outro(3), subcategoria: 'casa_condominio' }, ta)).status, 502);
+  } finally { global.fetch = fetchOriginal; delete process.env.ANTHROPIC_API_KEY; delete process.env.LEITURA_PDF_LIMITE_DIA; }
+  // aplicar: só preenche vazio e nunca sobrescreve o que o anunciante digitou
+  const d = { cidade: 'Porto', esp: { quartos: '' } }; const r = L.aplicar(d, { base: { cidade: 'Lisboa', cep: '1000-001' }, esp: { quartos: 3 } }, { subcategoria: 'casa_condominio' });
+  assert.equal(d.cidade, 'Porto'); assert.equal(d.cep, '1000-001'); assert.equal(d.esp.quartos, 3); assert.equal(r.mantidos, 1);
+});
