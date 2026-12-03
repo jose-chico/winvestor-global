@@ -2501,3 +2501,9 @@ body.sim-aberto { overflow: hidden; }
 .pc-imp{margin:10px 0;padding:10px 12px;border:1px solid rgba(255,255,255,.12);border-radius:8px}
 .pc-imp summary{cursor:pointer;font-weight:600}
 .pc-imp label{display:block;margin:8px 0}
+.an-st.pc-nc{background:rgba(179,38,30,.2);color:#ff9a92}
+.pc-cform{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pc-cform input{flex:1 1 220px;min-width:0}
+.an-st.pc-nc{background:rgba(179,38,30,.2);color:#ff9a92}
+.pc-cform{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pc-cform input{flex:1 1 220px;min-width:0}

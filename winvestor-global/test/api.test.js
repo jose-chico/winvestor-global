@@ -518,3 +518,28 @@ test('leads de fora: importação do comitê e webhook protegido por segredo', a
   assert.equal(ok.status, 201); assert.equal((await ok.json()).importados, 1);
   delete process.env.LEADS_WEBHOOK_SECRET;
 });
+
+test('LGPD (base: consentimento): registro do aceite, bloqueio sem consentimento e descadastro', async () => {
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  await chamar('POST', '/api/parceiros', { nome: 'Lia Costa', email: 'lia@costaadv.pt', empresa: 'Costa Advogados', cargo: 'Sócia', pais: 'Portugal', aceite: true });
+  const ach = async e => (await chamar('GET', '/api/governanca/parceiros', null, tc)).json.parceiros.find(p => p.email === e);
+  const lia = await ach('lia@costaadv.pt');
+  assert.equal(lia.consentimento.via, 'formulario'); assert.ok(lia.consentimento.versao && lia.consentimento.em);
+  // lead do Apollo: entra SEM consentimento e não pode receber convite
+  await chamar('POST', '/api/governanca/parceiros/importar', { origem: 'apollo', linhas: [{ nome: 'Gui Prado', email: 'gui@prado.com', cargo: 'Advogado' }] }, tc);
+  const gui = await ach('gui@prado.com'); assert.equal(gui.consentimento, null);
+  assert.equal((await chamar('POST', `/api/governanca/parceiros/${gui.id}/convite`, {}, tc)).status, 409);
+  assert.equal((await chamar('POST', `/api/governanca/parceiros/${gui.id}/consentimento`, { nota: '' }, tc)).status, 400);
+  assert.equal((await chamar('POST', `/api/governanca/parceiros/${gui.id}/consentimento`, { nota: 'E-mail de 03/12 autorizando' }, tc)).status, 200);
+  assert.equal((await chamar('POST', `/api/governanca/parceiros/${gui.id}/convite`, {}, tc)).status, 200);
+  // descadastro público: link com token certo marca "não contatar"; errado não faz nada
+  const { tokenDescadastro } = require('../src/auth');
+  assert.equal((await fetch(`${base}/api/parceiros/descadastro?id=${lia.id}&t=errado`)).status, 400);
+  assert.equal((await ach('lia@costaadv.pt')).naoContatar, undefined);
+  assert.equal((await fetch(`${base}/api/parceiros/descadastro?id=${lia.id}&t=${tokenDescadastro(lia.id)}`)).status, 200);
+  assert.equal((await ach('lia@costaadv.pt')).naoContatar, true);
+  assert.equal((await chamar('POST', `/api/governanca/parceiros/${lia.id}/convite`, {}, tc)).status, 409);
+  // reativar manualmente e novo cadastro com aceite também libera
+  await chamar('POST', `/api/governanca/parceiros/${lia.id}/nao-contatar`, { valor: false }, tc);
+  assert.equal((await ach('lia@costaadv.pt')).naoContatar, false);
+});

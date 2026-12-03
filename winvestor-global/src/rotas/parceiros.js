@@ -10,6 +10,7 @@ const D = require('../demanda');
 const V = require('../validacao');
 const { habilitados } = require('./demandas');
 
+const VERSAO_TEXTO = '2026-12-v1';   // versão do texto de consentimento mostrado no formulário (mude quando o jurídico aprovar outro)
 const novoCodigo = () => crypto.randomBytes(5).toString('hex').toUpperCase();
 const lista = req => req.store.db.parceiros || (req.store.db.parceiros = []);
 const sessao = p => ({ id: 'pc' + p.id, perfil: 'parceiro', perfis: ['parceiro'] });
@@ -19,6 +20,14 @@ const publico = (p, req) => ({
 });
 const eu = req => lista(req).find(p => 'pc' + p.id === (req.usuario && req.usuario.id) && p.status === 'ativo');
 
+// GET /api/parceiros/descadastro?id=..&t=.. — link de "não quero mais receber" (vai em todo e-mail). Marca o lead como "não contatar".
+r.get('/descadastro', rota(async (req, res) => {
+  const id = Number(req.query.id), L = lista(req), p = L.find(x => x.id === id);
+  const ok = p && String(req.query.t || '') === require('../auth').tokenDescadastro(id);
+  if (ok) { p.naoContatar = true; p.descadastradoEm = agora(); await req.store.salvar(); }
+  res.status(ok ? 200 : 400).type('html').send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Winvestor.Global</title><body style="font-family:Arial,sans-serif;max-width:480px;margin:15vh auto;padding:0 20px;color:#111"><h2>Winvestor.Global</h2><p>${ok ? 'Pronto. Você não receberá mais mensagens do programa de parceiros.<br><br>Done. You will no longer receive messages from the partner program.' : 'Link inválido ou expirado.<br><br>Invalid or expired link.'}</p></body>`);
+}));
+
 // POST /api/parceiros { nome, email, telefone?, empresa, cargo, pais, aceite, origem?, ref? }
 r.post('/', rota(async (req, res) => {
   const v = P.limpar(req.body, { telefone: V.telefone });
@@ -27,8 +36,9 @@ r.post('/', rota(async (req, res) => {
   const ja = L.find(p => p.email === v.parceiro.email);   // mesmo e-mail: atualiza em vez de duplicar
   const ref = String((req.body || {}).ref || '').trim().toUpperCase();
   const indicador = ref && L.find(p => p.refCode === ref && p.status === 'ativo');
-  if (ja) Object.assign(ja, v.parceiro, { atualizadoEm: agora() });
-  else L.push({ id: req.store.proximoId('parceiros'), ...v.parceiro, status: 'novo', refCode: novoCodigo(), indicadoPor: indicador ? indicador.id : null, usuarioId: req.usuario ? req.usuario.id : null, criadoEm: agora() });
+  const consentimento = { base: 'consentimento', via: 'formulario', versao: VERSAO_TEXTO, em: agora() };
+  if (ja) Object.assign(ja, v.parceiro, { consentimento, naoContatar: false, atualizadoEm: agora() });
+  else L.push({ id: req.store.proximoId('parceiros'), ...v.parceiro, consentimento, status: 'novo', refCode: novoCodigo(), indicadoPor: indicador ? indicador.id : null, usuarioId: req.usuario ? req.usuario.id : null, criadoEm: agora() });
   await req.store.salvar();
   res.status(201).json({ parceiro: { perfil: v.parceiro.perfil } });
 }));

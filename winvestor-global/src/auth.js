@@ -31,4 +31,5 @@ const exigirLogin = (...perfis) => (req, res, next) => {
   next();
 };
 
-module.exports = { PERFIS, ANUNCIANTES, perfisDe, gerarToken, hashSenha, conferirSenha, lerUsuario, exigirLogin };
+const tokenDescadastro = id => require('crypto').createHmac('sha256', SEGREDO).update('descadastro:' + id).digest('hex').slice(0, 32);
+module.exports = { tokenDescadastro, PERFIS, ANUNCIANTES, perfisDe, gerarToken, hashSenha, conferirSenha, lerUsuario, exigirLogin };

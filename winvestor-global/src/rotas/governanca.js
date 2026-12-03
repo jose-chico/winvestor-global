@@ -130,10 +130,30 @@ r.get('/parceiros', (req, res) => {
   res.json({ parceiros: [...(req.store.db.parceiros || [])].reverse().map(semSegredo) });
 });
 
+// POST /api/governanca/parceiros/:id/consentimento { nota } — o comitê confirma que o contato aceitou ser contatado (ex.: aceite fora do site)
+r.post('/parceiros/:id/consentimento', rota(async (req, res) => {
+  const p = (req.store.db.parceiros || []).find(x => x.id === Number(req.params.id));
+  if (!p) return erro(res, 404, 'nao_encontrado', 'Parceiro não encontrado.');
+  const nota = String((req.body || {}).nota || '').trim().slice(0, 300);
+  if (nota.length < 3) return erro(res, 400, 'nota_obrigatoria', 'Descreva como o consentimento foi obtido (ex.: e-mail de 03/12 autorizando).');
+  p.consentimento = { base: 'consentimento', via: 'confirmado_comite', nota, em: agora() };
+  await req.store.salvar(); res.json({ consentimento: p.consentimento });
+}));
+// POST /api/governanca/parceiros/:id/nao-contatar { valor } — marca/desmarca "não contatar" (descadastro)
+r.post('/parceiros/:id/nao-contatar', rota(async (req, res) => {
+  const p = (req.store.db.parceiros || []).find(x => x.id === Number(req.params.id));
+  if (!p) return erro(res, 404, 'nao_encontrado', 'Parceiro não encontrado.');
+  p.naoContatar = (req.body || {}).valor !== false;
+  if (p.naoContatar) p.descadastradoEm = agora();
+  await req.store.salvar(); res.json({ naoContatar: p.naoContatar });
+}));
+
 // POST /api/governanca/parceiros/:id/convite { idioma } — gera o link de ativação (válido por 7 dias) e, se o e-mail estiver ligado, envia
 r.post('/parceiros/:id/convite', rota(async (req, res) => {
   const p = (req.store.db.parceiros || []).find(x => x.id === Number(req.params.id));
   if (!p) return erro(res, 404, 'nao_encontrado', 'Parceiro não encontrado.');
+  if (p.naoContatar) return erro(res, 409, 'nao_contatar', 'Este contato pediu para não ser contatado.');
+  if (!p.consentimento) return erro(res, 409, 'sem_consentimento', 'Sem consentimento registrado: confirme o consentimento antes de contatar.');
   const crypto = require('crypto'), EMAIL = require('../email'), { sha256 } = require('../util');
   const token = crypto.randomBytes(32).toString('hex');
   p.convite = { hash: sha256(token), criadoEm: agora(), expira: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString() };
@@ -142,7 +162,7 @@ r.post('/parceiros/:id/convite', rota(async (req, res) => {
   const link = EMAIL.urlSite() + '/?parceiro=' + token;
   let enviado = false;
   if (EMAIL.ativo()) {
-    try { const idioma = ['pt', 'en', 'es', 'ar'].includes((req.body || {}).idioma) ? req.body.idioma : 'pt'; await EMAIL.enviar({ para: p.email, ...EMAIL.convite(idioma, p.nome, link) }); enviado = true; }
+    try { const idioma = ['pt', 'en', 'es', 'ar'].includes((req.body || {}).idioma) ? req.body.idioma : 'pt'; await EMAIL.enviar({ para: p.email, ...EMAIL.convite(idioma, p.nome, link, EMAIL.urlSite() + '/api/parceiros/descadastro?id=' + p.id + '&t=' + require('../auth').tokenDescadastro(p.id)) }); enviado = true; }
     catch (e) { console.error('[convite] falha ao enviar e-mail:', e.message); }
   }
   res.json({ link, enviado, status: p.status });

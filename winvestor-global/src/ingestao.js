@@ -11,7 +11,9 @@ async function ingerir(req, linhas, origem) {
     if (v.erro) { r.ignorados++; continue; }
     const ja = L.find(p => p.email === v.parceiro.email);
     if (ja) { r.jaExistiam++; continue; }
-    L.push({ id: req.store.proximoId('parceiros'), ...v.parceiro, status: 'novo', refCode: novoCodigo(), indicadoPor: null, usuarioId: null, criadoEm: agora() });
+    // base legal escolhida pelo jurídico: CONSENTIMENTO. Formulário de origem do LinkedIn já traz o aceite; Apollo e planilha avulsa NÃO têm.
+    const consentimento = v.parceiro.origem === 'linkedin_ads' ? { base: 'consentimento', via: 'formulario_origem', em: agora() } : null;
+    L.push({ id: req.store.proximoId('parceiros'), ...v.parceiro, consentimento, status: 'novo', refCode: novoCodigo(), indicadoPor: null, usuarioId: null, criadoEm: agora() });
     r.importados++;
   }
   if (r.importados) await req.store.salvar();
