@@ -347,20 +347,19 @@
 
   // ---------- Faixa "Validados" do topo (só na web) ----------
   function renderizarValidados(lista) {
-    const tr = $('vwTrilho'); if (!tr) return;
     const ord = [...lista].sort((a, b) => b.match - a.match);
-    tr.innerHTML = ord.map(im => {
-      return `<button type="button" class="vw-item" data-id="${im.id}" data-match="${im.match}" title="${esc(tituloDe(im))} · ${esc(im.cidade)}">
-        ${arte(im, 'vw' + im.id)}
-      </button>`;
-    }).join('');
     const mostrar = m => { const el = $('vwMatch'); if (el) el.textContent = m + '%'; };
-    if (ord[0]) mostrar(ord[0].match);
-    tr.querySelectorAll('.vw-item').forEach(b => {
-      b.addEventListener('click', () => abrirExplorador(Number(b.dataset.id)));
-      b.addEventListener('mouseenter', () => mostrar(b.dataset.match));
-      b.addEventListener('focus', () => mostrar(b.dataset.match));
+    [['vwTrilho', 'vw'], ['vwTrilhoM', 'vwm']].forEach(([id, pre]) => {
+      const tr = $(id); if (!tr) return;
+      tr.innerHTML = ord.map(im => `<button type="button" class="vw-item" data-id="${im.id}" data-match="${im.match}" title="${esc(tituloDe(im))} · ${esc(im.cidade)}">
+        ${arte(im, pre + im.id)}
+      </button>`).join('');
+      tr.querySelectorAll('.vw-item').forEach(b => {
+        b.addEventListener('click', () => abrirExplorador(Number(b.dataset.id)));
+        if (id === 'vwTrilho') { b.addEventListener('mouseenter', () => mostrar(b.dataset.match)); b.addEventListener('focus', () => mostrar(b.dataset.match)); }
+      });
     });
+    if (ord[0]) mostrar(ord[0].match);
   }
   document.querySelectorAll('[data-vw]').forEach(b => b.addEventListener('click', () => {
     const tr = $('vwTrilho'), rtl = document.documentElement.dir === 'rtl' ? -1 : 1;

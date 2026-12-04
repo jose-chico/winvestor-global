@@ -2587,3 +2587,20 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 
 /* regra de fechamento da modalidade escolhida (Empreendedor) */
 .pk-regras li.rg-ativa{background:rgba(255,201,40,.12);border-left:3px solid #ffc928;padding-left:8px;border-radius:4px;font-weight:600}
+
+/* faixa "Validados" no mobile — logo abaixo de Anunciar / Mapear Demanda (a web continua com a dela) */
+.validados-mob { display: none; }
+@media (max-width: 1020px) {
+  .validados-mob { display: block; margin: 18px 0 4px; }
+  .validados-mob .vw-cab { margin: 0 0 10px; }
+  .validados-mob .vw-cab span { font-size: 11px; letter-spacing: .35em; }
+  .validados-mob .vw-linha { display: block; }
+  .validados-mob .vw-cab { display: flex; align-items: center; gap: 10px; }
+  .validados-mob .vw-cab i { width: 12px; height: 12px; border-radius: 50%; background: #22d34d; box-shadow: 0 0 10px rgba(34,211,77,.6); flex: none; }
+  .validados-mob .vw-cab span { font-family: var(--f-marca); font-weight: 700; text-transform: uppercase; color: #2fe05c; }
+  .validados-mob .vw-cab::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,.3); }
+  .validados-mob .vw-trilho { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px 0; -webkit-overflow-scrolling: touch; }
+  .validados-mob .vw-trilho::-webkit-scrollbar { display: none; }
+  .validados-mob .vw-item { position: relative; flex: 0 0 calc((100% - 2 * 10px) / 3); aspect-ratio: 1.38; padding: 0; border: 0; overflow: hidden; border-radius: 2px; background: #111; cursor: pointer; scroll-snap-align: start; }
+  .validados-mob .vw-item img.arte, .validados-mob .vw-item svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
