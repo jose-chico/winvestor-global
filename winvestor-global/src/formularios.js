@@ -94,7 +94,9 @@
   liga('chacara', ['sitio', 'chacara']);
   liga('terreno', ['lote_residencial']);
   liga('terreno_com', ['terreno_comercial', 'area_incorporacao', 'area_industrial']);
-  liga('loteamento', ['gleba_urbana', 'loteamento_aprovado']);
+  liga('loteamento', ['gleba_urbana', 'loteamento_aprovado', 'loteamento_fechado', 'loteamento_aberto']);
+  liga('casa', ['sobrado']); liga('sala', ['predio_multiusuario']); liga('galpao', ['terminal_intermodal']); liga('chacara', ['gleba_rural']);
+  liga('terreno_com', ['condominio_desenvolvimento']); liga('varejo', ['shopping_center']); liga('hotel', ['parque_tematico']);
   // obra em andamento na frente Investir: soma os campos de incorporação
   const EM_OBRA = ['na_planta', 'em_construcao'];
 

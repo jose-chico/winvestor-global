@@ -26,6 +26,7 @@
         ]),
         G('casas', L('Casas', 'Houses', 'Casas', 'منازل'), [
           S('casa_rua', 'Casa de rua (térrea ou sobrado)', 'Street house (single or two-storey)', 'Casa de calle (una o dos plantas)', 'منزل على الشارع (طابق أو طابقان)'),
+          S('sobrado', 'Sobrado', 'Two-storey house (sobrado)', 'Sobrado (casa de dos plantas)', 'منزل من طابقين'),
           S('casa_condominio', 'Casa em condomínio fechado', 'House in gated community', 'Casa en condominio cerrado', 'منزل في مجمع مغلق'),
           S('villa', 'Villa / mansão', 'Villa / mansion', 'Villa / mansión', 'فيلا / قصر'),
           S('casa_vila', 'Casa de vila', 'Mews house', 'Casa de villa', 'منزل في حارة سكنية'),
@@ -35,6 +36,9 @@
           S('casa_praia', 'Casa de praia', 'Beach house', 'Casa de playa', 'منزل شاطئي'),
           S('casa_campo', 'Casa de campo / condomínio rural', 'Country house / rural community', 'Casa de campo / condominio rural', 'منزل ريفي / مجمع ريفي'),
           S('chale', 'Chalé de montanha', 'Mountain chalet', 'Chalé de montaña', 'شاليه جبلي')
+        ]),
+        G('lotes', L('Lotes', 'Plots', 'Lotes', 'قطع أراضٍ'), [
+          S('lote_residencial', 'Terreno / lote residencial (aberto ou condomínio)', 'Residential lot (open or gated)', 'Lote residencial (abierto o condominio)', 'قطعة سكنية (مفتوحة أو في مجمع)')
         ])
       ]
     },
@@ -45,7 +49,8 @@
           S('sala_comercial', 'Sala comercial', 'Office suite', 'Oficina', 'مكتب تجاري'),
           S('conjunto_comercial', 'Conjunto comercial', 'Office unit (multi-suite)', 'Conjunto de oficinas', 'مجموعة مكاتب'),
           S('andar_corporativo', 'Andar corporativo (laje)', 'Corporate floor', 'Planta corporativa', 'طابق للشركات'),
-          S('predio_monousuario', 'Prédio monousuário / sede corporativa', 'Single-tenant building / headquarters', 'Edificio monousuario / sede corporativa', 'مبنى لمستأجر واحد / مقر رئيسي')
+          S('predio_monousuario', 'Prédio monousuário / sede corporativa', 'Single-tenant building / headquarters', 'Edificio monousuario / sede corporativa', 'مبنى لمستأجر واحد / مقر رئيسي'),
+          S('predio_multiusuario', 'Prédio comercial multiusuário (retrofit / built-to-suit)', 'Multi-tenant commercial building (retrofit / built-to-suit)', 'Edificio comercial multiusuario (retrofit / built-to-suit)', 'مبنى تجاري متعدد المستأجرين')
         ]),
         G('varejo', L('Varejo & Serviços', 'Retail & Services', 'Retail y Servicios', 'التجزئة والخدمات'), [
           S('loja_rua', 'Loja de rua', 'Street shop', 'Local a pie de calle', 'محل على الشارع'),
@@ -53,11 +58,8 @@
           S('ponto_comercial', 'Ponto comercial', 'Business premises', 'Punto comercial', 'نقطة تجارية'),
           S('clinica', 'Clínica / consultório', 'Clinic / medical office', 'Clínica / consultorio', 'عيادة')
         ]),
-        G('hospitalidade', L('Hospitalidade', 'Hospitality', 'Hospitalidad', 'الضيافة'), [
-          S('hotel', 'Hotel', 'Hotel', 'Hotel', 'فندق'),
-          S('resort', 'Resort', 'Resort', 'Resort', 'منتجع'),
-          S('pousada', 'Pousada', 'Inn', 'Posada', 'نُزل'),
-          S('condo_hotel', 'Condo-hotel', 'Condo-hotel', 'Condo-hotel', 'فندق بنظام الوحدات')
+        G('terrenos_com', L('Terrenos', 'Land', 'Terrenos', 'أراضٍ'), [
+          S('terreno_comercial', 'Terreno comercial', 'Commercial land', 'Terreno comercial', 'أرض تجارية')
         ])
       ]
     },
@@ -72,12 +74,16 @@
         G('infraestrutura', L('Infraestrutura', 'Infrastructure', 'Infraestructura', 'البنية التحتية'), [
           S('centro_distribuicao', 'Centro de distribuição (CD)', 'Distribution centre', 'Centro de distribución', 'مركز توزيع'),
           S('armazem', 'Armazém geral / frigorificado', 'General / cold storage', 'Almacén general / frigorífico', 'مخزن عام / مبرد'),
-          S('data_center', 'Data center / parque tecnológico', 'Data centre / tech park', 'Centro de datos / parque tecnológico', 'مركز بيانات / حديقة تقنية')
+          S('data_center', 'Data center / parque tecnológico', 'Data centre / tech park', 'Centro de datos / parque tecnológico', 'مركز بيانات / حديقة تقنية'),
+          S('terminal_intermodal', 'Terminal intermodal / retroárea portuária ou ferroviária', 'Intermodal terminal / port or rail back-up area', 'Terminal intermodal / retroárea portuaria o ferroviaria', 'محطة متعددة الوسائط / منطقة خلفية لميناء أو سكة حديد')
+        ]),
+        G('terrenos_ind', L('Terrenos', 'Land', 'Terrenos', 'أراضٍ'), [
+          S('area_industrial', 'Área industrial / retroportuária', 'Industrial / port-side land', 'Área industrial / retroportuaria', 'أرض صناعية / خلف الميناء')
         ])
       ]
     },
     {
-      id: 'agro', codigo: '4', icone: 'agro', nome: L('Agronegócio & Rural', 'Agribusiness & Rural', 'Agronegocio y Rural', 'الزراعة والريف'),
+      id: 'agro', codigo: '4', icone: 'agro', nome: L('Rural', 'Rural', 'Rural', 'ريفي'),
       grupos: [
         G('fazendas', L('Fazendas', 'Farms', 'Haciendas', 'مزارع'), [
           S('fazenda_agricultura', 'Agricultura (grãos, fibras, cana, café, fruticultura)', 'Crops (grains, fibre, sugarcane, coffee, fruit)', 'Agricultura (granos, fibras, caña, café, frutales)', 'زراعة (حبوب، ألياف، قصب، قهوة، فواكه)'),
@@ -88,22 +94,33 @@
           S('sitio', 'Sítio', 'Smallholding', 'Finca', 'مزرعة صغيرة'),
           S('chacara', 'Chácara', 'Country retreat', 'Quinta', 'بيت ريفي'),
           S('haras', 'Haras', 'Stud farm', 'Haras', 'إسطبل خيول'),
-          S('area_florestal', 'Área florestal / reflorestamento', 'Forest / reforestation land', 'Área forestal / reforestación', 'أرض حرجية / تشجير')
+          S('area_florestal', 'Área florestal / reflorestamento', 'Forest / reforestation land', 'Área forestal / reforestación', 'أرض حرجية / تشجير'),
+          S('gleba_rural', 'Área / gleba rural bruta (expansão agrícola ou ambiental)', 'Raw rural land / tract (agricultural or environmental expansion)', 'Área / gleba rural bruta (expansión agrícola o ambiental)', 'أرض ريفية خام (توسع زراعي أو بيئي)')
         ])
       ]
     },
     {
-      id: 'terrenos', codigo: '5', icone: 'terreno', nome: L('Terrenos & Loteamentos', 'Land & Subdivisions', 'Terrenos y Loteos', 'أراضٍ وتقسيمات'),
+      id: 'terrenos', codigo: '5', icone: 'terreno', nome: L('Empreendimentos', 'Developments', 'Emprendimientos', 'مشاريع'),
       grupos: [
-        G('urbanos', L('Urbanos', 'Urban', 'Urbanos', 'حضرية'), [
-          S('lote_residencial', 'Terreno / lote residencial (aberto ou condomínio)', 'Residential lot (open or gated)', 'Lote residencial (abierto o condominio)', 'قطعة سكنية (مفتوحة أو في مجمع)'),
-          S('terreno_comercial', 'Terreno comercial', 'Commercial land', 'Terreno comercial', 'أرض تجارية'),
-          S('area_incorporacao', 'Área para incorporação', 'Development site', 'Suelo para promoción', 'أرض للتطوير')
+        G('loteamentos', L('Loteamentos', 'Subdivisions', 'Loteos', 'تقسيمات'), [
+          S('loteamento_fechado', 'Loteamento fechado (residencial ou empresarial)', 'Gated subdivision (residential or business)', 'Loteo cerrado (residencial o empresarial)', 'تقسيم مغلق (سكني أو تجاري)'),
+          S('loteamento_aberto', 'Loteamento aberto / bairro planejado', 'Open subdivision / planned neighbourhood', 'Loteo abierto / barrio planificado', 'تقسيم مفتوح / حي مخطط'),
+          S('loteamento_aprovado', 'Loteamento aprovado', 'Approved subdivision', 'Loteo aprobado', 'تقسيم معتمد')
         ]),
-        G('expansao', L('Expansão', 'Expansion', 'Expansión', 'توسع'), [
-          S('gleba_urbana', 'Gleba urbana', 'Urban raw land', 'Gleba urbana', 'أرض حضرية خام'),
-          S('loteamento_aprovado', 'Loteamento aprovado', 'Approved subdivision', 'Loteo aprobado', 'تقسيم معتمد'),
-          S('area_industrial', 'Área industrial / retroportuária', 'Industrial / port-side land', 'Área industrial / retroportuaria', 'أرض صناعية / خلف الميناء')
+        G('incorporacao', L('Incorporação', 'Development', 'Promoción', 'التطوير'), [
+          S('condominio_desenvolvimento', 'Condomínio horizontal ou vertical em desenvolvimento (incorporação)', 'Horizontal or vertical condominium under development', 'Condominio horizontal o vertical en desarrollo (promoción)', 'مجمع أفقي أو رأسي قيد التطوير'),
+          S('area_incorporacao', 'Área para incorporação', 'Land for development', 'Área para promoción', 'أرض للتطوير'),
+          S('gleba_urbana', 'Gleba urbana para incorporação / parcelamento', 'Urban tract for development / subdivision', 'Gleba urbana para promoción / parcelación', 'أرض حضرية للتطوير / التقسيم')
+        ]),
+        G('hospitalidade', L('Hospitalidade', 'Hospitality', 'Hospitalidad', 'الضيافة'), [
+          S('hotel', 'Hotel', 'Hotel', 'Hotel', 'فندق'),
+          S('resort', 'Resort', 'Resort', 'Resort', 'منتجع'),
+          S('pousada', 'Pousada', 'Inn', 'Posada', 'نُزل'),
+          S('condo_hotel', 'Condo-hotel', 'Condo-hotel', 'Condo-hotel', 'فندق بنظام الوحدات')
+        ]),
+        G('especiais', L('Comercial e especiais', 'Commercial & special', 'Comercial y especiales', 'تجارية وخاصة'), [
+          S('shopping_center', 'Shopping center / strip mall (centro de conveniência)', 'Shopping centre / strip mall (convenience centre)', 'Centro comercial / strip mall (centro de conveniencia)', 'مركز تسوق / ستريب مول'),
+          S('parque_tematico', 'Parque temático / empreendimento especial (ex.: cemitério parque, marina)', 'Theme park / special development (e.g. memorial park, marina)', 'Parque temático / emprendimiento especial (p. ej., cementerio parque, marina)', 'مدينة ملاهٍ / مشروع خاص (مثل مقبرة حديقة، مرسى)')
         ])
       ]
     }
@@ -166,6 +183,9 @@
   ];
   // categorias em que o mobiliário é pedido
   const COM_MOBILIARIO = ['residencial', 'comercial'];
+  const MOVIDOS = { hotel: { de: 'comercial', para: 'terrenos' }, resort: { de: 'comercial', para: 'terrenos' }, pousada: { de: 'comercial', para: 'terrenos' }, condo_hotel: { de: 'comercial', para: 'terrenos' },
+    lote_residencial: { de: 'terrenos', para: 'residencial' }, terreno_comercial: { de: 'terrenos', para: 'comercial' }, area_industrial: { de: 'terrenos', para: 'industrial' } };
+  const SEM_MOB = ['lote_residencial', 'terreno_comercial'];   // terrenos: sem mobiliário
 
   // ---------- conversão dos ids antigos (cadastros e rascunhos já existentes) ----------
   const MIGRA_SUB = {
@@ -203,8 +223,10 @@
     status: id => STATUS.find(s => s.id === (MIGRA_STATUS[id] || id)) || null,
     mobiliario: id => MOBILIARIO.find(m => m.id === id) || null,
     // pede mobiliário nesta categoria?
-    pedeMobiliario: cat => COM_MOBILIARIO.includes(cat),
+    pedeMobiliario: (cat, sub) => COM_MOBILIARIO.includes(cat) && !SEM_MOB.includes(sub),
     // { categoria, grupo, subcategoria } a partir do id do subtipo (aceita ids antigos)
+    // subtipos que mudaram de categoria (PDF da diretoria): aceita a categoria anterior vinda de um navegador desatualizado
+    corrigirCategoria(o) { const m = MOVIDOS[o && o.subcategoria]; if (m && o.categoria === m.de) o.categoria = m.para; return o; },
     caminho: subId => indice[subId] || indice[MIGRA_SUB[subId]] || null,
     // confere se a combinação frente → categoria → subtipo existe
     valida(frente, categoria, subcategoria) {

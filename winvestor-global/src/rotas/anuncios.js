@@ -71,6 +71,8 @@ r.post('/leitura-pdf', exigirLogin('anunciante'), rota(async (req, res) => {
 
 r.post('/', exigirLogin('anunciante'), rota(async (req, res) => {
   const d = limpar(req.body || {});
+  // navegador com versão antiga pode mandar a categoria anterior do subtipo: ajusta antes de validar
+  TX.corrigirCategoria(d);
   if (!TX.valida(d.frente, d.categoria, d.subcategoria))
     return erro(res, 400, 'taxonomia_invalida', 'Frente / Categoria / Subcategoria não combinam. Consulte GET /api/taxonomia.');
   const id = Math.max(0, ...req.store.imoveis.map(i => i.id)) + 1;
@@ -86,6 +88,7 @@ r.put('/:id', exigirLogin('anunciante'), rota(async (req, res) => {
   const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
   if (!EDITAVEIS.includes(im.status)) return erro(res, 409, 'nao_editavel', 'Este anúncio está em auditoria ou publicado e não pode ser editado agora.');
   const d = { ...im.dados, ...limpar(req.body || {}) };
+  TX.corrigirCategoria(d);
   if (!TX.valida(d.frente, d.categoria, d.subcategoria)) return erro(res, 400, 'taxonomia_invalida', 'Frente / Categoria / Subcategoria não combinam.');
   im.dados = d; im.atualizadoEm = agora(); await req.store.salvar();
   res.json({ anuncio: { ...resumo(im), dados: im.dados } });

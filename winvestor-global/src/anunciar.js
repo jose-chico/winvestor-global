@@ -946,7 +946,7 @@
         // 2) subtipos, agrupados como na lista da diretoria
         h += `<p class="an-sub">${esc(u('subcategoria'))} <b class="an-ob">*</b></p><div class="an-grupos">${cat.grupos.map(g => `<div class="an-grupo"><span>${esc(nomeTx(g))}</span><div class="an-chips" role="group">${g.subcategorias.map(x => `<button type="button" data-sub="${x.id}" class="${d.subcategoria === x.id ? 'ativo' : ''}" aria-pressed="${d.subcategoria === x.id}">${esc(nomeTx(x))}</button>`).join('')}</div></div>`).join('')}</div>`;
         // 3) mobiliário (Residencial e Comercial)
-        if (TX.pedeMobiliario(cat.id)) h += `<p class="an-sub">${esc(u('mobiliarioT'))} <b class="an-ob">*</b></p><div class="an-subs an-mob">${TX.MOBILIARIO.map(m => `<button type="button" data-mob="${m.id}" class="${d.mobiliario === m.id ? 'ativo' : ''}" aria-pressed="${d.mobiliario === m.id}"><b>${esc(nomeTx(m))}</b><span>${esc(m.descricao[idi()] || m.descricao.pt)}</span></button>`).join('')}</div>`;
+        if (TX.pedeMobiliario(cat.id, d.subcategoria)) h += `<p class="an-sub">${esc(u('mobiliarioT'))} <b class="an-ob">*</b></p><div class="an-subs an-mob">${TX.MOBILIARIO.map(m => `<button type="button" data-mob="${m.id}" class="${d.mobiliario === m.id ? 'ativo' : ''}" aria-pressed="${d.mobiliario === m.id}"><b>${esc(nomeTx(m))}</b><span>${esc(m.descricao[idi()] || m.descricao.pt)}</span></button>`).join('')}</div>`;
         // 4) estágio de obra
         h += `<p class="an-sub">${esc(u('estagioT'))} <b class="an-ob">*</b></p><div class="an-chips" role="group">${TX.STATUS.map(x => `<button type="button" data-est="${x.id}" class="${d.situacao === x.id ? 'ativo' : ''}" aria-pressed="${d.situacao === x.id}">${esc(nomeTx(x))}</button>`).join('')}</div>`;
       }
@@ -995,7 +995,7 @@
     if (t && !S.d.subcategoria && TX.valida(t.frente, t.categoria, t.subcategoria)) {
       S.d.frente = t.frente; S.d.categoria = t.categoria; S.d.subcategoria = t.subcategoria;
       if (TX.STATUS.some(x => x.id === t.situacao)) S.d.situacao = t.situacao;
-      if (TX.pedeMobiliario(t.categoria) && TX.MOBILIARIO.some(x => x.id === t.mobiliario)) S.d.mobiliario = t.mobiliario;
+      if (TX.pedeMobiliario(t.categoria, t.subcategoria) && TX.MOBILIARIO.some(x => x.id === t.mobiliario)) S.d.mobiliario = t.mobiliario;
       feito.push('tipo');
     }
     if (ex.plano && PL && !PL.completo(S.d.plano)) {
@@ -1108,7 +1108,7 @@
       <div><dt>${esc(u('local'))}</dt><dd>${esc([d.cidade, d.uf, d.pais].filter(Boolean).join(', ') || '—')}</dd></div>
       <div><dt>${esc(base('valor').rotulo)}</dt><dd>${esc(valor)}<br><small class="an-conv">${esc(conversao())}</small></dd></div>
       <div><dt>${esc(u('estagioT'))}</dt><dd>${esc(nomeTx(TX.STATUS.find(s => s.id === d.situacao)) || '—')}</dd></div>
-      ${TX.pedeMobiliario(d.categoria) ? `<div><dt>${esc(u('mobiliarioT'))}</dt><dd>${esc(nomeTx(TX.mobiliario(d.mobiliario)) || '—')}</dd></div>` : ''}
+      ${TX.pedeMobiliario(d.categoria, d.subcategoria) ? `<div><dt>${esc(u('mobiliarioT'))}</dt><dd>${esc(nomeTx(TX.mobiliario(d.mobiliario)) || '—')}</dd></div>` : ''}
       <div><dt>Fotos</dt><dd>${(d.fotos || []).length}</dd></div>
     </dl>`;
     h += htmlContrato(editavel);
@@ -1379,7 +1379,7 @@
     corpo.querySelectorAll('[data-qarq]').forEach(el => el.onchange = () => { S.q[el.dataset.qarq] = [...el.files].map(f => f.name); render(); });
     // tipo
     corpo.querySelectorAll('[data-frente]').forEach(b => b.onclick = () => { if (S.d.frente !== b.dataset.frente) { S.d.frente = b.dataset.frente; S.sujo = true; } render(); });
-    corpo.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { if (S.d.categoria !== b.dataset.cat) { S.d.categoria = b.dataset.cat; S.d.subcategoria = ''; if (!TX.pedeMobiliario(S.d.categoria)) delete S.d.mobiliario; S.sujo = true; } render(); });
+    corpo.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { if (S.d.categoria !== b.dataset.cat) { S.d.categoria = b.dataset.cat; S.d.subcategoria = ''; if (!TX.pedeMobiliario(S.d.categoria, S.d.subcategoria)) delete S.d.mobiliario; S.sujo = true; } render(); });
     corpo.querySelectorAll('[data-sub]').forEach(b => b.onclick = () => { S.d.subcategoria = b.dataset.sub; S.sujo = true; S.erro = ''; render(); });
     corpo.querySelectorAll('[data-mob]').forEach(b => b.onclick = () => { S.d.mobiliario = b.dataset.mob; S.sujo = true; S.erro = ''; render(); });
     corpo.querySelectorAll('[data-est]').forEach(b => b.onclick = () => { S.d.situacao = b.dataset.est; S.sujo = true; S.erro = ''; render(); });
@@ -1534,7 +1534,7 @@
         toast(u('qualOk')); if (S.acesso) return concluirAcesso(); S.passo = 2; return render();
       }
       if (S.passo === 2) {
-        const falta = !S.d.subcategoria ? 'faltaSub' : TX.pedeMobiliario(S.d.categoria) && !S.d.mobiliario ? 'faltaMob' : !S.d.situacao ? 'faltaEst' : '';
+        const falta = !S.d.subcategoria ? 'faltaSub' : TX.pedeMobiliario(S.d.categoria, S.d.subcategoria) && !S.d.mobiliario ? 'faltaMob' : !S.d.situacao ? 'faltaEst' : '';
         if (falta) { S.erro = u(falta); return render(); }
       }
       if (S.passo >= 2 && S.passo < 6) {

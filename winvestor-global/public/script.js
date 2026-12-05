@@ -157,7 +157,7 @@
   // Comprar x Investir (diretoria 05/12): Comprar = 4 categorias patrimoniais; Investir = só Empreendimentos
   const MODO_TX = {"pt": {"c": {"ph": "Ex.: \"Fazenda produtiva no Tocantins ou apartamento frente-mar em Florianópolis\"", "s": ["Pronto para morar/operar", "Renda de locação", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ex.: \"Resort no Nordeste em moeda forte com TIR > 14% a.a. ou loteamento fechado\"", "s": ["Rentabilidade > 12% a.a.", "Moeda forte (US$ / €)", "Cotas / SPE", "Match Score > 92%"]}, "emp": "Empreendimentos", "rural": "Rural", "sub": {"c": "Compra de imóvel físico, com IA preditiva (Match Score Patrimonial).", "i": "Alocação em empreendimentos, com IA preditiva (Match Score de Investimento)."}}, "en": {"c": {"ph": "E.g. \"Productive farm in Tocantins or beachfront apartment in Florianópolis\"", "s": ["Ready to live in/operate", "Rental income", "Validated title", "Match Score > 90%"]}, "i": {"ph": "E.g. \"Beach resort in hard currency with IRR > 14% p.a. or gated subdivision\"", "s": ["Yield > 12% p.a.", "Hard currency (US$ / €)", "Shares / SPV", "Match Score > 92%"]}, "emp": "Developments", "rural": "Rural", "sub": {"c": "Buying physical property, with predictive AI (Property Match Score).", "i": "Allocating to developments, with predictive AI (Investment Match Score)."}}, "es": {"c": {"ph": "Ej.: \"Finca productiva en Tocantins o apartamento frente al mar en Florianópolis\"", "s": ["Listo para vivir/operar", "Renta de alquiler", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ej.: \"Resort en moneda fuerte con TIR > 14% anual o loteo cerrado\"", "s": ["Rentabilidad > 12% anual", "Moneda fuerte (US$ / €)", "Cuotas / SPE", "Match Score > 92%"]}, "emp": "Emprendimientos", "rural": "Rural", "sub": {"c": "Compra de inmueble físico, con IA predictiva (Match Score Patrimonial).", "i": "Asignación en emprendimientos, con IA predictiva (Match Score de Inversión)."}}, "ar": {"c": {"ph": "مثال: \"مزرعة منتجة في توكانتينس أو شقة على البحر في فلوريانوبوليس\"", "s": ["جاهز للسكن/التشغيل", "دخل الإيجار", "سند ملكية موثّق", "تطابق > 90%"]}, "i": {"ph": "مثال: \"منتجع بعملة قوية بعائد > 14% سنويًا أو مخطط مغلق\"", "s": ["عائد > 12% سنويًا", "عملة قوية (US$ / €)", "حصص / شركة غرض خاص", "تطابق > 92%"]}, "emp": "المشاريع", "rural": "ريفي", "sub": {"c": "شراء عقار فعلي مع الذكاء التنبؤي.", "i": "التخصيص في المشاريع مع الذكاء التنبؤي."}}};
   const modoTx = () => MODO_TX[idioma] || MODO_TX.pt;
-  const SUBS_EMP = new Set(['loteamento_aprovado', 'area_incorporacao', 'gleba_urbana', 'hotel', 'resort', 'pousada', 'condo_hotel']);
+  const SUBS_EMP = new Set(['loteamento_aprovado', 'loteamento_fechado', 'loteamento_aberto', 'condominio_desenvolvimento', 'shopping_center', 'parque_tematico', 'area_incorporacao', 'gleba_urbana', 'hotel', 'resort', 'pousada', 'condo_hotel']);
   const TERRENO_PARA = { lote_residencial: 'residencial', terreno_comercial: 'comercial', area_industrial: 'industrial' };
   function catUI(im) {
     if (SUBS_EMP.has(im.subcategoria) || im.categoria === 'empreendimentos') return 'emp';
@@ -1260,12 +1260,18 @@
     $('vfMoeda').value = vf.moeda;
     atualizarVfInfo();
   }
+  // convite discreto (não bloqueia): só enquanto não há perfil salvo e o investidor não dispensou
+  let conviteFechado = false;
+  function atualizarConvite() { const c = $('mtConvite'); if (c) c.hidden = conviteFechado || !MT.perfilVazio(perfilMatch); }
   function atualizarVfInfo() {
     const n = ['frente', 'cat', 'sub', 'mob', 'est', 'local', 'faixa', 'match'].filter(k => vf[k]).length;
     $('vfN').hidden = !n; $('vfN').textContent = n;
     $('vfLimpar').hidden = !n && !vf.ordem;
     $('vfPessoal').hidden = MT.perfilVazio(perfilMatch); $('vfPessoal').textContent = t('mtPessoal');
     $('vfPerfil').classList.toggle('ativo', !MT.perfilVazio(perfilMatch));
+    if ($('vfPerfilTxt')) $('vfPerfilTxt').textContent = t(MT.perfilVazio(perfilMatch) ? 'mtCalibrar' : 'mtAtivo');
+    $('vfPessoal').hidden = true;
+    atualizarConvite();
   }
   function passaVitrine(im) {
     if (vf.frente && im.frente !== vf.frente) return false;
@@ -1292,10 +1298,12 @@
     $('vfLimpar').addEventListener('click', () => { Object.assign(vf, VF_LIMPO); preencherVitrineFiltros(); buscar(); });
     $('vfAbrir').addEventListener('click', () => { const ab = $('vf').classList.toggle('aberto'); $('vfAbrir').setAttribute('aria-expanded', ab); });
     $('vfPerfil').addEventListener('click', () => abrirPerfilMatch($('vfPerfil')));
-    if ($('vfRapido')) $('vfRapido').addEventListener('click', () => abrirPerfilRapido($('vfRapido')));
+    if ($('mtRapido')) $('mtRapido').addEventListener('click', () => { fecharPerfilMatch(); abrirPerfilRapido($('vfPerfil')); });
+    if ($('mtConviteX')) $('mtConviteX').addEventListener('click', () => { conviteFechado = true; atualizarConvite(); });
+    document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-perfil-match][role=button]')) { e.preventDefault(); abrirPerfilMatch(e.target); } });
     // pontuação de interesse (escondida do investidor; só conta com o aceite dos cookies de desempenho)
     document.addEventListener('click', e => { if (e.target.closest('[data-dataroom]') && window.Interesse) Interesse.registrar('dossie'); });
-    document.addEventListener('click', e => { const b = e.target.closest('[data-perfil-match]'); if (b) abrirPerfilMatch(b); });
+    document.addEventListener('click', e => { if (e.target.closest('#aoBtn,#aoBtnMob,#aoOverlay')) return; const b = e.target.closest('[data-perfil-match]'); if (b) abrirPerfilMatch(b); });
     $('mtFechar').addEventListener('click', fecharPerfilMatch);
     $('mtOverlay').addEventListener('click', e => { if (e.target.id === 'mtOverlay') fecharPerfilMatch(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mtOverlay').hidden) fecharPerfilMatch(); });

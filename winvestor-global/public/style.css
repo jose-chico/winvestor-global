@@ -2711,3 +2711,11 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .ao-corpo { grid-auto-rows: max-content; align-content: start; }
 .ao-tab { overflow-y: visible; }
 .ao-aviso.ao-ok { border-style: solid; border-color: rgba(60,200,120,.55); color: #9be3b8; }
+/* Perfil de Investimento: atalhos clicáveis + convite discreto */
+.vw-match[data-perfil-match], .usuario[data-perfil-match], .nav-usuario[data-perfil-match] { cursor: pointer; }
+.vw-match[data-perfil-match]:hover { filter: brightness(1.2); text-decoration: underline; }
+.usuario[data-perfil-match]:hover .usuario-nome { text-decoration: underline; }
+.mt-convite { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 8px; font-size: 12.5px; }
+.mt-convite[hidden] { display: none; }
+.mt-convite-b { background: rgba(217,174,98,.12); border: 1px solid rgba(217,174,98,.45); color: #f1d9a4; border-radius: 999px; padding: 6px 14px; cursor: pointer; font: inherit; }
+.mt-convite-x { background: none; border: 0; color: #9aa3b5; font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; }

@@ -262,7 +262,7 @@ test('taxonomia: 5 categorias da diretoria, mobiliário, estágio, migração, f
   TX.CATEGORIAS.forEach(c => c.subcategorias.forEach(s => assert.ok(F.grupoDe(s.id), s.id)));
   // cadastros antigos viram os tipos novos
   assert.deepEqual(TX.migrar({ categoria: 'hospitalidade', subcategoria: 'resorts', situacao: 'em_desenvolvimento', esp: { mobiliado: 'Sim' } }),
-    { categoria: 'comercial', subcategoria: 'resort', situacao: 'em_construcao', esp: {}, mobiliario: 'mobiliado' });
+    { categoria: 'terrenos', subcategoria: 'resort', situacao: 'em_construcao', esp: {}, mobiliario: 'mobiliado' });
   // mobiliário só em Residencial e Comercial
   assert.ok(F.completude({ frente: 'compra', categoria: 'residencial', subcategoria: 'duplex' }).faltamObrig.some(x => x.id === 'mobiliario'));
   assert.ok(!F.completude({ frente: 'compra', categoria: 'agro', subcategoria: 'sitio' }).faltamObrig.some(x => x.id === 'mobiliario'));
@@ -631,4 +631,19 @@ test('ORIGINAÇÃO IA: só comitê; sem chave fica desligada; resposta do Gemini
   }
   const r = O.interpretar({ candidates: [{ content: { parts: [{ text: 'x {"parametros":{"pais_origem":"Japão","perfis":["advocacia"],"tese":"Brasil"},"instituicoes":[{"nome":"Firma Real","cidade_pais":"Tóquio / Japão","fonte_url":"javascript:alert(1)"},{"nome":""}]} y' }] }, groundingMetadata: { groundingChunks: [{ web: { uri: 'https://exemplo.jp' } }] } }] });
   assert.equal(r.instituicoes.length, 1); assert.equal(r.instituicoes[0].fonteUrl, ''); assert.deepEqual(r.fontes, ['https://exemplo.jp']); assert.equal(r.parametros.paisOrigem, 'Japão');
+});
+
+test('CATEGORIAS DO ANUNCIAR (PDF da diretoria): subtipos novos, lotes dentro de cada categoria, categoria antiga é corrigida', async () => {
+  const TX = require('../src/taxonomia'), F = require('../src/formularios');
+  const cat = id => TX.categoria(id).subcategorias.map(s => s.id);
+  assert.ok(cat('residencial').includes('sobrado') && cat('residencial').includes('lote_residencial'));
+  assert.ok(cat('comercial').includes('terreno_comercial') && cat('comercial').includes('predio_multiusuario'));
+  assert.ok(cat('industrial').includes('area_industrial') && cat('industrial').includes('terminal_intermodal'));
+  assert.ok(cat('agro').includes('gleba_rural'));
+  ['loteamento_fechado', 'loteamento_aberto', 'condominio_desenvolvimento', 'hotel', 'resort', 'pousada', 'shopping_center', 'parque_tematico', 'gleba_urbana'].forEach(s => assert.ok(cat('terrenos').includes(s), s));
+  assert.equal(TX.categoria('terrenos').nome.pt, 'Empreendimentos'); assert.equal(TX.categoria('agro').nome.pt, 'Rural');
+  assert.equal(TX.pedeMobiliario('residencial', 'lote_residencial'), false); assert.equal(TX.pedeMobiliario('residencial', 'apto_padrao'), true);
+  assert.deepEqual(TX.migrar({ categoria: 'terrenos', subcategoria: 'lote_residencial' }), { categoria: 'residencial', subcategoria: 'lote_residencial' });
+  const tk = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  assert.ok(tk);
 });

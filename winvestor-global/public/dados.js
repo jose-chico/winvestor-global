@@ -691,3 +691,8 @@ Object.assign(TEXTOS.pt, {"rcGuia": "Guia Fiscal"});
 Object.assign(TEXTOS.en, {"rcGuia": "Tax Guide"});
 Object.assign(TEXTOS.es, {"rcGuia": "Guía Fiscal"});
 Object.assign(TEXTOS.ar, {"rcGuia": "الدليل الضريبي"});
+
+Object.assign(TEXTOS.pt, {mtCalibrar: 'Calibrar Perfil de Investimento', mtAtivo: 'Perfil de Match Ativo ✓', mtConvite: 'Calibre seu Match Score em 15 segundos', mtRapido: 'Perfil rápido (4 perguntas)'});
+Object.assign(TEXTOS.en, {mtCalibrar: 'Calibrate Investment Profile', mtAtivo: 'Match Profile Active ✓', mtConvite: 'Calibrate your Match Score in 15 seconds', mtRapido: 'Quick profile (4 questions)'});
+Object.assign(TEXTOS.es, {mtCalibrar: 'Calibrar Perfil de Inversión', mtAtivo: 'Perfil de Match Activo ✓', mtConvite: 'Calibre su Match Score en 15 segundos', mtRapido: 'Perfil rápido (4 preguntas)'});
+Object.assign(TEXTOS.ar, {mtCalibrar: 'معايرة الملف الاستثماري', mtAtivo: 'ملف التطابق نشط ✓', mtConvite: 'اضبط Match Score خلال 15 ثانية', mtRapido: 'ملف سريع (4 أسئلة)'});
