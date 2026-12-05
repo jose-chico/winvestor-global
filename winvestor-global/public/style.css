@@ -2730,3 +2730,8 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .pn-modo { flex: 1 1 0; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.18); color: #cfd6e6; border-radius: 8px; padding: 9px 10px; font: inherit; font-weight: 600; cursor: pointer; }
 .pn-modo.ativo { background: #13306e; border-color: #3d68c4; color: #fff; }
 .painel-caixa[data-x] .pn-modos { display: flex; }
+/* Localização: cada país é um menu que abre e fecha */
+.loc-tog { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.loc-seta { font-style: normal; opacity: .65; transition: transform .2s; }
+.loc-tog[aria-expanded="true"] .loc-seta { transform: rotate(180deg); }
+.loc-sub[hidden] { display: none; }

@@ -101,12 +101,12 @@
     const campo = painel.querySelector('.loc-busca');
     campo.addEventListener('input', () => listar(campo.value));
     painel.querySelector('.loc-x').addEventListener('click', fechar);
-    painel.addEventListener('click', e => { if (e.target === painel) return fechar(); const b = e.target.closest('[data-v]'); if (b) escolher(b.dataset.v); });
+    painel.addEventListener('click', e => { if (e.target === painel) return fechar(); const g = e.target.closest('[data-tog]'); if (g) { const sub = g.nextElementSibling, abrir = sub.hidden; sub.hidden = !abrir; g.setAttribute('aria-expanded', abrir); if (abrir) g.scrollIntoView({ block: 'nearest' }); return; } const b = e.target.closest('[data-v]'); if (b) escolher(b.dataset.v); });
     document.addEventListener('keydown', e => {
       if (painel.hidden) return;
       if (e.key === 'Escape') { e.stopPropagation(); fechar(); }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        const itens = [...painel.querySelectorAll('.loc-lista [data-v]')]; if (!itens.length) return; e.preventDefault();
+        const itens = [...painel.querySelectorAll('.loc-lista [data-v],.loc-lista [data-tog]')].filter(x => x.offsetParent); if (!itens.length) return; e.preventDefault();
         const i = itens.indexOf(document.activeElement), n = e.key === 'ArrowDown' ? Math.min(itens.length - 1, i + 1) : Math.max(0, i - 1);
         (i < 0 && e.key === 'ArrowUp' ? painel.querySelector('.loc-busca') : itens[n < 0 ? 0 : n]).focus();
       }
@@ -130,11 +130,20 @@
       h += item('', tx(T.todas, idi), '', 'loc-todas', !val);
       const temPolo = POLOS.filter(([v]) => v.startsWith('r:') ? imoveis.some(i => i.regiao === v.slice(2)) : imoveis.some(i => i.pais === v));
       if (temPolo.length) h += `<p class="loc-grupo">${esc(tx(T.polos, idi))}</p><div class="loc-polos">` + temPolo.map(([v, id]) => item(v, ctx.nomePais(id, idi), '', 'loc-polo', val === v)).join('') + '</div>';
-      let cont = null, pais = null;
+      // cada país é um menu que abre/fecha (não deixa tudo aberto); abre sozinho o país da cidade já escolhida
+      const sel = ls.find(l => l.v === val && l.nivel === 'cidade'), abrirPais = sel && sel.pais;
+      let cont = null, aberto = false;
+      const fecha = () => { if (aberto) { h += '</div>'; aberto = false; } };
       ls.forEach(l => {
-        if (l.cont !== cont) { cont = l.cont; h += `<p class="loc-grupo">${esc(tx(CONT[cont], idi))}</p>`; }
-        h += item(l.v, l.nivel === 'pais' ? l.rotulo + ' — ' + tx(T.todoPais, idi) : l.rotulo, '', l.nivel === 'pais' ? 'loc-pais' : 'loc-cidade', val === l.v);
+        if (l.cont !== cont) { fecha(); cont = l.cont; h += `<p class="loc-grupo">${esc(tx(CONT[cont], idi))}</p>`; }
+        if (l.nivel === 'pais') {
+          fecha(); const on = abrirPais === l.pais;
+          h += `<button type="button" class="loc-item loc-pais loc-tog" data-tog="${esc(l.pais)}" aria-expanded="${on}"><b>${esc(l.rotulo + ' — ' + tx(T.todoPais, idi))}</b><i class="loc-seta" aria-hidden="true">▾</i></button><div class="loc-sub"${on ? '' : ' hidden'}>`;
+          aberto = true;
+          h += item(l.v, tx(T.todoPais, idi).replace(/^./, c => c.toUpperCase()) + ' · ' + l.rotulo, '', 'loc-cidade', val === l.v);
+        } else h += item(l.v, l.rotulo, '', 'loc-cidade', val === l.v);
       });
+      fecha();
       if (ctx.corredores && ctx.corredores.length) h += `<p class="loc-grupo">${esc(tx(T.corr, idi))}</p>` + ctx.corredores.map(id => item('x:' + id, ctx.nomePais(id, idi), '', 'loc-cidade', val === 'x:' + id)).join('');
     }
     lista.innerHTML = h;
