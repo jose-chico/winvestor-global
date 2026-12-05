@@ -236,7 +236,7 @@
   Object.assign(UI.pt, {
     passos: ['Conta', 'KYC', 'Tipo', 'Dados', 'Detalhes', 'Lastro e mídia', 'Resumo'],
     etapas: ['Pacote', 'Dados e KYC', 'Pagamento'], etapaDe: 'Etapa {a} de 3',
-    pkT: 'Escolha o seu pacote', pkTese: 'Todo anúncio já conta com inteligência preditiva e comportamental e busca ativa de compradores, investidores e parceiros no Brasil e nos polos internacionais. Não existe taxa básica para ligar o motor da plataforma.',
+    pkT: 'Escolha sua modalidade', pkTese: 'Todo anúncio já conta com inteligência preditiva e comportamental e busca ativa de compradores, investidores e parceiros no Brasil e nos polos internacionais. Não existe taxa básica para ligar o motor da plataforma.',
     pkPerfil: 'Seu perfil', pkSouImob: 'Você é', pkFaixa: 'Pacote / faixa', pkModal: 'Modalidades', pkPrazo: 'Prazo do contrato', pkAcel: 'Aceleração (opcional)', pkSemAcel: 'Sem aceleração',
     pkAcelTxt: 'Mais visibilidade e pressão de campanha por uma janela de tempo. Cobrada à parte, sem duplicar comissões de fechamento nem os 0,5% do VGV.',
     pkPorAnuncio: '/imóvel · mês', pkTotalPacote: 'Total do pacote (média): {v}/mês', pkValorAnuncio: 'Valor por anúncio', pkMes: '/mês', pkMes1: '1 mês', pkMeses: '{n} meses', pkMensal: 'Mensal', pkTrimestral: 'Trimestral', pkLongo: 'longo prazo', pkPorImovel: '≈ {v} por imóvel', pkXml: 'Integração XML / feed', pkAPartir: 'a partir de',
@@ -254,7 +254,7 @@
   Object.assign(UI.en, {
     passos: ['Account', 'KYC', 'Type', 'Details', 'Features', 'Documents & media', 'Summary'],
     etapas: ['Package', 'Details & KYC', 'Payment'], etapaDe: 'Stage {a} of 3',
-    pkT: 'Choose your package', pkTese: 'Every listing already includes predictive and behavioural intelligence and active search for buyers, investors and partners in Brazil and the international hubs. There is no basic fee to switch the platform engine on.',
+    pkT: 'Choose your model', pkTese: 'Every listing already includes predictive and behavioural intelligence and active search for buyers, investors and partners in Brazil and the international hubs. There is no basic fee to switch the platform engine on.',
     pkPerfil: 'Your profile', pkSouImob: 'You are', pkFaixa: 'Package / tier', pkModal: 'Models', pkPrazo: 'Contract term', pkAcel: 'Acceleration (optional)', pkSemAcel: 'No acceleration',
     pkAcelTxt: 'More visibility and campaign pressure for a time window. Charged separately, without duplicating closing fees or the 0.5% of GDV.',
     pkPorAnuncio: '/property · month', pkTotalPacote: 'Package total (average): {v}/month', pkValorAnuncio: 'Price per listing', pkMes: '/month', pkMes1: '1 month', pkMeses: '{n} months', pkMensal: 'Monthly', pkTrimestral: 'Quarterly', pkLongo: 'long term', pkPorImovel: '≈ {v} per property', pkXml: 'XML / feed integration', pkAPartir: 'from',
@@ -272,7 +272,7 @@
   Object.assign(UI.es, {
     passos: ['Cuenta', 'KYC', 'Tipo', 'Datos', 'Detalles', 'Documentos y medios', 'Resumen'],
     etapas: ['Paquete', 'Datos y KYC', 'Pago'], etapaDe: 'Etapa {a} de 3',
-    pkT: 'Elija su paquete', pkTese: 'Todo anuncio ya cuenta con inteligencia predictiva y conductual y búsqueda activa de compradores, inversores y socios en Brasil y en los polos internacionales. No existe una tarifa básica para encender el motor de la plataforma.',
+    pkT: 'Elija su modalidad', pkTese: 'Todo anuncio ya cuenta con inteligencia predictiva y conductual y búsqueda activa de compradores, inversores y socios en Brasil y en los polos internacionales. No existe una tarifa básica para encender el motor de la plataforma.',
     pkPerfil: 'Su perfil', pkSouImob: 'Usted es', pkFaixa: 'Paquete / rango', pkModal: 'Modalidades', pkPrazo: 'Plazo del contrato', pkAcel: 'Aceleración (opcional)', pkSemAcel: 'Sin aceleración',
     pkAcelTxt: 'Más visibilidad y presión de campaña durante una ventana de tiempo. Se cobra aparte, sin duplicar comisiones de cierre ni el 0,5% del VGV.',
     pkPorAnuncio: '/inmueble · mes', pkTotalPacote: 'Total del paquete (promedio): {v}/mes', pkValorAnuncio: 'Valor por anuncio', pkMes: '/mes', pkMes1: '1 mes', pkMeses: '{n} meses', pkMensal: 'Mensual', pkTrimestral: 'Trimestral', pkLongo: 'largo plazo', pkPorImovel: '≈ {v} por inmueble', pkXml: 'Integración XML / feed', pkAPartir: 'desde',
@@ -290,7 +290,7 @@
   Object.assign(UI.ar, {
     passos: ['الحساب', 'اعرف عميلك', 'النوع', 'البيانات', 'التفاصيل', 'المستندات والوسائط', 'الملخص'],
     etapas: ['الباقة', 'البيانات والتحقق', 'الدفع'], etapaDe: 'المرحلة {a} من 3',
-    pkT: 'اختر باقتك', pkTese: 'كل إعلان يتضمن مسبقاً الذكاء التنبؤي والسلوكي والبحث النشط عن المشترين والمستثمرين والشركاء في البرازيل والمراكز الدولية. لا توجد رسوم أساسية لتشغيل محرك المنصة.',
+    pkT: 'اختر نموذجك', pkTese: 'كل إعلان يتضمن مسبقاً الذكاء التنبؤي والسلوكي والبحث النشط عن المشترين والمستثمرين والشركاء في البرازيل والمراكز الدولية. لا توجد رسوم أساسية لتشغيل محرك المنصة.',
     pkPerfil: 'ملفك', pkSouImob: 'أنت', pkFaixa: 'الباقة / الشريحة', pkModal: 'النماذج', pkPrazo: 'مدة العقد', pkAcel: 'التسريع (اختياري)', pkSemAcel: 'بدون تسريع',
     pkAcelTxt: 'ظهور أكبر وضغط حملة لفترة زمنية. يُحتسب منفصلاً، دون تكرار عمولات الإغلاق أو نسبة 0.5% من إجمالي المبيعات.',
     pkPorAnuncio: '/عقار · شهر', pkTotalPacote: 'إجمالي الباقة (متوسط): {v}/شهر', pkValorAnuncio: 'السعر لكل إعلان', pkMes: '/شهر', pkMes1: 'شهر واحد', pkMeses: '{n} أشهر', pkMensal: 'شهري', pkTrimestral: 'ربع سنوي', pkLongo: 'طويل الأجل', pkPorImovel: '≈ {v} لكل عقار', pkXml: 'تكامل XML / تغذية', pkAPartir: 'ابتداءً من',
