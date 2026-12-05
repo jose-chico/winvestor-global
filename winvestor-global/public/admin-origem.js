@@ -48,9 +48,25 @@
     const tese = /brasil/.test(s) ? 'Investimentos no Brasil' : '';
     return { pais, perfis: perfis.length ? perfis : PERFIS.map(x => x[1]), tese };
   }
-  function buscar() {
+  const api = () => window.WinAPI && WinAPI.online ? WinAPI : null;
+  // IA real só quando a API está online e o servidor tem as variáveis do Vertex AI; senão, demonstração
+  async function statusIA() { if (!api()) return false; try { return !!(await WinAPI.req('GET', '/api/originacao/status')).ligada; } catch (_) { return false; } }
+  async function buscar() {
     S.cmd = $('aoCmd').value.trim(); if (!S.cmd) return;
     S.param = interpretar(S.cmd); S.sel.clear();
+    if (await statusIA()) {
+      const bt = $('aoBuscar'); if (bt) { bt.disabled = true; bt.textContent = 'Mapeando…'; }
+      try {
+        const r = await WinAPI.req('POST', '/api/originacao/mapear', { comando: S.cmd });
+        S.param = { pais: r.parametros.paisOrigem || S.param.pais, perfis: r.parametros.perfis.length ? r.parametros.perfis : S.param.perfis, tese: r.parametros.tese || S.param.tese };
+        const internos = (window.Parceiros && Parceiros.lista ? Parceiros.lista() : []).map(p => ({ fonte: 'Base interna', nome: p.nome || p.instituicao || '—', local: [p.cidade, p.pais].filter(Boolean).join(' / ') || '—', esp: p.tipo || p.perfil || '—', resp: p.contato || '—', canal: p.email || p.site || '—' }));
+        S.achados = internos.concat(r.instituicoes.map(x => ({ fonte: 'Web · Vertex AI' + (x.fonteUrl ? ' · ' + x.fonteUrl : ''), nome: x.nome, local: x.local || '—', esp: x.esp || '—', resp: x.resp || '—', canal: x.canal || '—' })));
+        S.ia = true; S.erroIA = '';
+        registrar('Mapeamento por IA (' + r.provedor + ')', 'Fontes: ' + (r.fontes.length ? r.fontes.slice(0, 5).join(', ') : 'base interna'));
+      } catch (e) { S.erroIA = (e && e.mensagem) || 'Não consegui mapear agora.'; S.achados = []; }
+      return render();
+    }
+    S.ia = false;
     const internos = (window.Parceiros && Parceiros.lista ? Parceiros.lista() : []).map(p => ({ fonte: 'Base interna', nome: p.nome || p.instituicao || '—', local: [p.cidade, p.pais].filter(Boolean).join(' / ') || '—', esp: p.tipo || p.perfil || '—', resp: p.contato || '—', canal: p.email || p.site || '—' }));
     // Parte web (Vertex AI Grounding): ainda não conectada → linhas de EXEMPLO, claramente fictícias
     const web = S.param.perfis.map((pf, i) => ({ fonte: 'EXEMPLO · web (Vertex AI pendente)', exemplo: true, nome: 'Instituição de exemplo ' + String.fromCharCode(65 + i), local: (S.param.pais || 'País a definir'), esp: pf, resp: 'Responsáveis públicos (a preencher pela IA)', canal: 'Canal institucional oficial (a preencher pela IA)' }));
@@ -79,8 +95,9 @@
   }
   function render() {
     const d = ler(), c = $('aoCorpo'); if (!c) return;
-    let h = `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`;
+    let h = S.ia ? `<p class="ao-aviso ao-ok"><b>IA conectada (Vertex AI).</b> Dados públicos e institucionais, com revisão humana antes de qualquer contato. Nada é enviado automaticamente.</p>` : `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`;
     h += `<div class="ao-cmd"><textarea id="aoCmd" rows="2" placeholder="Ex.: Mapeie escritórios de advocacia, contadores internacionais e multi-family offices no Japão com foco em investimentos no Brasil" data-sem-mic>${esc(S.cmd)}</textarea><div class="ao-linha">${SR ? '<button type="button" id="aoMic" class="ao-mic" aria-label="Falar comando">🎙 Falar</button>' : ''}<button type="button" id="aoBuscar" class="ao-prim">Mapear</button></div></div>`;
+    if (S.erroIA) h += `<p class="ao-aviso" role="alert">${esc(S.erroIA)}</p>`;
     if (S.param) h += `<p class="ao-param">País-alvo: <b>${esc(S.param.pais || 'não identificado')}</b> · Perfis: <b>${esc(S.param.perfis.join(', '))}</b>${S.param.tese ? ' · Tese: <b>' + esc(S.param.tese) + '</b>' : ''}</p>`;
     if (S.achados.length) {
       h += `<div class="ao-tab" role="table"><div class="ao-th" role="row"><span></span><span>Instituição</span><span>Cidade / País</span><span>Especialidade</span><span>Responsáveis públicos</span><span>Canal oficial</span></div>${S.achados.map((x, i) => `<label class="ao-tr ${x.exemplo ? 'ao-ex' : ''}" role="row"><input type="checkbox" data-i="${i}" ${S.sel.has(i) ? 'checked' : ''}><span>${esc(x.nome)}<small>${esc(x.fonte)}</small></span><span>${esc(x.local)}</span><span>${esc(x.esp)}</span><span>${esc(x.resp)}</span><span>${esc(x.canal)}</span></label>`).join('')}</div>`;

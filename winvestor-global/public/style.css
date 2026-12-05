@@ -2710,3 +2710,4 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .ao-vazio { margin: 0; font-size: 12.5px; color: #8b93a1; }
 .ao-corpo { grid-auto-rows: max-content; align-content: start; }
 .ao-tab { overflow-y: visible; }
+.ao-aviso.ao-ok { border-style: solid; border-color: rgba(60,200,120,.55); color: #9be3b8; }

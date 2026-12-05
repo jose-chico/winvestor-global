@@ -619,3 +619,16 @@ test('EXCLUIR anúncio: rascunho e em auditoria saem; publicado não', async () 
   assert.equal((await chamar('DELETE', `/api/anuncios/${r.id}`, null, ta)).status, 200);
   assert.equal((await chamar('DELETE', `/api/anuncios/${r.id}`, null, ta)).status, 404);
 });
+
+test('ORIGINAÇÃO IA: só comitê; sem chave fica desligada; resposta do Gemini é saneada', async () => {
+  const O = require('../src/originacao');
+  assert.equal((await chamar('GET', '/api/originacao/status')).status, 401);
+  const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  if (tc) {
+    const st = (await chamar('GET', '/api/originacao/status', null, tc)).json;
+    assert.equal(st.ligada, O.ligada());
+    if (!O.ligada()) assert.equal((await chamar('POST', '/api/originacao/mapear', { comando: 'Mapeie advogados no Japão' }, tc)).status, 503);
+  }
+  const r = O.interpretar({ candidates: [{ content: { parts: [{ text: 'x {"parametros":{"pais_origem":"Japão","perfis":["advocacia"],"tese":"Brasil"},"instituicoes":[{"nome":"Firma Real","cidade_pais":"Tóquio / Japão","fonte_url":"javascript:alert(1)"},{"nome":""}]} y' }] }, groundingMetadata: { groundingChunks: [{ web: { uri: 'https://exemplo.jp' } }] } }] });
+  assert.equal(r.instituicoes.length, 1); assert.equal(r.instituicoes[0].fonteUrl, ''); assert.deepEqual(r.fontes, ['https://exemplo.jp']); assert.equal(r.parametros.paisOrigem, 'Japão');
+});

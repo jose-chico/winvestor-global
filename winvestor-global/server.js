@@ -42,6 +42,7 @@ app.use('/api/jornadas', require('./src/rotas/jornadas'));
 app.use('/api/governanca', require('./src/rotas/governanca'));
 app.use('/api/dataroom', require('./src/rotas/dataroom'));
 app.use('/api/financiamento', require('./src/rotas/financiamento'));
+app.use('/api/originacao', require('./src/rotas/originacao'));
 app.use('/api', (_req, res) => res.status(404).json({ erro: 'rota_nao_encontrada', mensagem: 'Rota não encontrada.' }));
 
 // serve o site localmente (na Vercel, a pasta public/ é servida direto pela CDN)
