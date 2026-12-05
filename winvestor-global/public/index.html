@@ -130,17 +130,12 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span id="tituloDestino">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência preditiva</em><em class="sub-web" data-i18n="titulo2w">com Segurança Institucional &amp; Inteligência Preditiva</em></h1>
         <!-- só no mobile (layout da diretoria): Comprar / Investir logo abaixo do título -->
         <div class="modos-hero" role="group" aria-label="Modo">
-          <button type="button" class="modo mh-comprar" data-modo="comprar" aria-haspopup="dialog">
-            <span><span data-i18n="comprar">Comprar</span> (<span data-i18n="investirTag">IA preditiva</span>)</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5.5L12 3l8 2.5V21"/><path d="M9 21v-4h6v4M8 8h1M8 11.5h1M8 15h1M15 8h1M15 11.5h1M15 15h1M2.5 21h19"/></svg></button>
-          <button type="button" class="modo mh-investir" data-modo="investir" aria-haspopup="dialog">
-            <span><span data-i18n="investir">Investir</span> (<span data-i18n="investirTag">IA preditiva</span>)</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg></button>
+          <button type="button" class="modo mh-comprar mh-unico" data-modo="comprar" aria-haspopup="dialog">
+            <span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span> (<span data-i18n="investirTag">IA preditiva</span>)</span></button>
         </div>
         <!-- só na web (layout da diretoria): ações em grade 2×2 e a faixa de validados -->
         <div class="acoes-web">
-          <button type="button" class="modo aw-caixa aw-comprar" data-modo="comprar" aria-haspopup="dialog"><span data-i18n="comprar">Comprar</span>&nbsp;(<span data-i18n="investirTag">IA preditiva</span>)</button>
-          <button type="button" class="modo aw-texto" data-modo="investir" aria-haspopup="dialog"><span data-i18n="investir">Investir</span>&nbsp; (<span data-i18n="investirTag">IA preditiva</span>)</button>
+          <button type="button" class="modo aw-caixa aw-comprar aw-unico" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span> (<span data-i18n="investirTag">IA preditiva</span>)</span></button>
           <button type="button" class="aw-caixa aw-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
           <button type="button" class="aw-texto" data-demo="mapear"><span data-i18n="mapear">Mapear Demanda</span>&nbsp; (<span data-i18n="anunciantesP">Anunciantes</span>) <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg></button>
         </div>
@@ -241,7 +236,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       <div class="modos" role="group" aria-label="Modo">
           <button type="button" class="modo" data-modo="comprar" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5.5L12 3l8 2.5V21"/><path d="M9 21v-4h6v4M8 8h1M8 11.5h1M8 15h1M15 8h1M15 11.5h1M15 15h1M2.5 21h19"/></svg>
-            <span><span data-i18n="comprar">Comprar</span> (<span data-i18n="investirTag">IA preditiva</span>)</span></button>
+            <span data-i18n="comprar">Comprar</span></button>
           <button type="button" class="modo" data-modo="investir" aria-haspopup="dialog">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg>
             <span data-i18n="investir">Investir</span></button>
@@ -396,6 +391,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
+    <div class="pn-modos" role="group" aria-label="Modo"><button type="button" class="pn-modo" data-pn="comprar" data-i18n="comprar">Comprar</button><button type="button" class="pn-modo" data-pn="investir" data-i18n="investir">Investir</button></div>
     <form class="busca" id="formBusca" role="search">
           <div class="busca-filtros">
             <label class="busca-campo">

@@ -1709,6 +1709,7 @@
     $('painelTitulo').textContent = t(modo === 'investir' ? 'painelInvestir' : 'painelComprar');
     $('painelSub').textContent = t(modo === 'investir' ? 'painelSubI' : 'painelSubC');
     $('painelBusca').dataset.modo = modo;
+    document.querySelectorAll('.pn-modo').forEach(x => { const on = x.dataset.pn === modo; x.classList.toggle('ativo', on); x.setAttribute('aria-pressed', on); });
     preencherCategorias(); chipsPlaceholderModo();
   }
   function abrirPainel(m, origem) {
@@ -1720,6 +1721,7 @@
     buscar();
     setTimeout(() => $('filtroLocal').focus(), 60);
   }
+  document.querySelectorAll('.pn-modo').forEach(x => x.addEventListener('click', () => { if (modo === x.dataset.pn) return; modo = x.dataset.pn; textosPainel(); sincronizarModo(); buscar(); }));
   function fecharPainel() {
     $('painelBusca').hidden = true;
     document.body.classList.remove('painel-aberto');
