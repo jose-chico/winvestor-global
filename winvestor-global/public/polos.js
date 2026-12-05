@@ -117,7 +117,7 @@
     if (lang === 'es' && v.m && u === 'bi') { n = Array.isArray(n) ? n.map(x => x * 1000) : n * 1000; u = 'M'; }
     const num = Array.isArray(n) ? n.map(nf).join('–') : nf(n);
     const plural = Array.isArray(n) ? true : n >= 2;
-    const pre = { '~': lang === 'ar' ? 'نحو ' : '~', '>': { pt: 'mais de ', en: 'over ', es: 'más de ', ar: 'أكثر من ' }[lang] }[v.pre] || '';
+    const pre = { '~': lang === 'ar' ? 'نحو ' : '', '>': { pt: 'mais de ', en: 'over ', es: 'más de ', ar: 'أكثر من ' }[lang] }[v.pre] || '';
     if (v.pct) return pre + num + { pt: '% a.a.', en: '%/yr', es: ' % anual', ar: '% سنويًا' }[lang];
     const UN = {
       pt: { mil: 'mil', mi: plural ? 'milhões' : 'milhão', bi: v.m ? 'bi' : 'bilhões', tri: v.m ? 'tri' : 'trilhões' },

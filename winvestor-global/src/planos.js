@@ -52,6 +52,18 @@
     ]
   };
   const ENTRADA_EMPREENDEDOR = 3000;
+  // Empreendedor: porte do projeto (VGV ou captação) define a mensalidade. Critério técnico fica em "Regras de negócio".
+  const PORTES = [
+    { id: 'f1', rotulo: L('Faixa 1 · Base', 'Tier 1 · Base', 'Nivel 1 · Base', 'الفئة 1 · الأساسية'), porte: L('Até R$ 15 milhões', 'Up to R$ 15 million', 'Hasta R$ 15 millones', 'حتى 15 مليون ريال'), mensal: 800,
+      criterio: L('Loteamentos menores, incorporações locais, venda de cotas minoritárias e ativos regionais.', 'Smaller subdivisions, local developments, minority share sales and regional assets.', 'Loteos menores, desarrollos locales, venta de cuotas minoritarias y activos regionales.', 'مخططات صغيرة، مشاريع محلية، بيع حصص أقلية وأصول إقليمية.') },
+    { id: 'f2', rotulo: L('Faixa 2 · Médio', 'Tier 2 · Mid', 'Nivel 2 · Medio', 'الفئة 2 · المتوسطة'), porte: L('R$ 15 mi a R$ 50 mi', 'R$ 15M to R$ 50M', 'R$ 15 M a R$ 50 M', 'من 15 إلى 50 مليون ريال'), mensal: 1500,
+      criterio: L('Incorporações de médio porte, loteamentos abertos/fechados estruturados e CRIs de médio volume.', 'Mid-size developments, structured open/gated subdivisions and mid-volume CRIs.', 'Desarrollos medianos, loteos abiertos/cerrados estructurados y CRIs de volumen medio.', 'مشاريع متوسطة، مخططات مفتوحة/مغلقة منظمة وصكوك CRI متوسطة الحجم.') },
+    { id: 'f3', rotulo: L('Faixa 3 · Grande', 'Tier 3 · Large', 'Nivel 3 · Grande', 'الفئة 3 · الكبيرة'), porte: L('R$ 50 mi a R$ 120 mi', 'R$ 50M to R$ 120M', 'R$ 50 M a R$ 120 M', 'من 50 إلى 120 مليون ريال'), mensal: 1800,
+      criterio: L('Strip malls, hotéis, parques logísticos, loteamentos de grande escala ou emissões estruturadas.', 'Strip malls, hotels, logistics parks, large-scale subdivisions or structured issuances.', 'Strip malls, hoteles, parques logísticos, loteos de gran escala o emisiones estructuradas.', 'مراكز تجارية صغيرة، فنادق، مجمعات لوجستية، مخططات كبيرة أو إصدارات منظمة.') },
+    { id: 'f4', rotulo: L('Faixa 4 · Institucional', 'Tier 4 · Institutional', 'Nivel 4 · Institucional', 'الفئة 4 · المؤسسية'), porte: L('Acima de R$ 120 milhões', 'Above R$ 120 million', 'Más de R$ 120 millones', 'أكثر من 120 مليون ريال'), mensal: 2000,
+      criterio: L('Shopping centers, resorts, grandes CRIs, complexos multiuso ou teses internacionais em moeda forte.', 'Shopping centers, resorts, large CRIs, mixed-use complexes or international hard-currency theses.', 'Centros comerciales, resorts, grandes CRIs, complejos multiuso o tesis internacionales en moneda fuerte.', 'مراكز تسوق، منتجعات، صكوك CRI كبيرة، مجمعات متعددة الاستخدامات أو طروحات دولية بعملة صعبة.') }
+  ];
+  const porteDe = id => PORTES.find(x => x.id === id) || null;
 
   // prazos contratuais (meses). 36 meses só como opção de longo prazo / parceria, nunca exigência.
   const PRAZOS = { proprietario: [1, 3], corretor: [3, 6, 12, 36], imobiliaria: [3, 6, 12, 36], empreendedor: [3, 6, 12] };
@@ -98,7 +110,8 @@
     const perfil = (GRUPOS.find(g => g.id === grupo).perfis.includes(pl.perfil) ? pl.perfil : GRUPOS.find(g => g.id === grupo).perfis[0]);
     return {
       grupo, perfil, pacote: pc ? pc.id : '', prazo: PRAZOS[grupo].includes(prazo) ? prazo : 0, acel,
-      ok: pl.ok === true && !!pc && PRAZOS[grupo].includes(prazo), okEm: pl.ok === true && typeof pl.okEm === 'string' ? pl.okEm.slice(0, 40) : null
+      ...(grupo === 'empreendedor' ? { porte: porteDe(pl.porte) ? pl.porte : '' } : {}),
+      ok: pl.ok === true && !!pc && PRAZOS[grupo].includes(prazo) && (grupo !== 'empreendedor' || !!porteDe(pl.porte)), okEm: pl.ok === true && typeof pl.okEm === 'string' ? pl.okEm.slice(0, 40) : null
     };
   }
   const completo = pl => { const x = limpar(pl); return !!(x && x.ok); };
@@ -107,19 +120,20 @@
   function calcular(pl) {
     const x = limpar(pl) || {};
     const pc = pacote(x.grupo, x.pacote);
-    const mensal = pc ? pc.mensal : null;
+    const pt = x.grupo === 'empreendedor' ? porteDe(x.porte) : null;
+    const mensal = pt ? pt.mensal : pc ? pc.mensal : null;
     const entrada = x.grupo === 'empreendedor' ? ENTRADA_EMPREENDEDOR : 0;
     const acel = x.acel && ACELERACAO[x.grupo] ? ACELERACAO[x.grupo][x.acel] : 0;
     return {
       mensal, entrada, acel, prazo: x.prazo || 0, aPartirDe: !!(pc && pc.aPartirDe), xml: !!(pc && pc.xml),
-      mensalAConfirmar: x.grupo === 'empreendedor',
+      mensalAConfirmar: x.grupo === 'empreendedor' && !pt,
       // 1ª cobrança: entrada (empreendedor) + 1ª mensalidade + aceleração escolhida
       agora: entrada + (mensal || 0) + acel,
       contrato: mensal && x.prazo ? mensal * x.prazo : null
     };
   }
 
-  const PLANOS = { GRUPOS, PACOTES, PRAZOS, LONGO_PRAZO, JANELAS, ACELERACAO, ESCOPO_ACEL, PAGAMENTOS, ENTRADA_EMPREENDEDOR, imoveis,
+  const PLANOS = { PORTES, porteDe, GRUPOS, PACOTES, PRAZOS, LONGO_PRAZO, JANELAS, ACELERACAO, ESCOPO_ACEL, PAGAMENTOS, ENTRADA_EMPREENDEDOR, imoveis,
     grupoDoPerfil, pacote, pagamentosDe, limpar, completo, calcular,
     nome: (o, idioma) => (o && (o[idioma] || o.pt)) || '' };
   if (typeof module !== 'undefined' && module.exports) module.exports = PLANOS;

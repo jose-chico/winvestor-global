@@ -1,0 +1,127 @@
+/* ADMIN · ORIGINAÇÃO IA — casca de demonstração (Vertex AI/Gemini ainda NÃO conectado).
+   Visível só com sessão de Administrador (comitê). Voz = reconhecimento do navegador.
+   Sem disparo automático: a IA só organiza e redige rascunhos; envio é sempre manual. */
+(function () {
+  const CH = 'winv_originacao_demo';
+  const STATUS = ['Mapeado', 'Dossiê preparado', 'Em contato', 'Parceiro ativo'];
+  const PERFIS = [['advoca|juridic|legal|law', 'Escritório de advocacia'], ['contad|tribut|fiscal|account|tax', 'Contabilidade / tributação internacional'], ['family|office|alocador|gestora|wealth', 'Multi-family office / alocador']];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ler = () => { try { return JSON.parse(localStorage.getItem(CH) || 'null') || { crm: [], log: [] }; } catch (_) { return { crm: [], log: [] }; } };
+  const gravar = d => { try { localStorage.setItem(CH, JSON.stringify(d)); } catch (_) { /* só memória */ } };
+  const admin = () => { try { return !!(window.WinConta && WinConta.backend().comite.logado()); } catch (_) { return false; } };
+  const S = { cmd: '', param: null, achados: [], sel: new Set(), rascunho: '' };
+
+  const ICONE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M3.5 10h13M10 3.5c2 2 2 11 0 13M10 3.5c-2 2-2 11 0 13"/><rect x="16" y="13" width="4" height="7" rx="2"/><path d="M14.8 17.5a3.2 3.2 0 0 0 6.4 0"/></svg>';
+
+  function criarBotoes() {
+    if ($('aoBtn')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'aoBtn'; b.className = 'ao-btn'; b.hidden = true;
+    b.innerHTML = ICONE + '<span>ADMIN · ORIGINAÇÃO IA</span>';
+    b.addEventListener('click', abrir);
+    const us = document.querySelector('.topo .usuario'); if (us) us.insertBefore(b, us.firstChild); else { const acoes = document.querySelector('.topo-acoes'); if (acoes) acoes.insertBefore(b, acoes.firstChild); }   // canto superior direito, ao lado do perfil
+    const m = document.createElement('button');
+    m.type = 'button'; m.id = 'aoBtnMob'; m.className = 'ao-btn ao-btn-mob'; m.hidden = true;
+    m.innerHTML = ICONE + '<span>ADMIN · ORIGINAÇÃO IA</span>';
+    m.addEventListener('click', () => { const nav = $('nav'); abrir(); const mb = $('btnMenu'); if (mb && mb.getAttribute('aria-expanded') === 'true') mb.click(); });
+    const nav = $('nav'); if (nav) nav.insertBefore(m, nav.firstChild);
+  }
+  function atualizarVisibilidade() {
+    const v = admin();
+    ['aoBtn', 'aoBtnMob'].forEach(id => { const e = $(id); if (e) e.hidden = !v; });
+    if (!v && $('aoOverlay') && !$('aoOverlay').hidden) fechar();
+  }
+
+  function interpretar(t) {
+    const s = t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const perfis = PERFIS.filter(([re]) => new RegExp(re).test(s)).map(x => x[1]);
+    const D = window.DEMANDA; let pais = '';
+    // país de ORIGEM do mapeamento: o primeiro citado que não seja o Brasil (o Brasil é a tese/destino)
+    if (D && D.PAISES) {
+      const sa = x => D.semAcento ? D.semAcento(x) : x.toLowerCase();
+      const ach = D.PAISES.filter(p => (p.a || []).some(a => new RegExp('(^|[^a-z])' + sa(a).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)').test(s)));
+      const outro = ach.find(p => p.id !== 'Brasil'); const p = outro || ach[0];
+      if (p) pais = D.nomePais(p.id, 'pt');
+    }
+    const tese = /brasil/.test(s) ? 'Investimentos no Brasil' : '';
+    return { pais, perfis: perfis.length ? perfis : PERFIS.map(x => x[1]), tese };
+  }
+  function buscar() {
+    S.cmd = $('aoCmd').value.trim(); if (!S.cmd) return;
+    S.param = interpretar(S.cmd); S.sel.clear();
+    const internos = (window.Parceiros && Parceiros.lista ? Parceiros.lista() : []).map(p => ({ fonte: 'Base interna', nome: p.nome || p.instituicao || '—', local: [p.cidade, p.pais].filter(Boolean).join(' / ') || '—', esp: p.tipo || p.perfil || '—', resp: p.contato || '—', canal: p.email || p.site || '—' }));
+    // Parte web (Vertex AI Grounding): ainda não conectada → linhas de EXEMPLO, claramente fictícias
+    const web = S.param.perfis.map((pf, i) => ({ fonte: 'EXEMPLO · web (Vertex AI pendente)', exemplo: true, nome: 'Instituição de exemplo ' + String.fromCharCode(65 + i), local: (S.param.pais || 'País a definir'), esp: pf, resp: 'Responsáveis públicos (a preencher pela IA)', canal: 'Canal institucional oficial (a preencher pela IA)' }));
+    S.achados = internos.concat(web);
+    registrar('Comando de voz/texto', 'Fontes: base interna (' + internos.length + ') + web (simulada)');
+    render();
+  }
+  function registrar(acao, fontes) {
+    const d = ler(); d.log.unshift({ em: new Date().toISOString(), comando: S.cmd, acao, fontes: fontes || '' }); d.log = d.log.slice(0, 200); gravar(d);
+  }
+  function salvar() {
+    const d = ler(), n = [...S.sel].map(i => S.achados[i]).filter(x => x && !x.exemplo);
+    const ex = [...S.sel].map(i => S.achados[i]).filter(x => x && x.exemplo);
+    n.forEach(x => d.crm.unshift({ id: Date.now() + Math.random(), nome: x.nome, local: x.local, esp: x.esp, canal: x.canal, polo: S.param.pais || '—', status: STATUS[0], em: new Date().toISOString() }));
+    ex.forEach(x => d.crm.unshift({ id: Date.now() + Math.random(), nome: x.nome, local: x.local, esp: x.esp, canal: x.canal, polo: S.param.pais || '—', status: STATUS[0], em: new Date().toISOString(), exemplo: true }));
+    gravar(d); registrar('Salvou ' + (n.length + ex.length) + ' no CRM de Originação Global', ''); S.sel.clear(); render();
+  }
+  function teaser(idioma, perfil) {
+    const alvo = S.param && S.param.pais ? S.param.pais : '[país]';
+    const T = {
+      pt: `Prezados,\n\nA Winvestor.Global é uma plataforma de negócios imobiliários internacionais com chancela documental, voltada a investidores e compradores com interesse no Brasil. Gostaríamos de apresentar nossa proposta institucional a ${perfil.toLowerCase()} em ${alvo} e avaliar uma parceria.\n\nPodemos agendar uma conversa breve?\n\nAtenciosamente,\nEquipe Winvestor.Global`,
+      en: `Dear colleagues,\n\nWinvestor.Global is an international real-estate platform with documentary vetting, serving investors and buyers interested in Brazil. We would like to present our institutional proposal to ${perfil.toLowerCase()} in ${alvo} and explore a partnership.\n\nCould we schedule a short call?\n\nKind regards,\nThe Winvestor.Global team`,
+      es: `Estimados,\n\nWinvestor.Global es una plataforma de negocios inmobiliarios internacionales con respaldo documental, dirigida a inversores y compradores interesados en Brasil. Nos gustaría presentar nuestra propuesta institucional a ${perfil.toLowerCase()} en ${alvo} y evaluar una alianza.\n\n¿Podemos agendar una breve conversación?\n\nAtentamente,\nEquipo Winvestor.Global`
+    };
+    return T[idioma] || T.pt;
+  }
+  function render() {
+    const d = ler(), c = $('aoCorpo'); if (!c) return;
+    let h = `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`;
+    h += `<div class="ao-cmd"><textarea id="aoCmd" rows="2" placeholder="Ex.: Mapeie escritórios de advocacia, contadores internacionais e multi-family offices no Japão com foco em investimentos no Brasil" data-sem-mic>${esc(S.cmd)}</textarea><div class="ao-linha">${SR ? '<button type="button" id="aoMic" class="ao-mic" aria-label="Falar comando">🎙 Falar</button>' : ''}<button type="button" id="aoBuscar" class="ao-prim">Mapear</button></div></div>`;
+    if (S.param) h += `<p class="ao-param">País-alvo: <b>${esc(S.param.pais || 'não identificado')}</b> · Perfis: <b>${esc(S.param.perfis.join(', '))}</b>${S.param.tese ? ' · Tese: <b>' + esc(S.param.tese) + '</b>' : ''}</p>`;
+    if (S.achados.length) {
+      h += `<div class="ao-tab" role="table"><div class="ao-th" role="row"><span></span><span>Instituição</span><span>Cidade / País</span><span>Especialidade</span><span>Responsáveis públicos</span><span>Canal oficial</span></div>${S.achados.map((x, i) => `<label class="ao-tr ${x.exemplo ? 'ao-ex' : ''}" role="row"><input type="checkbox" data-i="${i}" ${S.sel.has(i) ? 'checked' : ''}><span>${esc(x.nome)}<small>${esc(x.fonte)}</small></span><span>${esc(x.local)}</span><span>${esc(x.esp)}</span><span>${esc(x.resp)}</span><span>${esc(x.canal)}</span></label>`).join('')}</div>`;
+      h += `<div class="ao-linha"><button type="button" id="aoSalvar" class="ao-prim" ${S.sel.size ? '' : 'disabled'}>Salvar selecionados no CRM</button><button type="button" id="aoRasc" ${S.sel.size ? '' : 'disabled'}>Preparar rascunho</button></div>`;
+    }
+    if (S.rascunho) h += `<div class="ao-rasc"><b>RASCUNHO — revisão humana obrigatória (não enviado)</b><div class="ao-idi"><button type="button" data-idi="pt">PT</button><button type="button" data-idi="en">EN</button><button type="button" data-idi="es">ES</button></div><textarea id="aoRascTxt" rows="9">${esc(S.rascunho)}</textarea><button type="button" id="aoCopiar">Copiar texto</button></div>`;
+    h += `<h4 class="ao-h">CRM de Originação Global (${d.crm.length})</h4>`;
+    h += d.crm.length ? `<div class="ao-crm">${d.crm.map(x => `<div class="ao-crm-l"><span><b>${esc(x.nome)}</b>${x.exemplo ? ' <em>exemplo</em>' : ''}<small>${esc(x.local)} · ${esc(x.esp)} · polo ${esc(x.polo)}</small></span><select data-crm="${x.id}">${STATUS.map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('')}</div>` : '<p class="ao-vazio">Nenhum registro ainda.</p>';
+    h += `<h4 class="ao-h">Log de auditoria</h4>` + (d.log.length ? `<ul class="ao-log">${d.log.slice(0, 30).map(l => `<li><time>${esc(new Date(l.em).toLocaleString('pt-BR'))}</time> ${esc(l.acao)}${l.comando ? ' — “' + esc(l.comando.slice(0, 90)) + '”' : ''}${l.fontes ? ' · ' + esc(l.fontes) : ''}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem registros.</p>');
+    c.innerHTML = h;
+    $('aoBuscar').onclick = buscar;
+    const mic = $('aoMic'); if (mic) mic.onclick = falar;
+    c.querySelectorAll('input[data-i]').forEach(i => i.onchange = () => { i.checked ? S.sel.add(+i.dataset.i) : S.sel.delete(+i.dataset.i); render(); });
+    const sv = $('aoSalvar'); if (sv) sv.onclick = salvar;
+    const rc = $('aoRasc'); if (rc) rc.onclick = () => { const p = S.achados[[...S.sel][0]]; S.rascunho = teaser('pt', p ? p.esp : 'parceiros institucionais'); registrar('Rascunho de apresentação preparado (não enviado)', ''); render(); };
+    c.querySelectorAll('[data-idi]').forEach(b => b.onclick = () => { const p = S.achados[[...S.sel][0]]; S.rascunho = teaser(b.dataset.idi, p ? p.esp : 'institutional partners'); render(); });
+    const cp = $('aoCopiar'); if (cp) cp.onclick = () => { const t = $('aoRascTxt').value; if (navigator.clipboard) navigator.clipboard.writeText(t); registrar('Rascunho copiado para envio manual', ''); cp.textContent = 'Copiado'; };
+    c.querySelectorAll('select[data-crm]').forEach(s => s.onchange = () => { const dd = ler(), r = dd.crm.find(x => String(x.id) === s.dataset.crm); if (r) { r.status = s.value; gravar(dd); registrar('Status de "' + r.nome + '" → ' + s.value, ''); render(); } });
+    const cm = $('aoCmd'); if (cm) cm.oninput = () => { S.cmd = cm.value; };
+  }
+  function falar() {
+    const rec = new SR(); rec.lang = 'pt-BR'; rec.interimResults = false; rec.continuous = false;
+    const mic = $('aoMic'); mic.textContent = '● Ouvindo…';
+    rec.onresult = e => { $('aoCmd').value = S.cmd = e.results[0][0].transcript; };
+    rec.onend = () => { mic.textContent = '🎙 Falar'; if (S.cmd) buscar(); };
+    rec.onerror = () => { mic.textContent = '🎙 Falar'; };
+    try { rec.start(); } catch (_) { /* já ouvindo */ }
+  }
+  function montarOverlay() {
+    if ($('aoOverlay')) return;
+    const ov = document.createElement('div');
+    ov.id = 'aoOverlay'; ov.className = 'ao-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Admin · Originação IA');
+    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>ADMIN · ORIGINAÇÃO IA</h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
+    document.body.appendChild(ov);
+    $('aoFechar').onclick = fechar; $('aoVoltar').onclick = fechar;
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
+  }
+  function abrir() { if (!admin()) return; montarOverlay(); $('aoOverlay').hidden = false; document.body.style.overflow = 'hidden'; render(); }
+  function fechar() { const o = $('aoOverlay'); if (o) o.hidden = true; document.body.style.overflow = ''; }
+
+  function iniciar() { criarBotoes(); atualizarVisibilidade(); setInterval(atualizarVisibilidade, 1200); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+  window.AdminOrigem = { abrir, fechar };
+})();

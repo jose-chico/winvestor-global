@@ -74,7 +74,8 @@
   const fmt = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const nomePais = id => D.nomePais(id, idi());
   // tipologia = categoria da Lista de Tipos de Imóveis
-  const nomeTipo = v => { const TX = window.TAXONOMIA, c = TX && TX.categoria(D.tipoNovo ? D.tipoNovo(v) : v); return c ? TX.nome(c, idi()) : (W().t ? W().t(v) : v); };
+  const NOME_EMP = { pt: 'Empreendimentos', en: 'Developments', es: 'Emprendimientos', ar: 'المشاريع' }, NOME_RURAL = { pt: 'Rural', en: 'Rural', es: 'Rural', ar: 'ريفي' };
+  const nomeTipo = v => { if (v === 'empreendimentos') return NOME_EMP[idi()] || NOME_EMP.pt; if (v === 'agro') return NOME_RURAL[idi()] || NOME_RURAL.pt; const TX = window.TAXONOMIA, c = TX && TX.categoria(D.tipoNovo ? D.tipoNovo(v) : v); return c ? TX.nome(c, idi()) : (W().t ? W().t(v) : v); };
   const usd = v => {
     if (v >= 1e9) return 'US$ ' + (v / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' bi';
     if (v >= 1e6) return 'US$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi';
@@ -208,7 +209,7 @@
     S.f.nome = $('mdNome').value; S.f.contato = $('mdContato').value.trim(); S.f.aceite = $('mdAceite').checked;
   }
   async function acao() {
-    if (S.aba === 'painel') { fechar(); if (window.Anunciar) setTimeout(() => Anunciar.abrir(), 300); return; }
+    if (S.aba === 'painel') { fechar(); if (window.Anunciar) setTimeout(() => Anunciar.abrir(undefined, { categoria: S.filtro.tipo === 'empreendimentos' ? 'terrenos' : S.filtro.tipo, pais: S.filtro.destino }), 300); return; }
     lerForm(); S.erro = ''; S.ocupado = true; render();
     try {
       S.ok = await Dados.registrar({ ...S.f });

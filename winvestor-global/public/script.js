@@ -154,12 +154,35 @@
     try { localStorage.setItem('wg-idioma', novo); } catch (_) {}
   }
 
+  // Comprar x Investir (diretoria 05/12): Comprar = 4 categorias patrimoniais; Investir = só Empreendimentos
+  const MODO_TX = {"pt": {"c": {"ph": "Ex.: \"Fazenda produtiva no Tocantins ou apartamento frente-mar em Florianópolis\"", "s": ["Pronto para morar/operar", "Renda de locação", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ex.: \"Resort no Nordeste em moeda forte com TIR > 14% a.a. ou loteamento fechado\"", "s": ["Rentabilidade > 12% a.a.", "Moeda forte (US$ / €)", "Cotas / SPE", "Match Score > 92%"]}, "emp": "Empreendimentos", "rural": "Rural", "sub": {"c": "Compra de imóvel físico, com IA preditiva (Match Score Patrimonial).", "i": "Alocação em empreendimentos, com IA preditiva (Match Score de Investimento)."}}, "en": {"c": {"ph": "E.g. \"Productive farm in Tocantins or beachfront apartment in Florianópolis\"", "s": ["Ready to live in/operate", "Rental income", "Validated title", "Match Score > 90%"]}, "i": {"ph": "E.g. \"Beach resort in hard currency with IRR > 14% p.a. or gated subdivision\"", "s": ["Yield > 12% p.a.", "Hard currency (US$ / €)", "Shares / SPV", "Match Score > 92%"]}, "emp": "Developments", "rural": "Rural", "sub": {"c": "Buying physical property, with predictive AI (Property Match Score).", "i": "Allocating to developments, with predictive AI (Investment Match Score)."}}, "es": {"c": {"ph": "Ej.: \"Finca productiva en Tocantins o apartamento frente al mar en Florianópolis\"", "s": ["Listo para vivir/operar", "Renta de alquiler", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ej.: \"Resort en moneda fuerte con TIR > 14% anual o loteo cerrado\"", "s": ["Rentabilidad > 12% anual", "Moneda fuerte (US$ / €)", "Cuotas / SPE", "Match Score > 92%"]}, "emp": "Emprendimientos", "rural": "Rural", "sub": {"c": "Compra de inmueble físico, con IA predictiva (Match Score Patrimonial).", "i": "Asignación en emprendimientos, con IA predictiva (Match Score de Inversión)."}}, "ar": {"c": {"ph": "مثال: \"مزرعة منتجة في توكانتينس أو شقة على البحر في فلوريانوبوليس\"", "s": ["جاهز للسكن/التشغيل", "دخل الإيجار", "سند ملكية موثّق", "تطابق > 90%"]}, "i": {"ph": "مثال: \"منتجع بعملة قوية بعائد > 14% سنويًا أو مخطط مغلق\"", "s": ["عائد > 12% سنويًا", "عملة قوية (US$ / €)", "حصص / شركة غرض خاص", "تطابق > 92%"]}, "emp": "المشاريع", "rural": "ريفي", "sub": {"c": "شراء عقار فعلي مع الذكاء التنبؤي.", "i": "التخصيص في المشاريع مع الذكاء التنبؤي."}}};
+  const modoTx = () => MODO_TX[idioma] || MODO_TX.pt;
+  const SUBS_EMP = new Set(['loteamento_aprovado', 'area_incorporacao', 'gleba_urbana', 'hotel', 'resort', 'pousada', 'condo_hotel']);
+  const TERRENO_PARA = { lote_residencial: 'residencial', terreno_comercial: 'comercial', area_industrial: 'industrial' };
+  function catUI(im) {
+    if (SUBS_EMP.has(im.subcategoria) || im.categoria === 'empreendimentos') return 'emp';
+    if (TERRENO_PARA[im.subcategoria]) return TERRENO_PARA[im.subcategoria];
+    return im.categoria;
+  }
+  function preencherCategorias() {
+    const sel = $('filtroTipo'); if (!sel) return;
+    const atual = sel.value, mt = modoTx();
+    const cats = (TX ? TX.CATEGORIAS : []).filter(c => ['residencial', 'comercial', 'industrial', 'agro'].includes(c.id)).map(c => [c.id, c.id === 'agro' ? mt.rural : txNome(c)]);
+    const lista = modo === 'investir' ? [['emp', mt.emp]] : cats;
+    sel.innerHTML = `<option value="">${t('catTodas')}</option>` + lista.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
+    sel.value = lista.some(([v]) => v === atual) ? atual : '';
+  }
+  function chipsPlaceholderModo() {
+    const mt = modoTx()[modo === 'investir' ? 'i' : 'c'];
+    const bt = $('buscaTexto'); if (bt) bt.placeholder = mt.ph;
+    document.querySelectorAll('.sug[data-sug]').forEach((b, i) => { if (mt.s[i]) b.textContent = mt.s[i]; });
+    const sub = $('painelSub'); if (sub) sub.textContent = modoTx().sub[modo === 'investir' ? 'i' : 'c'];
+  }
   function preencherFiltros() {
     const tipoSel = $('filtroTipo'), localSel = $('filtroLocal');
     const tipoAtual = tipoSel.value, localAtual = localSel.value;
     // Lista de Tipos de Imóveis: o painel de busca começa pelas 5 categorias principais
-    tipoSel.innerHTML = `<option value="">${t('catTodas')}</option>` +
-      (TX ? TX.CATEGORIAS.map(c => `<option value="${c.id}">${esc(txNome(c))}</option>`).join('') : '');
+    preencherCategorias();
     if (window.WinLocal) {
       // hierarquia Continente → País → Cidade, só base ativa, busca por digitação (documento da diretoria)
       WinLocal.montar(localSel, IMOVEIS, { idioma, nomePais: (id, ix) => (DM ? DM.nomePais(id, ix) : id), corredores: DM ? DM.corredores(paisesHabilitados()) : [] });
@@ -168,7 +191,7 @@
       localSel.innerHTML = `<option value="">${t('localizacao')}</option>` + cidades.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       if (DM) localSel.insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('corrGrupo'))}">${DM.corredores(paisesHabilitados()).map(id => `<option value="x:${esc(id)}">${esc(DM.nomePais(id, idioma))}</option>`).join('')}</optgroup>`);
     }
-    tipoSel.value = tipoAtual; localSel.value = [...localSel.options].some(o => o.value === localAtual) ? localAtual : ''; if (window.WinLocal) WinLocal.atualizar(localSel);
+    localSel.value = [...localSel.options].some(o => o.value === localAtual) ? localAtual : ''; if (window.WinLocal) WinLocal.atualizar(localSel);
     preencherVitrineFiltros();
   }
 
@@ -668,8 +691,15 @@
   function aproximar(im, alvo) {
     // sem animação de zoom: abre direto no local (o zoom animado tremia)
     tokVoo++;
-    if (mapa) mapa.setView(centroLivre(im, alvo), alvo, { animate: false });
+    if (!mapa) return;
+    const c = centroLivre(im, alvo), meu = tokVoo;
+    // zoom curto (diretoria 05/12): abre 2 níveis antes, já com tiles em cache, e aproxima em ~0,4 s
+    if (ZOOM_CURTO && alvo >= 8 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      mapa.setView(c, alvo - 2, { animate: false });
+      setTimeout(() => { if (meu === tokVoo && mapa) mapa.setView(c, alvo, { animate: true, duration: 0.4, easeLinearity: 0.5 }); }, 90);
+    } else mapa.setView(c, alvo, { animate: false });
   }
+  const ZOOM_CURTO = true;   // false = abre direto, sem animação
 
   function selecionarNoMapa(id, voar) {
     const im = IMOVEIS.find(i => i.id === id);
@@ -1445,6 +1475,8 @@
     if (rent) f.rentabMin = parseFloat(rent[2].replace(',', '.'));
     const match = s.match(/(match|تطابق)\D{0,12}(\d+)\s*%?/);
     if (match) f.matchMin = parseInt(match[2], 10);
+    if (/pronto para|ready to|listo para|جاهز/.test(s)) f.situacao = 'pronto';
+    if (/renda de loca|rental income|renta de alquiler|دخل الإيجار/.test(s) && !f.rentabMin) f.rentabMin = 1;
     if (/moeda forte|hard.?currency|moneda fuerte|dolar|dollar|euro|عملة قوية/.test(s)) f.moedaForte = true;
     const tipos = { casa: 'Casa', house: 'Casa', mans: 'Casa', villa: 'Casa', apart: 'Apartamento', cobertura: 'Apartamento', penthouse: 'Apartamento', studio: 'Apartamento', estudio: 'Apartamento', 'شقة': 'Apartamento',
       comercial: 'Comercial', commercial: 'Comercial', escrit: 'Comercial', office: 'Comercial', galp: 'Comercial', resort: 'Resort',
@@ -1484,9 +1516,10 @@
       if (!verTodos && !porPais && modo === 'investir' && im.finalidade === 'comprar') return false;
       if (porPais && !noDestino(im)) return false;
       if (f.tipo && im.tipo !== f.tipo) return false;
-      if (catPainel && im.categoria !== catPainel) return false;
+      if (catPainel && catUI(im) !== catPainel) return false;
       if (f.local && im.cidade !== f.local && im.pais !== f.local) return false;
       if (regPainel && im.regiao !== regPainel) return false;
+      if (f.situacao && im.situacao && im.situacao !== f.situacao) return false;
       if (f.rentabMin && im.rentabilidade < f.rentabMin) return false;
       if (f.matchMin && im.match < f.matchMin) return false;
       if (f.moedaForte && !im.moedaForte) return false;
@@ -1668,6 +1701,7 @@
     $('painelTitulo').textContent = t(modo === 'investir' ? 'painelInvestir' : 'painelComprar');
     $('painelSub').textContent = t(modo === 'investir' ? 'painelSubI' : 'painelSubC');
     $('painelBusca').dataset.modo = modo;
+    preencherCategorias(); chipsPlaceholderModo();
   }
   function abrirPainel(m, origem) {
     modo = m; painelOrigem = origem || null;
@@ -1955,7 +1989,7 @@
     $('painelBusca').addEventListener('click', e => { if (e.target.id === 'painelBusca') fecharPainel(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('painelBusca').hidden) fecharPainel(); });
     if ($('btnVerTodos')) $('btnVerTodos').addEventListener('click', e => { verTodos = !verTodos; e.currentTarget.setAttribute('aria-pressed', verTodos); e.currentTarget.classList.toggle('ativo', verTodos); buscar(); });
-    $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); buscar(); });
+    $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); if (!$('painelBusca').hidden) textosPainel(); else preencherCategorias(); buscar(); });
     $('filtroTipo').addEventListener('change', buscar);
     $('filtroLocal').addEventListener('change', buscar);
     document.querySelectorAll('.sug[data-sug]').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));

@@ -336,6 +336,9 @@
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const meses = n => Number(n) === 1 ? u('pkMes1') : u('pkMeses').replace('{n}', n);   // "1 mês", não "1 meses"
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
+  const EMP_TX = {"pt": {"pkT": "Escolha o seu formato", "et0": "Formato", "chk": "Li as regras do meu perfil e confirmo este formato.", "btn": "OK, confirmar formato", "falta": "Escolha a modalidade.", "faltaPorte": "Escolha a faixa de porte do projeto.", "porte": "Faixa de porte (VGV ou captação)", "porteDica": "O enquadramento final é confirmado na curadoria e pode subir uma faixa. Veja os critérios em Regras de negócio →", "crit": "Critérios de porte e enquadramento", "critRegra": "A régua financeira é o parâmetro principal. Na curadoria inicial, o enquadramento pode subir uma faixa se a operação envolver estágio inicial em estruturação (acompanhamento contínuo de CAPEX/cronograma), exposição internacional em moeda forte (data room bilíngue) ou múltiplas frentes simultâneas (captação de sócios + venda de unidades).", "faixaL": "Faixa"}, "en": {"pkT": "Choose your format", "et0": "Format", "chk": "I have read the rules for my profile and confirm this format.", "btn": "OK, confirm format", "falta": "Choose the model.", "faltaPorte": "Choose the project size tier.", "porte": "Size tier (GDV or capital raised)", "porteDica": "The final tier is confirmed in curation and may move up one tier. See the criteria in Business rules →", "crit": "Size and tiering criteria", "critRegra": "The financial yardstick is the main parameter. In initial curation the tier may move up if the operation involves an early stage in structuring (ongoing CAPEX/schedule follow-up), international hard-currency exposure (bilingual data room) or several simultaneous fronts (partner raising + unit sales).", "faixaL": "Tier"}, "es": {"pkT": "Elija su formato", "et0": "Formato", "chk": "He leído las reglas de mi perfil y confirmo este formato.", "btn": "OK, confirmar formato", "falta": "Elija la modalidad.", "faltaPorte": "Elija el nivel de tamaño del proyecto.", "porte": "Nivel de tamaño (VGV o captación)", "porteDica": "El nivel final se confirma en la curaduría y puede subir un nivel. Vea los criterios en Reglas de negocio →", "crit": "Criterios de tamaño y encuadre", "critRegra": "La vara financiera es el parámetro principal. En la curaduría inicial el nivel puede subir si la operación implica etapa inicial en estructuración (seguimiento continuo de CAPEX/cronograma), exposición internacional en moneda fuerte (data room bilingüe) o varios frentes simultáneos (captación de socios + venta de unidades).", "faixaL": "Nivel"}, "ar": {"pkT": "اختر صيغتك", "et0": "الصيغة", "chk": "قرأت قواعد ملفي وأؤكد هذه الصيغة.", "btn": "حسناً، تأكيد الصيغة", "falta": "اختر النموذج.", "faltaPorte": "اختر فئة حجم المشروع.", "porte": "فئة الحجم (إجمالي المبيعات أو رأس المال المطلوب)", "porteDica": "تُؤكَّد الفئة النهائية في المراجعة وقد ترتفع فئة واحدة. راجع المعايير في قواعد العمل →", "crit": "معايير الحجم والتصنيف", "critRegra": "المعيار المالي هو الأساس. في المراجعة الأولية قد ترتفع الفئة إذا كانت العملية في مرحلة هيكلة مبكرة أو بتعرض دولي بعملة صعبة أو بعدة محاور متزامنة.", "faixaL": "الفئة"}};
+  const empTx = k => ((EMP_TX[idi()] || EMP_TX.pt)[k]);
+  const ehEmp = () => !!(S.pk && S.pk.grupo === 'empreendedor') || !!(S.d && S.d.plano && S.d.plano.grupo === 'empreendedor');
   const ANUNCIANTES = ['proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
   const anunciaReal = us => !!us && (us.perfil === 'anunciante' || (us.perfis || []).some(p => ANUNCIANTES.includes(p)));
   // no modo acesso (Data Room), qualquer conta serve: o investidor não precisa de perfil de anunciante
@@ -631,11 +634,16 @@
     if (cb) cb();
   }
 
-  async function abrir(perfilInicial) {
+  async function abrir(perfilInicial, pre) {
     if (typeof perfilInicial !== 'string') perfilInicial = '';
     focoAntes = document.activeElement;
     S.acesso = null; S.conta = { ...S.conta, perfis: ['proprietario'] };
     S.erro = ''; novoAnuncio();
+    // veio de "Anunciar para esta demanda": já leva tipologia e destino escolhidos no radar
+    if (pre && typeof pre === 'object') {
+      if (pre.categoria && TX.categoria(pre.categoria)) S.d.categoria = pre.categoria;
+      if (pre.pais && pre.pais !== 'Todos') S.d.pais = pre.pais;
+    }
     const us = B().usuario();
     S.modo = 'wizard';
     if (!us || !anuncia(us)) S.passo = 0;
@@ -668,7 +676,7 @@
   function render() {
     const us = B().usuario();
     $('anArea').textContent = u('area') + (S.codigo && S.modo === 'wizard' ? ' · ' + S.codigo : '');
-    $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : S.modo === 'regras' ? RG().titulo : S.modo === 'pacote' ? u('pkT') : u('titulo');
+    $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : S.modo === 'regras' ? RG().titulo : S.modo === 'pacote' ? (S.pk && S.pk.grupo === 'empreendedor' ? empTx('pkT') : u('pkT')) : u('titulo');
     if (S.acesso) $('anArea').textContent = 'Data Room';
     if (S.modo === 'regras') $('anArea').textContent = RG().area;
     $('anMeus').hidden = !(us && anunciaReal(us)) || S.modo === 'painel' || S.modo === 'regras' || !!S.acesso;
@@ -713,7 +721,7 @@
       a.textContent = '+ ' + u('novo'); a.disabled = false; return;
     }
     if (S.modo === 'regras') { v.hidden = true; c.textContent = ''; a.textContent = RG().botao; a.disabled = false; return; }
-    if (S.modo === 'pacote') { v.hidden = true; c.textContent = u('etapaDe').replace('{a}', 1); a.textContent = u('pkOkBtn'); a.disabled = !!S.ocupado; return; }
+    if (S.modo === 'pacote') { v.hidden = true; c.textContent = u('etapaDe').replace('{a}', 1); a.textContent = S.pk && S.pk.grupo === 'empreendedor' ? empTx('btn') : u('pkOkBtn'); a.disabled = !!S.ocupado; return; }
     v.hidden = false; v.disabled = (S.passo === 0 && !S.alt) || S.ocupado;
     c.textContent = S.acesso ? u('passoDe').replace('{a}', S.passo + 1).replace('{b}', 2) : u('etapaDe').replace('{a}', etapaAtual() + 1) + (S.passo < 6 ? ' · ' + u('passoDe').replace('{a}', S.passo + 1).replace('{b}', PASSOS - 1) : '');
     const editavel = ['rascunho', 'ajuste_solicitado'].includes(S.status);
@@ -1164,7 +1172,7 @@
     const e = etapaAtual(), ok = PL && PL.completo(S.d.plano);
     // ✓ só quando a etapa está de fato completa: pacote confirmado; dados completos + KYC (Nível 2)
     const completa = i => (i === 0 ? ok : i === 1 ? nivel2() && !!S.d.subcategoria && !F.completude(S.d).faltamObrig.length : false);
-    return `<ol class="an-etapas" aria-label="${esc(u('etapas').join(' → '))}">${u('etapas').map((n, i) => `<li class="${i < e && completa(i) ? 'feito' : ''} ${i < e && !completa(i) ? 'pendente' : ''} ${i === e ? 'atual' : ''}"><button type="button" data-etapa="${i}" ${i === 0 || ok || i === e ? '' : 'disabled'} ${i === e ? 'aria-current="step"' : ''}><span>${i < e && completa(i) ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : i + 1}</span><b>${esc(n)}</b></button></li>`).join('')}</ol>`;
+    return `<ol class="an-etapas" aria-label="${esc(u('etapas').join(' → '))}">${u('etapas').map((n0, i) => { const n = i === 0 && ehEmp() ? empTx('et0') : n0; return `<li class="${i < e && completa(i) ? 'feito' : ''} ${i < e && !completa(i) ? 'pendente' : ''} ${i === e ? 'atual' : ''}"><button type="button" data-etapa="${i}" ${i === 0 || ok || i === e ? '' : 'disabled'} ${i === e ? 'aria-current="step"' : ''}><span>${i < e && completa(i) ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : i + 1}</span><b>${esc(n)}</b></button></li>`; }).join('')}</ol>`;
   }
   function htmlPacote() {
     const k = S.pk, r = RG(), g = k.grupo, pacotes = PL.PACOTES[g], emp = g === 'empreendedor';
@@ -1182,6 +1190,9 @@
       const det = emp ? `<span>${esc(plNome(pc.regra))}</span>` : `${pc.xml ? `<span class="pk-xml">${esc(u('pkXml'))}</span>` : ''}`;
       return `<button type="button" role="radio" data-pkpc="${pc.id}" class="${k.pacote === pc.id ? 'ativo' : ''}" aria-checked="${k.pacote === pc.id}">${pc.nome ? `<small class="pk-nome">${esc(plNome(pc.nome))}</small>` : ''}<b>${emp ? `<i class="pk-num">${pacotes.indexOf(pc) + 1}</i>` : ''}${esc(plNome(pc.faixa))}</b>${preco}${det}</button>`;
     }).join('')}</div>`;
+    if (emp) {
+      h += `<p class="an-sub"><i class="pk-n">2b</i>${esc(empTx('porte'))}</p><div class="pk-portes" role="radiogroup">${PL.PORTES.map(x => `<button type="button" role="radio" data-pkporte="${x.id}" class="${k.porte === x.id ? 'ativo' : ''}" aria-checked="${k.porte === x.id}"><small>${esc(plNome(x.rotulo))}</small><b>${esc(plNome(x.porte))}</b><em>${esc(brl(x.mensal))}<small>${esc(u('pkMes'))}</small></em></button>`).join('')}</div><p class="an-dica">${esc(empTx('porteDica'))}</p>`;
+    }
     if (emp) h += `<p class="an-dica">${esc(u('pkEntrada'))}: ${esc(u('pkAPartir'))} ${esc(brl(PL.ENTRADA_EMPREENDEDOR))} + ${esc(u('pkMensalidade').toLowerCase())} ${esc(u('pkMensalCur'))}.</p>`;
     // 3. prazo
     h += `<p class="an-sub"><i class="pk-n">3</i>${esc(u('pkPrazo'))}</p><div class="an-chips" role="group">${PL.PRAZOS[g].map(m => `<button type="button" data-pkpr="${m}" class="${Number(k.prazo) === m ? 'ativo' : ''}" aria-pressed="${Number(k.prazo) === m}">${esc(g === 'proprietario' ? (m === 1 ? u('pkMensal') : u('pkTrimestral')) : meses(m))}${m === PL.LONGO_PRAZO ? ` <i>${esc(u('pkLongo'))}</i>` : ''}</button>`).join('')}</div>`;
@@ -1195,16 +1206,17 @@
     if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(u('pkRegras'))}</h4><ul>${rp.rem.map((x, i) => `<li${emp && k.pacote && pacotes.findIndex(pc => pc.id === k.pacote) === i ? ' class="rg-ativa" aria-current="true"' : ''}>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
     // demonstrativo + OK
     h += htmlDemonstrativo(k);
-    h += `<label class="an-aceite pk-ok"><input type="checkbox" id="pkOk" ${k.marcado ? 'checked' : ''}><span>${esc(u('pkOkChk'))}</span></label>`;
+    h += `<label class="an-aceite pk-ok"><input type="checkbox" id="pkOk" ${k.marcado ? 'checked' : ''}><span>${esc(emp ? empTx('chk') : u('pkOkChk'))}</span></label>`;
     return h + erroHtml() + `<p class="an-acoes-l">${linkRegras()}</p></div>`;
   }
   function htmlDemonstrativo(pl) {
     const c = PL.calcular(pl), linhas = [];
     if (pl.grupo === 'empreendedor' && pl.pacote) { const pm = PL.pacote(pl.grupo, pl.pacote); if (pm) linhas.push([({ pt: 'Modalidade', en: 'Model', es: 'Modalidad', ar: 'النموذج' })[idi()] || 'Modalidade', plNome(pm.faixa)]); }
+    if (pl.grupo === 'empreendedor' && pl.porte) { const po = PL.porteDe(pl.porte); if (po) linhas.push([empTx('faixaL'), plNome(po.rotulo) + ' · ' + plNome(po.porte)]); }
     if (c.entrada) linhas.push([u('pkEntrada'), u('pkAPartir') + ' ' + brl(c.entrada)]);
     const pcD = PL.pacote(pl.grupo, pl.pacote);
     if (pcD && pcD.porImovel && pcD.porImovel !== pcD.mensal) linhas.push([u('pkValorAnuncio'), brl(pcD.porImovel) + u('pkPorAnuncio'), 'pk-destaque']);
-    linhas.push([u('pkMensalidade'), c.mensal ? (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.mensal) + u('pkMes') : c.mensalAConfirmar ? u('pkMensalCur') : '—']);
+    linhas.push([u('pkMensalidade'), c.mensal ? (c.aPartirDe && pl.grupo !== 'empreendedor' ? u('pkAPartir') + ' ' : '') + brl(c.mensal) + u('pkMes') : c.mensalAConfirmar ? u('pkMensalCur') : '—']);
     if (c.prazo) linhas.push([u('pkPrazo'), meses(c.prazo)]);
     if (c.acel) linhas.push([u('pkAcelV') + ' · ' + plNome((PL.JANELAS.find(j => j.id === pl.acel) || {}).nome), '+ ' + brl(c.acel)]);
     if (c.contrato) linhas.push([u('pkContrato').replace('{n}', c.prazo), (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.contrato)]);
@@ -1215,11 +1227,12 @@
     const pl = S.d.plano;
     if (!PL || !PL.completo(pl)) return `<p class="an-nota pk-pend">${esc(u('pkPendente'))} <button type="button" class="j-link" data-acao="pacote">${esc(u('pkIr'))} →</button></p>`;
     const g = PL.GRUPOS.find(x => x.id === pl.grupo), pc = PL.pacote(pl.grupo, pl.pacote), j = PL.JANELAS.find(x => x.id === pl.acel);
-    return `<div class="pk-resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><small>${esc(u('pkConfirmado'))}</small><b>${esc(u('p_' + pl.perfil))} · ${esc(plNome(pc.faixa))}</b><span>${esc(meses(pl.prazo))}${j ? ' · ' + esc(u('pkAcelV')) + ' ' + esc(plNome(j.nome)) : ''}</span></div><button type="button" class="j-link" data-acao="pacote">${esc(u('pkAlterar'))}</button></div>`;
+    return `<div class="pk-resumo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><div><small>${esc(u('pkConfirmado'))}</small><b>${esc(u('p_' + pl.perfil))} · ${esc(plNome(pc.faixa))}${pl.porte && PL.porteDe(pl.porte) ? ' · ' + esc(plNome(PL.porteDe(pl.porte).rotulo)) : ''}</b><span>${esc(meses(pl.prazo))}${j ? ' · ' + esc(u('pkAcelV')) + ' ' + esc(plNome(j.nome)) : ''}</span></div><button type="button" class="j-link" data-acao="pacote">${esc(u('pkAlterar'))}</button></div>`;
   }
   async function confirmarPacote() {
     const k = S.pk;
-    if (!k.pacote) { S.erro = u('pkFaltaPacote'); return render(); }
+    if (!k.pacote) { S.erro = k.grupo === 'empreendedor' ? empTx('falta') : u('pkFaltaPacote'); return render(); }
+    if (k.grupo === 'empreendedor' && !k.porte) { S.erro = empTx('faltaPorte'); return render(); }
     if (!k.prazo) { S.erro = u('pkFaltaPrazo'); return render(); }
     if (!k.marcado) { S.erro = u('pkFaltaOk'); return render(); }
     const antes = S.d.plano;
@@ -1275,6 +1288,7 @@
     h += `<p class="an-sub">${esc(r.fluxoT)}</p><ol class="rg-fluxo">${r.fluxo.map(([t, d], i) => `<li><span class="j-num">${i + 1}</span><div><b>${esc(t)}${i === 2 ? ` <em class="rg-breve">${esc(r.emBreve)}</em>` : ''}</b><small>${esc(d)}</small></div></li>`).join('')}</ol>`;
     h += `<p class="an-sub">${esc(r.perfilT)}</p><div class="an-chips rg-perfis" role="group">${ANUNCIANTES.map(k => `<button type="button" data-rgp="${k}" class="${S.regraPerfil === k ? 'ativo' : ''}" aria-pressed="${S.regraPerfil === k}">${esc(r.perfis[k].nome)}</button>`).join('')}</div>`;
     h += `<div class="rg-card"><div><h4>${esc(r.remT)}</h4><ul>${p.rem.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(r.docsT)}</h4><ul class="rg-docs">${p.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${p.nota ? `<p class="rg-nota">${esc(p.nota)}</p>` : ''}</div>`;
+    if (S.regraPerfil === 'empreendedor' && PL) h += `<p class="an-sub">${esc(empTx('crit'))}</p><div class="rg-portes">${PL.PORTES.map(x => `<div><b>${esc(plNome(x.rotulo))} · ${esc(plNome(x.porte))} · ${esc(brl(x.mensal))}${esc(u('pkMes'))}</b><small>${esc(plNome(x.criterio))}</small></div>`).join('')}</div><p class="j-txt">${esc(empTx('critRegra'))}</p>`;
     h += `<p class="an-sub">${esc(r.todosT)}</p><ul class="rg-todos">${r.todos.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
     h += `<p class="an-sub">${esc(r.pacotesT)}</p><p class="j-txt">${esc(r.pacotes)}</p></div>`;
     return h;
@@ -1420,9 +1434,10 @@
     corpo.querySelectorAll('[data-acao]').forEach(b => b.onclick = () => acao(b.dataset.acao));
     // Etapa 1 — pacote
     const pkSet = o => { Object.assign(S.pk, o); S.erro = ''; render(); };
-    corpo.querySelectorAll('[data-pkg]').forEach(b => b.onclick = () => { const g = b.dataset.pkg; if (g === S.pk.grupo) return; const gp = PL.GRUPOS.find(x => x.id === g); pkSet({ grupo: g, perfil: gp.perfis[0], pacote: g === 'proprietario' ? 'avulso' : '', prazo: g === 'proprietario' ? 1 : 0, acel: '', marcado: false }); });
+    corpo.querySelectorAll('[data-pkg]').forEach(b => b.onclick = () => { const g = b.dataset.pkg; if (g === S.pk.grupo) return; const gp = PL.GRUPOS.find(x => x.id === g); pkSet({ grupo: g, porte: '', perfil: gp.perfis[0], pacote: g === 'proprietario' ? 'avulso' : '', prazo: g === 'proprietario' ? 1 : 0, acel: '', marcado: false }); });
     corpo.querySelectorAll('[data-pkp]').forEach(b => b.onclick = () => pkSet({ perfil: b.dataset.pkp, marcado: false }));
     corpo.querySelectorAll('[data-pkpc]').forEach(b => b.onclick = () => pkSet({ pacote: b.dataset.pkpc }));
+    corpo.querySelectorAll('[data-pkporte]').forEach(b => b.onclick = () => pkSet({ porte: b.dataset.pkporte, marcado: false }));
     corpo.querySelectorAll('[data-pkpr]').forEach(b => b.onclick = () => pkSet({ prazo: Number(b.dataset.pkpr) }));
     corpo.querySelectorAll('[data-pkac]').forEach(b => b.onclick = () => pkSet({ acel: b.dataset.pkac }));
     const pkOk = $('pkOk'); if (pkOk) pkOk.onchange = () => { S.pk.marcado = pkOk.checked; if (S.erro === u('pkFaltaOk')) { S.erro = ''; render(); } };

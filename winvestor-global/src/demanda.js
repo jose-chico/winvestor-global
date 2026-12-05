@@ -40,7 +40,7 @@
   // países com ativos auditados hoje (o resto é Corredor em Expansão)
   const HABILITADOS = ['Brasil', 'EUA', 'Portugal', 'Espanha', 'EAU', 'Arábia Saudita', 'Japão', 'Índia'];   // mesmos polos do anel do globo
   // tipologia = as 5 categorias da Lista de Tipos de Imóveis (as demandas antigas são convertidas)
-  const TIPOS = ['residencial', 'comercial', 'industrial', 'agro', 'terrenos'];
+  const TIPOS = ['residencial', 'comercial', 'industrial', 'agro', 'terrenos', 'empreendimentos'];
   const TIPO_ANTIGO = { Casa: 'residencial', Apartamento: 'residencial', Comercial: 'comercial', Resort: 'comercial', Terreno: 'terrenos' };
   const tipoNovo = v => TIPO_ANTIGO[v] || v;
   const MOEDAS = ['BRL', 'USD', 'EUR'];
@@ -78,7 +78,7 @@
     // onde vivem os brasileiros no exterior (proporção aproximada, só para a simulação)
     const ORIGEM = [['EUA', 30], ['Portugal', 14], ['Paraguai', 7], ['Reino Unido', 7], ['Japão', 7], ['Itália', 5], ['Espanha', 5], ['Alemanha', 4], ['Canadá', 4], ['França', 3], ['Suíça', 3], ['Irlanda', 3], ['Austrália', 2], ['Argentina', 2], ['EAU', 2], ['Catar', 1], ['Angola', 1]];
     const DESTINO = [['Brasil', 62], ['EUA', 8], ['Portugal', 7], ['EAU', 4], ['Espanha', 3], ['Japão', 2], ['Arábia Saudita', 1], ['Índia', 4], ['Argentina', 4], ['Uruguai', 3], ['Chile', 2], ['Paraguai', 1], ['México', 1], ['Reino Unido', 1], ['Itália', 1]];
-    const TIPO = [['residencial', 52], ['comercial', 20], ['terrenos', 12], ['agro', 9], ['industrial', 7]];
+    const TIPO = [['residencial', 46], ['comercial', 18], ['terrenos', 8], ['agro', 8], ['industrial', 6], ['empreendimentos', 14]];
     const FAIXA = [['ate1', 40], ['1a5', 38], ['5a20', 16], ['20mais', 6]];
     const OBJ = [['renda', 40], ['valorizacao', 35], ['moradia', 25]];
     const lista = [];
