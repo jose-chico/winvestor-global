@@ -212,6 +212,7 @@
     $('cotRotulo').textContent = t(chip.rotulo);
     $('dolarValor').textContent = chip.valor;
     $('dolarValor').dir = 'ltr';
+    if ($('ndValor')) { $('ndValor').textContent = chip.valor; $('ndRotulo').textContent = t(chip.rotulo); }   // cotação também no menu do celular
     $('cotBandeira').innerHTML = BANDEIRAS[chip.band];
     $('cotBandeira').setAttribute('viewBox', chip.band === 'br' ? '0 0 20 14' : '0 0 38 20');   // proporção oficial: BR 10:7, EUA 19:10
     $('cotBandeira').classList.toggle('br', chip.band === 'br');
@@ -362,7 +363,7 @@
     if (ord[0]) mostrar(ord[0].match);
   }
   document.querySelectorAll('[data-vw]').forEach(b => b.addEventListener('click', () => {
-    const tr = $('vwTrilho'), rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
+    const tr = b.closest('.vw-linha').querySelector('.vw-trilho'), rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
     tr.scrollBy({ left: Number(b.dataset.vw) * tr.clientWidth * 0.8 * rtl, behavior: 'smooth' });
   }));
 

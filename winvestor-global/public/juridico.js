@@ -81,7 +81,7 @@
       h += `<h4${sx.id ? ` id="${sx.id}"` : ''}>${esc(sx.t)}</h4>` + (sx.p || []).map(x => `<p>${esc(x)}</p>`).join('');
       if (sx.itens) h += `<ul class="ct-itens">${sx.itens.map(([b, x]) => `<li><b>${esc(b)}:</b> ${esc(x)}</li>`).join('')}</ul>`;
       if (sx.lista) h += `<ul class="ct-itens">${sx.lista.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-      if (sx.tabela) h += `<div class="ct-tabela ct-tab3" role="table"><div class="ct-cab" role="row">${cols.map(c => `<b role="columnheader">${esc(c)}</b>`).join('')}</div>${sx.tabela.map(r => `<div role="row"><b role="cell">${esc(r[0])}</b><p role="cell">${esc(r[1])}</p><small role="cell">${esc(r[2])}</small></div>`).join('')}</div>`
+      if (sx.tabela) h += `<div class="ct-tabela ct-tab3" role="table"><div class="ct-cab" role="row">${cols.map(c => `<b role="columnheader">${esc(c)}</b>`).join('')}</div>${sx.tabela.map(r => `<div role="row"><b role="cell" data-c="${esc(cols[0] || '')}">${esc(r[0])}</b><p role="cell" data-c="${esc(cols[1] || '')}">${esc(r[1])}</p><small role="cell" data-c="${esc(cols[2] || '')}">${esc(r[2])}</small></div>`).join('')}</div>`
         + `<p><button type="button" class="j-link" data-cookies-pref>${esc(u('cookiesPref'))} →</button></p>`;
       (sx.depois || []).forEach(x => { h += `<p>${esc(x)}</p>`; });
     });

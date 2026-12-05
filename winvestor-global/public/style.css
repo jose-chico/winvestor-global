@@ -2594,7 +2594,9 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
   .validados-mob { display: block; margin: 18px 0 4px; }
   .validados-mob .vw-cab { margin: 0 0 10px; }
   .validados-mob .vw-cab span { font-size: 11px; letter-spacing: .35em; }
-  .validados-mob .vw-linha { display: block; }
+  .validados-mob .vw-linha { display: grid; grid-template-columns: 24px minmax(0, 1fr) 24px; gap: 6px; align-items: center; }
+  .validados-mob .vw-seta { width: 24px; height: 34px; display: grid; place-items: center; background: none; border: 0; color: #e6e8ee; padding: 0; }
+  .validados-mob .vw-seta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; }
   .validados-mob .vw-cab { display: flex; align-items: center; gap: 10px; }
   .validados-mob .vw-cab i { width: 12px; height: 12px; border-radius: 50%; background: #22d34d; box-shadow: 0 0 10px rgba(34,211,77,.6); flex: none; }
   .validados-mob .vw-cab span { font-family: var(--f-marca); font-weight: 700; text-transform: uppercase; color: #2fe05c; }
@@ -2603,4 +2605,47 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
   .validados-mob .vw-trilho::-webkit-scrollbar { display: none; }
   .validados-mob .vw-item { position: relative; flex: 0 0 calc((100% - 2 * 10px) / 3); aspect-ratio: 1.38; padding: 0; border: 0; overflow: hidden; border-radius: 2px; background: #111; cursor: pointer; scroll-snap-align: start; }
   .validados-mob .vw-item img.arte, .validados-mob .vw-item svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+
+/* paridade web/mobile: usuário (Investidor Demo) dentro do menu no celular */
+.nav-usuario { display: none; }
+@media (max-width: 1020px) {
+  .nav-usuario { display: flex; align-items: center; gap: 10px; padding: 12px 4px; font-size: 14.5px; font-weight: 600; color: #d6dae3; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .nav-usuario svg { width: 26px; height: 26px; color: #b9bec9; flex: none; }
+}
+
+/* ===== paridade web/mobile (pedido da diretoria): o que a web mostra, o celular também mostra ===== */
+@media (max-width: 760px) {
+  /* Ecossistema: prévia dos itens de cada camada em uma segunda linha */
+  .camada-cab { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .camada-prev { display: block; grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; font-size: 11.5px; line-height: 1.45; }
+  .camada-cab .camada-seta { grid-column: 3; grid-row: 1 / span 2; }
+  .camada.aberta .camada-prev { display: none; }
+}
+@media (max-width: 640px) {
+  /* "Buscar" com texto, como na web */
+  .busca-ir { width: auto; padding: 0 16px; gap: 8px; }
+  .busca-ir span { display: inline; }
+  /* "Etapa N de 3" no cabeçalho do anunciar */
+  .anunciar-ov .j-contador { display: block; font-size: 11px; }
+  /* nome da etapa atual sob a barra de passos do anunciar */
+  .an-passos { padding-bottom: 28px; position: relative; }
+  .an-passos li { position: relative; }
+  .an-passos li.atual .an-pn { display: block; position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 10.5px; color: var(--ouro); }
+  .an-passos li:first-child.atual .an-pn { left: 0; transform: none; }
+  .an-passos li:last-child.atual .an-pn { left: auto; right: 0; transform: none; }
+  /* hora do câmbio */
+  .ticker-tag small { display: inline; }
+  /* setas do carrossel de oportunidades */
+  .trilho-moldura .seta { display: grid; position: absolute; top: 38%; z-index: 3; width: 32px; height: 52px; border-radius: 10px; background: rgba(8,10,16,.72); backdrop-filter: blur(4px); }
+  .trilho-moldura .seta:first-child { left: 2px; }
+  .trilho-moldura .seta:last-child { right: 2px; }
+  /* tabela de 3 colunas (jurídico): rótulo de cada coluna no lugar do cabeçalho oculto */
+  .ct-tab3 [data-c]:not([data-c=""])::before { content: attr(data-c) ": "; color: var(--ouro); font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+  .ct-tab3 [data-c]:not([data-c=""]) { display: block; }
+}
+.nav-dolar { display: none; }
+@media (max-width: 1020px) {
+  .nav-dolar { display: flex; align-items: center; gap: 8px; padding: 10px 4px; font-size: 13px; color: var(--texto-2); border-bottom: 1px solid rgba(255,255,255,.08); }
+  .nav-dolar strong { font-family: var(--f-dado); color: var(--texto); }
 }
