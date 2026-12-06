@@ -251,8 +251,16 @@
       perfil: { family_office: 'مكتب عائلي', advogado: 'محامٍ', contador: 'محاسب', consultor: 'مستشار / مستشار ثروات', outro: 'قيد التصنيف' }, origem: { guia_fiscal: 'الدليل الضريبي', site: 'الموقع (شريك)', linkedin_ads: 'إعلانات لينكدإن', apollo: 'Apollo / Sales Navigator', camara: 'غرفة التجارة', indicacao: 'إحالة', outro: 'أخرى' } }
   };
   const dataCurta = d => { try { return new Date(d).toLocaleDateString(idioma() === 'pt' ? 'pt-BR' : idioma()); } catch (_) { return ''; } };
+  // aba vazia (ainda sem leads reais): mostra exemplos fictícios, funil de exemplo e atalho para a Originação IA — tudo marcado como DEMONSTRAÇÃO
+  const DEMO = {
+    pt: { av: 'DEMONSTRAÇÃO · exemplos fictícios. Somem assim que houver leads reais.', fun: 'Funil de originação (exemplo)', et: { mapeado: 'Mapeado', dossie: 'Dossiê preparado', contato: 'Em contato', ativo: 'Parceiro ativo' }, ia: 'Abrir Originação IA (mapear novos parceiros)' },
+    en: { av: 'DEMO · fictitious examples. They disappear as soon as there are real leads.', fun: 'Origination funnel (example)', et: { mapeado: 'Mapped', dossie: 'Dossier prepared', contato: 'In contact', ativo: 'Active partner' }, ia: 'Open AI Origination (map new partners)' },
+    es: { av: 'DEMOSTRACIÓN · ejemplos ficticios. Desaparecen cuando haya leads reales.', fun: 'Embudo de originación (ejemplo)', et: { mapeado: 'Mapeado', dossie: 'Dossier preparado', contato: 'En contacto', ativo: 'Socio activo' }, ia: 'Abrir Originación IA (mapear nuevos socios)' },
+    ar: { av: 'عرض تجريبي · أمثلة وهمية. تختفي عند وجود عملاء محتملين حقيقيين.', fun: 'قمع الاستقطاب (مثال)', et: { mapeado: 'تم الرصد', dossie: 'ملف جاهز', contato: 'قيد التواصل', ativo: 'شريك نشط' }, ia: 'فتح الاستقطاب بالذكاء الاصطناعي (رصد شركاء جدد)' }
+  };
   function html(itens, idi, S) {
     const I = PT[idi] || PT.pt, f = (S && S.pfiltro) || '', cont = {};
+    const ehDemo = !(itens && itens.length); if (ehDemo) itens = P.AMOSTRA; const D = DEMO[idi] || DEMO.pt;
     (itens || []).forEach(p => { cont[p.perfil] = (cont[p.perfil] || 0) + 1; });
     const filtros = `<div class="pc-filtros" role="group">${['', ...P.PERFIS].map(k => `<button type="button" data-pfiltro="${k}" class="${f === k ? 'ativo' : ''}">${esc(k ? I.perfil[k] : I.todos)} <i>${k ? (cont[k] || 0) : (itens || []).length}</i></button>`).join('')}</div>`;
     const vis = (itens || []).filter(p => !f || p.perfil === f);
@@ -265,7 +273,12 @@
     const imp = `<details class="pc-imp"><summary>${esc(I.imp)}</summary><p class="j-txt">${esc(I.impNota)}</p>${online() ? '' : `<p class="sb-nota">${esc(I.impLocal)}</p>`}
       <label><span>${esc(I.impOri)}</span><select id="pcImpOri"><option value="linkedin_ads">${esc(I.oLin)}</option><option value="apollo">${esc(I.oApo)}</option><option value="outro">${esc(I.oOut)}</option></select></label>
       <input type="file" id="pcImpArq" accept=".csv,text/csv,text/plain" hidden><button type="button" class="j-nav" id="pcImpBtn">${esc(I.impIni)}</button><div id="pcImpRes" class="pc-conv"></div></details>`;
-    return `<h3 class="int-tit">${esc(I.tit)}</h3><p class="j-txt">${esc(I.nota)}</p>${imp}${filtros}${lis}`;
+    let topo = '';
+    if (ehDemo) {
+      const n = {}; itens.forEach(p => { n[p.etapa] = (n[p.etapa] || 0) + 1; });
+      topo = `<p class="ao-aviso"><b>${esc(D.av)}</b></p><div class="pc-funil" aria-label="${esc(D.fun)}"><b class="pc-funil-t">${esc(D.fun)}</b>${['mapeado', 'dossie', 'contato', 'ativo'].map(k => `<span class="pc-etapa"><i>${n[k] || 0}</i>${esc(D.et[k])}</span>`).join('')}</div><button type="button" class="j-nav pc-ia" data-pc-ia>${esc(D.ia)}</button>`;
+    }
+    return `<h3 class="int-tit">${esc(I.tit)}</h3><p class="j-txt">${esc(I.nota)}</p>${topo}${imp}${filtros}${lis}`;
   }
   // botão "Gerar convite" (aba do comitê): usa a sessão do comitê (WinAPI.req)
   function ligar(corpo, idi, recarregar) {
@@ -292,6 +305,7 @@
         arq.value = '';
       };
     }
+    corpo.querySelectorAll('[data-pc-ia]').forEach(b => b.onclick = () => { if (window.Governanca && Governanca.fechar) Governanca.fechar(); setTimeout(() => { window.AdminOrigem && AdminOrigem.abrir(); }, 150); });
     corpo.querySelectorAll('[data-pnc]').forEach(b => b.onclick = async () => {
       try { await WinAPI.req('POST', '/api/governanca/parceiros/' + encodeURIComponent(b.dataset.pnc) + '/nao-contatar', { valor: b.dataset.pncv === '1' }); if (recarregar) recarregar(); } catch (_) {}
     });

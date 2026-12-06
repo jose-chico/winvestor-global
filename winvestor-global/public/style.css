@@ -2735,3 +2735,9 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .loc-seta { font-style: normal; opacity: .65; transition: transform .2s; }
 .loc-tog[aria-expanded="true"] .loc-seta { transform: rotate(180deg); }
 .loc-sub[hidden] { display: none; }
+/* Aba Leads (comitê) em demonstração: funil de exemplo + atalho */
+.pc-funil { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 10px 0; }
+.pc-funil-t { flex: 1 1 100%; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: #9aa3b5; }
+.pc-etapa { flex: 1 1 110px; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid rgba(217,174,98,.35); border-radius: 8px; font-size: 12px; color: #cfd6e6; background: rgba(217,174,98,.06); }
+.pc-etapa i { font-style: normal; font-size: 20px; font-weight: 700; color: #f1d9a4; }
+.pc-ia { margin: 4px 0 10px; }

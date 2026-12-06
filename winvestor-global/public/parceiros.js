@@ -80,8 +80,13 @@
     { id: 'P-0106', nome: 'Helena Albuquerque', email: 'h.albuquerque@albuquerque-adv.pt', telefone: '+351912000111', empresa: 'Albuquerque & Associados Advogados', cargo: 'Managing Partner', pais: 'Portugal', origem: 'site' },
     { id: 'P-0105', nome: 'Markus Brandt', email: 'm.brandt@brandtfo.ch', telefone: '', empresa: 'Brandt Single Family Office', cargo: 'Head of Investments', pais: 'Suíça', origem: 'apollo' },
     { id: 'P-0104', nome: 'Aisha Al Mansoori', email: 'aisha@gulfwealth.ae', telefone: '+971500000123', empresa: 'Gulf Wealth Advisory', cargo: 'Wealth Advisor', pais: 'Emirados Árabes', origem: 'camara' },
-    { id: 'P-0103', nome: 'Carlos Tavares', email: 'carlos.tavares@gmail.com', telefone: '', empresa: 'Tavares Contabilidade Internacional', cargo: 'Contador', pais: 'Reino Unido', origem: 'indicacao' }
-  ].map(p => ({ ...p, perfil: classificar(p), corporativo: corporativo(p.email), criadoEm: '2026-11-28T12:00:00.000Z', sandbox: true }));
+    { id: 'P-0103', nome: 'Carlos Tavares', email: 'carlos.tavares@gmail.com', telefone: '', empresa: 'Tavares Contabilidade Internacional', cargo: 'Contador', pais: 'Reino Unido', origem: 'indicacao' },
+    { id: 'P-0102', nome: 'Yuki Tanaka', email: 'y.tanaka@tanaka-legal.jp', telefone: '+81312340000', empresa: 'Tanaka & Partners Legal', cargo: 'Managing Partner', pais: 'Japão', origem: 'camara' },
+    { id: 'P-0101', nome: 'Sophie Laurent', email: 's.laurent@laurent-family.fr', telefone: '', empresa: 'Laurent Multi-Family Office', cargo: 'Head of Investments', pais: 'França', origem: 'apollo' },
+    { id: 'P-0100', nome: 'James Whitfield', email: 'j.whitfield@whitfieldwealth.co.uk', telefone: '+442070000000', empresa: 'Whitfield Wealth Advisory', cargo: 'Wealth Advisor', pais: 'Reino Unido', origem: 'linkedin_ads' },
+    { id: 'P-0099', nome: 'Ahmed Al Rashid', email: 'a.alrashid@rashidlaw.sa', telefone: '', empresa: 'Al Rashid Law Firm', cargo: 'Partner', pais: 'Arábia Saudita', origem: 'site' },
+    { id: 'P-0098', nome: 'Priya Nair', email: 'priya@nairtaxadvisors.in', telefone: '', empresa: 'Nair Tax Advisors', cargo: 'Contadora', pais: 'Índia', origem: 'indicacao' }
+  ].map((p, i) => ({ ...p, perfil: classificar(p), corporativo: corporativo(p.email), criadoEm: '2026-11-28T12:00:00.000Z', sandbox: true, etapa: ['mapeado', 'dossie', 'contato', 'ativo'][i % 4], status: ['novo', 'novo', 'convidado', 'ativo'][i % 4] }));
   const PARCEIROS = { PERFIS, ORIGENS, classificar, corporativo, limpar, lerCsv, importar, AMOSTRA };
   if (typeof module !== 'undefined' && module.exports) module.exports = PARCEIROS;
   else raiz.PARCEIROS = PARCEIROS;
