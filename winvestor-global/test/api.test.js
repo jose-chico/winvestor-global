@@ -721,3 +721,17 @@ test('EUA (PDF 07/12): contrato sem comissão/VGV, cláusula Real Estate Broker,
   assert.notEqual(C.canonico('anunciantes', q), C.canonico('anunciantes', br));
   assert.equal(PL.USD_POR_IMOVEL.i4, 29);
 });
+
+test('PARCERIAS (PDF): cada trilha tem o seu formulário, sem empresa/cargo genéricos', async () => {
+  const P = require('../src/parceiros');
+  const ids = id => P.trilhaDe(id).ordem.map(it => it.b || it);
+  assert.deepEqual(ids('franqueador_master'), ['nome', 'pais', 'email', 'telefone', 'paisPretendido', 'experiencia', 'taxaFranquia', 'taxaFranquiaMax', 'royalties', 'estruturaLocal', 'conformidade']);
+  assert.ok(ids('instituicao_financeira').includes('tipo') && ids('instituicao_financeira').includes('produtos') && ids('instituicao_financeira').includes('requisitos'));
+  assert.ok(ids('investidor_capital').includes('horizonte') && ids('investidor_capital').includes('declaracao'));
+  assert.ok(ids('parceria_estrategica').includes('formato') && ids('parceria_estrategica').includes('resumo'));
+  assert.notDeepEqual(ids('franqueador_master'), ids('parceria_estrategica'));
+  const min = { nome: 'Hiro Sato', email: 'h@sato.jp', pais: 'Japão', aceite: true };   // sem empresa nem cargo
+  assert.ok(P.limpar({ ...min, trilha: 'franqueador_master', campos: { paisPretendido: 'Japão', experiencia: 'x', royalties: '5%', estruturaLocal: 'y', conformidade: true } }).parceiro);
+  assert.match(P.limpar({ ...min, pais: '', trilha: 'franqueador_master', campos: {} }).erro, /País de residência/);
+  assert.match(P.limpar({ ...min, trilha: 'instituicao_financeira', campos: {} }).erro, /Nome da instituição/);
+});

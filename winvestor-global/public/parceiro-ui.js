@@ -136,11 +136,12 @@
       ligarTrilha(c); ligarAcoes(c); return;
     }
     const paises = (window.DEMANDA ? DEMANDA.PAISES : []).map(p => `<option value="${esc(nomePais(p.id))}">`).join('');
-    c.innerHTML = `${sb}<p class="pc-sub">${esc(T(S.isca ? 'iscaSub' : 'sub'))}</p><p class="j-txt">${esc(T(S.isca ? 'iscaTxt' : 'intro'))}</p>
+    const TRB = P.trilhaDe(S.trilha);
+    c.innerHTML = `${sb}<p class="pc-sub">${esc(TRB ? lg(TRB.nome) : T(S.isca ? 'iscaSub' : 'sub'))}</p><p class="j-txt">${esc(TRB ? lg(TRB.resumo) : T(S.isca ? 'iscaTxt' : 'intro'))}</p>
       <form class="j-form an-form" id="pcForm" novalidate>
-        ${campo('nome', 'nome', 'text', 'autocomplete="name"')}${campo('email', 'email', 'email', 'autocomplete="email" inputmode="email"')}
+        ${S.trilha ? '' : `${campo('nome', 'nome', 'text', 'autocomplete="name"')}${campo('email', 'email', 'email', 'autocomplete="email" inputmode="email"')}
         ${campo('telefone', 'tel', 'tel', 'autocomplete="tel" inputmode="tel"')}${campo('empresa', 'emp', 'text', 'autocomplete="organization"')}
-        ${campo('cargo', 'cargo', 'text', 'autocomplete="organization-title"')}${campo('pais', 'pais', 'text', 'list="pcPaises"')}<datalist id="pcPaises">${paises}</datalist>
+        ${campo('cargo', 'cargo', 'text', 'autocomplete="organization-title"')}${campo('pais', 'pais', 'text', 'list="pcPaises"')}`}<datalist id="pcPaises">${paises}</datalist>
         ${trilhaBloco()}
         <label class="pc-aceite"><input id="pc_aceite" type="checkbox" ${S.f.aceite ? 'checked' : ''}><span>${esc(T('lgpd'))}<a href="#" data-juridico="privacidade" class="pc-pol">${esc(T('lgpdL'))}</a>${esc(T('lgpd2'))}</span></label>
         ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T(S.ocupado ? 'env' : S.isca ? 'iscaB' : 'enviar'))}</button></form>
@@ -180,9 +181,14 @@
     }
     return `<label><span>${r}</span><input id="${id}" type="text" maxlength="160" value="${esc(v || '')}"></label>`;
   }
+  const BASE_TIPO = { nome: ['text', 'autocomplete="name"'], email: ['email', 'autocomplete="email" inputmode="email"'], telefone: ['tel', 'autocomplete="tel" inputmode="tel"'], empresa: ['text', 'autocomplete="organization"'], cargo: ['text', 'autocomplete="organization-title"'], pais: ['text', 'list="pcPaises" autocomplete="country-name"'] };
+  function baseCampo(it) {
+    const [tp, ex] = BASE_TIPO[it.b];
+    return `<label><span>${esc(lg(it.r))}${it.req ? ' *' : ''}</span><input id="pc_${it.b}" type="${tp}" maxlength="120" value="${esc(S.f[it.b] || '')}" ${ex}></label>`;
+  }
   function trilhaBloco() {
     const t = P.trilhaDe(S.trilha); if (!t) return '';
-    return `<fieldset class="pc-trilha-campos"><legend>${esc(U('passo2'))} — ${esc(lg(t.nome))}</legend>${t.campos.map(trilhaCampo).join('')}
+    return `<fieldset class="pc-trilha-campos"><legend>${esc(U('passo2'))} — ${esc(lg(t.nome))}</legend>${(t.ordem || t.campos).map(it => it.b ? baseCampo(it) : trilhaCampo(t.campos.find(c => c.id === (it.id || it)))).join('')}
       <p class="sb-nota pc-full">${esc(U('cta'))}</p><button type="button" class="j-link pc-full" data-pc-trocar>${esc(U('trocar'))}</button></fieldset>`;
   }
   function lerTrilha() {
