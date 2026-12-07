@@ -67,11 +67,16 @@
       req('profissao', 'Profissão');
     }
     req('cep', 'CEP'); req('cidade', 'Cidade'); req('endereco', 'Endereço');
-    if ((u.perfis || []).some(x => x === 'corretor' || x === 'imobiliaria')) {
-      // EUA (diretoria 07/12): no lugar do CRECI, State Real Estate License + estado emissor + dados da brokerage (EIN/SSN)
-      if (q.atuaEUA === 'Sim') { req('licencaEUA', 'State Real Estate License'); req('licencaUF', 'Estado emissor da licença'); req('brokerageEIN', 'Brokerage EIN / SSN'); }
-      else req('creci', 'CRECI');
-    }
+    if (q.atuaEUA === 'Sim') {
+      // EUA (PDF 07/12): habilitação estadual, brokerage e titularidade conforme o perfil do anúncio
+      const pf = q.perfilUS;
+      if (!q.estrangeiro) f.push('Marcação de documento internacional');
+      if (!u.tipoPessoa || u.tipoPessoa !== 'pj') { if (!['Passport', 'Driver’s License', 'EIN', 'ssn'].includes(q.docTipo)) f.push('Tipo de documento de identidade (Passport, Driver’s License ou EIN)'); }
+      if (pf === 'proprietario') { if (q.declaraTitularidade !== true) f.push('Declaração eletrônica de titularidade legítima ou procuração'); }
+      else if (pf === 'corretor') { req('licencaEUA', 'State Real Estate License Number'); req('licencaUF', 'State of License'); req('brokerageNome', 'Sponsoring Brokerage Name'); req('brokerageEIN', 'Brokerage EIN / SSN'); }
+      else if (pf === 'imobiliaria') { req('licencaEUA', 'Brokerage License Number'); req('licencaUF', 'Estado emissor'); req('qualifyingNome', 'Qualifying / Principal Broker (nome)'); req('qualifyingLicenca', 'Qualifying / Principal Broker (licença)'); }
+      else if (pf === 'incorporadora') { req('registroIncorporacao', 'Registro de incorporação'); req('qualifyingNome', 'Qualifying / Principal Broker (nome)'); req('qualifyingLicenca', 'Qualifying / Principal Broker (licença)'); }
+    } else if ((u.perfis || []).some(x => x === 'corretor' || x === 'imobiliaria')) req('creci', 'CRECI');
     if (!['Sim', 'Não'].includes(q.pep)) f.push('Pessoa politicamente exposta (PEP)');
     req('origemRecursos', 'Origem dos recursos');
     if (!q.aceite) f.push('Declaração de veracidade');

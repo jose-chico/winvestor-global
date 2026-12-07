@@ -79,6 +79,27 @@
   const NOME_MOD = { cri: 'CRI (ativo existente)', projeto_unico: 'Projeto Único', cotas: 'Sociedade / Cotas', unidades: 'Comercialização de Unidades' };
   const mascarar = doc => { if (String(doc || '').includes('•')) return String(doc); const d = String(doc || '').replace(/\D/g, ''); return d ? d.replace(/\d(?=\d{2})/g, '•') : ''; };
 
+  // ---------- EUA (diretoria 07/12): sem comissão / sem VGV; a Winvestor.Global não é Real Estate Broker ----------
+  const NOTA_US_CHECKOUT = 'Tabela US Market (USD) — Sem comissão sobre venda (0% VGV): precificação calibrada cerca de 20% abaixo dos custos médios de distribuição internacional nos Estados Unidos. Inclui vitrine global, tradução automática, conversão USD/BRL e sq ft/m², e curadoria de conformidade.';
+  const CLAUSULA_US = 'A Winvestor.Global não atua como Real Estate Broker ou intermediária imobiliária nos Estados Unidos e não cobra comissão, corretagem ou percentual sobre o valor de venda (VGV). O valor contratado refere-se exclusivamente à disponibilização de infraestrutura tecnológica, publicação internacional, conversão multimétrica/multilíngue e exposição qualificada do anúncio.';
+  const ehQuadroUS = linhas => (linhas || []).some(l => l[0] === 'Tabela US Market (USD)');
+  const TEXTOS_US = { anunciantes: { ...TEXTOS.anunciantes,
+    subtitulo: 'Contrato de Adesão e Vitrine Ativa — Mercado dos Estados Unidos (US Market, USD) · Aplicável a Proprietários (Owner/FSBO), Corretores (Sales Associate/Agent) e Imobiliárias/Incorporadoras (Brokerage/Developer)',
+    clausulas: TEXTOS.anunciantes.clausulas.map((cl, i) => i === 2
+      ? { t: 'Cláusula 3ª — Remuneração Exclusivamente por Assinatura (Sem Comissão e Sem VGV)', p: [
+          'Remuneração exclusivamente por assinatura/pacote de exposição: a receita da plataforma decorre unicamente da contratação do plano mensal/periódico de publicação e visibilidade internacional em dólar (USD), sem qualquer vínculo com o fechamento ou a intermediação da transação imobiliária.',
+          'Cláusula obrigatória (EUA): ' + CLAUSULA_US] }
+      : i === 3
+        ? { t: 'Cláusula 4ª — Campos Obrigatórios, Habilitação Estadual, Titularidade e Sigilo (EUA)', p: [
+            'Sem campos obrigatórios não há chancela nem publicação: o Anunciante declara ciência de que sem o preenchimento integral dos campos obrigatórios e o envio da documentação exigida não é possível a chancela, a validação institucional ou a publicação ativa do anúncio.',
+            'Habilitação estadual: nos Estados Unidos não existe registro nacional único; a habilitação é estadual. Corretores (Sales Associate/Agent) declaram State Real Estate License ativa, com vínculo ativo a uma Brokerage patrocinadora, e Imobiliárias declaram a licença corporativa da Brokerage e o Qualifying/Principal Broker. O anúncio exibirá obrigatoriamente o nome da Brokerage e o número da licença estadual.',
+            'Titularidade: Proprietários (Owner/FSBO) apresentam Deed, Parcel ID/Folio Number ou comprovante de titularidade (Property Deed / Tax Record) e declaração eletrônica de titularidade legítima ou procuração legal; é vedado anunciar imóvel de terceiros sem licença estadual. Corretores apresentam o Listing Agreement / autorização do proprietário.',
+            'Fair Housing: os anúncios observam o Fair Housing Act (Equal Housing Opportunity) e não podem conter termos discriminatórios. Os arquivos integrais ficam em ambiente protegido; a vitrine exibe apenas os selos de verificação.'] }
+        : cl),
+    aceite: TEXTOS.anunciantes.aceite + ' ' + CLAUSULA_US } };
+  // texto do contrato conforme o Quadro (US Market troca as cláusulas de remuneração e habilitação)
+  const textoDe = (tipo, linhas) => (tipo === 'anunciantes' && ehQuadroUS(linhas) ? TEXTOS_US.anunciantes : TEXTOS[tipo]);
+
   // Quadro Resumo preenchido com os dados validados do cadastro/KYC e do anúncio
   // us: { nome, tipoPessoa, qualificacao: { documento, razaoSocial, representante, creci, cidade, uf } } · an: { codigo, dados }
   function quadro(us, an) {
@@ -100,19 +121,21 @@
       linhas.push(['Perfil Selecionado', NOME_PERFIL[perfil] || '—']);
       linhas.push(['Pacote, Imóvel/Carteira e Prazo', 'Imóvel ' + (an.codigo || 'em rascunho') + (d.titulo ? ' — ' + d.titulo : '') + ' · Pacote e vigência definidos na contratação do pacote']);
       linhas.push(['Mensalidade e Aceleração', 'Valor do ciclo/pacote + Aceleração opcional (15 dias / 1 mês / até 3 meses), se contratada']);
-      linhas.push(['Percentual Variável no Fechamento', REMUNERACAO[perfil] || '—']);
+      if (usMkt) linhas.push(['Remuneração', 'Exclusivamente por assinatura/pacote de exposição em USD. Sem comissão, corretagem ou percentual sobre o valor de venda (0% VGV).']);
+      else linhas.push(['Percentual Variável no Fechamento', REMUNERACAO[perfil] || '—']);
     }
+    if (usMkt) linhas.push(['Nota da tabela de preços (checkout EUA)', NOTA_US_CHECKOUT]);
     if (usMkt) linhas.push(['Tabela US Market (USD)', 'Tabela US Market (USD): aplicável a imóveis localizados nos Estados Unidos. Já contempla distribuição internacional para investidores brasileiros e globais, conversão automática de métricas (sq ft / m²) e moedas (USD / BRL), adaptação multilíngue e curadoria de conformidade.']);
     return linhas;
   }
 
   // texto canônico (para o hash do aceite): mesma versão + mesmo Quadro = mesmo hash
   function canonico(tipo, linhas) {
-    const T = TEXTOS[tipo];
+    const T = textoDe(tipo, linhas);
     return [VERSOES[tipo], T.titulo, T.preambulo, ...T.clausulas.map(c => c.t + '\n' + c.p.join('\n') + (c.tabela ? '\n' + c.tabela.map(r => r.join(' | ')).join('\n') : '')), T.aceite, ...(linhas || []).map(l => l.join(': '))].join('\n');
   }
 
-  const CONTRATOS = { VERSOES, FORO, TEXTOS, REMUNERACAO, tipoDoPerfil, quadro, canonico };
+  const CONTRATOS = { VERSOES, FORO, TEXTOS, TEXTOS_US, textoDe, ehQuadroUS, NOTA_US_CHECKOUT, CLAUSULA_US, REMUNERACAO, tipoDoPerfil, quadro, canonico };
   if (typeof module !== 'undefined' && module.exports) module.exports = CONTRATOS;
   else raiz.CONTRATOS = CONTRATOS;
 })(typeof window !== 'undefined' ? window : globalThis);

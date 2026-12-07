@@ -357,7 +357,7 @@
           <div class="card-corpo">
             <h3>${esc(tituloDe(im))}</h3>
             <span class="card-local"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(im.cidade)}${im.uf && im.pais === 'Brasil' ? ' · ' + esc(im.uf) : ''} · ${esc(im.pais)}</span>
-            <span class="card-docs">${ESCUDO()}${t('sl_docs')}</span>
+            <span class="card-docs">${ESCUDO()}${t('sl_docs')}</span>${htmlBrk(im)}
             <span class="card-rodape">
               <span class="card-tipo" title="${esc(txSub(im))}">${esc(txSub(im).replace(/\s*\([^)]*\)\s*$/, ''))}</span>
               <span class="card-valor"><b>${compacto(usd, 'USD')}</b><small>${compacto(im.precoBRL, 'BRL')}</small></span>
@@ -398,12 +398,17 @@
 
   // ---------- Selos de verificação (só o que o comitê conferiu) ----------
   function ESCUDO() { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>'; }
+  // EUA: nome da Brokerage + licença estadual obrigatórios no card e na página; aviso Equal Housing Opportunity
+  const EHO = { pt: 'Equal Housing Opportunity · Anúncio em conformidade com o Fair Housing Act', en: 'Equal Housing Opportunity · Listing complies with the Fair Housing Act', es: 'Equal Housing Opportunity · Anuncio conforme al Fair Housing Act', ar: 'Equal Housing Opportunity · الإعلان متوافق مع قانون Fair Housing Act' };
+  const brkTxt = im => (im.brokerage ? `Brokerage: ${esc(im.brokerage.nome)}${im.brokerage.licenca ? ' · License ' + esc((im.brokerage.estado ? im.brokerage.estado + ' ' : '') + im.brokerage.licenca) : ''}` : '');
+  const htmlBrk = im => (im.us ? `${im.brokerage ? `<span class="card-brk">${brkTxt(im)}</span>` : ''}` : '');
+  const htmlEho = im => (im.us ? `<p class="eho-aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M8 14h8M8 17h8"/></svg>${esc(EHO[idioma] || EHO.pt)}</p>` : '');
   function selosDe(im) { return Array.isArray(im.selos) && im.selos.length ? im.selos : ['docs', 'matricula']; }
   function htmlSelos(im) {
     const s = selosDe(im);
     return `<div class="selos-verif" aria-label="${t('slT')}"><p class="sv-t">${ESCUDO()}<b>${t('sl_docs')}</b><span>· ${t('sl_docsC')}</span></p>
       <ul>${s.filter(x => x !== 'docs').map(x => `<li>✓ ${x === 'creci' && im.creci ? 'CRECI ' + esc(im.creci) + ' · ' + t('sl_creci').replace('CRECI ', '') : t('sl_' + x)}</li>`).join('')}</ul>
-      <small>${t('slNota')}</small></div>`;
+      <small>${t('slNota')}</small>${im.us && im.brokerage ? `<p class="sv-brk">${brkTxt(im)}</p>` : ''}${htmlEho(im)}</div>`;
   }
 
   // ---------- Detalhes (modal) ----------
@@ -2050,7 +2055,9 @@
     if (querAbertura()) comecarAbertura();
     iniciarGlobo();
     let salvo = 'pt';
-    try { salvo = localStorage.getItem('wg-idioma') || 'pt'; } catch (_) {}
+    // 1º acesso: idioma do navegador (pt/en/es/ar); depois vale sempre a escolha do usuário no topo. O país do globo nunca muda o idioma.
+    const doNavegador = () => { try { const l = String((navigator.languages && navigator.languages[0]) || navigator.language || '').slice(0, 2).toLowerCase(); return TEXTOS[l] ? l : 'pt'; } catch (_) { return 'pt'; } };
+    try { salvo = localStorage.getItem('wg-idioma') || doNavegador(); } catch (_) { salvo = doNavegador(); }
     aplicarIdioma(TEXTOS[salvo] ? salvo : 'pt');
     selecionarDestino('Brasil', true);      // (sem mexer no globo: ele abre girando normalmente) ao abrir ou atualizar (F5), o site sempre começa no polo Brasil
     carregarCotacoes();

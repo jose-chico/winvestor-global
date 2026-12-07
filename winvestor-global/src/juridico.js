@@ -111,8 +111,9 @@
     const C = CT(); if (!C) return '';
     const l = idi(), TT = TR(l);
     const q = quadro || C.quadro({}, { dados: { perfilAnuncio: tipo === 'empreendedores' ? 'empreendedor' : '' } }).map(([k]) => [k, u('preench')]);
-    const orig = contratoCorpo(C.TEXTOS[tipo], C.VERSOES[tipo], q, !quadro);
-    const trad = TT && TT[tipo] ? contratoCorpo(TT[tipo], C.VERSOES[tipo], q, !quadro) : null;
+    const orig = contratoCorpo(C.textoDe(tipo, q), C.VERSOES[tipo], q, !quadro);
+    const usQ = C.ehQuadroUS(q);
+    const trad = TT && TT[tipo] && !usQ ? contratoCorpo(TT[tipo], C.VERSOES[tipo], q, !quadro) : null;
     return `<article class="ct-doc">${bilingue(trad, orig, l)}</article>`;
   }
 

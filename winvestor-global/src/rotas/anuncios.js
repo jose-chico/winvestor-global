@@ -144,6 +144,8 @@ async function publicar(req, im, auditoria) {
   const d = im.dados;
   const dono = req.store.db.usuarios.find(u => u.id === im.anuncianteId) || {};
   im.selos = F.selosDe(d, auditoria && auditoria.checklist);
+  { const q = dono.qualificacao || {}, nome = q.brokerageNome || q.razaoSocial || dono.nome;   // EUA: Brokerage + licença estadual obrigatórias na vitrine
+    im.brokerage = F.ehUS(d) && ['corretor', 'imobiliaria', 'incorporadora'].includes(d.perfilAnuncio) && nome ? { nome, licenca: q.licencaEUA || q.registroIncorporacao || '', estado: q.licencaUF || '' } : null; }
   im.creci = F.intermediado(d) && auditoria && auditoria.checklist && (auditoria.checklist.creci || auditoria.checklist.licencaUS) ? (((dono.qualificacao || {}).creci) || ((dono.qualificacao || {}).licencaEUA ? dono.qualificacao.licencaEUA + ' / ' + (dono.qualificacao.licencaUF || '') : null)) : null;
   Object.assign(im, F.paraVitrine(d, cot), { frente: d.frente, categoria: d.categoria, subcategoria: d.subcategoria, situacao: d.situacao || 'pronto',
     mobiliario: d.mobiliario || null, cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', publicadoEm: agora(), nota: null, auditoria });

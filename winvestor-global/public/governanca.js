@@ -68,6 +68,7 @@
     await carregar();
   }
   function fechar() {
+    window.__apAdmin = false;
     const ov = $('govOverlay'); ov.classList.remove('aberto');
     setTimeout(() => { ov.hidden = true; }, 280);
     document.body.style.overflow = '';
@@ -276,6 +277,7 @@
     const f = $('govLogin'); if (f) f.onsubmit = async e => {
       e.preventDefault(); S.login.email = $('govEmail').value.trim();
       try { await G().entrar(S.login.email, $('govSenha').value); S.erro = ''; } catch (err) { S.erro = err.mensagem || 'Erro'; }
+      if (window.__apAdmin && G().logado()) { window.__apAdmin = false; fechar(); if (window.AdminOrigem) return AdminOrigem.abrir(); }   // veio de ADMIN / PARCERIAS: depois da senha, vai direto à Originação IA
       carregar();
     };
   }

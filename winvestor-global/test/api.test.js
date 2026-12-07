@@ -665,8 +665,13 @@ test('US MARKET (diretoria 07/12): tabela USD, texto obrigatório, KYC sem CRECI
   const base = { tipoPessoa: 'pf', perfis: ['corretor'] };
   const q = { documento: '52998224725', nacionalidade: 'US', nascimento: '1980-01-01', estadoCivil: 'Solteiro(a)', profissao: 'Broker', cep: '33101', cidade: 'Miami', endereco: 'Main St', pep: 'Não', origemRecursos: 'Atividade profissional', aceite: true };
   assert.match(V.qualificacao(q, base) || '', /CRECI/);
-  assert.equal(V.qualificacao({ ...q, atuaEUA: 'Sim', licencaEUA: 'SL123', licencaUF: 'FL', brokerageEIN: '12-3456789' }, base), null);
-  assert.match(V.qualificacao({ ...q, atuaEUA: 'Sim', licencaEUA: 'SL123' }, base) || '', /Estado emissor/);
+  const usq = { ...q, estrangeiro: 'Sim', atuaEUA: 'Sim', perfilUS: 'corretor', docTipo: 'Passport', licencaEUA: 'SL123', licencaUF: 'FL', brokerageNome: 'Sunrise Realty', brokerageEIN: '12-3456789' };
+  assert.equal(V.qualificacao(usq, base), null);
+  assert.match(V.qualificacao({ ...usq, brokerageNome: '' }, base) || '', /Sponsoring Brokerage/);
+  assert.match(V.qualificacao({ ...usq, licencaUF: '' }, base) || '', /State of License/);
+  assert.match(V.qualificacao({ ...usq, perfilUS: 'proprietario' }, { tipoPessoa: 'pf', perfis: ['proprietario'] }) || '', /titularidade/);
+  assert.equal(V.qualificacao({ ...usq, perfilUS: 'proprietario', declaraTitularidade: true }, { tipoPessoa: 'pf', perfis: ['proprietario'] }), null);
+  assert.match(V.qualificacao({ ...usq, perfilUS: 'imobiliaria' }, { tipoPessoa: 'pf', perfis: ['imobiliaria'] }) || '', /Qualifying/);
   // campos e unidades
   const d = { pais: 'Estados Unidos', plano: { mercado: 'us' }, subcategoria: 'casa', perfilAnuncio: 'proprietario', esp: {}, lastro: {}, areaSqft: 1500, tipoUS: 'Condo' };
   const falta = F.completude(d).faltamObrig.map(x => x.id);
@@ -678,10 +683,10 @@ test('PARCERIAS: 4 trilhas com campos estruturados e validação por trilha', as
   const P = require('../src/parceiros');
   assert.deepEqual(P.TRILHAS.map(t => t.id), ['franqueador_master', 'instituicao_financeira', 'investidor_capital', 'parceria_estrategica']);
   const b = { nome: 'Hiro Sato', email: 'h@sato.jp', empresa: 'Sato', cargo: 'CEO', pais: 'Japão', aceite: true };
-  const ok = P.limpar({ ...b, trilha: 'franqueador_master', campos: { paisPretendido: 'Japão', apoioLocal: 'sim', experiencia: '10 anos', royalties: '5%', taxaFranquia: '250000', moedaTaxa: 'USD', lixo: 'x' } });
+  const ok = P.limpar({ ...b, trilha: 'franqueador_master', campos: { paisPretendido: 'Japão', experiencia: '10 anos', royalties: '5%', estruturaLocal: 'Equipe em Tóquio', conformidade: true, taxaFranquia: '250000', moedaTaxa: 'USD', lixo: 'x' } });
   assert.ok(ok.parceiro && ok.parceiro.trilha === 'franqueador_master' && ok.parceiro.campos.taxaFranquia === 250000 && !('lixo' in ok.parceiro.campos));
-  assert.match(P.limpar({ ...b, trilha: 'investidor_capital', campos: { perfilInv: 'family_office', veiculo: 'v', domicilio: 'JP' } }).erro, /declaração/);
-  assert.equal(P.limpar({ ...b, trilha: 'investidor_capital', campos: { perfilInv: 'family_office', veiculo: 'v', domicilio: 'JP', declaracao: true } }).parceiro.perfil, 'family_office');
+  assert.match(P.limpar({ ...b, trilha: 'investidor_capital', campos: { perfilInv: 'family_office', veiculo: 'v', domicilio: 'JP', regioes: ['eua'], alocMin: '1000000' } }).erro, /declaração/);
+  assert.equal(P.limpar({ ...b, trilha: 'investidor_capital', campos: { perfilInv: 'family_office', veiculo: 'v', domicilio: 'JP', regioes: ['eua'], alocMin: '1000000', declaracao: true } }).parceiro.perfil, 'family_office');
   assert.ok(P.limpar({ ...b, trilha: 'xx' }).erro);
   assert.ok(P.limpar({ ...b, trilha: 'instituicao_financeira', campos: { tipo: 'bruxo' } }).erro);
 });
@@ -702,4 +707,17 @@ test('SSN obrigatório no fluxo EUA (pessoa física)', async () => {
   assert.match(V.qualificacao({ ...q, documento: '000-12-3456' }, u) || '', /SSN/);
   assert.equal(V.qualificacao({ ...q, documento: '123-45-6789' }, u), null);
   assert.equal(V.mascaraSsn('123456789'), '123-45-6789');
+});
+
+test('EUA (PDF 07/12): contrato sem comissão/VGV, cláusula Real Estate Broker, notas e Fair Housing', async () => {
+  const C = require('../src/contratos'), PL = require('../src/planos');
+  const q = C.quadro({ nome: 'A', tipoPessoa: 'pf', qualificacao: {} }, { codigo: 'X', dados: { perfilAnuncio: 'corretor', plano: { mercado: 'us' } } });
+  const txt = C.canonico('anunciantes', q);
+  assert.match(txt, /não atua como Real Estate Broker/); assert.doesNotMatch(txt, /Comissionamento no Êxito/); assert.ok(!q.some(l => l[0] === 'Percentual Variável no Fechamento'));
+  assert.ok(q.some(l => l[0] === 'Nota da tabela de preços (checkout EUA)' && /0% VGV/.test(l[1])));
+  assert.ok(q.some(l => l[0] === 'Tabela US Market (USD)'));   // as duas notas permanecem
+  const br = C.quadro({ nome: 'A', tipoPessoa: 'pf', qualificacao: {} }, { codigo: 'X', dados: { perfilAnuncio: 'corretor' } });
+  assert.match(C.canonico('anunciantes', br), /Comissionamento no Êxito/);   // Brasil não muda
+  assert.notEqual(C.canonico('anunciantes', q), C.canonico('anunciantes', br));
+  assert.equal(PL.USD_POR_IMOVEL.i4, 29);
 });

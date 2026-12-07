@@ -170,8 +170,9 @@
       const x = e.target.closest('[data-ap]'); if (!x) return; fechar();
       const nav = $('nav'), hb = $('btnMenu'); if (nav && nav.classList.contains('aberto') && hb) hb.click();
       if (x.dataset.ap === 'parcerias') { window.Parceiros && Parceiros.abrir(); return; }
-      let logado = false; try { logado = !!(window.WinConta && WinConta.backend().comite.logado()); } catch (_) { /* sem sessão */ }
-      if (logado && window.AdminOrigem) AdminOrigem.abrir(); else if (window.Governanca) Governanca.abrir();   // sem senha: abre o login do administrador
+      // Admin sempre pede a senha de administrador: encerra qualquer sessão do comitê e abre o login
+      try { const c = window.WinConta && WinConta.backend().comite; if (c && c.logado()) c.sair(); } catch (_) { /* sem sessão */ }
+      window.__apAdmin = true; if (window.Governanca) Governanca.abrir();
     });
     document.addEventListener('click', e => { if (!m.hidden && !e.target.closest('#acessoAp,#apMenu,[data-ap-nav]')) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });

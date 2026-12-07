@@ -171,6 +171,8 @@
     const v = (S.campos || {})[c.id], id = 'pcf_' + c.id, r = esc(lg(c.r)) + (c.req ? ' *' : '');
     if (c.t === 'area') return `<label class="pc-full"><span>${r}</span><textarea id="${id}" rows="3" maxlength="800">${esc(v || '')}</textarea></label>`;
     if (c.t === 'sel') return `<label><span>${r}</span><select id="${id}"><option value="">${esc(U('sel'))}</option>${c.op.map(([k, n]) => `<option value="${esc(k)}" ${v === k ? 'selected' : ''}>${esc(lg(n))}</option>`).join('')}</select></label>`;
+    if (c.t === 'pais') return `<label><span>${r}</span><input id="${id}" type="text" maxlength="160" list="pcPaises" autocomplete="country-name" value="${esc(v || '')}"></label>`;
+    if (c.t === 'multi') { const sel = Array.isArray(v) ? v : []; return `<fieldset class="pc-full pc-multi"><legend>${r}</legend><span class="pc-opcoes">${c.op.map(([k, n]) => `<label class="pc-op"><input type="checkbox" data-multi="${c.id}" value="${esc(k)}" ${sel.includes(k) ? 'checked' : ''}><span>${esc(lg(n))}</span></label>`).join('')}</span></fieldset>`; }
     if (c.t === 'check') return `<label class="pc-aceite pc-full"><input id="${id}" type="checkbox" ${v ? 'checked' : ''}><span>${r}</span></label>`;
     if (c.t === 'num') {
       const mo = c.moeda ? `<select id="pcf_${c.moeda}" class="pc-moeda" aria-label="${esc(U('moeda'))}">${P.MOEDAS.map(m => `<option ${((S.campos || {})[c.moeda] || 'USD') === m ? 'selected' : ''}>${m}</option>`).join('')}</select>` : '';
@@ -187,6 +189,7 @@
     const t = P.trilhaDe(S.trilha); if (!t) return;
     const c = { ...(S.campos || {}) };
     t.campos.forEach(k => {
+      if (k.t === 'multi') { c[k.id] = [...document.querySelectorAll('[data-multi="' + k.id + '"]:checked')].map(x => x.value); return; }
       const e = document.getElementById('pcf_' + k.id); if (!e) return;
       c[k.id] = k.t === 'check' ? e.checked : e.value;
       if (k.moeda) { const m = document.getElementById('pcf_' + k.moeda); if (m) c[k.moeda] = m.value; }

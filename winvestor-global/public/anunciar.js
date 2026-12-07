@@ -364,11 +364,14 @@
     const hashDemo = t => { let h = 2166136261; const out = []; for (let k = 0; k < 8; k++) { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i) + k; h = Math.imul(h, 16777619); } out.push((h >>> 0).toString(16).padStart(8, '0')); } return out.join(''); };
     const meu = id => { const a = st.anuncios.find(x => x.id === id && x.dono === st.sessao); if (!a) erro('Anúncio não encontrado.'); return a; };
     const hist = (a, status, nota) => { a.historico = [...(a.historico || []), { status, em: agora(), ...(nota ? { nota } : {}) }]; };
-    const resumo = a => ({ id: a.id, codigo: a.codigo, status: a.status, titulo: a.dados.titulo || '', frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
+    // EUA: Brokerage + licença estadual exibidos no card e na ficha (PDF 07/12)
+  const brokerageDe = (d, dono) => { if (!F.ehUS(d) || !['corretor', 'imobiliaria', 'incorporadora'].includes(d.perfilAnuncio)) return null; const q = dono.qualificacao || {}; const nome = q.brokerageNome || q.razaoSocial || dono.nome; return nome ? { nome, licenca: q.licencaEUA || q.registroIncorporacao || '', estado: q.licencaUF || '' } : null; };
+  const resumo = a => ({ id: a.id, codigo: a.codigo, status: a.status, titulo: a.dados.titulo || '', frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
       cidade: a.dados.cidade || '', pais: a.dados.pais || '', moeda: a.dados.moeda, valor: a.dados.valor, completude: F.completude(a.dados).pct, nota: a.nota || null,
       fotos: (a.dados.fotos || []).length, criadoEm: a.criadoEm, atualizadoEm: a.atualizadoEm, historico: a.historico || [], contrato: a.contrato || null });
     const vitrine = a => ({ id: a.id, ...F.paraVitrine(a.dados, W().cotacoes ? W().cotacoes() : {}), frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
       situacao: a.dados.situacao || 'pronto', cidade: a.dados.cidade, pais: a.dados.pais, uf: a.dados.uf || null, status: 'publicado', selo: 'auditado', anuncianteId: 'demo',
+      brokerage: brokerageDe(a.dados, (st.usuarios.find(x => x.email === a.dono) || {})),
       selos: F.selosDe(a.dados, a.auditoria && a.auditoria.checklist), creci: F.intermediado(a.dados) && a.auditoria && a.auditoria.checklist && (a.auditoria.checklist.creci || a.auditoria.checklist.licencaUS) ? ((q_ => q_.creci || (q_.licencaEUA ? q_.licencaEUA + ' / ' + (q_.licencaUF || '') : null))(((st.usuarios.find(x => x.email === a.dono) || {}).qualificacao || {})) || null) : null });
     return {
       usuario: () => { const x = eu(); if (!x) return null; const { senha, ...pub } = x; return pub; },
@@ -809,6 +812,11 @@
     }));
   }
 
+  // Fair Housing Act (EUA): aviso contra termos discriminatórios na descrição
+  const FH_TERMOS = /\b(no kids|no children|adults? only|singles? only|no singles|whites? only|no blacks?|christians? only|no muslims?|no jews?|no section ?8|no wheelchairs?|no disabled|male only|female only|ideal for young professionals only|sem crian[cç]as|somente brancos|apenas brancos|apenas crist[aã]os|sem deficientes|somente solteiros|apenas homens|apenas mulheres)\b/i;
+  const FH_OK = { pt: 'Anúncios nos EUA seguem o Fair Housing Act: não use termos que discriminem por raça, cor, religião, sexo, origem, família ou deficiência.', en: 'US listings follow the Fair Housing Act: do not use terms that discriminate by race, color, religion, sex, national origin, family status or disability.', es: 'Los anuncios en EE. UU. siguen el Fair Housing Act: no use términos que discriminen por raza, color, religión, sexo, origen, familia o discapacidad.', ar: 'تلتزم الإعلانات في الولايات المتحدة بقانون Fair Housing Act: لا تستخدم عبارات تميّز بسبب العرق أو اللون أو الدين أو الجنس أو الأصل أو الأسرة أو الإعاقة.' };
+  const FH_ALERTA = { pt: 'Atenção: a descrição contém termo possivelmente discriminatório (“{t}”). Remova antes de enviar à auditoria.', en: 'Warning: the description contains a possibly discriminatory term (“{t}”). Remove it before submitting for review.', es: 'Atención: la descripción contiene un término posiblemente discriminatorio (“{t}”). Retírelo antes de enviar a auditoría.', ar: 'تنبيه: يحتوي الوصف على عبارة قد تكون تمييزية («{t}»). أزلها قبل الإرسال للمراجعة.' };
+  const fhMsg = txt => { const m = FH_TERMOS.exec(String(txt || '')); return m ? FH_ALERTA[idi()].replace('{t}', m[0]) : FH_OK[idi()]; };
   const campoTxt = (nome, rot, valor, extra = '') => `<label><span>${esc(rot)}</span><input data-q="${esc(nome)}" value="${esc(valor || '')}" ${extra}></label>`;
 
   // campo genérico do formulário dinâmico (formularios.js)
@@ -819,7 +827,7 @@
     const vazio = valor === undefined || valor === null ? '' : valor;
     const moedaCod = S.d.moeda || 'BRL';
     switch (c.tipo) {
-      case 'area_texto': return `<label class="larga">${rot}<textarea ${da} rows="3">${esc(vazio)}</textarea></label>`;
+      case 'area_texto': return `<label class="larga">${rot}<textarea ${da} rows="3">${esc(vazio)}</textarea></label>${c.id === 'descricao' && F.ehUS(S.d) ? `<p class="an-dica larga fh-aviso" id="fhAviso" role="status">${esc(fhMsg(vazio))}</p>` : ''}`;
       case 'numero': case 'pct': return `<label>${rot}<input ${da} type="number" inputmode="decimal" step="any" min="0" value="${esc(vazio)}" ${c.tipo === 'pct' ? 'max="1000" placeholder="%"' : ''}></label>`;
       case 'moeda': return `<label>${rot}<span class="an-moeda"><i>${moedaCod}</i><input ${da} data-tipo="moeda" inputmode="numeric" autocomplete="off" value="${vazio === '' ? '' : esc(fmtInt(vazio))}"></span></label>`;
       case 'data': {   // mês/ano em listas (sem o calendário padrão do celular); guarda AAAA-MM-01
@@ -885,8 +893,8 @@
     const q = S.q, pj = us.tipoPessoa === 'pj';
     const ext = !!(S.d && S.d.plano && S.d.plano.mercado === 'us') || (!!us.pais && !/brasil|brazil/i.test(us.pais));   // fora do Brasil: sem CPF/CEP
     q.estrangeiro = ext ? 'Sim' : '';
-    const ssnObrig = !!(S.d && S.d.plano && S.d.plano.mercado === 'us') && !pj;   // diretoria: SSN obrigatório para todos no fluxo EUA
-    q.docTipo = ssnObrig ? 'ssn' : '';
+    const eua = !!(S.d && S.d.plano && S.d.plano.mercado === 'us'), pfUS = eua ? S.d.plano.perfil : '';
+    if (!eua && q.docTipo) q.docTipo = '';
     const sel = (nome, rot, ops) => `<label><span>${esc(rot)}</span><select data-q="${nome}"><option value="">${esc(u('selecione'))}</option>${ops.map(o => `<option ${q[nome] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
     let h = `<h3>${esc(u('qualT'))}</h3><p class="j-txt">${esc(u('qualTxt'))}</p><form class="j-form an-form" id="anFormQual" novalidate>`;
     if (pj) {
@@ -896,7 +904,8 @@
       h += campoTxt('representante', 'Representante legal *', q.representante) + campoTxt('representanteCargo', u('cargo'), q.representanteCargo) + (ext ? campoTxt('representanteCpf', 'Representative ID / passport no. *', q.representanteCpf, 'autocomplete="off"') : campoTxt('representanteCpf', 'CPF do representante *', q.representanteCpf, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"'));
       h += `<label class="larga"><span>Beneficiários finais (≥ 25%) *</span><textarea data-q="beneficiarios" rows="2" placeholder="Nome — participação %">${esc(q.beneficiarios || '')}</textarea></label>`;
     } else {
-      h += ssnObrig ? campoTxt('documento', 'SSN (Social Security Number) *', q.documento, 'inputmode="numeric" data-mask="ssn" autocomplete="off" placeholder="000-00-0000"') : ext ? campoTxt('documento', 'Passport / Tax ID (SSN, ITIN) *', q.documento, 'autocomplete="off"') : campoTxt('documento', 'CPF *', q.documento, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
+      if (eua) h += sel('docTipo', 'ID document type *', ['Passport', 'Driver’s License', 'EIN']);
+      h += eua ? campoTxt('documento', 'ID document number *', q.documento, 'autocomplete="off"') : ext ? campoTxt('documento', 'Passport / Tax ID (SSN, ITIN) *', q.documento, 'autocomplete="off"') : campoTxt('documento', 'CPF *', q.documento, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
       h += campoTxt('nacionalidade', 'Nacionalidade *', q.nacionalidade);
       h += campoNascimento(q.nascimento);
       h += sel('estadoCivil', 'Estado civil *', ['Solteiro(a)', 'Casado(a)', 'União estável', 'Divorciado(a)', 'Viúvo(a)']);
@@ -912,10 +921,17 @@
     h += `<label class="larga"><span>Endereço *</span><input data-q="endereco" value="${esc(q.endereco || '')}" autocomplete="street-address"></label>`;
     h += campoTxt('numero', 'Número', q.numero) + campoTxt('complemento', 'Complemento', q.complemento);
     if (S.msgCep) h += `<p class="an-dica larga">${esc(S.msgCep)}</p>`;
-    const brk = (us.perfis || []).some(p => p === 'corretor' || p === 'imobiliaria'), eua = !!(S.d && S.d.plano && S.d.plano.mercado === 'us');
-    q.atuaEUA = brk && eua ? 'Sim' : '';
-    if (brk && eua) h += `<p class="an-sub larga">US Market · State Real Estate License</p>` + campoTxt('licencaEUA', 'State Real Estate License # *', q.licencaEUA) + campoTxt('licencaUF', 'Issuing state (e.g. FL) *', q.licencaUF, 'maxlength="30"') + campoTxt('brokerageNome', 'Brokerage name', q.brokerageNome) + campoTxt('brokerageEIN', 'Brokerage EIN / SSN *', q.brokerageEIN, 'autocomplete="off" inputmode="numeric"') + campoTxt('regioesAtuacao', u('regioes'), q.regioesAtuacao);
-    else if (brk) h += campoTxt('creci', (us.perfis || []).includes('imobiliaria') && pj ? 'CRECI jurídico *' : 'CRECI *', q.creci, 'placeholder="Nº / UF"') + campoTxt('regioesAtuacao', u('regioes'), q.regioesAtuacao, 'placeholder="Ex.: Grande SP, litoral norte"');
+    const brk = (us.perfis || []).some(p => p === 'corretor' || p === 'imobiliaria');
+    q.atuaEUA = eua ? 'Sim' : ''; q.perfilUS = eua ? pfUS : '';
+    if (eua && pfUS !== 'empreendedor') {
+      h += `<p class="an-sub larga">US Market · ${esc({ proprietario: 'Owner / FSBO', corretor: 'Sales Associate / Agent', imobiliaria: 'Brokerage', incorporadora: 'Developer' }[pfUS] || '')}</p>`;
+      if (pfUS === 'proprietario') h += `<label class="larga an-aceite"><input type="checkbox" data-q="declaraTitularidade" ${q.declaraTitularidade === true ? 'checked' : ''}><span>${esc({ pt: 'Declaro, eletronicamente, ser titular legítimo do imóvel ou possuir procuração legal para anunciá-lo. Não anunciarei imóvel de terceiros sem licença estadual.', en: 'I electronically declare that I am the legitimate owner of the property or hold a legal power of attorney to list it. I will not list third-party property without a state license.', es: 'Declaro electrónicamente ser titular legítimo del inmueble o contar con poder legal para anunciarlo. No anunciaré inmuebles de terceros sin licencia estatal.', ar: 'أُقرّ إلكترونياً بأنني المالك الشرعي للعقار أو أحمل وكالة قانونية لعرضه. ولن أعرض عقار الغير دون ترخيص ولاية.' }[idi()])} *</span></label>`;
+      if (pfUS === 'corretor') h += campoTxt('licencaUF', 'State of License (e.g. FL, NY, CA, TX) *', q.licencaUF, 'maxlength="30"') + campoTxt('licencaEUA', 'State Real Estate License Number *', q.licencaEUA) + campoTxt('brokerageNome', 'Sponsoring Brokerage Name *', q.brokerageNome) + campoTxt('brokerageEIN', 'Brokerage EIN / SSN *', q.brokerageEIN, 'autocomplete="off" inputmode="numeric"') + `<p class="an-dica larga">${esc({ pt: 'Regra legal dos EUA: um Sales Associate não pode anunciar de forma independente sem vínculo ativo com uma Brokerage.', en: 'US legal rule: a Sales Associate cannot advertise independently without an active affiliation with a Brokerage.', es: 'Regla legal de EE. UU.: un Sales Associate no puede anunciar de forma independiente sin vínculo activo con una Brokerage.', ar: 'قاعدة قانونية أمريكية: لا يجوز لـ Sales Associate الإعلان باستقلالية دون ارتباط فعّال بشركة Brokerage.' }[idi()])}</p>`;
+      if (pfUS === 'imobiliaria') h += campoTxt('licencaEUA', 'Brokerage License Number *', q.licencaEUA) + campoTxt('licencaUF', 'Issuing state *', q.licencaUF, 'maxlength="30"');
+      if (pfUS === 'incorporadora') h += campoTxt('registroIncorporacao', 'Incorporation registration (Developer) *', q.registroIncorporacao);
+      if (pfUS === 'imobiliaria' || pfUS === 'incorporadora') h += campoTxt('qualifyingNome', 'Qualifying / Principal Broker — name *', q.qualifyingNome) + campoTxt('qualifyingLicenca', 'Qualifying / Principal Broker — license *', q.qualifyingLicenca);
+      h += campoTxt('regioesAtuacao', u('regioes'), q.regioesAtuacao);
+    } else if (brk) h += campoTxt('creci', (us.perfis || []).includes('imobiliaria') && pj ? 'CRECI jurídico *' : 'CRECI *', q.creci, 'placeholder="Nº / UF"') + campoTxt('regioesAtuacao', u('regioes'), q.regioesAtuacao, 'placeholder="Ex.: Grande SP, litoral norte"');
     h += `<div class="an-campo"><span>Pessoa politicamente exposta (PEP) *</span><div class="an-chips">${['Sim', 'Não'].map(v => `<button type="button" data-qtg="pep" data-v="${v}" class="${q.pep === v ? 'ativo' : ''}">${v === 'Sim' ? esc(u('sim')) : esc(u('nao'))}</button>`).join('')}</div></div>`;
     h += sel('origemRecursos', 'Origem dos recursos *', ['Atividade profissional', 'Atividade empresarial', 'Venda de bens', 'Herança / doação', 'Investimentos', 'Outra']);
     h += `<label class="larga an-arq"><span>${pj ? 'Contrato social e documento do representante' : 'Documento com foto (RG, CNH ou passaporte)'}</span><input type="file" data-qarq="documentos" accept="image/*,application/pdf" multiple>${q.documentos && q.documentos.length ? `<small>${esc(q.documentos.join(', '))}</small>` : ''}</label>`;
@@ -937,7 +953,7 @@
     const d = S.d, meus = perfisAnuncio(B().usuario());
     if (!meus.includes(d.perfilAnuncio) && meus.length) d.perfilAnuncio = meus[0];
     if (PL && PL.completo(d.plano) && meus.includes(d.plano.perfil)) { d.perfilAnuncio = d.plano.perfil; if (d.plano.grupo === 'empreendedor') d.modalidade = d.plano.pacote; }
-    let h = PL && PL.completo(d.plano) && meus.includes(d.plano.perfil) ? htmlPacoteResumo() : `<div class="an-campo an-como"><span>${esc(u('anunciarComo'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${meus.map(p => `<button type="button" data-pa="${p}" class="${d.perfilAnuncio === p ? 'ativo' : ''}" aria-pressed="${d.perfilAnuncio === p}">${esc(u('p_' + p))}</button>`).join('')}</div><small class="an-dica">${esc(u('anunciarComoTxt'))} ${linkRegras()}</small></div>`;
+    let h = PL && PL.completo(d.plano) && meus.includes(d.plano.perfil) ? htmlPacoteResumo() : `<div class="an-campo an-como"><span>${esc(u('anunciarComo'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${meus.map(p => `<button type="button" data-pa="${p}" class="${d.perfilAnuncio === p ? 'ativo' : ''}" aria-pressed="${d.perfilAnuncio === p}">${esc(u('p_' + p))}</button>`).join('')}</div><small class="an-dica">${esc(F.ehUS(d) && d.plano && d.plano.perfil !== 'empreendedor' ? tu('como') : u('anunciarComoTxt'))} ${linkRegras()}</small></div>`;
     if (F.ehEmpreendedor(d) && !(PL && PL.completo(d.plano))) h += `<div class="an-campo an-como"><span>${esc(u('modalidadeT'))} <b class="an-ob">*</b></span><div class="an-chips" role="group">${F.MODALIDADES.map(m => `<button type="button" data-mod="${m.id}" class="${d.modalidade === m.id ? 'ativo' : ''}" aria-pressed="${d.modalidade === m.id}">${esc(m.rotulo)}</button>`).join('')}</div></div>`;
     h += `<h3>${esc(u('tipoT'))}</h3><div class="an-trilhas">`;
     TX.FRENTES.forEach((f, i) => {
@@ -1151,7 +1167,7 @@
     if (!d.perfilAnuncio || (F.ehEmpreendedor(d) && !d.modalidade)) return h + `<p class="an-dica">${esc(u('ctPerfil'))} <button type="button" class="j-link" data-ir="2">${esc(u('irPara'))} →</button></p></div>`;
     const tipo = CT().tipoDoPerfil(d.perfilAnuncio);
     const quadro = valido && S.contrato.quadro ? S.contrato.quadro : CT().quadro(us, { codigo: S.codigo, dados: d });
-    h += `<p class="ct-nome">${esc(CT().TEXTOS[tipo].titulo)} <small>${esc(CT().VERSOES[tipo])}</small></p>
+    h += `<p class="ct-nome">${esc(CT().textoDe(tipo, quadro).titulo)} <small>${esc(CT().VERSOES[tipo])}</small></p>
       <p class="an-sub">${esc(u('ctQuadro'))}</p><dl class="j-resumo ct-dl">${quadro.map(([k, v]) => `<div class="larga"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <details class="ct-det"><summary>${esc(u('ctLer'))}</summary>${Juridico.html(tipo, quadro)}</details>`;
     if (valido) {
@@ -1159,7 +1175,7 @@
       h += `<p class="an-chancela ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>${esc(u('ctOk').replace('{d}', em))} · ${esc(u('ctReg'))} <code>${esc(String(S.contrato.hash || '').slice(0, 12))}…</code></span></p>`;
     } else if (editavel) {
       h += `<p class="an-chancela pend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg><span>${esc(u('ctPend'))}</span></p>
-        <label class="an-aceite ct-ck"><input type="checkbox" id="ctAceite" ${S.ctMarcado ? 'checked' : ''}><span>${esc(CT().TEXTOS[tipo].aceite)}</span></label>
+        <label class="an-aceite ct-ck"><input type="checkbox" id="ctAceite" ${S.ctMarcado ? 'checked' : ''}><span>${esc(CT().textoDe(tipo, quadro).aceite)}</span></label>
         <p class="ct-acoes"><button type="button" class="j-acao" data-acao="contrato" ${S.ocupado ? 'disabled' : ''}>${esc(u('ctBtn'))}</button></p><p class="an-dica">${esc(u('ctLei'))}</p>`;
     }
     return h + '</div>';
@@ -1184,6 +1200,17 @@
     dica: { pt: 'Imóvel nos EUA carrega sempre a tabela US Market (USD), sem arbitragem cambial. O checkout pode converter para a sua moeda.', en: 'US properties always use the US Market (USD) table, with no currency arbitrage. Checkout may convert to your currency.', es: 'Los inmuebles en EE. UU. siempre usan la tabla US Market (USD), sin arbitraje cambiario. El checkout puede convertir a su moneda.', ar: 'تعتمد العقارات في الولايات المتحدة دائماً جدول US Market (USD) دون مضاربة على العملة. قد يحوّل الدفع إلى عملتك.' },
     conv: { pt: 'Valor ainda sem tabela USD definida: convertido do BRL ao câmbio de {c} e sujeito a confirmação pela diretoria.', en: 'No USD table yet for this item: converted from BRL at {c} and subject to confirmation.', es: 'Aún sin tabla USD para este ítem: convertido desde BRL a {c} y sujeto a confirmación.', ar: 'لا يوجد جدول USD لهذا البند بعد: محوَّل من BRL بسعر {c} وخاضع للتأكيد.' }
   };
+  Object.assign(TXUS, {
+    como: { pt: 'O perfil define o contrato e os documentos exigidos. Nos EUA a remuneração é só pela assinatura do pacote (USD), sem comissão.', en: 'Your profile sets the contract and the required documents. In the US you pay only the package subscription (USD), with no commission.', es: 'El perfil define el contrato y los documentos requeridos. En EE. UU. se paga solo la suscripción del paquete (USD), sin comisión.', ar: 'يحدد ملفك العقد والمستندات المطلوبة. في الولايات المتحدة تدفع اشتراك الباقة فقط (USD) دون عمولة.' },
+    acel: { pt: 'Mais visibilidade e pressão de campanha por uma janela de tempo. Cobrada à parte.', en: 'More visibility and campaign pressure for a time window. Charged separately.', es: 'Más visibilidad y presión de campaña durante una ventana de tiempo. Se cobra aparte.', ar: 'ظهور أكبر وضغط حملات خلال فترة زمنية. يُحاسب بشكل منفصل.' },
+    regrasT: { pt: 'Regras do seu perfil (EUA)', en: 'Your profile rules (US)', es: 'Reglas de su perfil (EE. UU.)', ar: 'قواعد ملفك (الولايات المتحدة)' },
+    rem: { pt: 'Remuneração exclusivamente por assinatura/pacote de exposição em USD. Sem comissão, corretagem ou percentual sobre a venda (0% VGV).', en: 'Paid only through the exposure subscription/package in USD. No commission, brokerage fee or percentage of the sale (0% GDV).', es: 'Remuneración solo por suscripción/paquete de exposición en USD. Sin comisión, corretaje ni porcentaje sobre la venta (0% VGV).', ar: 'المقابل فقط عبر اشتراك/باقة الظهور بالدولار. بلا عمولة أو سمسرة أو نسبة من البيع (0% VGV).' },
+    nota: { pt: 'Tabela US Market (USD) — Sem comissão sobre venda (0% VGV): precificação calibrada cerca de 20% abaixo dos custos médios de distribuição internacional nos Estados Unidos. Inclui vitrine global, tradução automática, conversão USD/BRL e sq ft/m², e curadoria de conformidade.', en: 'US Market table (USD) — No sales commission (0% GDV): pricing calibrated about 20% below average international distribution costs in the United States. Includes global showcase, automatic translation, USD/BRL and sq ft/m² conversion, and compliance curation.', es: 'Tabla US Market (USD) — Sin comisión sobre la venta (0% VGV): precio calibrado cerca de un 20% por debajo de los costos medios de distribución internacional en EE. UU. Incluye vitrina global, traducción automática, conversión USD/BRL y sq ft/m², y curaduría de cumplimiento.', ar: 'جدول US Market (USD) — بلا عمولة على البيع (0% VGV): تسعير أقل بنحو 20% من متوسط تكاليف التوزيع الدولي في الولايات المتحدة. يشمل واجهة عالمية وترجمة تلقائية وتحويل USD/BRL وقدم²/م² وإشراف الامتثال.' },
+    docsT: { pt: 'Documentos que serão exigidos (EUA)', en: 'Documents required (US)', es: 'Documentos requeridos (EE. UU.)', ar: 'المستندات المطلوبة (الولايات المتحدة)' },
+    d_prop: { pt: ['Identidade: Passport, Driver’s License ou EIN', 'Parcel ID / Folio Number ou comprovante de titularidade (Property Deed / Tax Record)', 'Declaração eletrônica de titularidade legítima ou procuração legal'], en: ['ID: Passport, Driver’s License or EIN', 'Parcel ID / Folio Number or proof of ownership (Property Deed / Tax Record)', 'Electronic declaration of legitimate ownership or power of attorney'], es: ['Identidad: Passport, Driver’s License o EIN', 'Parcel ID / Folio Number o comprobante de titularidad (Property Deed / Tax Record)', 'Declaración electrónica de titularidad legítima o poder legal'], ar: ['الهوية: جواز سفر أو رخصة قيادة أو EIN', 'Parcel ID / Folio Number أو إثبات الملكية (Property Deed / Tax Record)', 'إقرار إلكتروني بالملكية المشروعة أو وكالة قانونية'] },
+    d_corr: { pt: ['State of License e State Real Estate License Number (ativo)', 'Sponsoring Brokerage Name (vínculo ativo obrigatório)', 'Listing Agreement / autorização do proprietário'], en: ['State of License and active State Real Estate License Number', 'Sponsoring Brokerage Name (active affiliation required)', 'Listing Agreement / owner authorization'], es: ['State of License y State Real Estate License Number (activo)', 'Sponsoring Brokerage Name (vínculo activo obligatorio)', 'Listing Agreement / autorización del propietario'], ar: ['State of License ورقم State Real Estate License ساري', 'اسم Sponsoring Brokerage (ارتباط فعّال إلزامي)', 'Listing Agreement / تفويض المالك'] },
+    d_imob: { pt: ['Razão Social e EIN', 'Brokerage License Number e estado emissor (ou registro de incorporação, para Developers)', 'Qualifying / Principal Broker: nome e licença'], en: ['Legal name and EIN', 'Brokerage License Number and issuing state (or incorporation registration for Developers)', 'Qualifying / Principal Broker: name and license'], es: ['Razón social y EIN', 'Brokerage License Number y estado emisor (o registro de incorporación, para Developers)', 'Qualifying / Principal Broker: nombre y licencia'], ar: ['الاسم القانوني وEIN', 'Brokerage License Number والولاية المُصدِرة (أو سجل التأسيس للمطورين)', 'Qualifying / Principal Broker: الاسم والرخصة'] }
+  });
   const tu = k => (TXUS[k][idi()] || TXUS[k].pt);
   const plNome = o => (PL ? PL.nome(o, idi()) : (o && o.pt) || '');
   function iniciarPk(perfil) {
@@ -1223,17 +1250,17 @@
       h += `<p class="an-sub"><i class="pk-n">2b</i>${esc(empTx('porte'))}</p><div class="pk-portes" role="radiogroup">${PL.PORTES.map(x => `<button type="button" role="radio" data-pkporte="${x.id}" class="${k.porte === x.id ? 'ativo' : ''}" aria-checked="${k.porte === x.id}"><small>${esc(plNome(x.rotulo))}</small><b>${esc(plNome(x.porte))}</b><em>${esc(brl(PL.paraMoeda(x.mensal, k)))}<small>${esc(u('pkMes'))}</small></em></button>`).join('')}</div><p class="an-dica">${esc(empTx('porteDica'))}</p>`;
     }
     if (emp) h += `<p class="an-dica">${esc(u('pkEntrada'))}: ${esc(u('pkAPartir'))} ${esc(brl(PL.paraMoeda(PL.ENTRADA_EMPREENDEDOR, k)))} + ${esc(u('pkMensalidade').toLowerCase())} ${esc(u('pkMensalCur'))}.</p>`;
-    if (usm) h += `<p class="an-nota pk-us-txt">${esc(plNome(PL.TEXTO_US))}</p>`;
+    if (usm) h += `<p class="an-nota pk-us-txt">${esc(tu('nota'))}</p><p class="an-nota pk-us-txt">${esc(plNome(PL.TEXTO_US))}</p>`;
     // 3. prazo
     h += `<p class="an-sub"><i class="pk-n">3</i>${esc(u('pkPrazo'))}</p><div class="an-chips" role="group">${PL.PRAZOS[g].map(m => `<button type="button" data-pkpr="${m}" class="${Number(k.prazo) === m ? 'ativo' : ''}" aria-pressed="${Number(k.prazo) === m}">${esc(g === 'proprietario' ? (m === 1 ? u('pkMensal') : u('pkTrimestral')) : meses(m))}${m === PL.LONGO_PRAZO ? ` <i>${esc(u('pkLongo'))}</i>` : ''}</button>`).join('')}</div>`;
     // 4. aceleração
     const ac = PL.ACELERACAO[g];
-    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><p class="pk-acel-benef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>${esc(u('pkAcelBenef'))}</span></p><div class="pk-acel" role="radiogroup">`;
+    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(usm && !emp ? tu('acel') : u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><p class="pk-acel-benef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>${esc(u('pkAcelBenef'))}</span></p><div class="pk-acel" role="radiogroup">`;
     h += `<button type="button" role="radio" data-pkac="" class="${!k.acel ? 'ativo' : ''}" aria-checked="${!k.acel}"><b>${esc(u('pkSemAcel'))}</b><em>—</em></button>`;
     h += PL.JANELAS.map(j => `<button type="button" role="radio" data-pkac="${j.id}" class="${k.acel === j.id ? 'ativo' : ''}" aria-checked="${k.acel === j.id}"><b>${esc(plNome(j.nome))}</b><em>+ ${esc(brl(PL.paraMoeda(ac[j.id], k)))}</em></button>`).join('') + '</div>';
     // regras do perfil (fechamento e documentos)
-    const rp = r && r.perfis[k.perfil];
-    if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(u('pkRegras'))}</h4><ul>${rp.rem.map((x, i) => `<li${emp && k.pacote && pacotes.findIndex(pc => pc.id === k.pacote) === i ? ' class="rg-ativa" aria-current="true"' : ''}>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
+    const rp = usm && !emp ? { rem: [tu('rem')], docs: tu(g === 'proprietario' ? 'd_prop' : g === 'corretor' ? 'd_corr' : 'd_imob'), nota: '', us: true } : r && r.perfis[k.perfil];
+    if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(rp.us ? tu('regrasT') : u('pkRegras'))}</h4><ul>${rp.rem.map((x, i) => `<li${emp && k.pacote && pacotes.findIndex(pc => pc.id === k.pacote) === i ? ' class="rg-ativa" aria-current="true"' : ''}>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(rp.us ? tu('docsT') : u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
     // demonstrativo + OK
     h += htmlDemonstrativo(k);
     h += `<label class="an-aceite pk-ok"><input type="checkbox" id="pkOk" ${k.marcado ? 'checked' : ''}><span>${esc(emp ? empTx('chk') : u('pkOkChk'))}</span></label>`;
@@ -1251,7 +1278,7 @@
     if (c.prazo) linhas.push([u('pkPrazo'), meses(c.prazo)]);
     if (c.acel) linhas.push([u('pkAcelV') + ' · ' + plNome((PL.JANELAS.find(j => j.id === pl.acel) || {}).nome), '+ ' + brl(c.acel)]);
     if (c.contrato) linhas.push([u('pkContrato').replace('{n}', c.prazo), (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.contrato)]);
-    return `<div class="pk-demo"><h4>${esc(u('pkValor'))}</h4><dl>${linhas.map(([a, b, cl]) => `<div${cl ? ` class="${cl}"` : ''}><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}<div class="pk-total"><dt>${esc(u('pkAgora'))}</dt><dd>${c.agora ? (c.aPartirDe || c.mensalAConfirmar ? esc(u('pkAPartir')) + ' ' : '') + esc(brl(c.agora)) : '—'}</dd></div></dl><p class="an-dica">${esc(u('pkRef'))}</p>${c.mercado === 'us' ? `<p class="an-nota pk-us-txt">${esc(plNome(PL.TEXTO_US))}</p>${c.convertido ? `<p class="an-dica">${esc(tu('conv').replace('{c}', 'R$ ' + String(c.cambio).replace('.', ',')))}</p>` : ''}` : ''}</div>`;
+    return `<div class="pk-demo"><h4>${esc(u('pkValor'))}</h4><dl>${linhas.map(([a, b, cl]) => `<div${cl ? ` class="${cl}"` : ''}><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}<div class="pk-total"><dt>${esc(u('pkAgora'))}</dt><dd>${c.agora ? (c.aPartirDe || c.mensalAConfirmar ? esc(u('pkAPartir')) + ' ' : '') + esc(brl(c.agora)) : '—'}</dd></div></dl><p class="an-dica">${esc(u('pkRef'))}</p>${c.mercado === 'us' ? `<p class="an-nota pk-us-txt">${esc(tu('nota'))}</p><p class="an-nota pk-us-txt">${esc(plNome(PL.TEXTO_US))}</p>${c.convertido ? `<p class="an-dica">${esc(tu('conv').replace('{c}', 'R$ ' + String(c.cambio).replace('.', ',')))}</p>` : ''}` : ''}</div>`;
   }
   // resumo do pacote confirmado (Etapa 2 e 3)
   function htmlPacoteResumo() {
@@ -1441,6 +1468,7 @@
         else o[id] = el.value;
         S.sujo = true;
         if (id === 'valor' && $('anConv')) $('anConv').textContent = conversao();
+        if (id === 'descricao' && $('fhAviso')) $('fhAviso').textContent = fhMsg(el.value);
         if (['areaSqft', 'lotSqft', 'lotAcres'].includes(id) && $('anSqft')) $('anSqft').textContent = conversaoSqft();
         if (el.tagName === 'SELECT') render();
         atualizarBarra();

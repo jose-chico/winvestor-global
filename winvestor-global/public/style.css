@@ -2785,3 +2785,19 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .pc-conv-t { color: #9aa3b5; font-size: 11.5px; min-height: 14px; }
 @media (max-width: 640px) { .pc-trilha-campos { grid-template-columns: 1fr; } }
 @media (min-width: 1021px) and (max-width: 1400px) { .ap-btn { letter-spacing: .1em; font-size: 10.5px; gap: 5px; } .topo .usuario { max-width: 100%; } }
+
+/* ===== EUA: Brokerage no card, Equal Housing e aviso Fair Housing ===== */
+.card-brk { display: block; font-size: 10.5px; color: #aab2c3; margin: 2px 0 0; line-height: 1.3; }
+.eho-aviso { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: 11.5px; color: #c9cdd6; }
+.eho-aviso svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--ouro-claro, #e6c27a); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sv-brk { margin: 6px 0 0; font-size: 12px; color: #dfe3ec; }
+.fh-aviso { margin-top: -4px; }
+/* ADMIN / PARCERIAS: sublinhado verde como em GOVERNANÇA */
+.ap-btn { position: relative; }
+.ap-btn::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px; background: var(--verde, #19c37d); border-radius: 2px; }
+.pc-multi { border: 0; padding: 0; margin: 0; min-width: 0; }
+.pc-multi legend { padding: 0; margin-bottom: 6px; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #9aa3b5; }
+.pc-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.pc-op { flex-direction: row !important; align-items: center; gap: 6px !important; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.pc-op span { font-size: 12.5px !important; text-transform: none !important; letter-spacing: 0 !important; color: #dfe3ec !important; }
+.pc-op:has(input:checked) { border-color: rgba(217,174,98,.8); background: rgba(217,174,98,.12); }
