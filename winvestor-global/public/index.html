@@ -139,13 +139,15 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         <!-- só no mobile (layout da diretoria): Comprar / Investir logo abaixo do título -->
         <div class="modos-hero" role="group" aria-label="Modo">
           <button type="button" class="modo mh-comprar mh-unico" data-modo="comprar" aria-haspopup="dialog">
-            <span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span> (<span data-i18n="investirTag">IA preditiva</span>)</span></button>
+            <span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
+          <button type="button" class="modo mh-link" data-modo="comprar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
         </div>
         <!-- só na web (layout da diretoria): ações em grade 2×2 e a faixa de validados -->
         <div class="acoes-web">
-          <button type="button" class="modo aw-caixa aw-comprar aw-unico" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span> (<span data-i18n="investirTag">IA preditiva</span>)</span></button>
+          <button type="button" class="modo aw-caixa aw-comprar aw-unico" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
+          <button type="button" class="modo aw-texto aw-ia" data-modo="comprar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
           <button type="button" class="aw-caixa aw-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
-          <button type="button" class="aw-texto" data-demo="mapear"><span data-i18n="mapear">Mapear Demanda</span>&nbsp; (<span data-i18n="anunciantesP">Anunciantes</span>) <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg></button>
+          <button type="button" class="aw-texto aw-map" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
         </div>
         <div class="validados-web">
           <div class="vw-cab"><i></i><span data-i18n="validadosT">Validados</span></div>
@@ -175,7 +177,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         <!-- só no mobile: gatilhos de anunciantes logo abaixo do número em destaque -->
         <div class="ctas-hero">
           <button type="button" class="ch-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
-          <button type="button" class="ch-mapear" data-demo="mapear"><span data-i18n="mapear">Mapear Demanda</span></button>
+          <button type="button" class="ch-mapear" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
         </div>
         <!-- só no mobile: faixa de validados logo abaixo de Anunciar / Mapear Demanda -->
         <div class="validados-mob">
