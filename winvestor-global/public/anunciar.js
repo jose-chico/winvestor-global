@@ -885,6 +885,8 @@
     const q = S.q, pj = us.tipoPessoa === 'pj';
     const ext = !!(S.d && S.d.plano && S.d.plano.mercado === 'us') || (!!us.pais && !/brasil|brazil/i.test(us.pais));   // fora do Brasil: sem CPF/CEP
     q.estrangeiro = ext ? 'Sim' : '';
+    const ssnObrig = !!(S.d && S.d.plano && S.d.plano.mercado === 'us') && !pj;   // diretoria: SSN obrigatório para todos no fluxo EUA
+    q.docTipo = ssnObrig ? 'ssn' : '';
     const sel = (nome, rot, ops) => `<label><span>${esc(rot)}</span><select data-q="${nome}"><option value="">${esc(u('selecione'))}</option>${ops.map(o => `<option ${q[nome] === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
     let h = `<h3>${esc(u('qualT'))}</h3><p class="j-txt">${esc(u('qualTxt'))}</p><form class="j-form an-form" id="anFormQual" novalidate>`;
     if (pj) {
@@ -894,7 +896,7 @@
       h += campoTxt('representante', 'Representante legal *', q.representante) + campoTxt('representanteCargo', u('cargo'), q.representanteCargo) + (ext ? campoTxt('representanteCpf', 'Representative ID / passport no. *', q.representanteCpf, 'autocomplete="off"') : campoTxt('representanteCpf', 'CPF do representante *', q.representanteCpf, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"'));
       h += `<label class="larga"><span>Beneficiários finais (≥ 25%) *</span><textarea data-q="beneficiarios" rows="2" placeholder="Nome — participação %">${esc(q.beneficiarios || '')}</textarea></label>`;
     } else {
-      h += ext ? campoTxt('documento', 'Passport / Tax ID (SSN, ITIN) *', q.documento, 'autocomplete="off"') : campoTxt('documento', 'CPF *', q.documento, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
+      h += ssnObrig ? campoTxt('documento', 'SSN (Social Security Number) *', q.documento, 'inputmode="numeric" data-mask="ssn" autocomplete="off" placeholder="000-00-0000"') : ext ? campoTxt('documento', 'Passport / Tax ID (SSN, ITIN) *', q.documento, 'autocomplete="off"') : campoTxt('documento', 'CPF *', q.documento, 'inputmode="numeric" data-mask="cpf" placeholder="000.000.000-00"');
       h += campoTxt('nacionalidade', 'Nacionalidade *', q.nacionalidade);
       h += campoNascimento(q.nascimento);
       h += sel('estadoCivil', 'Estado civil *', ['Solteiro(a)', 'Casado(a)', 'União estável', 'Divorciado(a)', 'Viúvo(a)']);

@@ -24,6 +24,9 @@
     return dv(12) === Number(d[12]) && dv(13) === Number(d[13]);
   }
 
+  // SSN (EUA): 9 dígitos, sem área 000/666/9xx, grupo 00 ou série 0000
+  const ssn = x => { const d = soDigitos(x); return d.length === 9 && !/^(000|666|9)/.test(d) && d.slice(3, 5) !== '00' && d.slice(5) !== '0000'; };
+  const mascaraSsn = v => soDigitos(v).slice(0, 9).replace(/(\d{3})(\d)/, '$1-$2').replace(/(\d{3})-(\d{2})(\d)/, '$1-$2-$3');
   const mascaraCpf = v => soDigitos(v).slice(0, 11).replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
   const mascaraCnpj = v => soDigitos(v).slice(0, 14).replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');
   const mascaraCep = v => soDigitos(v).slice(0, 8).replace(/(\d{5})(\d)/, '$1-$2');
@@ -56,7 +59,8 @@
       if (ext ? !docOk(q.representanteCpf) : !cpf(q.representanteCpf)) return ext ? 'Informe o documento (passaporte / ID) do representante.' : 'CPF do representante inválido.';
       req('beneficiarios', 'Beneficiários finais (≥ 25%)');
     } else {
-      if (ext ? !docOk(q.documento) : !cpf(q.documento)) return ext ? 'Informe o passaporte ou Tax ID (SSN/ITIN).' : 'CPF inválido.';
+      if (ext && q.docTipo === 'ssn') { if (!ssn(q.documento)) return 'SSN inválido (formato 000-00-0000).'; }
+      else if (ext ? !docOk(q.documento) : !cpf(q.documento)) return ext ? 'Informe o passaporte ou Tax ID (SSN/ITIN).' : 'CPF inválido.';
       req('nacionalidade', 'Nacionalidade');
       if (idade(q.nascimento) < 18) return 'É preciso ter 18 anos ou mais.';
       req('estadoCivil', 'Estado civil');
@@ -74,7 +78,7 @@
     return f.length ? 'Faltam: ' + f.join(', ') + '.' : null;
   }
 
-  const VALIDACAO = { soDigitos, cpf, cnpj, idade, email, telefone, mascaraCpf, mascaraCnpj, mascaraCep, qualificacao };
+  const VALIDACAO = { soDigitos, cpf, cnpj, idade, email, telefone, ssn, mascaraSsn, mascaraCpf, mascaraCnpj, mascaraCep, qualificacao };
   if (typeof module !== 'undefined' && module.exports) module.exports = VALIDACAO;
   else raiz.VALIDACAO = VALIDACAO;
 })(typeof window !== 'undefined' ? window : globalThis);

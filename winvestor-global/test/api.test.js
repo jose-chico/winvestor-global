@@ -693,3 +693,13 @@ test('KYC fora do Brasil: passaporte/Tax ID no lugar de CPF e ZIP no lugar de CE
   assert.equal(V.qualificacao({ ...q, estrangeiro: 'Sim' }, { tipoPessoa: 'pf', perfis: ['proprietario'] }), null);
   assert.match(V.qualificacao({ ...q, estrangeiro: 'Sim', documento: '1' }, { tipoPessoa: 'pf', perfis: [] }) || '', /passaporte/i);
 });
+
+test('SSN obrigatório no fluxo EUA (pessoa física)', async () => {
+  const V = require('../src/validacao');
+  const q = { estrangeiro: 'Sim', docTipo: 'ssn', nacionalidade: 'US', nascimento: '1980-01-01', estadoCivil: 'Solteiro(a)', profissao: 'Owner', cep: '33101', cidade: 'Miami', endereco: 'Main St', pep: 'Não', origemRecursos: 'Venda de bens', aceite: true };
+  const u = { tipoPessoa: 'pf', perfis: ['proprietario'] };
+  assert.match(V.qualificacao({ ...q, documento: 'X1234567' }, u) || '', /SSN/);
+  assert.match(V.qualificacao({ ...q, documento: '000-12-3456' }, u) || '', /SSN/);
+  assert.equal(V.qualificacao({ ...q, documento: '123-45-6789' }, u), null);
+  assert.equal(V.mascaraSsn('123456789'), '123-45-6789');
+});

@@ -130,7 +130,7 @@ r.put('/qualificacao', exigirLogin(), rota(async (req, res) => {
   if (problema) return erro(res, 400, 'qualificacao_invalida', problema);
   const campos = ['documento', 'razaoSocial', 'nomeFantasia', 'naturezaJuridica', 'representante', 'representanteCpf', 'beneficiarios',
     'nacionalidade', 'nascimento', 'estadoCivil', 'regimeBens', 'conjuge', 'profissao', 'cep', 'uf', 'cidade', 'bairro', 'endereco', 'numero', 'complemento',
-    'creci', 'estrangeiro', 'atuaEUA', 'licencaEUA', 'licencaUF', 'brokerageNome', 'brokerageEIN', 'regioesAtuacao', 'representanteCargo', 'pep', 'origemRecursos', 'documentos'];
+    'creci', 'estrangeiro', 'docTipo', 'atuaEUA', 'licencaEUA', 'licencaUF', 'brokerageNome', 'brokerageEIN', 'regioesAtuacao', 'representanteCargo', 'pep', 'origemRecursos', 'documentos'];
   u.qualificacao = {};
   campos.forEach(k => { if (q[k] !== undefined && q[k] !== '') u.qualificacao[k] = q[k]; });
   u.qualificacao.documento = q.estrangeiro === 'Sim' ? String(q.documento || '').trim().slice(0, 40) : V.soDigitos(q.documento);
