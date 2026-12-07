@@ -79,6 +79,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       <a href="#ecossistema" data-i18n="ecossistema">Ecossistema</a>
       <a href="#governanca" class="nav-gov"><svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none"/></svg><span data-i18n="governanca">Governança</span></a>
       <a href="#anunciar" data-i18n="anunciar">Anunciar</a>
+      <button type="button" class="ap-btn ap-btn-nav" data-ap-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.8v5.6c0 4.2-2.8 7.6-7 9.6-4.2-2-7-5.4-7-9.6V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg><span data-i18n="apRotulo">ADMIN / PARCERIAS</span></button>
       <div class="nav-acoes">
         <button type="button" class="nav-acao comprar" data-abrir="comprar"><span data-i18n="comprar">Comprar</span></button>
         <button type="button" class="nav-acao investir" data-abrir="investir"><span data-i18n="investir">Investir</span></button>
@@ -91,6 +92,13 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         <span id="cotRotulo">Dólar</span>
         <strong id="dolarValor">R$ --</strong>
         <em id="dolarVar"></em>
+      </div>
+      <div class="acesso-ap" id="acessoAp">
+        <button type="button" class="ap-btn" id="apBtn" aria-haspopup="true" aria-expanded="false" aria-controls="apMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.8v5.6c0 4.2-2.8 7.6-7 9.6-4.2-2-7-5.4-7-9.6V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg><span data-i18n="apRotulo">ADMIN / PARCERIAS</span></button>
+        <div class="ap-menu" id="apMenu" role="menu" hidden>
+          <button type="button" role="menuitem" data-ap="parcerias" data-i18n="apParc">Parcerias · cadastro para o mercado</button>
+          <button type="button" role="menuitem" data-ap="admin" data-i18n="apAdm">Admin · Originação IA (senha de administrador)</button>
+        </div>
       </div>
       <div class="idiomas" id="idiomas" role="group" aria-label="Idioma">
         <svg class="idiomas-globo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg>

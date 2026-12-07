@@ -422,7 +422,8 @@
         <p class="modal-local">${esc(localDe(im))} · ${esc(txSub(im))}</p>
         ${htmlSelos(im)}
         <div class="modal-grade">
-          <div><small>BRL · ${t('origem')}</small><b>${moeda(im.precoBRL, 'BRL')}</b></div>
+          ${im.us ? `<div class="destaque"><small>USD · ${t('origem')}</small><b>${moeda(usd, 'USD')}</b></div>${im.us.sqft ? `<div><small>sq ft · m²</small><b>${num(im.us.sqft, 0)} sq ft <em>≈ ${num(im.us.m2, 0)} m²</em></b></div>` : ''}` : ''}
+          <div><small>BRL${im.us ? '' : ' · ' + t('origem')}</small><b>${moeda(im.precoBRL, 'BRL')}</b></div>
           <div><small>USD</small><b>${moeda(usd, 'USD')}</b></div>
           <div><small>EUR</small><b>${moeda(eur, 'EUR')}</b></div>
           <div class="destaque"><small>${t('rentab')}</small><b>${im.rentabilidade ? num(im.rentabilidade, 1) + '% ' + t('aa') : '—'}</b></div>

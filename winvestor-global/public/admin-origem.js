@@ -104,6 +104,9 @@
       h += `<div class="ao-linha"><button type="button" id="aoSalvar" class="ao-prim" ${S.sel.size ? '' : 'disabled'}>Salvar selecionados no CRM</button><button type="button" id="aoRasc" ${S.sel.size ? '' : 'disabled'}>Preparar rascunho</button></div>`;
     }
     if (S.rascunho) h += `<div class="ao-rasc"><b>RASCUNHO — revisão humana obrigatória (não enviado)</b><div class="ao-idi"><button type="button" data-idi="pt">PT</button><button type="button" data-idi="en">EN</button><button type="button" data-idi="es">ES</button></div><textarea id="aoRascTxt" rows="9">${esc(S.rascunho)}</textarea><button type="button" id="aoCopiar">Copiar texto</button></div>`;
+    // Radar B2B2C & Corredores: funil por polo/corredor e estágio, a partir do que já foi salvo no CRM
+    const rad = {}; d.crm.forEach(x => { const k = x.polo || '—'; (rad[k] = rad[k] || {})[x.status] = ((rad[k] || {})[x.status] || 0) + 1; });
+    h += `<h4 class="ao-h">Radar B2B2C &amp; Corredores</h4>` + (Object.keys(rad).length ? `<div class="ao-radar" role="table"><div class="ao-rl ao-rh" role="row"><span>Polo / corredor</span>${STATUS.map(s => `<span>${esc(s)}</span>`).join('')}</div>${Object.keys(rad).map(k => `<div class="ao-rl" role="row"><span><b>${esc(k)}</b></span>${STATUS.map(s => `<span>${rad[k][s] || 0}</span>`).join('')}</div>`).join('')}</div>` : `<p class="j-txt">Salve instituições no CRM para acompanhar o funil por polo/corredor.</p>`);
     h += `<h4 class="ao-h">CRM de Originação Global (${d.crm.length})</h4>`;
     h += d.crm.length ? `<div class="ao-crm">${d.crm.map(x => `<div class="ao-crm-l"><span><b>${esc(x.nome)}</b>${x.exemplo ? ' <em>exemplo</em>' : ''}<small>${esc(x.local)} · ${esc(x.esp)} · polo ${esc(x.polo)}</small></span><select data-crm="${x.id}">${STATUS.map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('')}</div>` : '<p class="ao-vazio">Nenhum registro ainda.</p>';
     h += `<h4 class="ao-h">Log de auditoria</h4>` + (d.log.length ? `<ul class="ao-log">${d.log.slice(0, 30).map(l => `<li><time>${esc(new Date(l.em).toLocaleString('pt-BR'))}</time> ${esc(l.acao)}${l.comando ? ' — “' + esc(l.comando.slice(0, 90)) + '”' : ''}${l.fontes ? ' · ' + esc(l.fontes) : ''}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem registros.</p>');
@@ -130,7 +133,7 @@
     if ($('aoOverlay')) return;
     const ov = document.createElement('div');
     ov.id = 'aoOverlay'; ov.className = 'ao-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Admin · Originação IA');
-    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>ADMIN · ORIGINAÇÃO IA</h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
+    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>ADMIN · ORIGINAÇÃO IA<small class="ao-sub">Gatilho Family Office · voz e inteligência comportamental preditiva</small></h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
     document.body.appendChild(ov);
     $('aoFechar').onclick = fechar; $('aoVoltar').onclick = fechar;
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
@@ -141,4 +144,37 @@
   function iniciar() { criarBotoes(); atualizarVisibilidade(); setInterval(atualizarVisibilidade, 1200); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
   window.AdminOrigem = { abrir, fechar };
+})();
+
+/* Acesso consolidado ADMIN / PARCERIAS (linha de baixo no computador; dentro do menu no celular).
+   Visitante: só Parcerias. "Admin · Originação IA" pede a senha de Administrador (login do comitê). */
+(function () {
+  const $ = id => document.getElementById(id);
+  let ancora = null;
+  const menu = () => $('apMenu');
+  function fechar() { const m = menu(); if (!m) return; m.hidden = true; m.classList.remove('ap-flutua'); const b = $('apBtn'); if (b) b.setAttribute('aria-expanded', 'false'); }
+  function abrir(el) {
+    const m = menu(); if (!m) return; ancora = el;
+    const mobile = !!el.closest('.nav');
+    m.classList.toggle('ap-flutua', mobile);
+    if (mobile && m.parentNode !== document.body) document.body.appendChild(m);   // fora do menu rolável, para o 'fixed' funcionar
+    if (!mobile && m.parentNode === document.body) $('acessoAp').appendChild(m);
+    if (mobile) { const r = el.getBoundingClientRect(); m.style.top = Math.min(r.bottom + 6, innerHeight - 140) + 'px'; m.style.left = '12px'; m.style.right = '12px'; } else { m.style.top = m.style.left = m.style.right = ''; }
+    m.hidden = false; $('apBtn') && $('apBtn').setAttribute('aria-expanded', 'true');
+  }
+  function iniciar() {
+    const b = $('apBtn'), n = document.querySelector('[data-ap-nav]'), m = menu(); if (!b || !m) return;
+    b.addEventListener('click', e => { e.stopPropagation(); m.hidden ? abrir(b) : fechar(); });
+    if (n) n.addEventListener('click', e => { e.stopPropagation(); m.hidden || m.classList.contains('ap-flutua') === false ? abrir(n) : fechar(); });
+    m.addEventListener('click', e => {
+      const x = e.target.closest('[data-ap]'); if (!x) return; fechar();
+      const nav = $('nav'), hb = $('btnMenu'); if (nav && nav.classList.contains('aberto') && hb) hb.click();
+      if (x.dataset.ap === 'parcerias') { window.Parceiros && Parceiros.abrir(); return; }
+      let logado = false; try { logado = !!(window.WinConta && WinConta.backend().comite.logado()); } catch (_) { /* sem sessão */ }
+      if (logado && window.AdminOrigem) AdminOrigem.abrir(); else if (window.Governanca) Governanca.abrir();   // sem senha: abre o login do administrador
+    });
+    document.addEventListener('click', e => { if (!m.hidden && !e.target.closest('#acessoAp,#apMenu,[data-ap-nav]')) fechar(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

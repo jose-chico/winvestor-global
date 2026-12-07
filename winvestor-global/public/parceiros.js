@@ -24,6 +24,82 @@
     return 'outro';
   }
   const corporativo = email => !!email && !GRATIS.test(String(email));
+
+  // ---------- TRILHAS DE PARCERIA (diretoria, 07/12): cadastro estruturado, exportável para planilha/CRM, sem scraping ----------
+  const L = (pt, en, es, ar) => ({ pt, en, es, ar });
+  const MOEDAS = ['BRL', 'USD', 'EUR'];
+  const O = (...p) => p.map(([v, pt, en, es, ar]) => [v, L(pt, en, es, ar)]);
+  const TRILHAS = [
+    { id: 'franqueador_master', nome: L('Franqueadores Master', 'Master Franchisees', 'Franquiciados Master', 'صاحبو الامتياز الرئيسي'),
+      resumo: L('Operação exclusivamente por país (ex.: território nacional do Japão), com apoio local e qualificação de investidores regionais sob regulamento da plataforma.', 'Country-exclusive operation (e.g. Japan national territory), with local support and qualification of regional investors under the platform’s rules.', 'Operación exclusiva por país (p. ej., territorio nacional de Japón), con apoyo local y calificación de inversores regionales bajo el reglamento de la plataforma.', 'تشغيل حصري لكل دولة (مثل كامل أراضي اليابان) مع دعم محلي وتأهيل المستثمرين الإقليميين وفق لوائح المنصة.'),
+      campos: [
+        { id: 'paisPretendido', t: 'texto', req: 1, r: L('País pretendido (território exclusivo)', 'Target country (exclusive territory)', 'País pretendido (territorio exclusivo)', 'الدولة المستهدفة (إقليم حصري)') },
+        { id: 'apoioLocal', t: 'sel', req: 1, r: L('Apoio local', 'Local support', 'Apoyo local', 'الدعم المحلي'), op: O(['sim', 'Com apoio local', 'With local support', 'Con apoyo local', 'مع دعم محلي'], ['nao', 'Sem apoio local', 'Without local support', 'Sin apoyo local', 'بدون دعم محلي']) },
+        { id: 'experiencia', t: 'area', req: 1, r: L('Experiência do proponente', 'Proponent’s experience', 'Experiencia del proponente', 'خبرة مقدم الطلب') },
+        { id: 'taxaFranquia', t: 'num', moeda: 'moedaTaxa', r: L('Capacidade / taxa de franquia master', 'Master franchise capacity / fee', 'Capacidad / tasa de franquicia master', 'الطاقة / رسوم الامتياز الرئيسي') },
+        { id: 'royalties', t: 'texto', req: 1, r: L('Proposta de royalties / repasse (%)', 'Royalties / pass-through proposal (%)', 'Propuesta de regalías / traspaso (%)', 'مقترح الإتاوات / التحويل (%)') },
+        { id: 'estruturaLocal', t: 'area', r: L('Estrutura local', 'Local structure', 'Estructura local', 'الهيكل المحلي') },
+        { id: 'planoInvestidores', t: 'area', r: L('Plano de aprovação de investidores regionais', 'Regional investor approval plan', 'Plan de aprobación de inversores regionales', 'خطة اعتماد المستثمرين الإقليميين') },
+        { id: 'conformidade', t: 'area', r: L('Conformidade / global franchising', 'Compliance / global franchising', 'Cumplimiento / global franchising', 'الامتثال / الامتياز العالمي') }
+      ] },
+    { id: 'instituicao_financeira', nome: L('Instituições Financeiras', 'Financial Institutions', 'Instituciones Financieras', 'المؤسسات المالية'),
+      resumo: L('Banco, câmbio, custódia, securitizadora, gestora ou estruturação, com direcionamento de operações pela plataforma.', 'Bank, FX, custody, securitisation, asset manager or structuring, with deal routing via the platform.', 'Banco, cambio, custodia, titulizadora, gestora o estructuración, con direccionamiento de operaciones por la plataforma.', 'بنك أو صرف أو حفظ أو توريق أو إدارة أصول أو هيكلة، مع توجيه العمليات عبر المنصة.'),
+      campos: [
+        { id: 'tipo', t: 'sel', req: 1, r: L('Tipo de instituição', 'Institution type', 'Tipo de institución', 'نوع المؤسسة'), op: O(['banco', 'Banco', 'Bank', 'Banco', 'بنك'], ['cambio', 'Câmbio', 'FX / exchange', 'Cambio', 'صرف'], ['custodia', 'Custódia', 'Custody', 'Custodia', 'حفظ'], ['securitizadora', 'Securitizadora', 'Securitisation firm', 'Titulizadora', 'توريق'], ['gestora', 'Gestora', 'Asset manager', 'Gestora', 'إدارة أصول'], ['estruturacao', 'Estruturação', 'Structuring', 'Estructuración', 'هيكلة']) },
+        { id: 'operacao', t: 'sel', req: 1, r: L('Operação / direcionamento', 'Operation / routing', 'Operación / direccionamiento', 'العملية / التوجيه'), op: O(['financiamento', 'Financiamento imobiliário', 'Real estate financing', 'Financiación inmobiliaria', 'تمويل عقاري'], ['cambio_cb', 'Câmbio cross-border', 'Cross-border FX', 'Cambio cross-border', 'صرف عابر للحدود'], ['escrow', 'Conta escrow', 'Escrow account', 'Cuenta escrow', 'حساب ضمان'], ['custodia', 'Custódia', 'Custody', 'Custodia', 'حفظ'], ['credito', 'Crédito estruturado', 'Structured credit', 'Crédito estructurado', 'ائتمان مهيكل'], ['api', 'Integração / API', 'Integration / API', 'Integración / API', 'تكامل / واجهة برمجية']) },
+        { id: 'instituicao', t: 'texto', req: 1, r: L('Nome da instituição', 'Institution name', 'Nombre de la institución', 'اسم المؤسسة') },
+        { id: 'jurisdicao', t: 'texto', req: 1, r: L('País / jurisdição', 'Country / jurisdiction', 'País / jurisdicción', 'الدولة / الاختصاص') },
+        { id: 'responsavel', t: 'texto', req: 1, r: L('Responsável', 'Responsible person', 'Responsable', 'المسؤول') },
+        { id: 'direcionamento', t: 'texto', req: 1, r: L('Percentual ou modelo proposto para direcionamento', 'Proposed percentage or model for routing', 'Porcentaje o modelo propuesto para direccionamiento', 'النسبة أو النموذج المقترح للتوجيه') },
+        { id: 'requisitos', t: 'area', r: L('Requisitos regulatórios / conformidade', 'Regulatory / compliance requirements', 'Requisitos regulatorios / cumplimiento', 'المتطلبات التنظيمية / الامتثال') }
+      ] },
+    { id: 'investidor_capital', nome: L('Investidores & Capital Qualificado', 'Investors & Qualified Capital', 'Inversores y Capital Calificado', 'المستثمرون ورأس المال المؤهل'),
+      resumo: L('Investidor qualificado, family office, grupo empresarial ou parceiro de capital, dentro da governança de capital fechado.', 'Qualified investor, family office, business group or capital partner, under closed-capital governance.', 'Inversor calificado, family office, grupo empresarial o socio de capital, bajo la gobernanza de capital cerrado.', 'مستثمر مؤهل أو مكتب عائلي أو مجموعة أعمال أو شريك رأس مال، ضمن حوكمة رأس المال المغلق.'),
+      campos: [
+        { id: 'perfilInv', t: 'sel', req: 1, r: L('Perfil', 'Profile', 'Perfil', 'الملف'), op: O(['qualificado', 'Investidor qualificado', 'Qualified investor', 'Inversor calificado', 'مستثمر مؤهل'], ['family_office', 'Family office', 'Family office', 'Family office', 'مكتب عائلي'], ['grupo', 'Grupo empresarial', 'Business group', 'Grupo empresarial', 'مجموعة أعمال'], ['parceiro_capital', 'Parceiro de capital', 'Capital partner', 'Socio de capital', 'شريك رأس مال']) },
+        { id: 'veiculo', t: 'texto', req: 1, r: L('Nome ou veículo', 'Name or vehicle', 'Nombre o vehículo', 'الاسم أو الكيان') },
+        { id: 'domicilio', t: 'texto', req: 1, r: L('País de residência / domicílio fiscal', 'Country of residence / tax domicile', 'País de residencia / domicilio fiscal', 'بلد الإقامة / الموطن الضريبي') },
+        { id: 'regioes', t: 'texto', r: L('Regiões / ativos de interesse', 'Regions / assets of interest', 'Regiones / activos de interés', 'المناطق / الأصول محل الاهتمام') },
+        { id: 'alocMin', t: 'num', moeda: 'moedaAloc', r: L('Faixa de alocação — mínimo', 'Allocation range — minimum', 'Rango de asignación — mínimo', 'نطاق التخصيص — الحد الأدنى') },
+        { id: 'alocMax', t: 'num', r: L('Faixa de alocação — máximo', 'Allocation range — maximum', 'Rango de asignación — máximo', 'نطاق التخصيص — الحد الأقصى') },
+        { id: 'horizonte', t: 'sel', r: L('Horizonte de prazo', 'Time horizon', 'Horizonte de plazo', 'الأفق الزمني'), op: O(['ate3', 'Até 3 anos', 'Up to 3 years', 'Hasta 3 años', 'حتى 3 سنوات'], ['3a5', '3 a 5 anos', '3 to 5 years', '3 a 5 años', 'من 3 إلى 5 سنوات'], ['5a10', '5 a 10 anos', '5 to 10 years', '5 a 10 años', 'من 5 إلى 10 سنوات'], ['10mais', 'Mais de 10 anos', 'Over 10 years', 'Más de 10 años', 'أكثر من 10 سنوات']) },
+        { id: 'declaracao', t: 'check', req: 1, r: L('Declaro meu enquadramento na governança de capital fechado da plataforma', 'I declare my fit with the platform’s closed-capital governance', 'Declaro mi encuadre en la gobernanza de capital cerrado de la plataforma', 'أُقرّ بتوافقي مع حوكمة رأس المال المغلق للمنصة') }
+      ] },
+    { id: 'parceria_estrategica', nome: L('Parcerias Estratégicas', 'Strategic Partnerships', 'Alianzas Estratégicas', 'الشراكات الاستراتيجية'),
+      resumo: L('Jurídico, contábil/tributário, câmara de comércio, plataforma/portal ou outro, em formato de originação, distribuição, tecnologia, co-opetição ou acordo comercial.', 'Legal, accounting/tax, chamber of commerce, platform/portal or other, as origination, distribution, technology, co-opetition or commercial agreement.', 'Jurídico, contable/tributario, cámara de comercio, plataforma/portal u otro, en formato de originación, distribución, tecnología, co-opetición o acuerdo comercial.', 'قانوني أو محاسبي/ضريبي أو غرفة تجارة أو منصة/بوابة أو غير ذلك، بصيغة استقطاب أو توزيع أو تقنية أو تعاون تنافسي أو اتفاق تجاري.'),
+      campos: [
+        { id: 'segmento', t: 'sel', req: 1, r: L('Segmento', 'Segment', 'Segmento', 'القطاع'), op: O(['juridico', 'Jurídico', 'Legal', 'Jurídico', 'قانوني'], ['contabil', 'Contábil / tributário', 'Accounting / tax', 'Contable / tributario', 'محاسبي / ضريبي'], ['camara', 'Câmara de comércio', 'Chamber of commerce', 'Cámara de comercio', 'غرفة تجارة'], ['plataforma', 'Plataforma / portal', 'Platform / portal', 'Plataforma / portal', 'منصة / بوابة'], ['outro', 'Outro', 'Other', 'Otro', 'آخر']) },
+        { id: 'formato', t: 'sel', req: 1, r: L('Formato de parceria', 'Partnership format', 'Formato de alianza', 'صيغة الشراكة'), op: O(['originacao', 'Originação', 'Origination', 'Originación', 'استقطاب'], ['distribuicao', 'Distribuição', 'Distribution', 'Distribución', 'توزيع'], ['tecnologia', 'Tecnologia / dados', 'Technology / data', 'Tecnología / datos', 'تقنية / بيانات'], ['coopeticao', 'Co-opetição', 'Co-opetition', 'Co-opetición', 'تعاون تنافسي'], ['acordo', 'Acordo comercial', 'Commercial agreement', 'Acuerdo comercial', 'اتفاق تجاري']) },
+        { id: 'organizacao', t: 'texto', req: 1, r: L('Organização', 'Organisation', 'Organización', 'المنظمة') },
+        { id: 'paisAtuacao', t: 'texto', req: 1, r: L('País de atuação', 'Country of operation', 'País de actuación', 'بلد النشاط') },
+        { id: 'repasse', t: 'texto', r: L('Modelo de repasse / valor', 'Pass-through / value model', 'Modelo de traspaso / valor', 'نموذج التحويل / القيمة') },
+        { id: 'resumo', t: 'area', req: 1, r: L('Resumo operacional', 'Operational summary', 'Resumen operativo', 'ملخص تشغيلي') }
+      ] }
+  ];
+  const trilhaDe = id => TRILHAS.find(t => t.id === id) || null;
+  // valida os campos da trilha (lista branca por trilha). Devolve { erro } ou { trilha, campos }
+  function limparTrilha(id, bruto) {
+    const T = trilhaDe(id); if (!T) return { erro: 'Escolha uma trilha de parceria válida.' };
+    bruto = bruto || {};
+    const campos = {};
+    for (const c of T.campos) {
+      let v = bruto[c.id];
+      if (c.t === 'check') v = v === true;
+      else if (c.t === 'num') { v = v === '' || v == null ? null : Number(String(v).replace(',', '.')); if (v != null && (!isFinite(v) || v < 0 || v > 1e13)) return { erro: 'Confira o valor informado em "' + c.r.pt + '".' }; }
+      else if (c.t === 'sel') { v = String(v == null ? '' : v); if (v && !c.op.some(o => o[0] === v)) return { erro: 'Opção inválida em "' + c.r.pt + '".' }; }
+      else v = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, c.t === 'area' ? 800 : 160);
+      if (c.req && (v === '' || v == null || v === false)) return { erro: c.t === 'check' ? 'Confirme a declaração de enquadramento para continuar.' : 'Preencha "' + c.r.pt + '".' };
+      if (v !== '' && v !== null && v !== false) campos[c.id] = v;
+      if (c.moeda) { const m = String(bruto[c.moeda] || 'USD'); campos[c.moeda] = MOEDAS.includes(m) ? m : 'USD'; }
+    }
+    return { trilha: T.id, campos };
+  }
+  const perfilDaTrilha = (id, campos, base) => {
+    campos = campos || {};
+    if (id === 'investidor_capital' && campos.perfilInv === 'family_office') return 'family_office';
+    if (id === 'parceria_estrategica') { if (campos.segmento === 'juridico') return 'advogado'; if (campos.segmento === 'contabil') return 'contador'; }
+    return base;
+  };
   // valida um cadastro vindo de formulário/API. Devolve { erro } ou { parceiro }
   function limpar(b, v) {
     b = b || {}; v = v || {};
@@ -37,7 +113,9 @@
     if (tel && v.telefone && !v.telefone(tel)) return { erro: 'Telefone/WhatsApp com DDI (ex.: +351…) ou deixe em branco.' };
     if (b.aceite !== true) return { erro: 'Autorize o contato (LGPD) para concluir o cadastro.' };
     const origem = ORIGENS.includes(b.origem) ? b.origem : 'site';
-    return { parceiro: { nome, email, telefone: tel, empresa, cargo, pais, perfil: classificar({ cargo, empresa }), corporativo: corporativo(email), origem } };
+    const base = { nome, email, telefone: tel, empresa, cargo, pais, perfil: classificar({ cargo, empresa }), corporativo: corporativo(email), origem };
+    if (b.trilha) { const tr = limparTrilha(b.trilha, b.campos); if (tr.erro) return { erro: tr.erro }; return { parceiro: { ...base, perfil: perfilDaTrilha(tr.trilha, tr.campos, base.perfil), trilha: tr.trilha, campos: tr.campos } }; }
+    return { parceiro: base };
   }
   // ---------- importação de leads (CSV do LinkedIn Ads / Apollo / webhook): consentimento já foi dado no formulário de origem ----------
   const COLS = {
@@ -87,7 +165,7 @@
     { id: 'P-0099', nome: 'Ahmed Al Rashid', email: 'a.alrashid@rashidlaw.sa', telefone: '', empresa: 'Al Rashid Law Firm', cargo: 'Partner', pais: 'Arábia Saudita', origem: 'site' },
     { id: 'P-0098', nome: 'Priya Nair', email: 'priya@nairtaxadvisors.in', telefone: '', empresa: 'Nair Tax Advisors', cargo: 'Contadora', pais: 'Índia', origem: 'indicacao' }
   ].map((p, i) => ({ ...p, perfil: classificar(p), corporativo: corporativo(p.email), criadoEm: '2026-11-28T12:00:00.000Z', sandbox: true, etapa: ['mapeado', 'dossie', 'contato', 'ativo'][i % 4], status: ['novo', 'novo', 'convidado', 'ativo'][i % 4] }));
-  const PARCEIROS = { PERFIS, ORIGENS, classificar, corporativo, limpar, lerCsv, importar, AMOSTRA };
+  const PARCEIROS = { PERFIS, ORIGENS, classificar, corporativo, limpar, lerCsv, importar, AMOSTRA, TRILHAS, trilhaDe, limparTrilha, MOEDAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = PARCEIROS;
   else raiz.PARCEIROS = PARCEIROS;
 })(typeof window !== 'undefined' ? window : globalThis);

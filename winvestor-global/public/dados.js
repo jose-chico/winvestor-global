@@ -696,3 +696,8 @@ Object.assign(TEXTOS.pt, {mtCalibrar: 'Calibrar Perfil de Investimento', mtAtivo
 Object.assign(TEXTOS.en, {mtCalibrar: 'Calibrate Investment Profile', mtAtivo: 'Match Profile Active ✓', mtConvite: 'Calibrate your Match Score in 15 seconds', mtRapido: 'Quick profile (4 questions)'});
 Object.assign(TEXTOS.es, {mtCalibrar: 'Calibrar Perfil de Inversión', mtAtivo: 'Perfil de Match Activo ✓', mtConvite: 'Calibre su Match Score en 15 segundos', mtRapido: 'Perfil rápido (4 preguntas)'});
 Object.assign(TEXTOS.ar, {mtCalibrar: 'معايرة الملف الاستثماري', mtAtivo: 'ملف التطابق نشط ✓', mtConvite: 'اضبط Match Score خلال 15 ثانية', mtRapido: 'ملف سريع (4 أسئلة)'});
+
+Object.assign(TEXTOS.pt, {apRotulo: 'ADMIN / PARCERIAS', apParc: 'Parcerias · cadastro para o mercado', apAdm: 'Admin · Originação IA (senha de administrador)'});
+Object.assign(TEXTOS.en, {apRotulo: 'ADMIN / PARTNERSHIPS', apParc: 'Partnerships · market sign-up', apAdm: 'Admin · AI Origination (administrator password)'});
+Object.assign(TEXTOS.es, {apRotulo: 'ADMIN / ALIANZAS', apParc: 'Alianzas · registro para el mercado', apAdm: 'Admin · Originación IA (contraseña de administrador)'});
+Object.assign(TEXTOS.ar, {apRotulo: 'الإدارة / الشراكات', apParc: 'الشراكات · تسجيل للسوق', apAdm: 'الإدارة · الاستقطاب بالذكاء الاصطناعي (كلمة مرور المسؤول)'});

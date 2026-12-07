@@ -47,21 +47,27 @@
     q = q || {}; u = u || {};
     const f = [];
     const req = (k, rot) => { if (!q[k] || !String(q[k]).trim()) f.push(rot); };
+    const ext = q.estrangeiro === 'Sim';   // fora do Brasil (ex.: EUA): documento internacional no lugar de CPF/CNPJ
+    const docOk = x => String(x || '').trim().length >= 5;
     if (u.tipoPessoa === 'pj') {
       req('razaoSocial', 'Razão social');
-      if (!cnpj(q.documento)) return 'CNPJ inválido.';
+      if (ext ? !docOk(q.documento) : !cnpj(q.documento)) return ext ? 'Informe o EIN / registro da empresa.' : 'CNPJ inválido.';
       req('representante', 'Representante legal');
-      if (!cpf(q.representanteCpf)) return 'CPF do representante inválido.';
+      if (ext ? !docOk(q.representanteCpf) : !cpf(q.representanteCpf)) return ext ? 'Informe o documento (passaporte / ID) do representante.' : 'CPF do representante inválido.';
       req('beneficiarios', 'Beneficiários finais (≥ 25%)');
     } else {
-      if (!cpf(q.documento)) return 'CPF inválido.';
+      if (ext ? !docOk(q.documento) : !cpf(q.documento)) return ext ? 'Informe o passaporte ou Tax ID (SSN/ITIN).' : 'CPF inválido.';
       req('nacionalidade', 'Nacionalidade');
       if (idade(q.nascimento) < 18) return 'É preciso ter 18 anos ou mais.';
       req('estadoCivil', 'Estado civil');
       req('profissao', 'Profissão');
     }
     req('cep', 'CEP'); req('cidade', 'Cidade'); req('endereco', 'Endereço');
-    if ((u.perfis || []).some(x => x === 'corretor' || x === 'imobiliaria')) req('creci', 'CRECI');
+    if ((u.perfis || []).some(x => x === 'corretor' || x === 'imobiliaria')) {
+      // EUA (diretoria 07/12): no lugar do CRECI, State Real Estate License + estado emissor + dados da brokerage (EIN/SSN)
+      if (q.atuaEUA === 'Sim') { req('licencaEUA', 'State Real Estate License'); req('licencaUF', 'Estado emissor da licença'); req('brokerageEIN', 'Brokerage EIN / SSN'); }
+      else req('creci', 'CRECI');
+    }
     if (!['Sim', 'Não'].includes(q.pep)) f.push('Pessoa politicamente exposta (PEP)');
     req('origemRecursos', 'Origem dos recursos');
     if (!q.aceite) f.push('Declaração de veracidade');

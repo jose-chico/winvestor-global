@@ -88,7 +88,8 @@
     const linhas = [];
     linhas.push([emp ? 'Empreendedor / Razão Social / SPE' : 'Anunciante / Razão Social', (pj ? q.razaoSocial || us.nome : us.nome) + (pj && q.representante ? ' · Representante: ' + q.representante : '')]);
     const doc = (pj ? 'CNPJ ' : 'CPF ') + (mascarar(q.documento) || '—');
-    linhas.push([emp ? 'CNPJ / Documento' : 'CPF / CNPJ e CRECI', doc + ((perfil === 'corretor' || perfil === 'imobiliaria') ? ' · CRECI ' + (q.creci || '—') : '')]);
+    const usMkt = !!(d.plano && d.plano.mercado === 'us');
+    linhas.push([emp ? 'CNPJ / Documento' : usMkt && (perfil === 'corretor' || perfil === 'imobiliaria') ? 'CPF / CNPJ e State Real Estate License' : 'CPF / CNPJ e CRECI', doc + ((perfil === 'corretor' || perfil === 'imobiliaria') ? (usMkt ? ' · License ' + (q.licencaEUA || '—') + ' / ' + (q.licencaUF || '—') + ' · Brokerage ' + (q.brokerageNome || '—') : ' · CRECI ' + (q.creci || '—')) : '')]);
     if (emp) {
       linhas.push(['Nome e Localização do Projeto', [d.titulo, [d.cidade, d.uf, d.pais].filter(Boolean).join(' / ')].filter(Boolean).join(' · ') || '—']);
       linhas.push(['Modalidade Selecionada', NOME_MOD[d.modalidade] || '— (escolha no passo Tipo)']);
@@ -101,6 +102,7 @@
       linhas.push(['Mensalidade e Aceleração', 'Valor do ciclo/pacote + Aceleração opcional (15 dias / 1 mês / até 3 meses), se contratada']);
       linhas.push(['Percentual Variável no Fechamento', REMUNERACAO[perfil] || '—']);
     }
+    if (usMkt) linhas.push(['Tabela US Market (USD)', 'Tabela US Market (USD): aplicável a imóveis localizados nos Estados Unidos. Já contempla distribuição internacional para investidores brasileiros e globais, conversão automática de métricas (sq ft / m²) e moedas (USD / BRL), adaptação multilíngue e curadoria de conformidade.']);
     return linhas;
   }
 

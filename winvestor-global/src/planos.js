@@ -15,8 +15,10 @@
     { id: 'proprietario', perfis: ['proprietario'], nome: L('Proprietário', 'Owner', 'Propietario', 'مالك'),
       resumo: L('1 imóvel, anúncio avulso', 'Single property listing', '1 inmueble, anuncio individual', 'عقار واحد، إعلان منفرد') },
     { id: 'corretor', perfis: ['corretor'], nome: L('Corretor', 'Broker', 'Corredor', 'وسيط'),
+      resumoUS: L('Tiers by number of properties (State Real Estate License)', 'Tiers by number of properties (State Real Estate License)', 'Rangos por cantidad de inmuebles (State Real Estate License)', 'شرائح حسب عدد العقارات (State Real Estate License)'),
       resumo: L('Faixas por quantidade de imóveis (CRECI)', 'Tiers by number of properties (CRECI)', 'Rangos por cantidad de inmuebles (CRECI)', 'شرائح حسب عدد العقارات (CRECI)') },
     { id: 'imobiliaria', perfis: ['imobiliaria', 'incorporador'], nome: L('Imobiliária / Incorporadora', 'Agency / Developer', 'Inmobiliaria / Promotora', 'وكالة / مطوّر'),
+      resumoUS: L('Brokerage | Developer', 'Brokerage | Developer', 'Brokerage | Developer', 'Brokerage | Developer'),
       resumo: L('Pacotes por carteira ou empreendimento', 'Packages by portfolio or development', 'Paquetes por cartera o emprendimiento', 'باقات حسب المحفظة أو المشروع') },
     { id: 'empreendedor', perfis: ['empreendedor'], nome: L('Empreendedor', 'Entrepreneur', 'Emprendedor', 'رائد أعمال'),
       resumo: L('Captação de capital ou sociedade', 'Capital raising or partnership', 'Captación de capital o sociedad', 'جمع رأس المال أو الشراكة') }
@@ -97,6 +99,33 @@
   ];
   const pagamentosDe = grupo => PAGAMENTOS.filter(p => !p.so || p.so.includes(grupo));
 
+
+  // ---------- US MARKET (USD) — diretoria 07/12 ----------
+  // Imóvel nos EUA sempre carrega esta tabela (não é arbitragem cambial). USD por imóvel/mês; o total do pacote usa a mesma "base" da tabela em BRL.
+  // Lacunas ainda sem valor em USD (faixa 501–1.000+, Empreendedor e Aceleração): conversão do BRL pelo câmbio gravado no plano, sinalizada como "a confirmar".
+  const USD_POR_IMOVEL = { avulso: 129, c1: 99, c2: 85, c3: 69, c4: 59, i1: 59, i2: 49, i3: 39, i4: 29 };
+  const CAMBIO_PADRAO = 5.3;
+  const MERCADOS = [
+    { id: 'br', pais: 'Brasil', nome: L('Brasil', 'Brazil', 'Brasil', 'البرازيل'), moeda: 'BRL' },
+    { id: 'us', pais: 'Estados Unidos', nome: L('Estados Unidos', 'United States', 'Estados Unidos', 'الولايات المتحدة'), moeda: 'USD' }
+  ];
+  const TEXTO_US = L(
+    'Tabela US Market (USD): aplicável a imóveis localizados nos Estados Unidos. Já contempla distribuição internacional para investidores brasileiros e globais, conversão automática de métricas (sq ft / m²) e moedas (USD / BRL), adaptação multilíngue e curadoria de conformidade.',
+    'US Market table (USD): applicable to properties located in the United States. It already includes international distribution to Brazilian and global investors, automatic conversion of metrics (sq ft / m²) and currencies (USD / BRL), multilingual adaptation and compliance curation.',
+    'Tabla US Market (USD): aplicable a inmuebles ubicados en los Estados Unidos. Ya incluye distribución internacional para inversores brasileños y globales, conversión automática de métricas (sq ft / m²) y monedas (USD / BRL), adaptación multilingüe y curaduría de cumplimiento.',
+    'جدول US Market (USD): ينطبق على العقارات الواقعة في الولايات المتحدة. يشمل التوزيع الدولي للمستثمرين البرازيليين والعالميين، والتحويل التلقائي للمقاييس (قدم مربعة / م²) والعملات (USD / BRL)، والتكييف متعدد اللغات، وإشراف الامتثال.');
+  const ehUS = pl => !!pl && pl.mercado === 'us';
+  const cambioDe = pl => { const c = Number(pl && pl.cambio); return c > 2 && c < 20 ? c : CAMBIO_PADRAO; };
+  // devolve o preço do pacote na moeda do mercado: { porImovel, mensal, convertido }
+  function precoDe(grupo, pc, pl) {
+    if (!pc) return null;
+    if (!ehUS(pl)) return { porImovel: pc.porImovel, mensal: pc.mensal, convertido: false };
+    const cb = cambioDe(pl);
+    if (USD_POR_IMOVEL[pc.id] != null) return { porImovel: USD_POR_IMOVEL[pc.id], mensal: pc.mensal == null ? null : USD_POR_IMOVEL[pc.id] * pc.base, convertido: false };
+    return { porImovel: pc.porImovel == null ? null : Math.round(pc.porImovel / cb), mensal: pc.mensal == null ? null : Math.round(pc.mensal / cb), convertido: true };
+  }
+  const paraMoeda = (v, pl) => (ehUS(pl) ? Math.round(v / cambioDe(pl)) : v);
+
   const pacote = (grupo, id) => (PACOTES[grupo] || []).find(p => p.id === id) || null;
 
   // valida e normaliza o plano escolhido. Devolve o plano limpo ou null.
@@ -109,6 +138,7 @@
     const acel = JANELAS.some(j => j.id === pl.acel) ? pl.acel : '';
     const perfil = (GRUPOS.find(g => g.id === grupo).perfis.includes(pl.perfil) ? pl.perfil : GRUPOS.find(g => g.id === grupo).perfis[0]);
     return {
+      mercado: pl.mercado === 'us' ? 'us' : 'br', ...(pl.mercado === 'us' ? { cambio: cambioDe(pl) } : {}),
       grupo, perfil, pacote: pc ? pc.id : '', prazo: PRAZOS[grupo].includes(prazo) ? prazo : 0, acel,
       ...(grupo === 'empreendedor' ? { porte: porteDe(pl.porte) ? pl.porte : '' } : {}),
       ok: pl.ok === true && !!pc && PRAZOS[grupo].includes(prazo) && (grupo !== 'empreendedor' || !!porteDe(pl.porte)), okEm: pl.ok === true && typeof pl.okEm === 'string' ? pl.okEm.slice(0, 40) : null
@@ -121,20 +151,24 @@
     const x = limpar(pl) || {};
     const pc = pacote(x.grupo, x.pacote);
     const pt = x.grupo === 'empreendedor' ? porteDe(x.porte) : null;
-    const mensal = pt ? pt.mensal : pc ? pc.mensal : null;
-    const entrada = x.grupo === 'empreendedor' ? ENTRADA_EMPREENDEDOR : 0;
-    const acel = x.acel && ACELERACAO[x.grupo] ? ACELERACAO[x.grupo][x.acel] : 0;
+    const us = ehUS(x), pr = precoDe(x.grupo, pc, x);
+    const mensalBr = pt ? pt.mensal : pc ? pc.mensal : null;
+    const mensal = pt ? (mensalBr == null ? null : paraMoeda(mensalBr, x)) : pr ? pr.mensal : null;
+    const entrada = x.grupo === 'empreendedor' ? paraMoeda(ENTRADA_EMPREENDEDOR, x) : 0;
+    const acelBr = x.acel && ACELERACAO[x.grupo] ? ACELERACAO[x.grupo][x.acel] : 0;
+    const acel = acelBr ? paraMoeda(acelBr, x) : 0;
     return {
+      moeda: us ? 'USD' : 'BRL', mercado: x.mercado || 'br', cambio: us ? cambioDe(x) : null,
+      convertido: us && (!!(pr && pr.convertido) || !!pt || !!acel || !!entrada),
       mensal, entrada, acel, prazo: x.prazo || 0, aPartirDe: !!(pc && pc.aPartirDe), xml: !!(pc && pc.xml),
       mensalAConfirmar: x.grupo === 'empreendedor' && !pt,
-      // 1ª cobrança: entrada (empreendedor) + 1ª mensalidade + aceleração escolhida
       agora: entrada + (mensal || 0) + acel,
       contrato: mensal && x.prazo ? mensal * x.prazo : null
     };
   }
 
   const PLANOS = { PORTES, porteDe, GRUPOS, PACOTES, PRAZOS, LONGO_PRAZO, JANELAS, ACELERACAO, ESCOPO_ACEL, PAGAMENTOS, ENTRADA_EMPREENDEDOR, imoveis,
-    grupoDoPerfil, pacote, pagamentosDe, limpar, completo, calcular,
+    grupoDoPerfil, pacote, pagamentosDe, limpar, completo, calcular, MERCADOS, TEXTO_US, USD_POR_IMOVEL, ehUS, precoDe, paraMoeda, cambioDe, CAMBIO_PADRAO,
     nome: (o, idioma) => (o && (o[idioma] || o.pt)) || '' };
   if (typeof module !== 'undefined' && module.exports) module.exports = PLANOS;
   else raiz.PLANOS = PLANOS;

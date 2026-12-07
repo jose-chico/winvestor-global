@@ -130,16 +130,22 @@
       document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); ler(); ativar(); }; return;
     }
     if (m === 'painel') { c.innerHTML = htmlPainel(sb, erro); ligarPainel(c); return; }
+    if (!S.isca && !S.trilha && !S.geral) {
+      c.innerHTML = `${sb}<p class="pc-sub">${esc(U('passo'))}</p><div class="pc-trilhas">${P.TRILHAS.map(t => `<button type="button" class="pc-trilha" data-trilha="${t.id}"><b>${esc(lg(t.nome))}</b><span>${esc(lg(t.resumo))}</span></button>`).join('')}</div>
+        <button type="button" class="j-link" data-trilha-geral>${esc(U('geral'))}</button><button type="button" class="j-link" data-pc="login">${esc(T('entrar'))}</button>`;
+      ligarTrilha(c); ligarAcoes(c); return;
+    }
     const paises = (window.DEMANDA ? DEMANDA.PAISES : []).map(p => `<option value="${esc(nomePais(p.id))}">`).join('');
     c.innerHTML = `${sb}<p class="pc-sub">${esc(T(S.isca ? 'iscaSub' : 'sub'))}</p><p class="j-txt">${esc(T(S.isca ? 'iscaTxt' : 'intro'))}</p>
       <form class="j-form an-form" id="pcForm" novalidate>
         ${campo('nome', 'nome', 'text', 'autocomplete="name"')}${campo('email', 'email', 'email', 'autocomplete="email" inputmode="email"')}
         ${campo('telefone', 'tel', 'tel', 'autocomplete="tel" inputmode="tel"')}${campo('empresa', 'emp', 'text', 'autocomplete="organization"')}
         ${campo('cargo', 'cargo', 'text', 'autocomplete="organization-title"')}${campo('pais', 'pais', 'text', 'list="pcPaises"')}<datalist id="pcPaises">${paises}</datalist>
+        ${trilhaBloco()}
         <label class="pc-aceite"><input id="pc_aceite" type="checkbox" ${S.f.aceite ? 'checked' : ''}><span>${esc(T('lgpd'))}<a href="#" data-juridico="privacidade" class="pc-pol">${esc(T('lgpdL'))}</a>${esc(T('lgpd2'))}</span></label>
         ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T(S.ocupado ? 'env' : S.isca ? 'iscaB' : 'enviar'))}</button></form>
       ${S.isca ? '' : `<button type="button" class="j-link" data-pc="login">${esc(T('entrar'))}</button>`}`;
-    document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); enviar(); }; ligarAcoes(c);
+    document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); enviar(); }; ligarAcoes(c); ligarTrilha(c);
   }
   function ligarAcoes(c) {
     c.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => {
@@ -149,9 +155,70 @@
       else if (a === 'demo') { demoPainel(); }
     });
   }
+
+  // ---------- trilhas de parceria (diretoria 07/12) ----------
+  const TRU = {
+    pt: { passo: 'Passo 1 · Escolha a trilha de parceria', passo2: 'Passo 2 · Dados da trilha', geral: 'Advogados, contadores, wealth advisors e family offices (cadastro geral)', trocar: 'Trocar trilha', moeda: 'Moeda', conv: 'Equivale a', cta: 'Os dados são estruturados e exportáveis para planilha/CRM. Não coletamos nada por varredura de sites.', sel: 'Selecione', exp: 'Exportar CSV (planilha / CRM)', trilha: 'Trilha', campos: 'Dados da trilha', nenhum: 'Nada para exportar.' },
+    en: { passo: 'Step 1 · Choose your partnership track', passo2: 'Step 2 · Track details', geral: 'Lawyers, accountants, wealth advisors and family offices (general registration)', trocar: 'Change track', moeda: 'Currency', conv: 'Equivalent to', cta: 'Data is structured and exportable to spreadsheet/CRM. Nothing is collected by scraping websites.', sel: 'Select', exp: 'Export CSV (spreadsheet / CRM)', trilha: 'Track', campos: 'Track details', nenhum: 'Nothing to export.' },
+    es: { passo: 'Paso 1 · Elija la vía de alianza', passo2: 'Paso 2 · Datos de la vía', geral: 'Abogados, contadores, wealth advisors y family offices (registro general)', trocar: 'Cambiar vía', moeda: 'Moneda', conv: 'Equivale a', cta: 'Los datos son estructurados y exportables a hoja de cálculo/CRM. No se recopila nada por rastreo de sitios.', sel: 'Seleccione', exp: 'Exportar CSV (hoja / CRM)', trilha: 'Vía', campos: 'Datos de la vía', nenhum: 'Nada para exportar.' },
+    ar: { passo: 'الخطوة 1 · اختر مسار الشراكة', passo2: 'الخطوة 2 · بيانات المسار', geral: 'المحامون والمحاسبون ومستشارو الثروات والمكاتب العائلية (تسجيل عام)', trocar: 'تغيير المسار', moeda: 'العملة', conv: 'ما يعادل', cta: 'البيانات منظمة وقابلة للتصدير إلى جدول/CRM. لا يتم جمع أي شيء عبر كشط المواقع.', sel: 'اختر', exp: 'تصدير CSV (جدول / CRM)', trilha: 'المسار', campos: 'بيانات المسار', nenhum: 'لا يوجد ما يُصدَّر.' }
+  };
+  const U = k => (TRU[idioma()] || TRU.pt)[k];
+  const lg = o => (o && (o[idioma()] || o.pt)) || '';
+  const cambio = () => { try { const t = (document.querySelector('.dolar-chip') || {}).textContent || ''; const m = t.match(/(\d+[.,]\d+)/); const v = m ? parseFloat(m[1].replace(',', '.')) : 0; return v > 2 && v < 20 ? v : 5.3; } catch (_) { return 5.3; } };
+  const fmt = (n, m) => { try { return new Intl.NumberFormat(idioma() === 'ar' ? 'ar' : idioma(), { style: 'currency', currency: m, maximumFractionDigits: 0 }).format(n); } catch (_) { return m + ' ' + Math.round(n); } };
+  function trilhaCampo(c) {
+    const v = (S.campos || {})[c.id], id = 'pcf_' + c.id, r = esc(lg(c.r)) + (c.req ? ' *' : '');
+    if (c.t === 'area') return `<label class="pc-full"><span>${r}</span><textarea id="${id}" rows="3" maxlength="800">${esc(v || '')}</textarea></label>`;
+    if (c.t === 'sel') return `<label><span>${r}</span><select id="${id}"><option value="">${esc(U('sel'))}</option>${c.op.map(([k, n]) => `<option value="${esc(k)}" ${v === k ? 'selected' : ''}>${esc(lg(n))}</option>`).join('')}</select></label>`;
+    if (c.t === 'check') return `<label class="pc-aceite pc-full"><input id="${id}" type="checkbox" ${v ? 'checked' : ''}><span>${r}</span></label>`;
+    if (c.t === 'num') {
+      const mo = c.moeda ? `<select id="pcf_${c.moeda}" class="pc-moeda" aria-label="${esc(U('moeda'))}">${P.MOEDAS.map(m => `<option ${((S.campos || {})[c.moeda] || 'USD') === m ? 'selected' : ''}>${m}</option>`).join('')}</select>` : '';
+      return `<label><span>${r}</span><span class="pc-valor"><input id="${id}" type="number" min="0" step="any" inputmode="decimal" value="${esc(v == null ? '' : v)}" data-conv>${mo}</span><small class="pc-conv-t" data-conv-t="${c.id}"></small></label>`;
+    }
+    return `<label><span>${r}</span><input id="${id}" type="text" maxlength="160" value="${esc(v || '')}"></label>`;
+  }
+  function trilhaBloco() {
+    const t = P.trilhaDe(S.trilha); if (!t) return '';
+    return `<fieldset class="pc-trilha-campos"><legend>${esc(U('passo2'))} — ${esc(lg(t.nome))}</legend>${t.campos.map(trilhaCampo).join('')}
+      <p class="sb-nota pc-full">${esc(U('cta'))}</p><button type="button" class="j-link pc-full" data-pc-trocar>${esc(U('trocar'))}</button></fieldset>`;
+  }
+  function lerTrilha() {
+    const t = P.trilhaDe(S.trilha); if (!t) return;
+    const c = { ...(S.campos || {}) };
+    t.campos.forEach(k => {
+      const e = document.getElementById('pcf_' + k.id); if (!e) return;
+      c[k.id] = k.t === 'check' ? e.checked : e.value;
+      if (k.moeda) { const m = document.getElementById('pcf_' + k.moeda); if (m) c[k.moeda] = m.value; }
+    });
+    S.campos = c;
+  }
+  function atualizarConv(corpo) {
+    corpo.querySelectorAll('[data-conv]').forEach(inp => {
+      const out = corpo.querySelector(`[data-conv-t="${inp.id.replace('pcf_', '')}"]`); if (!out) return;
+      const sel = inp.parentNode.querySelector('.pc-moeda'), m = sel ? sel.value : 'USD', n = parseFloat(inp.value);
+      if (!(n > 0)) { out.textContent = ''; return; }
+      const x = cambio(), alvo = m === 'BRL' ? 'USD' : 'BRL', val = m === 'BRL' ? n / x : m === 'USD' ? n * x : n * x * 1.08;
+      out.textContent = U('conv') + ' ≈ ' + fmt(val, alvo);
+    });
+  }
+  function ligarTrilha(c) {
+    c.querySelectorAll('[data-trilha]').forEach(b => b.onclick = () => { S.trilha = b.dataset.trilha; S.campos = {}; S.erro = ''; desenhar(); });
+    c.querySelectorAll('[data-trilha-geral]').forEach(b => b.onclick = () => { S.geral = true; desenhar(); });
+    c.querySelectorAll('[data-pc-trocar]').forEach(b => b.onclick = () => { ler(); S.trilha = ''; S.geral = false; desenhar(); });
+    const inp = () => atualizarConv(c); c.addEventListener('input', inp); c.addEventListener('change', inp); atualizarConv(c);
+  }
+  function csvTrilhas(itens) {
+    const linhas = (itens || []).filter(p => !p.sandbox);
+    const chaves = []; linhas.forEach(p => Object.keys(p.campos || {}).forEach(k => { if (!chaves.includes(k)) chaves.push(k); }));
+    const cab = ['id', 'criadoEm', 'trilha', 'perfil', 'nome', 'email', 'telefone', 'empresa', 'cargo', 'pais', 'status', 'origem', ...chaves];
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"';
+    return '﻿' + [cab.join(','), ...linhas.map(p => cab.map(k => q(chaves.includes(k) ? (p.campos || {})[k] : p[k])).join(','))].join('\r\n');
+  }
   function ler() {
     const g = id => (document.getElementById('pc_' + id) || {}).value || '';
     S.f = { ...S.f, nome: g('nome') || S.f.nome, email: g('email') || S.f.email, telefone: g('telefone'), empresa: g('empresa'), cargo: g('cargo'), pais: g('pais'), senha: g('senha'), conf: g('conf'), aceite: !!(document.getElementById('pc_aceite') || {}).checked };
+    lerTrilha(); if (S.trilha) { S.f.trilha = S.trilha; S.f.campos = S.campos; }
   }
   async function registrar(d) {
     const v = P.limpar(d, { telefone: V && V.telefone });
@@ -266,7 +333,7 @@
     const vis = (itens || []).filter(p => !f || p.perfil === f);
     const lis = vis.length ? `<ul class="an-lista">${vis.map(p => `<li class="an-item"><div class="an-item-topo"><span class="an-cod">${esc(p.id)} · ${esc(dataCurta(p.criadoEm))}</span><em class="an-st pc-${esc(p.perfil)}">${esc(I.perfil[p.perfil] || p.perfil)}</em></div>
         <b class="an-item-t">${esc(p.nome)} · ${esc(p.cargo)}</b>
-        <span class="an-item-s">${esc(p.empresa)} · ${esc(p.pais)}</span>
+        <span class="an-item-s">${esc(p.empresa)} · ${esc(p.pais)}</span>${p.trilha && P.trilhaDe(p.trilha) ? `<span class="an-item-s">${esc((TRU[idi] || TRU.pt).trilha)}: <b>${esc(lg(P.trilhaDe(p.trilha).nome))}</b></span>` : ''}
         <span class="an-item-s">${esc(p.email)}${p.telefone ? ' · ' + esc(p.telefone) : ''} · ${esc(p.corporativo ? I.corp : I.pessoal)}</span>
         <span class="an-item-s">${esc(I.stL)}: <b>${esc(I.st[p.status || 'novo'] || p.status)}</b>${p.indicados ? ' · ' + p.indicados + ' ' + esc(I.ind) : ''}${p.indicadoPor ? ' · ' + esc(I.via) + ' ' + esc(p.indicadoPor) : ''}</span>
         <span class="an-item-s">${esc(I.ori)}: ${esc(I.origem[p.origem] || p.origem)}${p.sandbox ? ' · ' + esc(I.sb) : ''}</span>${p.sandbox ? '' : `<span class="an-item-s">${esc(I.cons)}: <b>${p.consentimento ? esc(I.cVia[p.consentimento.via] || p.consentimento.via) + (p.consentimento.versao ? ' · ' + esc(I.cVer) + ' ' + esc(p.consentimento.versao) : '') + (p.consentimento.nota ? ' · ' + esc(p.consentimento.nota) : '') : esc(I.cNao)}</b>${p.naoContatar ? ` · <em class="an-st pc-nc">${esc(I.naoC)}</em>` : ''}</span>`}${p.sandbox || !online() ? '' : `<div class="pc-conv" data-pcid="${esc(p.id)}">${p.naoContatar || !p.consentimento ? `<p class="sb-nota">${esc(p.naoContatar ? I.naoC : I.cBloq)}</p>` : `<button type="button" class="j-nav" data-pconvite="${esc(p.id)}">${esc(p.status === 'novo' || !p.status ? I.conv : I.convR)}</button> `}${!p.consentimento ? `<button type="button" class="j-nav" data-pconsent="${esc(p.id)}">${esc(I.cConf)}</button> ` : ''}<button type="button" class="j-link" data-pnc="${esc(p.id)}" data-pncv="${p.naoContatar ? '0' : '1'}">${esc(p.naoContatar ? I.reativar : I.marcarN)}</button></div>`}</li>`).join('')}</ul>` : `<p class="j-txt">${esc(I.vazio)}</p>`;
@@ -278,7 +345,8 @@
       const n = {}; itens.forEach(p => { n[p.etapa] = (n[p.etapa] || 0) + 1; });
       topo = `<p class="ao-aviso"><b>${esc(D.av)}</b></p><div class="pc-funil" aria-label="${esc(D.fun)}"><b class="pc-funil-t">${esc(D.fun)}</b>${['mapeado', 'dossie', 'contato', 'ativo'].map(k => `<span class="pc-etapa"><i>${n[k] || 0}</i>${esc(D.et[k])}</span>`).join('')}</div><button type="button" class="j-nav pc-ia" data-pc-ia>${esc(D.ia)}</button>`;
     }
-    return `<h3 class="int-tit">${esc(I.tit)}</h3><p class="j-txt">${esc(I.nota)}</p>${topo}${imp}${filtros}${lis}`;
+    const exp = `<button type="button" class="j-nav" data-pc-csv>${esc(((TRU[idi] || TRU.pt)).exp)}</button>`;
+    return `<h3 class="int-tit">${esc(I.tit)}</h3><p class="j-txt">${esc(I.nota)}</p>${topo}${imp}${exp}${filtros}${lis}`;
   }
   // botão "Gerar convite" (aba do comitê): usa a sessão do comitê (WinAPI.req)
   function ligar(corpo, idi, recarregar) {
@@ -305,6 +373,13 @@
         arq.value = '';
       };
     }
+    corpo.querySelectorAll('[data-pc-csv]').forEach(b => b.onclick = async () => {
+      try {
+        const itens = online() ? (await WinAPI.req('GET', '/api/governanca/parceiros')).parceiros : locais();
+        if (!(itens || []).length) { b.textContent = (TRU[idi] || TRU.pt).nenhum; return; }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csvTrilhas(itens)], { type: 'text/csv;charset=utf-8' })); a.download = 'parcerias-winvestor.csv'; document.body.appendChild(a); a.click(); a.remove();
+      } catch (_) { b.textContent = (TRU[idi] || TRU.pt).nenhum; }
+    });
     corpo.querySelectorAll('[data-pc-ia]').forEach(b => b.onclick = () => { if (window.Governanca && Governanca.fechar) Governanca.fechar(); setTimeout(() => { window.AdminOrigem && AdminOrigem.abrir(); }, 150); });
     corpo.querySelectorAll('[data-pnc]').forEach(b => b.onclick = async () => {
       try { await WinAPI.req('POST', '/api/governanca/parceiros/' + encodeURIComponent(b.dataset.pnc) + '/nao-contatar', { valor: b.dataset.pncv === '1' }); if (recarregar) recarregar(); } catch (_) {}

@@ -10,13 +10,40 @@
   const PADRAO = ['Econômico', 'Médio', 'Alto', 'Luxo'];
   const OCUPACAO = ['Vago', 'Locado', 'Uso próprio'];
 
+  // ---------- US Market (diretoria 07/12): imóvel nos EUA ----------
+  const SQFT_M2 = 0.092903;   // 1 sq ft = 0,092903 m²
+  const PAIS_US = /^(estados unidos|united states|usa|us|eua|ee\.? ?uu\.?)$/i;
+  const ehUS = a => !!a && ((a.plano && a.plano.mercado === 'us') || PAIS_US.test(String(a.pais || '').trim()));
+  const usSo = a => ehUS(a);
+  const naoUS = a => !ehUS(a);
+  const m2deSqft = v => (v === '' || v == null || !isFinite(Number(v)) ? null : Math.round(Number(v) * SQFT_M2 * 10) / 10);
+  const sqftDeM2 = v => (v === '' || v == null || !isFinite(Number(v)) ? null : Math.round(Number(v) / SQFT_M2));
+  const ACRES_SQFT = 43560;
+  const TIPOS_US = ['Single-Family Home', 'Condo', 'Townhouse', 'Multi-Family', 'Land/Lot', 'Commercial'];
+  const ESTRATEGIAS_US = ['Ready to Move', 'Pre-Construction', 'Short-Term Rental Allowed', 'Tenant Occupied'];
+  // campos extras do formulário para imóveis nos EUA (unidades e termos do mercado americano)
+  const US_CAMPOS = [
+    { id: 'condado', rotulo: 'County', tipo: 'texto', quando: usSo },
+    { id: 'tipoUS', rotulo: 'Property Type', tipo: 'opcoes', opcoes: TIPOS_US, obrig: true, quando: usSo },
+    { id: 'areaSqft', rotulo: 'Living / Building Area', tipo: 'numero', unidade: 'sq ft', obrig: true, quando: a => usSo(a) && a.tipoUS !== 'Land/Lot' },
+    { id: 'lotSqft', rotulo: 'Lot Size', tipo: 'numero', unidade: 'sq ft', quando: usSo },
+    { id: 'lotAcres', rotulo: 'Lot Size (alternative)', tipo: 'numero', unidade: 'acres', quando: usSo },
+    { id: 'meiosBanhos', rotulo: 'Half Baths', tipo: 'numero', quando: a => usSo(a) && a.tipoUS !== 'Land/Lot' },
+    { id: 'anoConstrucao', rotulo: 'Year Built', tipo: 'numero', quando: a => usSo(a) && a.tipoUS !== 'Land/Lot' },
+    { id: 'garagemUS', rotulo: 'Garage / Parking (spaces)', tipo: 'numero', quando: a => usSo(a) && a.tipoUS !== 'Land/Lot' },
+    { id: 'hoa', rotulo: 'HOA / Condo Fee (USD)', tipo: 'moeda', quando: usSo },
+    { id: 'hoaPeriodo', rotulo: 'HOA / Condo Fee frequency', tipo: 'opcoes', opcoes: ['Monthly', 'Quarterly'], quando: usSo },
+    { id: 'propertyTax', rotulo: 'Property Taxes (USD / year)', tipo: 'moeda', quando: usSo },
+    { id: 'estrategiaUS', rotulo: 'Strategy / Status', tipo: 'multi', opcoes: ESTRATEGIAS_US, quando: usSo }
+  ];
+
   // ---------- bloco base (todos os anúncios) ----------
   const BASE = [
     { id: 'titulo', rotulo: 'Título do anúncio', tipo: 'texto', obrig: true },
     { id: 'descricao', rotulo: 'Descrição', tipo: 'area_texto' },
     { id: 'pais', rotulo: 'País', tipo: 'texto', obrig: true },
     { id: 'cep', rotulo: 'CEP / código postal', tipo: 'texto' },
-    { id: 'uf', rotulo: 'UF / Estado', tipo: 'texto', obrig: true, quando: a => /^brasil$/i.test(a.pais || '') },
+    { id: 'uf', rotulo: 'UF / Estado', tipo: 'texto', obrig: true, quando: a => /^brasil$/i.test(a.pais || '') || ehUS(a) },
     { id: 'cidade', rotulo: 'Cidade', tipo: 'texto', obrig: true },
     { id: 'bairro', rotulo: 'Bairro', tipo: 'texto' },
     { id: 'endereco', rotulo: 'Endereço', tipo: 'texto' },
@@ -103,11 +130,15 @@
 
   // ---------- lastro documental (checklist; anexos entram com o armazenamento de arquivos) ----------
   const LASTRO = [
-    { id: 'matricula', rotulo: 'Matrícula atualizada', obrig: true },
-    { id: 'onus', rotulo: 'Certidão de ônus reais', obrig: true },
+    { id: 'matricula', rotulo: 'Matrícula atualizada', obrig: true, quando: naoUS },
+    { id: 'onus', rotulo: 'Certidão de ônus reais', obrig: true, quando: naoUS },
+    // EUA: prova de propriedade e do mandato (Deed / Parcel ID / MLS Listing Agreement)
+    { id: 'deed', rotulo: 'Deed (escritura / título de propriedade)', obrig: true, quando: usSo },
+    { id: 'parcelId', rotulo: 'Parcel ID / Tax ID (Property Tax record)', obrig: true, quando: usSo },
+    { id: 'mls', rotulo: 'MLS Listing Agreement', obrig: true, quando: a => usSo(a) && intermediado(a) },
     { id: 'escritura', rotulo: 'Escritura' },
     { id: 'iptuItr', rotulo: 'Comprovante de IPTU / ITR' },
-    { id: 'habiteSe', rotulo: 'Habite-se', quando: a => !['terreno', 'terreno_com', 'fazenda', 'chacara', 'loteamento'].includes(grupoDe(a.subcategoria)) && ['pronto', 'usado'].includes(a.situacao) },
+    { id: 'habiteSe', rotulo: 'Habite-se', quando: a => naoUS(a) && !['terreno', 'terreno_com', 'fazenda', 'chacara', 'loteamento'].includes(grupoDe(a.subcategoria)) && ['pronto', 'usado'].includes(a.situacao) },
     { id: 'cnd', rotulo: 'Certidões negativas (CND)' },
     { id: 'projeto', rotulo: 'Projeto aprovado / memorial', quando: a => a.frente === 'investimento' && !ehEmpreendedor(a) },
     // Contrato de Anunciantes, cláusula 4ª: corretor e imobiliária só publicam com autorização ESCRITA do proprietário (fica no cofre, nunca é exibida)
@@ -149,9 +180,12 @@
     const esp = a.esp || {}, fin = a.fin || {}, lastro = a.lastro || {};
     const lista = [];
     BASE.forEach(c => ativo(c, a) && lista.push({ ...c, bloco: 'base', valor: a[c.id] }));
+    if (ehUS(a)) US_CAMPOS.forEach(c => ativo(c, a) && lista.push({ ...c, bloco: 'base', valor: a[c.id] }));
     const g = grupoDe(a.subcategoria);
-    if (g) GRUPOS[g].forEach(c => ativo(c, esp) && lista.push({ ...c, bloco: 'esp', valor: esp[c.id] }));
-    if (g && a.frente === 'investimento' && EM_OBRA.includes(a.situacao)) GRUPOS.incorporacao.forEach(c => ativo(c, esp) && !lista.some(x => x.bloco === 'esp' && x.id === c.id) && lista.push({ ...c, bloco: 'esp', valor: esp[c.id] }));
+    // EUA: as áreas em m² são substituídas pelos campos em sq ft (o m² é calculado na exibição)
+    const semM2 = c => ehUS(a) && c.unidade === 'm²';
+    if (g) GRUPOS[g].forEach(c => !semM2(c) && ativo(c, esp) && lista.push({ ...c, bloco: 'esp', valor: esp[c.id] }));
+    if (g && a.frente === 'investimento' && EM_OBRA.includes(a.situacao)) GRUPOS.incorporacao.forEach(c => !semM2(c) && ativo(c, esp) && !lista.some(x => x.bloco === 'esp' && x.id === c.id) && lista.push({ ...c, bloco: 'esp', valor: esp[c.id] }));
     if (a.frente === 'investimento') FINANCEIRO.forEach(c => ativo(c, fin) && lista.push({ ...c, bloco: 'fin', valor: fin[c.id] }));
     lista.push({ id: 'perfilAnuncio', rotulo: 'Anunciar como (perfil)', obrig: true, bloco: 'tipo', valor: PERFIS_ANUNCIO.includes(a.perfilAnuncio) ? a.perfilAnuncio : '' });
     if (ehEmpreendedor(a)) lista.push({ id: 'modalidade', rotulo: 'Modalidade do projeto', obrig: true, bloco: 'tipo', valor: MODALIDADES.some(m => m.id === a.modalidade) ? a.modalidade : '' });
@@ -215,6 +249,14 @@
     e.tipo = g === 'loteamento' ? 'lotes' : 'unidades';
     return e;
   }
+  // dados do imóvel nos EUA (USD e sq ft como principais; BRL e m² são conversões)
+  function dadosUS(a) {
+    if (!ehUS(a)) return null;
+    const lotSqft = num(a.lotSqft) || (num(a.lotAcres) ? Math.round(num(a.lotAcres) * ACRES_SQFT) : 0);
+    return { tipo: a.tipoUS || '', condado: a.condado || '', sqft: num(a.areaSqft) || 0, m2: m2deSqft(a.areaSqft) || 0, lotSqft, lotM2: m2deSqft(lotSqft) || 0,
+      lotAcres: num(a.lotAcres) || (lotSqft ? Math.round(lotSqft / ACRES_SQFT * 100) / 100 : 0), meiosBanhos: a.meiosBanhos == null ? '' : a.meiosBanhos, ano: a.anoConstrucao || '', garagem: a.garagemUS == null ? '' : a.garagemUS,
+      hoa: num(a.hoa) || 0, hoaPeriodo: a.hoaPeriodo || '', propertyTax: num(a.propertyTax) || 0, estrategia: Array.isArray(a.estrategiaUS) ? a.estrategiaUS : [], quartos: (a.esp || {}).quartos || '', banheiros: (a.esp || {}).banheiros || '' };
+  }
   function paraVitrine(a, cot) {
     const taxa = a.moeda === 'USD' ? num(cot && cot.USDBRL) || 5.4 : a.moeda === 'EUR' ? num(cot && cot.EURBRL) || 6.2 : 1;
     const fin = a.fin || {}, esp = a.esp || {};
@@ -230,7 +272,7 @@
       moedaForte: a.moeda === 'USD' || a.moeda === 'EUR',
       finalidade: a.frente === 'investimento' ? 'investir' : 'comprar',
       titulo: typeof a.titulo === 'string' ? { pt: a.titulo } : a.titulo, fotos: a.fotos || [],
-      emp: empDe(a)
+      emp: empDe(a), us: dadosUS(a)
     };
   }
 
@@ -244,7 +286,8 @@
     { id: 'midia', rotulo: 'Fotos e descrição adequadas' },
     // itens que só valem para alguns perfis (contratos separados)
     { id: 'mandato', rotulo: 'Mandato escrito conferido: quem assina é o proprietário da matrícula', quando: d => intermediado(d) },
-    { id: 'creci', rotulo: 'CRECI ativo conferido no CRECI / COFECI (consulta manual até a Fase 2)', quando: d => intermediado(d) },
+    { id: 'creci', rotulo: 'CRECI ativo conferido no CRECI / COFECI (consulta manual até a Fase 2)', quando: d => intermediado(d) && !ehUS(d) },
+    { id: 'licencaUS', rotulo: 'State Real Estate License e Brokerage conferidos no órgão do estado emissor (consulta manual)', quando: d => intermediado(d) && ehUS(d) },
     { id: 'projeto', rotulo: 'Documentação do projeto compatível com a modalidade e o estágio declarado', quando: d => ehEmpreendedor(d) }
   ];
   const checklistPara = d => CHECKLIST_COMITE.filter(i => !i.quando || i.quando(d || {}));
@@ -254,7 +297,8 @@
     const c = checklist || {}, s = ['docs'];
     if (c.titularidade) s.push('matricula');
     if (intermediado(d) && c.mandato) s.push('mandato');
-    if (intermediado(d) && c.creci) s.push('creci');
+    if (intermediado(d) && !ehUS(d) && c.creci) s.push('creci');
+    if (intermediado(d) && ehUS(d) && c.licencaUS) s.push('creci');
     if (ehEmpreendedor(d) && c.projeto) s.push('projeto');
     return s;
   }
@@ -276,7 +320,7 @@
     return {
       simulado: false,
       documentos: LASTRO.filter(c => (!c.quando || c.quando(d)) && !c.sigiloso).map(c => ({ id: c.id, rotulo: c.rotulo, status: lastro[c.id] ? 'conferido' : 'nao_enviado', arquivo: lastro[c.id] && lastro[c.id].arquivo ? lastro[c.id].arquivo : null })),
-      endereco: { cep: d.cep || '', endereco: d.endereco || '', bairro: d.bairro || '', cidade: d.cidade, uf: d.uf || '', pais: d.pais, lat: Number(d.lat), lng: Number(d.lng) },
+      endereco: { cep: d.cep || '', endereco: d.endereco || '', bairro: d.bairro || '', cidade: d.cidade, uf: d.uf || '', pais: d.pais, lat: Number(d.lat), lng: Number(d.lng), condado: d.condado || '' }, us: dadosUS(d),
       caracteristicas: d.esp || {}, financeiro: d.frente === 'investimento' ? (d.fin || {}) : null,
       descricao: d.descricao || '', fotos: d.fotos || [], video: d.video || '',
       condicoes: { moeda: d.moeda, valor: d.valor, iptu: d.iptu, condominio: d.condominio, permuta: d.permuta, permutaPerfil: d.permutaPerfil, financiamento: d.financiamento, posse: d.posse },
@@ -286,7 +330,7 @@
 
   const CONDICOES_LOI = ['À vista', 'Financiado', 'Permuta', 'Estruturada'];
 
-  const FORMULARIOS = { checklistPara, selosDe, PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
+  const FORMULARIOS = { dadosUS, ehUS, US_CAMPOS, SQFT_M2, m2deSqft, sqftDeM2, ACRES_SQFT, TIPOS_US, ESTRATEGIAS_US, checklistPara, selosDe, PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
   if (typeof module !== 'undefined' && module.exports) module.exports = FORMULARIOS;
   else raiz.FORMULARIOS = FORMULARIOS;
 })(typeof window !== 'undefined' ? window : globalThis);

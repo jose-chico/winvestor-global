@@ -2741,3 +2741,47 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .pc-etapa { flex: 1 1 110px; display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid rgba(217,174,98,.35); border-radius: 8px; font-size: 12px; color: #cfd6e6; background: rgba(217,174,98,.06); }
 .pc-etapa i { font-style: normal; font-size: 20px; font-weight: 700; color: #f1d9a4; }
 .pc-ia { margin: 4px 0 10px; }
+
+/* ===== Topo (diretoria 07/12): idiomas ao lado do perfil; acesso ADMIN / PARCERIAS onde ficavam os idiomas ===== */
+.acesso-ap { display: none; position: relative; }
+.ap-btn { white-space: nowrap; display: inline-flex; align-items: center; gap: 7px; background: none; border: 0; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; letter-spacing: .22em; color: #c9cdd6; padding: 6px 4px; }
+.ap-btn svg { width: 15px; height: 15px; fill: none; stroke: var(--ouro-claro, #e6c27a); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ap-btn:hover { color: #fff; }
+.ap-menu { position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; min-width: 270px; display: flex; flex-direction: column; background: #0b0d12; border: 1px solid rgba(217,174,98,.4); border-radius: 10px; padding: 6px; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
+.ap-menu[hidden] { display: none; }
+.ap-menu button { background: none; border: 0; text-align: start; color: #dfe3ec; font: inherit; font-size: 13px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.ap-menu button:hover { background: rgba(217,174,98,.12); }
+.ap-menu.ap-flutua { position: fixed; z-index: 100001; min-width: 0; }
+.ap-btn-nav { display: none; }
+.ao-btn, .ao-btn-mob { display: none !important; }
+.ao-sub { display: block; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: none; color: #9aa3b5; margin-top: 2px; }
+.ao-radar { display: grid; gap: 4px; font-size: 12.5px; }
+.ao-rl { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 6px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; }
+.ao-rh { color: #9aa3b5; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; border-color: transparent; }
+@media (min-width: 1021px) {
+  .acesso-ap { display: flex; grid-column: 3; grid-row: 2; align-items: center; }
+  .topo .usuario { grid-column: 2 / 4 !important; }
+  .idiomas { grid-column: 4 !important; grid-row: 1 !important; }
+}
+@media (max-width: 1020px) {
+  .nav .ap-btn-nav { display: inline-flex; margin: 6px 0; }
+}
+
+/* ===== Parcerias: 4 trilhas ===== */
+.pc-trilhas { display: grid; gap: 10px; margin: 10px 0 12px; }
+.pc-trilha { display: flex; flex-direction: column; gap: 4px; text-align: start; background: rgba(255,255,255,.03); border: 1px solid rgba(217,174,98,.35); border-radius: 12px; padding: 12px 14px; color: #dfe3ec; cursor: pointer; font: inherit; }
+.pc-trilha b { color: var(--ouro-claro, #e6c27a); font-size: 14px; }
+.pc-trilha span { font-size: 12.5px; color: #aab2c3; line-height: 1.4; }
+.pc-trilha:hover, .pc-trilha:focus-visible { background: rgba(217,174,98,.1); border-color: rgba(217,174,98,.7); }
+.pc-trilha-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; border: 1px solid rgba(217,174,98,.25); border-radius: 12px; padding: 12px; margin: 6px 0 10px; min-width: 0; }
+.pc-trilha-campos legend { padding: 0 6px; font-size: 12px; color: var(--ouro-claro, #e6c27a); }
+.pc-trilha-campos label { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pc-trilha-campos label span:first-child { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #9aa3b5; }
+.pc-trilha-campos textarea, .pc-trilha-campos select, .pc-trilha-campos input[type=text], .pc-trilha-campos input[type=number] { width: 100%; box-sizing: border-box; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.14); border-radius: 8px; color: #fff; font: inherit; padding: 9px 10px; }
+.pc-trilha-campos .pc-full { grid-column: 1 / -1; }
+.pc-valor { display: flex; gap: 6px; }
+.pc-valor input { flex: 1; min-width: 0; }
+.pc-valor .pc-moeda { width: 84px; flex: none; }
+.pc-conv-t { color: #9aa3b5; font-size: 11.5px; min-height: 14px; }
+@media (max-width: 640px) { .pc-trilha-campos { grid-template-columns: 1fr; } }
+@media (min-width: 1021px) and (max-width: 1400px) { .ap-btn { letter-spacing: .1em; font-size: 10.5px; gap: 5px; } .topo .usuario { max-width: 100%; } }

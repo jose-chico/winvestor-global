@@ -647,3 +647,49 @@ test('CATEGORIAS DO ANUNCIAR (PDF da diretoria): subtipos novos, lotes dentro de
   const tk = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
   assert.ok(tk);
 });
+
+test('US MARKET (diretoria 07/12): tabela USD, texto obrigatório, KYC sem CRECI e campos sq ft/m²', async () => {
+  const PL = require('../src/planos'), F = require('../src/formularios'), V = require('../src/validacao');
+  const us = (grupo, pacote, extra) => PL.calcular(PL.limpar({ grupo, perfil: grupo === 'imobiliaria' ? 'imobiliaria' : grupo, pacote, prazo: 3, ok: true, mercado: 'us', cambio: 5.3, ...extra }));
+  assert.equal(PL.USD_POR_IMOVEL.avulso, 129);
+  assert.deepEqual(['c1', 'c2', 'c3', 'c4'].map(k => PL.USD_POR_IMOVEL[k]), [99, 85, 69, 59]);
+  assert.deepEqual(['i1', 'i2', 'i3', 'i4'].map(k => PL.USD_POR_IMOVEL[k]), [59, 49, 39, 29]);
+  assert.equal(us('proprietario', 'avulso').mensal, 129); assert.equal(us('proprietario', 'avulso').moeda, 'USD');
+  assert.equal(us('corretor', 'c1').mensal, 99 * 2);
+  assert.equal(us('imobiliaria', 'i5').convertido, true);   // 501–1.000+ ainda sem USD definido pela diretoria
+  assert.equal(PL.calcular(PL.limpar({ grupo: 'proprietario', perfil: 'proprietario', pacote: 'avulso', prazo: 1, ok: true })).mensal, 250);   // Brasil não muda
+  assert.equal(PL.PACOTES.corretor[0].porImovel, 190);
+  assert.match(PL.TEXTO_US.pt, /^Tabela US Market \(USD\): aplicável a imóveis localizados nos Estados Unidos\./);
+  // KYC: licença estadual + estado + EIN no lugar do CRECI
+  assert.ok(F.ehUS({ pais: 'Estados Unidos' }));
+  const base = { tipoPessoa: 'pf', perfis: ['corretor'] };
+  const q = { documento: '52998224725', nacionalidade: 'US', nascimento: '1980-01-01', estadoCivil: 'Solteiro(a)', profissao: 'Broker', cep: '33101', cidade: 'Miami', endereco: 'Main St', pep: 'Não', origemRecursos: 'Atividade profissional', aceite: true };
+  assert.match(V.qualificacao(q, base) || '', /CRECI/);
+  assert.equal(V.qualificacao({ ...q, atuaEUA: 'Sim', licencaEUA: 'SL123', licencaUF: 'FL', brokerageEIN: '12-3456789' }, base), null);
+  assert.match(V.qualificacao({ ...q, atuaEUA: 'Sim', licencaEUA: 'SL123' }, base) || '', /Estado emissor/);
+  // campos e unidades
+  const d = { pais: 'Estados Unidos', plano: { mercado: 'us' }, subcategoria: 'casa', perfilAnuncio: 'proprietario', esp: {}, lastro: {}, areaSqft: 1500, tipoUS: 'Condo' };
+  const falta = F.completude(d).faltamObrig.map(x => x.id);
+  assert.ok(!falta.includes('areaSqft') && falta.includes('deed') && !falta.includes('matricula') && !falta.includes('areaConstruida'));
+  assert.equal(F.m2deSqft(1000), 92.9); assert.equal(F.dadosUS({ ...d, lotAcres: 1 }).lotSqft, 43560);
+});
+
+test('PARCERIAS: 4 trilhas com campos estruturados e validação por trilha', async () => {
+  const P = require('../src/parceiros');
+  assert.deepEqual(P.TRILHAS.map(t => t.id), ['franqueador_master', 'instituicao_financeira', 'investidor_capital', 'parceria_estrategica']);
+  const b = { nome: 'Hiro Sato', email: 'h@sato.jp', empresa: 'Sato', cargo: 'CEO', pais: 'Japão', aceite: true };
+  const ok = P.limpar({ ...b, trilha: 'franqueador_master', campos: { paisPretendido: 'Japão', apoioLocal: 'sim', experiencia: '10 anos', royalties: '5%', taxaFranquia: '250000', moedaTaxa: 'USD', lixo: 'x' } });
+  assert.ok(ok.parceiro && ok.parceiro.trilha === 'franqueador_master' && ok.parceiro.campos.taxaFranquia === 250000 && !('lixo' in ok.parceiro.campos));
+  assert.match(P.limpar({ ...b, trilha: 'investidor_capital', campos: { perfilInv: 'family_office', veiculo: 'v', domicilio: 'JP' } }).erro, /declaração/);
+  assert.equal(P.limpar({ ...b, trilha: 'investidor_capital', campos: { perfilInv: 'family_office', veiculo: 'v', domicilio: 'JP', declaracao: true } }).parceiro.perfil, 'family_office');
+  assert.ok(P.limpar({ ...b, trilha: 'xx' }).erro);
+  assert.ok(P.limpar({ ...b, trilha: 'instituicao_financeira', campos: { tipo: 'bruxo' } }).erro);
+});
+
+test('KYC fora do Brasil: passaporte/Tax ID no lugar de CPF e ZIP no lugar de CEP', async () => {
+  const V = require('../src/validacao');
+  const q = { documento: 'X1234567', nacionalidade: 'US', nascimento: '1980-01-01', estadoCivil: 'Solteiro(a)', profissao: 'Owner', cep: '33101', cidade: 'Miami', endereco: 'Main St', pep: 'Não', origemRecursos: 'Venda de bens', aceite: true };
+  assert.match(V.qualificacao(q, { tipoPessoa: 'pf', perfis: ['proprietario'] }) || '', /CPF/);
+  assert.equal(V.qualificacao({ ...q, estrangeiro: 'Sim' }, { tipoPessoa: 'pf', perfis: ['proprietario'] }), null);
+  assert.match(V.qualificacao({ ...q, estrangeiro: 'Sim', documento: '1' }, { tipoPessoa: 'pf', perfis: [] }) || '', /passaporte/i);
+});

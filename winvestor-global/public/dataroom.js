@@ -125,6 +125,14 @@
     const e = c.endereco;
     h += `<h3 class="an-h3b">${esc(u('endereco'))}</h3><dl class="j-resumo"><div class="larga"><dt>${esc(u('endereco'))}</dt><dd>${esc([e.endereco, e.bairro, e.cidade, e.uf, e.pais].filter(Boolean).join(', '))}${e.cep ? ' · CEP ' + esc(e.cep) : ''}</dd></div>
       <div class="larga"><dt>GPS</dt><dd class="dr-mono">${Number(e.lat).toFixed(6)}, ${Number(e.lng).toFixed(6)}</dd></div></dl>`;
+    // US Market: USD e sq ft como principais, com m² e BRL como conversão
+    if (c.us) {
+      const x = c.us, usd = c.condicoes && c.condicoes.moeda === 'USD', nf = v => Number(v).toLocaleString(idi() === 'pt' ? 'pt-BR' : idi());
+      const L = { pt: ['Mercado dos EUA', 'Tipo', 'Área (sq ft)', 'Terreno', 'Condado', 'Lavabos', 'Ano de construção', 'Garagem / vagas', 'HOA / Condomínio', 'Impostos (property taxes / ano)', 'Estratégia'], en: ['US Market', 'Property type', 'Area (sq ft)', 'Lot', 'County', 'Half baths', 'Year built', 'Garage / parking', 'HOA / Condo fee', 'Property taxes / year', 'Strategy'], es: ['Mercado EE. UU.', 'Tipo', 'Área (sq ft)', 'Lote', 'Condado', 'Medios baños', 'Año de construcción', 'Garaje / plazas', 'HOA / Condominio', 'Impuestos (property taxes / año)', 'Estrategia'], ar: ['سوق الولايات المتحدة', 'النوع', 'المساحة (قدم²)', 'القطعة', 'المقاطعة', 'دورات مياه صغيرة', 'سنة البناء', 'المرآب / المواقف', 'رسوم HOA / الاتحاد', 'ضرائب العقار / سنة', 'الاستراتيجية'] }[idi()] || [];
+      const R = [[L[1], x.tipo], [L[2], x.sqft ? nf(x.sqft) + ' sq ft ≈ ' + nf(Math.round(x.m2)) + ' m²' : ''], [L[3], x.lotSqft ? nf(x.lotSqft) + ' sq ft' + (x.lotAcres ? ' (' + x.lotAcres + ' acres)' : '') + ' ≈ ' + nf(Math.round(x.lotM2)) + ' m²' : ''], [L[4], x.condado], [L[5], x.meiosBanhos], [L[6], x.ano], [L[7], x.garagem],
+        [L[8], x.hoa ? W().moeda(x.hoa, 'USD') + (x.hoaPeriodo ? ' / ' + x.hoaPeriodo.toLowerCase() : '') : ''], [L[9], x.propertyTax ? W().moeda(x.propertyTax, 'USD') : ''], [L[10], x.estrategia.join(', ')]].filter(r => r[1] !== '' && r[1] != null);
+      if (R.length) h += `<h3 class="an-h3b">${esc(L[0])}</h3><dl class="j-resumo">${R.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+    }
     // características
     const esp = Object.entries(c.caracteristicas || {}).filter(([, v]) => v !== '' && v !== null && !(Array.isArray(v) && !v.length));
     if (esp.length && g) h += `<h3 class="an-h3b">${esc(u('carac'))}</h3><dl class="j-resumo">${esp.map(([k, v]) => `<div><dt>${esc(rotuloDe(F.GRUPOS[g], k))}</dt><dd>${esc(valorTxt(v, ['aluguelAtual', 'diariaMedia', 'noi', 'ebitda'].includes(k) ? (c.condicoes && c.condicoes.moeda) : null))}</dd></div>`).join('')}</dl>`;
