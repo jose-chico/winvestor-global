@@ -164,8 +164,10 @@
   }
   function iniciar() {
     const b = $('apBtn'), n = document.querySelector('[data-ap-nav]'), m = menu(); if (!b || !m) return;
-    b.addEventListener('click', e => { e.stopPropagation(); m.hidden ? abrir(b) : fechar(); });
-    if (n) n.addEventListener('click', e => { e.stopPropagation(); m.hidden || m.classList.contains('ap-flutua') === false ? abrir(n) : fechar(); });
+    // público: só PARCERIAS (clique abre direto o cadastro). O ADMIN fica só no painel do comitê (login da Governança) e no botão dourado, que só o administrador vê.
+    const irParcerias = e => { e.stopPropagation(); fechar(); const nav = $('nav'), hb = $('btnMenu'); if (nav && nav.classList.contains('aberto') && hb) hb.click(); window.Parceiros && Parceiros.abrir(); };
+    b.addEventListener('click', irParcerias);
+    if (n) n.addEventListener('click', irParcerias);
     m.addEventListener('click', e => {
       const x = e.target.closest('[data-ap]'); if (!x) return; fechar();
       const nav = $('nav'), hb = $('btnMenu'); if (nav && nav.classList.contains('aberto') && hb) hb.click();
