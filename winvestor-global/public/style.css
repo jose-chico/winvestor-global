@@ -2753,7 +2753,6 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .ap-menu button:hover { background: rgba(217,174,98,.12); }
 .ap-menu.ap-flutua { position: fixed; z-index: 100001; min-width: 0; }
 .ap-btn-nav { display: none; }
-.ao-btn, .ao-btn-mob { display: none !important; }
 .ao-sub { display: block; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: none; color: #9aa3b5; margin-top: 2px; }
 .ao-radar { display: grid; gap: 4px; font-size: 12.5px; }
 .ao-rl { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 6px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; }
@@ -2853,3 +2852,9 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .j-link[data-trilha-geral] { margin-inline-end: 14px; }
 #pcForm .pc-trilha-campos { grid-column: 1 / -1; }
 #pcForm .pc-trilha-campos label span:first-child { font-size: 10.5px; }
+/* Menu ADMIN / PARCERIAS: dois botões, PARCERIAS em cima e ADMIN embaixo */
+.ap-menu button { display: flex; flex-direction: column; gap: 3px; border: 1px solid rgba(217,174,98,.28) !important; }
+.ap-menu button + button { margin-top: 6px; }
+.ap-menu button b { font-size: 12.5px; letter-spacing: .14em; color: #fff; }
+.ap-menu button small { font-size: 11px; color: #9aa3b5; letter-spacing: 0; }
+.ap-menu button { padding: 12px 14px; }

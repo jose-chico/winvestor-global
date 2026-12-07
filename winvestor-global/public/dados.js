@@ -705,3 +705,8 @@ Object.assign(TEXTOS.pt, {apRotulo: 'ADMIN / PARCERIAS', apParc: 'Parcerias · c
 Object.assign(TEXTOS.en, {apRotulo: 'ADMIN / PARTNERSHIPS', apParc: 'Partnerships · market sign-up', apAdm: 'Admin · AI Origination (administrator password)'});
 Object.assign(TEXTOS.es, {apRotulo: 'ADMIN / ALIANZAS', apParc: 'Alianzas · registro para el mercado', apAdm: 'Admin · Originación IA (contraseña de administrador)'});
 Object.assign(TEXTOS.ar, {apRotulo: 'الإدارة / الشراكات', apParc: 'الشراكات · تسجيل للسوق', apAdm: 'الإدارة · الاستقطاب بالذكاء الاصطناعي (كلمة مرور المسؤول)'});
+
+Object.assign(TEXTOS.pt, {apParcT: 'PARCERIAS', apParcS: 'cadastro para o mercado', apAdmT: 'ADMIN', apAdmS: 'Originação IA · senha de administrador'});
+Object.assign(TEXTOS.en, {apParcT: 'PARTNERSHIPS', apParcS: 'market sign-up', apAdmT: 'ADMIN', apAdmS: 'AI Origination · administrator password'});
+Object.assign(TEXTOS.es, {apParcT: 'ALIANZAS', apParcS: 'registro para el mercado', apAdmT: 'ADMIN', apAdmS: 'Originación IA · contraseña de administrador'});
+Object.assign(TEXTOS.ar, {apParcT: 'الشراكات', apParcS: 'تسجيل للسوق', apAdmT: 'الإدارة', apAdmS: 'الاستقطاب بالذكاء الاصطناعي · كلمة مرور المسؤول'});
