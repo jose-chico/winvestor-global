@@ -88,6 +88,7 @@
     $('govArea').textContent = u('area');
     $('govTitulo').textContent = u('titulo');
     const logado = G().logado();
+    if ($('govAdmin')) $('govAdmin').hidden = !logado;
     $('govSair').hidden = !logado; $('govSair').textContent = u('sair');
     $('govFecharRod').textContent = u('fechar');
     const abas = $('govAbas');
@@ -309,6 +310,7 @@
   function iniciar() {
     const ov = $('govOverlay'); if (!ov) return;
     $('govFechar').onclick = fechar; $('govFecharRod').onclick = fechar;
+    if ($('govAdmin')) $('govAdmin').onclick = () => { fechar(); if (window.AdminOrigem) AdminOrigem.abrir(); };
     $('govSair').onclick = () => { G().sair(); S.dossie = null; S.resumo = null; render(); };
     ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });

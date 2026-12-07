@@ -2859,3 +2859,4 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .ap-menu button small { font-size: 11px; color: #9aa3b5; letter-spacing: 0; }
 .ap-menu button { padding: 12px 14px; }
 #apMenu { display: none !important; }
+#govAdmin { color: #e9b949; border-color: rgba(233,185,73,.6); }
