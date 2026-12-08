@@ -1854,5 +1854,5 @@
   }
   window.Anunciar = { abrir, fechar, acesso, meuAnuncio, abrirSolicitacao, voltar };
   // usado pelo Data Room e pelo Painel de Governança
-  window.WinConta = { backend: () => B(), online, ui: u, idioma: idi, esc };
+  window.WinConta = { backend: () => B(), online, ui: u, idioma: idi, esc, ddis: DDIS, formatarTel };
 })();

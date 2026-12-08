@@ -422,6 +422,7 @@ test('esqueci minha senha: link de uso único e senha nova', async () => {
   process.env.EMAIL_TESTE = '1';
   const E = require('../src/email');
   await chamar('POST', '/api/auth/cadastro', { nome: 'Rita Teste', email: 'rita@teste.com', senha: 'antiga123', pais: 'Brasil' });
+  E.caixaDeTeste.length = 0;   // o cadastro já manda o e-mail de verificação
   // e-mail inexistente: mesma resposta, nada enviado
   let r = await chamar('POST', '/api/auth/esqueci', { email: 'ninguem@teste.com' });
   assert.equal(r.status, 200); assert.equal(r.json.ok, true); assert.equal(E.caixaDeTeste.length, 0);
@@ -762,4 +763,81 @@ test('MODAL Comprar/Investir (PDF final): taxonomia hierárquica, cabeçalho, p�
   assert.deepEqual(G.ESTRATEGIAS, F.ESTRATEGIAS);
   assert.equal(F.paraVitrine({ estrategia: F.ESTRATEGIAS[3], frente: 'investimento' }).estrategia, F.ESTRATEGIAS[3]);
   assert.deepEqual(F.paraVitrine({ condicoes: ['Aceita permuta', 'lixo'] }).condicoes, ['Aceita permuta']);
+});
+
+test('cadastro rápido do topo: senha de 8, verificação de e-mail por código e por link', async () => {
+  process.env.EMAIL_TESTE = '1';
+  const E = require('../src/email'); E.caixaDeTeste.length = 0;
+  const base = { nome: 'Vera Topo', email: 'vera@teste.com', pais: 'Brasil', telefone: '+55 11 99999-9999', perfis: ['investidor'], origem: 'topo', idioma: 'en' };
+  assert.equal((await chamar('POST', '/api/auth/cadastro', { ...base, senha: '1234567' })).json.erro, 'senha_curta');
+  let r = await chamar('POST', '/api/auth/cadastro', { ...base, senha: '12345678' });
+  assert.equal(r.status, 201); assert.equal(r.json.verificacao, true); assert.equal(r.json.usuario.emailVerificado, false);
+  const tk = r.json.token, caixa = E.caixaDeTeste[E.caixaDeTeste.length - 1];
+  assert.match(caixa.assunto, /Confirm/);
+  const codigo = (caixa.texto.match(/: (\d{6})/) || [])[1], link = (caixa.texto.match(/verificar=([a-f0-9]{64})/) || [])[1];
+  assert.ok(codigo && link);
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { codigo: '000000' })).status, 401);   // sem login
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { codigo: codigo === '000000' ? '111111' : '000000' }, tk)).json.erro, 'codigo_invalido');
+  r = await chamar('POST', '/api/auth/verificar-email', { codigo }, tk);
+  assert.equal(r.status, 200); assert.equal(r.json.usuario.emailVerificado, true);
+  assert.equal((await chamar('GET', '/api/auth/eu', null, tk)).json.usuario.emailVerificado, true);
+  // pelo link (outra conta)
+  E.caixaDeTeste.length = 0;
+  await chamar('POST', '/api/auth/cadastro', { ...base, email: 'vera2@teste.com', senha: '12345678' });
+  const l2 = (E.caixaDeTeste[0].texto.match(/verificar=([a-f0-9]{64})/) || [])[1];
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { token: 'x'.repeat(64) })).status, 400);
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { token: l2 })).json.usuario.emailVerificado, true);
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { token: l2 })).status, 400);   // uso único
+  // tentativas limitadas
+  E.caixaDeTeste.length = 0;
+  const c3 = await chamar('POST', '/api/auth/cadastro', { ...base, email: 'vera3@teste.com', senha: '12345678' });
+  for (let i = 0; i < 5; i++) await chamar('POST', '/api/auth/verificar-email', { codigo: '999999' }, c3.json.token);
+  const real = (E.caixaDeTeste[0].texto.match(/: (\d{6})/) || [])[1];
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { codigo: real }, c3.json.token)).json.erro, 'muitas_tentativas');
+  delete process.env.EMAIL_TESTE;
+  // sem e-mail configurado: cadastro segue e não pede código
+  r = await chamar('POST', '/api/auth/cadastro', { ...base, email: 'vera4@teste.com', senha: '12345678' });
+  assert.equal(r.json.verificacao, false);
+});
+
+test('login social Google/Apple: token assinado conferido; botões só com variável configurada', async () => {
+  const crypto = require('crypto'), jwt = require('jsonwebtoken'), S = require('../src/social');
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' };
+  S._trocarBuscador(async () => ({ keys: [jwk] }));
+  const gerar = (extra, opc) => jwt.sign({ sub: 'g-123', email: 'Gabi@Teste.com', email_verified: true, name: 'Gabi Social', ...extra }, privateKey, { algorithm: 'RS256', keyid: 'k1', audience: 'cid-google', issuer: 'https://accounts.google.com', expiresIn: '5m', ...opc });
+  delete process.env.GOOGLE_CLIENT_ID;
+  assert.equal((await chamar('GET', '/api/auth/config')).json.google, null);
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar() })).status, 503);
+  process.env.GOOGLE_CLIENT_ID = 'cid-google';
+  assert.equal((await chamar('GET', '/api/auth/config')).json.google, 'cid-google');
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: 'lixo' })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar({}, { audience: 'outro' }) })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar({}, { issuer: 'https://falso.com' }) })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar({ email_verified: false }) })).json.erro, 'email_nao_verificado');
+  const forjado = jwt.sign({ sub: 'x', email: 'a@b.com' }, crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey, { algorithm: 'RS256', keyid: 'k1', audience: 'cid-google', issuer: 'https://accounts.google.com' });
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: forjado })).status, 401);
+  let r = await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar() });
+  assert.equal(r.status, 201); assert.equal(r.json.novo, true); assert.equal(r.json.usuario.email, 'gabi@teste.com'); assert.equal(r.json.usuario.emailVerificado, true);
+  r = await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar() });
+  assert.equal(r.status, 200); assert.equal(r.json.novo, false);
+  assert.equal((await chamar('GET', '/api/auth/eu', null, r.json.token)).json.usuario.nome, 'Gabi Social');
+  // Apple usa o mesmo caminho, com o próprio Client ID e emissor
+  process.env.APPLE_CLIENT_ID = 'cid-apple';
+  const ap = jwt.sign({ sub: 'a-1', email: 'ana@icloud.com', email_verified: 'true' }, privateKey, { algorithm: 'RS256', keyid: 'k1', audience: 'cid-apple', issuer: 'https://appleid.apple.com', expiresIn: '5m' });
+  r = await chamar('POST', '/api/auth/social', { provedor: 'apple', credencial: ap, nome: 'Ana Apple' });
+  assert.equal(r.status, 201); assert.equal(r.json.usuario.nome, 'Ana Apple');
+  delete process.env.GOOGLE_CLIENT_ID; delete process.env.APPLE_CLIENT_ID;
+});
+
+test('PDF Especificação Unificada: topo com Entrar/Cadastrar, Rota B e textos de Afinidade na página publicada', () => {
+  const fsx = require('fs'), pth = require('path');
+  const html = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  assert.ok(!/Investidor Demo/.test(html), 'rótulo provisório removido do topo');
+  assert.ok(html.includes('data-conta') && html.includes('conta-topo.js'));
+  assert.equal((html.match(/data-rota-b="1"/g) || []).length, 2, 'IA PREDITIVA · MATCH (web e mobile) abre o Perfil de Afinidade');
+  assert.ok(html.includes('id="iaEditar"') && html.includes('Perfil rápido (5 critérios)'));
+  const dados = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'dados.js'), 'utf8');
+  ['Perfil de Afinidade Ativo ✓', 'Affinity Profile Active ✓', 'Sign In / Register', 'Entrar / Cadastrar'].forEach(t => assert.ok(dados.includes(t), t));
+  assert.ok(fsx.existsSync(pth.join(__dirname, '..', 'public', 'conta-topo.js')));
 });

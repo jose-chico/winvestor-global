@@ -72,7 +72,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     </a>
 
     <nav class="nav" id="nav" aria-label="Principal">
-      <span class="nav-usuario" aria-hidden="false" role="button" tabindex="0" data-perfil-match><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 4-8 8.5-8s8.5 3 8.5 8z" fill="currentColor" stroke="none"/></svg><span data-i18n="usuario">Investidor Demo</span></span>
+      <span class="nav-usuario" aria-hidden="false" role="button" tabindex="0" data-conta><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 4-8 8.5-8s8.5 3 8.5 8z" fill="currentColor" stroke="none"/></svg><span data-conta-nome data-i18n="ctEntrar">Entrar / Cadastrar</span></span>
       <span class="nav-dolar"><span id="ndRotulo">Dólar</span> <strong id="ndValor" dir="ltr">R$ --</strong></span>
       <a href="#" class="ativo" data-i18n="home">Home</a>
       <a href="#oportunidades" data-i18n="oportunidades">Oportunidades</a>
@@ -110,9 +110,9 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       <button class="btn-icone" id="btnSom" type="button" aria-pressed="false" aria-label="Ativar trilha sonora">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><g class="som-off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g><g class="som-on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 7a7 7 0 0 1 0 10"/></g></svg>
       </button>
-      <div class="usuario" role="button" tabindex="0" data-perfil-match data-i18n-aria="mtTitulo" aria-label="Seu perfil de investimento">
-        <span class="usuario-avatar" aria-hidden="true"><span class="ini">ID</span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 3.8-8.5 8.5-8.5s8.5 3.5 8.5 8.5z" fill="currentColor" stroke="none"/></svg></span>
-        <span class="usuario-nome" data-i18n="usuario">Investidor Demo</span>
+      <div class="usuario" role="button" tabindex="0" data-conta aria-label="Entrar / Cadastrar">
+        <span class="usuario-avatar" aria-hidden="true"><span class="ini"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 3.8-8.5 8.5-8.5s8.5 3.5 8.5 8.5z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="usuario-nome" data-i18n="ctEntrar">Entrar / Cadastrar</span>
       </div>
       <div class="idioma-mob" id="idiomaMob">
         <button type="button" class="im-atual" id="imAtual" aria-haspopup="true" aria-expanded="false" aria-controls="imLista" aria-label="Idioma">
@@ -140,12 +140,12 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         <div class="modos-hero" role="group" aria-label="Modo">
           <button type="button" class="modo mh-comprar mh-unico" data-modo="comprar" aria-haspopup="dialog">
             <span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
-          <button type="button" class="modo mh-link" data-modo="investir" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
+          <button type="button" class="modo mh-link" data-rota-b="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
         </div>
         <!-- só na web (layout da diretoria): ações em grade 2×2 e a faixa de validados -->
         <div class="acoes-web">
           <button type="button" class="modo aw-caixa aw-comprar aw-unico" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
-          <button type="button" class="modo aw-texto aw-ia" data-modo="investir" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
+          <button type="button" class="modo aw-texto aw-ia" data-rota-b="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
           <button type="button" class="aw-caixa aw-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
           <button type="button" class="aw-texto aw-map" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
         </div>
@@ -427,7 +427,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             </button>
           </div>
         </form>
-        <p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p>
+        <div class="ia-linha"><p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p><button type="button" class="ia-editar" id="iaEditar" data-perfil-match data-i18n="afinEditar">Perfil de Afinidade · Editar</button></div>
         <div class="sugestoes">
           <span data-i18n="sugestoes">Experimente:</span>
           <button type="button" class="sug sug-rent" data-sug="sug1">Moeda forte com rentabilidade &gt; 8%</button>
@@ -527,6 +527,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       <div>
         <p class="j-imovel" data-i18n="mtArea">Match Score</p>
         <h2 id="mtTitulo" data-i18n="mtTitulo">Seu perfil de investimento</h2>
+        <p class="mt-sub" data-i18n="mtSub">Afinidade Patrimonial (Match Score): cruza seus critérios com cada ativo para calcular o índice de aderência.</p>
       </div>
       <button type="button" class="j-fechar" id="mtFechar" data-i18n-aria="fechar" aria-label="Fechar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -534,7 +535,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     </header>
     <div class="j-corpo an-corpo" id="mtCorpo"></div>
     <footer class="j-rodape">
-      <button type="button" class="j-nav" id="mtRapido" data-i18n="mtRapido">Perfil rápido (4 perguntas)</button>
+      <button type="button" class="j-nav" id="mtRapido" data-i18n="mtRapido">Perfil rápido (5 critérios)</button>
       <button type="button" class="j-nav" id="mtLimpar" data-i18n="mtLimpar">Limpar perfil</button>
       <button type="button" class="j-nav principal" id="mtSalvar" data-i18n="mtSalvar">Salvar perfil</button>
     </footer>
@@ -652,6 +653,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="dataroom.js"></script>
 <script src="interesse.js"></script>
 <script src="senha.js"></script>
+<script src="conta-topo.js"></script>
 <script src="parceiro-ui.js"></script>
 <script src="governanca.js"></script>
 <script src="mapear.js"></script>

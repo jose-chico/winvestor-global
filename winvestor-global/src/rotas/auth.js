@@ -6,6 +6,7 @@ const MATCH = require('../match');
 const EMAIL = require('../email');
 const crypto = require('crypto');
 const { sha256 } = require('../util');
+const SOCIAL = require('../social');
 
 // dados públicos do usuário (nunca devolve senha; documentos saem mascarados)
 const mascara = d => (d ? String(d).replace(/\d(?=\d{2})/g, '•') : null);
@@ -13,7 +14,7 @@ const publico = u => ({
   id: u.id, nome: u.nome, email: u.email, perfil: u.perfil, perfis: perfisDe(u), tipoPessoa: u.tipoPessoa || 'pf',
   telefone: u.telefone || '', pais: u.pais, nivel: u.nivel || 1, kyc: u.kyc || null, criadoEm: u.criadoEm,
   qualificacao: u.qualificacao ? { ...u.qualificacao, documento: mascara(u.qualificacao.documento) } : null,
-  preferencias: u.preferencias || null
+  preferencias: u.preferencias || null, emailVerificado: !!u.emailVerificado
 });
 
 // POST /api/auth/cadastro — Nível 1
@@ -26,7 +27,8 @@ r.post('/cadastro', rota(async (req, res) => {
   let perfis = Array.isArray(b.perfis) ? [...new Set(b.perfis)] : [b.perfil === 'anunciante' ? 'proprietario' : (b.perfil || 'investidor')];
   if (!nome || !String(nome).trim()) return erro(res, 400, 'nome_obrigatorio', 'Informe o nome.');
   if (!V.email(email)) return erro(res, 400, 'email_invalido', 'Informe um e-mail válido.');
-  if (!senha || String(senha).length < 6) return erro(res, 400, 'senha_curta', 'A senha precisa ter pelo menos 6 caracteres.');
+  const minSenha = b.origem === 'topo' ? 8 : 6;   // cadastro rápido do topo (PDF): mínimo de 8 caracteres
+  if (!senha || String(senha).length < minSenha) return erro(res, 400, 'senha_curta', `A senha precisa ter pelo menos ${minSenha} caracteres.`);
   if (b.perfil && !['investidor', 'anunciante'].includes(b.perfil)) return erro(res, 400, 'perfil_invalido', 'Perfil deve ser investidor ou anunciante.');
   if (!perfis.length || perfis.some(p => !PERFIS.includes(p))) return erro(res, 400, 'perfil_invalido', 'Perfis válidos: ' + PERFIS.join(', '));
   if (!['pf', 'pj'].includes(tipoPessoa)) return erro(res, 400, 'tipo_pessoa_invalido', 'Tipo de pessoa deve ser pf ou pj.');
@@ -38,10 +40,11 @@ r.post('/cadastro', rota(async (req, res) => {
     id: req.store.proximoId('usuarios'), nome: String(nome).trim(), email: em, tipoPessoa, perfis,
     perfil: perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor',
     pais: String(pais).trim(), telefone: String(telefone).trim(), nivel: 1,
-    senhaHash: await hashSenha(String(senha)), criadoEm: agora()
+    senhaHash: await hashSenha(String(senha)), criadoEm: agora(), emailVerificado: false
   };
   db.usuarios.push(u); await req.store.salvar();
-  res.status(201).json({ token: gerarToken(u), usuario: publico(u) });
+  const verificacao = await enviarVerificacao(req, u, b.idioma);
+  res.status(201).json({ token: gerarToken(u), usuario: publico(u), verificacao });
 }));
 
 // Comitê de auditoria (Painel de Governança): acesso por COMITE_EMAIL / COMITE_SENHA nas variáveis de ambiente.
@@ -109,6 +112,99 @@ r.post('/redefinir', rota(async (req, res) => {
   db.redefinicoes = lista.filter(x => x.usuarioId !== u.id && new Date(x.expira).getTime() > Date.now());
   await req.store.salvar();
   res.json({ ok: true });
+}));
+
+
+// ---------- Verificação de e-mail ----------
+// Código de 6 dígitos (vale 30 min, 5 tentativas) e link de uso único. Só envia se o e-mail estiver configurado (RESEND_API_KEY);
+// sem isso o cadastro segue normal e a resposta diz "verificacao: false" (o site não pede o código).
+const VALIDADE_VERIF_MS = 30 * 60 * 1000, INTERVALO_VERIF_MS = 60 * 1000, MAX_TENTATIVAS = 5;
+async function enviarVerificacao(req, u, idiomaReq) {
+  if (!EMAIL.ativo() || u.emailVerificado) return false;
+  const idioma = ['pt', 'en', 'es', 'ar'].includes(idiomaReq) ? idiomaReq : 'pt';
+  const { db } = req.store;
+  db.verificacoes = (db.verificacoes || []).filter(x => new Date(x.expira).getTime() > Date.now());
+  const recente = db.verificacoes.find(x => x.usuarioId === u.id && Date.now() - new Date(x.criadoEm).getTime() < INTERVALO_VERIF_MS);
+  if (recente) return true;
+  db.verificacoes = db.verificacoes.filter(x => x.usuarioId !== u.id);
+  const codigo = String(crypto.randomInt(0, 1000000)).padStart(6, '0'), token = crypto.randomBytes(32).toString('hex');
+  const reg = { usuarioId: u.id, hashCodigo: sha256(codigo + ':' + u.id), hashToken: sha256(token), tentativas: 0, criadoEm: agora(), expira: new Date(Date.now() + VALIDADE_VERIF_MS).toISOString() };
+  db.verificacoes.push(reg); await req.store.salvar();
+  try {
+    const m = EMAIL.verificacao(idioma, u.nome, codigo, EMAIL.urlSite() + '/?verificar=' + token);
+    await EMAIL.enviar({ para: u.email, ...m });
+  } catch (e) {
+    console.error('[verificacao] falha ao enviar e-mail:', e.message);
+    db.verificacoes = db.verificacoes.filter(x => x !== reg); await req.store.salvar();
+    return false;
+  }
+  return true;
+}
+
+// POST /api/auth/verificar-email  { codigo }  (logado)  ou  { token }  (link do e-mail, sem login)
+r.post('/verificar-email', rota(async (req, res) => {
+  const { codigo, token } = req.body || {};
+  const { db } = req.store;
+  const lista = (db.verificacoes || []).filter(x => new Date(x.expira).getTime() > Date.now());
+  let reg, u;
+  if (token) {
+    reg = lista.find(x => x.hashToken === sha256(String(token)));
+    u = reg && db.usuarios.find(x => x.id === reg.usuarioId);
+  } else {
+    if (!req.usuario) return erro(res, 401, 'login_necessario', 'Faça login para continuar.');
+    u = db.usuarios.find(x => x.id === req.usuario.id);
+    reg = u && lista.find(x => x.usuarioId === u.id);
+    if (reg) {
+      if (reg.tentativas >= MAX_TENTATIVAS) return erro(res, 429, 'muitas_tentativas', 'Muitas tentativas. Peça um novo código.');
+      if (reg.hashCodigo !== sha256(String(codigo || '').trim() + ':' + u.id)) { reg.tentativas++; await req.store.salvar(); return erro(res, 400, 'codigo_invalido', 'Código incorreto.'); }
+    }
+  }
+  if (!reg || !u) return erro(res, 400, 'codigo_invalido', 'Código ou link inválido ou vencido. Peça um novo.');
+  u.emailVerificado = true; u.emailVerificadoEm = agora();
+  db.verificacoes = lista.filter(x => x.usuarioId !== u.id);
+  await req.store.salvar();
+  res.json({ ok: true, usuario: publico(u) });
+}));
+
+// POST /api/auth/reenviar-verificacao  (logado)
+r.post('/reenviar-verificacao', exigirLogin(), rota(async (req, res) => {
+  const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
+  if (!u) return erro(res, 404, 'usuario_nao_encontrado', 'Usuário não encontrado.');
+  if (u.emailVerificado) return res.json({ ok: true, verificacao: false, usuario: publico(u) });
+  res.json({ ok: true, verificacao: await enviarVerificacao(req, u, (req.body || {}).idioma) });
+}));
+
+// ---------- Login social (Google / Apple) ----------
+// GET /api/auth/config → o que o site pode mostrar (botões só aparecem se o provedor estiver configurado)
+r.get('/config', (_req, res) => res.json({ email: EMAIL.ativo(), ...SOCIAL.config() }));
+
+// POST /api/auth/social  { provedor: google|apple, credencial: <id_token>, nome?, perfis?, pais? }
+r.post('/social', rota(async (req, res) => {
+  const b = req.body || {};
+  if (!['google', 'apple'].includes(b.provedor)) return erro(res, 400, 'provedor_invalido', 'Provedor inválido.');
+  let id;
+  try { id = await SOCIAL.verificar(b.provedor, b.credencial); }
+  catch (e) {
+    if (e.codigo === 'provedor_desligado') return erro(res, 503, 'provedor_desligado', 'Este tipo de login ainda não está ativo.');
+    if (e.codigo === 'sem_email') return erro(res, 400, 'sem_email', 'O provedor não informou um e-mail.');
+    return erro(res, 401, 'token_invalido', 'Não foi possível confirmar o login. Tente de novo.');
+  }
+  if (!id.emailVerificado && b.provedor === 'google') return erro(res, 401, 'email_nao_verificado', 'O e-mail da sua conta Google não está verificado.');
+  const { db } = req.store;
+  if (id.email === COMITE_EMAIL) return erro(res, 403, 'sem_permissao', 'Este e-mail não pode entrar por login social.');
+  let u = db.usuarios.find(x => x.email === id.email), novo = false;
+  if (!u) {
+    const perfis = Array.isArray(b.perfis) && b.perfis.length && b.perfis.every(p => PERFIS.includes(p)) ? [...new Set(b.perfis)] : ['investidor'];
+    u = {
+      id: req.store.proximoId('usuarios'), nome: (id.nome || String(b.nome || '').trim() || id.email.split('@')[0]).slice(0, 120), email: id.email, tipoPessoa: 'pf', perfis,
+      perfil: perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor', pais: String(b.pais || '').trim(), telefone: '', nivel: 1,
+      senhaHash: await hashSenha(crypto.randomBytes(24).toString('hex')), criadoEm: agora()
+    };
+    db.usuarios.push(u); novo = true;
+  }
+  u.emailVerificado = true; u.provedores = { ...(u.provedores || {}), [b.provedor]: id.sub };
+  await req.store.salvar();
+  res.status(novo ? 201 : 200).json({ token: gerarToken(u), usuario: publico(u), novo });
 }));
 
 // GET /api/auth/eu
