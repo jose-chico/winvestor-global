@@ -44,7 +44,7 @@ function registrar(db, d) {
     valor_bruto_usd: arred(bruto), taxas_usd: arred(taxas), valor_liquido_usd: arred(liquido),
     moeda_original: String(d.moedaOriginal || 'USD').slice(0, 3), valor_original: Number.isFinite(Number(d.valorOriginal)) ? Number(d.valorOriginal) : null, cambio_usdbrl: d.cambio ? Number(d.cambio) : null,
     descricao: String(d.descricao || '').slice(0, 160), usuario_id: d.usuarioId || null, imovel_id: d.imovelId || null,
-    simulado: d.simulado !== false, incompleto: false
+    simulado: d.simulado !== false, teste: !!d.teste, incompleto: false
   };
   db.receitas.push(reg);
   return reg;
@@ -57,7 +57,7 @@ function registrarSeguro(db, d) {
     console.error('[receitas]', e.message);
     db.receitas = db.receitas || [];
     const bruto = Number(d.valorBrutoUSD) || 0;
-    const reg = { id: db.receitas.length + 1, em: new Date().toISOString(), ref: String(d.ref || '').slice(0, 80), pais_origem: String(d.paisOrigem || ''), pais_codigo: '', perfil_cliente: String(d.perfilCliente || ''), linha_receita: String(d.linhaReceita || '').toUpperCase(), valor_bruto_usd: arred(bruto), taxas_usd: 0, valor_liquido_usd: arred(bruto), moeda_original: 'USD', valor_original: null, cambio_usdbrl: null, descricao: String(d.descricao || '').slice(0, 160), usuario_id: d.usuarioId || null, imovel_id: d.imovelId || null, simulado: d.simulado !== false, incompleto: true, faltas: e.faltas || [] };
+    const reg = { id: db.receitas.length + 1, em: new Date().toISOString(), ref: String(d.ref || '').slice(0, 80), pais_origem: String(d.paisOrigem || ''), pais_codigo: '', perfil_cliente: String(d.perfilCliente || ''), linha_receita: String(d.linhaReceita || '').toUpperCase(), valor_bruto_usd: arred(bruto), taxas_usd: 0, valor_liquido_usd: arred(bruto), moeda_original: 'USD', valor_original: null, cambio_usdbrl: null, descricao: String(d.descricao || '').slice(0, 160), usuario_id: d.usuarioId || null, imovel_id: d.imovelId || null, simulado: d.simulado !== false, teste: !!d.teste, incompleto: true, faltas: e.faltas || [] };
     db.receitas.push(reg); return reg;
   }
 }
@@ -65,8 +65,9 @@ function registrarSeguro(db, d) {
 // totais para o painel futuro (Fase 2): ignora simulados e incompletos, a menos que se peça
 function resumo(db, { incluirSimulados = false } = {}) {
   const lista = (db.receitas || []).filter(r => !r.incompleto && (incluirSimulados || !r.simulado));
+  const linhas = lista.reduce((m, r) => { m[r.linha_receita] = (m[r.linha_receita] || 0) + 1; return m; }, {});
   const soma = (chave, f) => lista.reduce((m, r) => { const k = f(r); m[k] = arred((m[k] || 0) + r.valor_liquido_usd); return m; }, {});
-  return { total_liquido_usd: arred(lista.reduce((s, r) => s + r.valor_liquido_usd, 0)), por_linha: soma('l', r => r.linha_receita), por_perfil: soma('p', r => r.perfil_cliente), por_pais: soma('c', r => r.pais_origem), registros: lista.length };
+  return { total_liquido_usd: arred(lista.reduce((s, r) => s + r.valor_liquido_usd, 0)), por_linha: soma('l', r => r.linha_receita), por_perfil: soma('p', r => r.perfil_cliente), por_pais: soma('c', r => r.pais_origem), qtd_por_pais: lista.reduce((m, r) => { m[r.pais_origem] = (m[r.pais_origem] || 0) + 1; return m; }, {}), codigo_pais: lista.reduce((m, r) => { m[r.pais_origem] = r.pais_codigo; return m; }, {}), registros: lista.length, qtd_por_linha: linhas };
 }
 
 module.exports = { registrar, registrarSeguro, resumo, normalizarPais, LINHAS, PERFIS };

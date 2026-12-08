@@ -884,6 +884,11 @@ test('EXEC DESK · IA: Fundador com senha + 2FA (autenticador) + PIN; CRM e log 
   assert.equal((await com('PUT', `/api/originacao/crm/${id}`, { status: 'inexistente' })).status, 400);
   r = await com('PUT', `/api/originacao/crm/${id}`, { status: 'Em contato' }); assert.equal(r.json.crm[0].status, 'Em contato');
   await com('POST', '/api/originacao/log', { acao: 'Rascunho copiado para envio manual', comando: 'teste' });
+  // IR Admin (Fase 1): livro de receitas — leitura, registro de teste e limpeza só dos testes
+  r = await com('POST', '/api/originacao/receitas/teste'); assert.equal(r.status, 201);
+  r = await com('GET', '/api/originacao/receitas'); assert.equal(r.status, 200);
+  assert.ok(r.json.registros.some(x => x.teste === true)); assert.ok(r.json.resumoTudo.total_liquido_usd > 0); assert.equal(r.json.resumoReal.total_liquido_usd, 0);
+  r = await com('DELETE', '/api/originacao/receitas/teste'); assert.ok(r.json.removidos >= 1);
   r = await com('GET', '/api/originacao/dados'); assert.equal(r.json.crm[0].nome, 'Firma Teste LLP');
   const acoes = r.json.log.map(l => l.acao).join(' | ');
   ['Login do Fundador', 'PIN executivo incorreto', 'EXEC DESK desbloqueado', 'Salvou 1 no CRM', 'Em contato', 'Rascunho copiado'].forEach(t => assert.ok(acoes.includes(t), t));

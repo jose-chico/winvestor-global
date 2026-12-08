@@ -5,6 +5,7 @@ const { exigirLogin } = require('../auth');
 const { erro, rota, agora } = require('../util');
 const O = require('../originacao');
 const FUN = require('../fundador');
+const REC = require('../receitas');
 
 const STATUS = ['Mapeado', 'Dossiê preparado', 'Em contato', 'Parceiro ativo'];
 const dados = req => (req.store.db.originacao = req.store.db.originacao || { crm: [], log: [] });
@@ -78,6 +79,28 @@ r.post('/log', rota(async (req, res) => {
   const b = req.body || {}; if (!txt(b.acao)) return erro(res, 400, 'acao_obrigatoria', 'Informe a ação.');
   registrar(req, b.acao, b.comando, b.fontes); await req.store.salvar();
   res.json({ ok: true });
+}));
+
+// ---------- IR Admin (Fase 1): leitura do livro de receitas. Só o Fundador, depois do PIN. Valores simulados enquanto o pagamento for simulado. ----------
+// GET /api/originacao/receitas → { registros (últimos 100), resumoTudo (inclui simulados e testes), resumoReal (só reais) }
+r.get('/receitas', (req, res) => {
+  const lista = req.store.db.receitas || [];
+  res.json({ registros: lista.slice(-100).reverse(), total: lista.length, resumoTudo: REC.resumo(req.store.db, { incluirSimulados: true }), resumoReal: REC.resumo(req.store.db) });
+});
+// POST /api/originacao/receitas/teste → cria um registro de TESTE (simulado) para conferir a tela; fica marcado e pode ser removido
+r.post('/receitas/teste', rota(async (req, res) => {
+  const P = [['Brasil', 'proprietario', 'ANUNCIO', 129], ['EUA', 'corretor', 'ANUNCIO', 99], ['EAU', 'imobiliaria', 'COMISSAO', 840], ['Portugal', 'incorporador', 'ANUNCIO', 250], ['Japão', 'empreendedor', 'ANUNCIO', 420], ['Espanha', 'corretor', 'COMISSAO', 610]];
+  const x = P[Math.floor(Math.random() * P.length)];
+  REC.registrar(req.store.db, { ref: 'teste:' + Date.now() + Math.floor(Math.random() * 1000), paisOrigem: x[0], perfilCliente: x[1], linhaReceita: x[2], valorBrutoUSD: x[3], descricao: 'REGISTRO DE TESTE (simulado)', usuarioId: req.usuario.id, simulado: true, teste: true });
+  registrar(req, 'IR Admin: registro de teste criado'); await req.store.salvar();
+  res.status(201).json({ ok: true });
+}));
+// DELETE /api/originacao/receitas/teste → remove SÓ os registros marcados como teste (os demais nunca são apagados por aqui)
+r.delete('/receitas/teste', rota(async (req, res) => {
+  const antes = (req.store.db.receitas || []).length;
+  req.store.db.receitas = (req.store.db.receitas || []).filter(x => !x.teste);
+  registrar(req, `IR Admin: ${antes - req.store.db.receitas.length} registro(s) de teste removido(s)`); await req.store.salvar();
+  res.json({ removidos: antes - req.store.db.receitas.length });
 }));
 
 module.exports = r;

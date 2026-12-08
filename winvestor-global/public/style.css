@@ -2944,3 +2944,20 @@ small, figcaption { font-size: max(12px, 1em); }
 @media (min-width: 1200px) {
   .trilho-moldura .card { flex: 0 0 calc((100% - 3 * 16px - 4px) / 4); }
 }
+
+/* EXEC DESK · abas e IR Admin */
+.ao-abas { display: flex; gap: 6px; border-bottom: 1px solid var(--linha); margin: -4px 0 4px; }
+.ao-abas button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--texto-2); font: 600 13px var(--f-marca); padding: 10px 14px; cursor: pointer; }
+.ao-abas button.ativo { color: #D4AF37; border-bottom-color: #D4AF37; }
+.ir-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ir-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--linha); border-radius: 12px; background: rgba(255,255,255,.03); }
+.ir-card small { color: var(--texto-2); font-size: 12px; } .ir-card b { font: 700 20px var(--f-dado); color: #D4AF37; } .ir-card i { font-style: normal; color: var(--suave); font-size: 12px; }
+.ir-barras { display: grid; gap: 8px; }
+.ir-barra { display: grid; grid-template-columns: minmax(130px, 220px) 1fr auto; align-items: center; gap: 10px; font-size: 13px; }
+.ir-barra > div { height: 10px; border-radius: 6px; background: rgba(255,255,255,.07); overflow: hidden; } .ir-barra i { display: block; height: 100%; background: linear-gradient(90deg, #b8892b, #D4AF37); }
+.ir-barra b { font-family: var(--f-dado); font-weight: 600; }
+.ir-pais { grid-template-columns: 1.4fr .8fr 1fr; }
+.ao-log em { font-style: normal; font-size: 11px; padding: 1px 6px; border: 1px solid #D4AF37; border-radius: 999px; color: #D4AF37; margin-left: 4px; }
+@media (max-width: 720px) { .ir-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ir-barra { grid-template-columns: 1fr auto; } .ir-barra > div { grid-column: 1 / -1; order: 3; } }
+
+.ir-tab .ao-rl { grid-template-columns: 1.4fr .9fr 1.1fr; }

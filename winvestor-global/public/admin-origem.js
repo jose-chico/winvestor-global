@@ -15,7 +15,7 @@
   const gravar = () => {};
   const admin = () => { try { return !!(window.WinAPI && WinAPI.online && WinAPI.usuario && WinAPI.usuario.perfil === 'founder_admin'); } catch (_) { return false; } };
   const aplicar = r => { if (r && r.crm) DADOS.crm = r.crm; if (r && r.log) DADOS.log = r.log; };
-  const S = { cmd: '', param: null, achados: [], sel: new Set(), rascunho: '', pitch: true };
+  const S = { aba: 'orig', cmd: '', param: null, achados: [], sel: new Set(), rascunho: '', pitch: true };
   // Pitch Safe: mascara e-mails e telefones privados (***@***) para apresentar ao vivo
   const MAIL_RE = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, TEL_RE = /\+?\d[\d\s().-]{6,}\d/g;
   const mk = v => (S.pitch ? String(v == null ? '' : v).replace(MAIL_RE, '***@***').replace(TEL_RE, '*** **** ****') : String(v == null ? '' : v));
@@ -105,9 +105,55 @@
     };
     return T[idioma] || T.pt;
   }
+
+  // ---------- abas do EXEC DESK: Originação · IR Admin (PDF do Portal de Sócios: a gestão de sócios mora no EXEC DESK do Fundador) ----------
+  const abasHtml = () => `<div class="ao-abas" role="tablist"><button type="button" role="tab" data-aba="orig" aria-selected="${S.aba === 'orig'}" class="${S.aba === 'orig' ? 'ativo' : ''}">Originação IA</button><button type="button" role="tab" data-aba="ir" aria-selected="${S.aba === 'ir'}" class="${S.aba === 'ir' ? 'ativo' : ''}">IR Admin</button></div>`;
+  const ligarAbas = c => c.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { S.aba = b.dataset.aba; if (S.aba === 'ir') { render(); carregarIR(); } else render(); });
+  let IR = { dados: null, incSim: true, erro: '' };
+  const usd = v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(v || 0);
+  const bandeira = cod => /^[A-Z]{2}$/.test(cod || '') ? String.fromCodePoint(...[...cod].map(ch => 127397 + ch.charCodeAt(0))) : '🌐';
+  const SEGMENTOS = [['Proprietários Diretos', ['proprietario']], ['Corretores Licenciados', ['corretor']], ['Imobiliárias', ['imobiliaria']], ['Incorporadoras / Empreendedores', ['incorporador', 'empreendedor']]];
+  const ROT_PERFIL = { proprietario: 'Proprietário', corretor: 'Corretor', imobiliaria: 'Imobiliária', incorporador: 'Incorporadora', empreendedor: 'Empreendedor' };
+  async function carregarIR() {
+    try { IR.dados = await WinAPI.req('GET', '/api/originacao/receitas'); IR.erro = ''; }
+    catch (e) { if (e && e.erro === 'pin_necessario') return pedirPin(carregarIR); IR.erro = (e && e.mensagem) || 'Não consegui carregar agora.'; }
+    if (S.aba === 'ir') render();
+  }
+  async function acaoIR(metodo, rota) {
+    try { await WinAPI.req(metodo, rota); } catch (e) { if (e && e.erro === 'pin_necessario') return pedirPin(() => acaoIR(metodo, rota)); IR.erro = (e && e.mensagem) || 'Não consegui agora.'; }
+    carregarIR();
+  }
+  function renderIR(c) {
+    const D = IR.dados, R = D ? (IR.incSim ? D.resumoTudo : D.resumoReal) : null;
+    let h = abasHtml();
+    h += `<p class="ao-aviso"><b>IR ADMIN · FASE 1 (registro de receitas).</b> Os valores abaixo são <b>SIMULADOS</b>: o pagamento ainda é simulado, então nada aqui é faturamento real. Cadastro de sócios, percentuais e apurações mensais entram na Fase 2, depois do faturamento real.</p>`;
+    if (IR.erro) h += `<p class="ao-aviso" role="alert">${esc(IR.erro)}</p>`;
+    if (!D) { c.innerHTML = h + '<p class="ao-vazio">Carregando…</p>'; ligarAbas(c); return; }
+    h += `<div class="ao-pitch"><button type="button" id="irSim" class="ao-pitch-bt ${IR.incSim ? 'on' : ''}" aria-pressed="${IR.incSim}"><span>Incluir simulados e testes: ${IR.incSim ? 'SIM' : 'NÃO'}</span></button><small>${IR.incSim ? 'Mostrando todos os registros, inclusive simulados.' : 'Só receitas reais (hoje ainda não há nenhuma).'}</small></div>`;
+    const lin = R.por_linha || {}, ql = R.qtd_por_linha || {};
+    h += `<h4 class="ao-h">1. Receita (valor líquido em USD)</h4><div class="ir-cards">
+      <div class="ir-card"><small>Receita total</small><b>${usd(R.total_liquido_usd)}</b></div>
+      <div class="ir-card"><small>Receita de Anúncios (SaaS)</small><b>${usd(lin.ANUNCIO)}</b><i>${ql.ANUNCIO || 0} registro(s)</i></div>
+      <div class="ir-card"><small>Comissões &amp; Originação</small><b>${usd(lin.COMISSAO)}</b><i>${ql.COMISSAO || 0} registro(s)</i></div>
+      <div class="ir-card"><small>Registros no livro</small><b>${R.registros}</b><i>${D.total} no total (inclui incompletos)</i></div></div>`;
+    const totalSeg = SEGMENTOS.map(([n, ids]) => [n, ids.reduce((s, id) => s + ((R.por_perfil || {})[id] || 0), 0)]);
+    const max = Math.max(1, ...totalSeg.map(x => x[1]));
+    h += `<h4 class="ao-h">2. Segmento de origem (quem pagou)</h4><div class="ir-barras">${totalSeg.map(([n, v]) => `<div class="ir-barra"><span>${esc(n)}</span><div><i style="width:${Math.round(v / max * 100)}%"></i></div><b>${usd(v)}</b></div>`).join('')}</div>`;
+    const paises = Object.keys(R.por_pais || {}).sort((a, b) => R.por_pais[b] - R.por_pais[a]);
+    h += `<h4 class="ao-h">3. Ranking por país de origem</h4>` + (paises.length ? `<div class="ao-radar ir-tab" role="table"><div class="ao-rl ao-rh" role="row"><span>País</span><span>Anúncios/registros</span><span>Receita líquida (USD)</span></div>${paises.map(p => `<div class="ao-rl ir-pais" role="row"><span>${bandeira((R.codigo_pais || {})[p])} <b>${esc(p)}</b></span><span>${(R.qtd_por_pais || {})[p] || 0}</span><span>${usd(R.por_pais[p])}</span></div>`).join('')}</div>` : `<p class="ao-vazio">Nenhum registro ainda. Use “Adicionar registro de teste” para ver a tela preenchida.</p>`);
+    h += `<h4 class="ao-h">Registros recentes</h4>` + (D.registros.length ? `<ul class="ao-log">${D.registros.slice(0, 20).map(x => `<li><time>${esc(new Date(x.em).toLocaleString('pt-BR'))}</time> ${bandeira(x.pais_codigo)} ${esc(x.pais_origem)} · ${esc(ROT_PERFIL[x.perfil_cliente] || x.perfil_cliente)} · ${esc(x.linha_receita)} · <b>${usd(x.valor_liquido_usd)}</b> ${x.teste ? '<em>TESTE</em>' : x.simulado ? '<em>SIMULADO</em>' : ''}${x.incompleto ? ' <em>INCOMPLETO</em>' : ''}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem registros.</p>');
+    h += `<div class="ao-linha"><button type="button" id="irTeste" class="ao-prim">Adicionar registro de teste</button><button type="button" id="irLimpar">Remover registros de teste</button><button type="button" id="irAtualizar">Atualizar</button></div>`;
+    h += `<h4 class="ao-h">Sócios, percentuais e apurações</h4><p class="j-txt">Cadastro de sócios investidores, percentuais societários e apurações mensais: <b>Fase 2</b> (depois do faturamento real). O painel dos sócios mostrará a cada um só a própria participação.</p>`;
+    c.innerHTML = h; ligarAbas(c);
+    $('irSim').onclick = () => { IR.incSim = !IR.incSim; render(); };
+    $('irTeste').onclick = () => acaoIR('POST', '/api/originacao/receitas/teste');
+    $('irLimpar').onclick = () => acaoIR('DELETE', '/api/originacao/receitas/teste');
+    $('irAtualizar').onclick = carregarIR;
+  }
   function render() {
     const d = ler(), c = $('aoCorpo'); if (!c) return;
-    let h = S.ia ? `<p class="ao-aviso ao-ok"><b>IA conectada (Vertex AI).</b> Dados públicos e institucionais, com revisão humana antes de qualquer contato. Nada é enviado automaticamente.</p>` : `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`;
+    if (S.aba === 'ir') return renderIR(c);
+    let h = abasHtml() + (S.ia ? `<p class="ao-aviso ao-ok"><b>IA conectada (Vertex AI).</b> Dados públicos e institucionais, com revisão humana antes de qualquer contato. Nada é enviado automaticamente.</p>` : `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`);
     h += `<div class="ao-pitch"><button type="button" id="aoPitch" class="ao-pitch-bt ${S.pitch ? 'on' : ''}" aria-pressed="${S.pitch}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/></svg><span>Modo Pitch Safe: ${S.pitch ? 'ON' : 'OFF'}</span></button><small>${S.pitch ? 'Contatos diretos ocultos (e-mails e telefones mascarados).' : 'Atenção: contatos visíveis. Ligue antes de apresentar a investidores.'}</small></div>`;
     h += `<h4 class="ao-h">1. Comando de Voz (Vertex AI)</h4>`;
     h += `<div class="ao-cmd"><textarea id="aoCmd" rows="2" placeholder="Ex.: Mapeie escritórios de advocacia, contadores internacionais e multi-family offices no Japão com foco em investimentos no Brasil" data-sem-mic>${esc(S.cmd)}</textarea><div class="ao-linha">${SR ? '<button type="button" id="aoMic" class="ao-mic" aria-label="Falar comando">🎙 Falar</button>' : ''}<button type="button" id="aoBuscar" class="ao-prim">Mapear</button></div></div>`;
@@ -126,7 +172,7 @@
     h += `<h4 class="ao-h">CRM de Originação Global (${d.crm.length})</h4>`;
     h += d.crm.length ? `<div class="ao-crm">${d.crm.map(x => `<div class="ao-crm-l"><span><b>${esc(x.nome)}</b>${x.exemplo ? ' <em>exemplo</em>' : ''}<small>${esc(x.local)} · ${esc(x.esp)} · polo ${esc(x.polo)}${x.canal ? ' · ' + esc(mk(x.canal)) : ''}</small></span><select data-crm="${x.id}">${STATUS.map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('')}</div>` : '<p class="ao-vazio">Nenhum registro ainda.</p>';
     h += `<h4 class="ao-h">Log de auditoria</h4>` + (d.log.length ? `<ul class="ao-log">${d.log.slice(0, 30).map(l => `<li><time>${esc(new Date(l.em).toLocaleString('pt-BR'))}</time> ${esc(l.acao)}${l.comando ? ' — “' + esc(l.comando.slice(0, 90)) + '”' : ''}${l.fontes ? ' · ' + esc(l.fontes) : ''}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem registros.</p>');
-    c.innerHTML = h;
+    c.innerHTML = h; ligarAbas(c);
     $('aoBuscar').onclick = buscar;
     const mic = $('aoMic'); if (mic) mic.onclick = falar;
     c.querySelectorAll('input[data-i]').forEach(i => i.onchange = () => { i.checked ? S.sel.add(+i.dataset.i) : S.sel.delete(+i.dataset.i); render(); });
