@@ -124,7 +124,7 @@
     desenhar();
     const ov = $('ctOverlay'); ov.hidden = false; requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden';
-    carregarConfig().then(() => { if (!ov.hidden && S.passo === 'form') { desenhar(); } });
+    carregarConfig().then(() => { if (!ov.hidden && S.passo === 'form' && cfg && cfg.ok) { lerForm(); desenhar(); } });
     setTimeout(() => { const i = ov.querySelector('input'); if (i) i.focus(); }, 90);
   }
   function fecharModal() {
@@ -133,11 +133,12 @@
     document.body.style.overflow = '';
     if (S.foco && S.foco.focus && document.contains(S.foco)) S.foco.focus();
   }
+  // Só guarda a resposta do servidor quando ela de fato chegou (antes, uma consulta feita cedo demais ficava "sem login social" para sempre)
   async function carregarConfig() {
-    if (cfg) return cfg;
-    cfg = { email: false, google: null, apple: null };
-    if (online()) { try { cfg = await WinAPI.req('GET', '/api/auth/config'); } catch (_) {} }
-    return cfg;
+    if (cfg && cfg.ok) return cfg;
+    if (!online()) return cfg || { email: false, google: null, apple: null };
+    try { cfg = Object.assign({ ok: true }, await WinAPI.req('GET', '/api/auth/config')); } catch (_) { /* tenta de novo na próxima abertura */ }
+    return cfg || { email: false, google: null, apple: null };
   }
 
   const campo = (id, rot, tipo, val, extra) => `<label class="ct-campo"><span>${esc(rot)}</span><input id="${id}" type="${tipo}" value="${esc(val || '')}" ${extra || ''}></label>`;
