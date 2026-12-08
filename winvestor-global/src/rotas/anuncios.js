@@ -6,6 +6,7 @@ const { erro, agora, rota } = require('../util');
 const prov = require('../provedores');
 const TX = require('../taxonomia');
 const PL = require('../planos');
+const REC = require('../receitas');
 const F = require('../formularios');
 const CT = require('../contratos');
 const crypto = require('crypto');
@@ -104,6 +105,19 @@ r.delete('/:id', exigirLogin('anunciante'), rota(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// Fase 1 do IR Desk: a cobrança do pacote (Etapa 3 · pagamento) é gravada com os 4 metadados obrigatórios (país, perfil, linha de receita, valor líquido em USD).
+// Nunca bloqueia o envio: se algo falhar, o anúncio segue e o erro vai para o log do servidor.
+async function registrarReceitaAnuncio(req, im) {
+  try {
+    const c = PL.calcular(im.dados.plano); const valor = Number(c.agora) || 0; if (valor <= 0) return;
+    let usd = valor, cambio = c.cambio || null;
+    if (c.moeda !== 'USD') { cambio = (await prov.cambio.cotacoes()).cotacoes.USDBRL.valor; usd = valor / cambio; }
+    const u = usuarioDe(req);
+    REC.registrarSeguro(req.store.db, { ref: 'anuncio:' + im.id, linhaReceita: 'ANUNCIO', paisOrigem: im.dados.pais || u.pais, perfilCliente: im.dados.perfilAnuncio,
+      valorBrutoUSD: usd, moedaOriginal: c.moeda, valorOriginal: valor, cambio, descricao: 'Pacote de anúncio ' + (im.codigo || im.id), usuarioId: req.usuario.id, imovelId: im.id, simulado: !!(prov.pagamentos && prov.pagamentos.simulado !== false) });
+  } catch (e) { console.error('[receitas] falha ao registrar', e.message); }
+}
+
 // POST /api/anuncios/:id/enviar → Em Auditoria (exige Nível 2 e todos os campos obrigatórios)
 r.post('/:id/enviar', exigirLogin('anunciante'), rota(async (req, res) => {
   const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
@@ -116,6 +130,7 @@ r.post('/:id/enviar', exigirLogin('anunciante'), rota(async (req, res) => {
   if (!PL.completo(im.dados.plano)) return erro(res, 400, 'plano_pendente', 'Escolha e confirme o pacote (Etapa 1) antes de enviar o anúncio.');
   if (!contratoValido(im)) return erro(res, 400, 'contrato_pendente', 'Leia e aceite o contrato do seu perfil antes de enviar para a chancela.');
   im.status = 'em_auditoria'; im.nota = null; im.enviadoEm = agora(); historico(im, 'em_auditoria');
+  await registrarReceitaAnuncio(req, im);
   await req.store.salvar();
   res.json({ anuncio: resumo(im) });
 }));

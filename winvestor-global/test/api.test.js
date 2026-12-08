@@ -144,6 +144,11 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   const ct = (await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true, versao: 'CA-WG-1.0-2026-11' }, ta)).json.anuncio.contrato;
   assert.equal(ct.tipo, 'anunciantes'); assert.equal(ct.perfil, 'proprietario'); assert.match(ct.hash, /^[0-9a-f]{64}$/);
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.anuncio.status, 'em_auditoria');
+  // IR Desk · Fase 1: a cobrança do pacote ficou gravada com os 4 metadados obrigatórios
+  const rec = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')).receitas || [];
+  assert.equal(rec.length, 1);
+  assert.ok(rec[0].pais_origem); assert.equal(rec[0].perfil_cliente, 'proprietario'); assert.equal(rec[0].linha_receita, 'ANUNCIO');
+  assert.ok(rec[0].valor_liquido_usd > 0); assert.equal(rec[0].incompleto, false); assert.equal(rec[0].simulado, true); assert.equal(rec[0].ref, 'anuncio:' + a.id);
   assert.equal((await chamar('PUT', `/api/anuncios/${a.id}`, { titulo: 'x' }, ta)).status, 409);
   // decisão do comitê (Painel de Governança)
   assert.equal((await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'errada' })).status, 401);
@@ -885,4 +890,21 @@ test('EXEC DESK · IA: Fundador com senha + 2FA (autenticador) + PIN; CRM e log 
   // bloqueio após 5 senhas erradas
   for (let i = 0; i < 5; i++) await chamar('POST', '/api/auth/login', { email: E, senha: 'x' + i });
   r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' }); assert.equal(r.status, 429); assert.equal(r.json.erro, 'bloqueado');
+});
+
+test('registro de receitas: 4 metadados obrigatórios, idempotência e resumo sem simulados', () => {
+  const R = require('../src/receitas'); const db = {};
+  const r1 = R.registrar(db, { ref: 'x1', paisOrigem: 'Estados Unidos', perfilCliente: 'corretor', linhaReceita: 'anuncio', valorBrutoUSD: 100, simulado: false });
+  assert.equal(r1.pais_origem, 'EUA'); assert.equal(r1.pais_codigo, 'US'); assert.equal(r1.linha_receita, 'ANUNCIO'); assert.equal(r1.valor_liquido_usd, 100);
+  assert.equal(R.registrar(db, { ref: 'x1', paisOrigem: 'EUA', perfilCliente: 'corretor', linhaReceita: 'ANUNCIO', valorBrutoUSD: 100 }).id, r1.id);   // mesma referência não duplica
+  assert.equal(db.receitas.length, 1);
+  assert.throws(() => R.registrar(db, { paisOrigem: '', perfilCliente: 'corretor', linhaReceita: 'ANUNCIO', valorBrutoUSD: 1 }), /pais_origem/);
+  assert.throws(() => R.registrar(db, { paisOrigem: 'Brasil', perfilCliente: 'x', linhaReceita: 'ANUNCIO', valorBrutoUSD: 1 }), /perfil_cliente/);
+  assert.throws(() => R.registrar(db, { paisOrigem: 'Brasil', perfilCliente: 'corretor', linhaReceita: 'OUTRA', valorBrutoUSD: 1 }), /linha_receita/);
+  R.registrar(db, { ref: 'x2', paisOrigem: 'Brasil', perfilCliente: 'proprietario', linhaReceita: 'COMISSAO', valorBrutoUSD: 50 });   // simulado por padrão
+  const inc = R.registrarSeguro(db, { ref: 'x3', paisOrigem: '', perfilCliente: 'corretor', linhaReceita: 'ANUNCIO', valorBrutoUSD: 10 });
+  assert.equal(inc.incompleto, true);   // nunca perde a cobrança, mas marca como incompleta
+  const res = R.resumo(db);
+  assert.equal(res.total_liquido_usd, 100); assert.equal(res.registros, 1); assert.deepEqual(res.por_pais, { EUA: 100 });
+  assert.equal(R.resumo(db, { incluirSimulados: true }).total_liquido_usd, 150);
 });
