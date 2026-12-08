@@ -735,3 +735,32 @@ test('PARCERIAS (PDF): cada trilha tem o seu formulário, sem empresa/cargo gen�
   assert.match(P.limpar({ ...min, pais: '', trilha: 'franqueador_master', campos: {} }).erro, /País de residência/);
   assert.match(P.limpar({ ...min, trilha: 'instituicao_financeira', campos: {} }).erro, /Nome da instituição/);
 });
+
+test('MODAL Comprar/Investir (PDF): grupos, itens, EUA e campo estratégia', async () => {
+  const G = require('../src/grupos'), F = require('../src/formularios');
+  const est = G.estrutura('comprar', false, 'pt');
+  assert.deepEqual(est.map(g => g.grupo), ['geral', 'imoveis', 'emp']);
+  assert.equal(est[1].itens.length, 6); assert.equal(est[2].itens.length, 4);
+  assert.deepEqual(G.estrutura('investir', false, 'pt').map(g => g.itens.length), [1, 5, 4]);
+  assert.equal(G.estrutura('investir', false, 'pt')[0].itens[0].nome, 'Todas as oportunidades');
+  assert.equal(G.copy('comprar', 'titulo', 'pt'), 'Encontre seu ativo imobiliário');
+  assert.equal(G.copy('investir', 'titulo', 'pt'), 'Alocação estratégica e participação');
+  assert.match(G.copy('comprar', 'ph', 'pt'), /apartamento frente mar, casa em condomínio ou loteamento/);
+  assert.match(G.copy('investir', 'ph', 'pt'), /galpão locado, SPE residencial, renda em dólar ou CRI/);
+  ['pt', 'en', 'es', 'ar'].forEach(l => G.estrutura('comprar', false, l).concat(G.estrutura('investir', true, l)).forEach(g => { assert.ok(g.titulo); g.itens.forEach(i => assert.ok(i.nome)); }));
+  const us = G.estrutura('comprar', true, 'en');
+  assert.deepEqual(us[1].itens.map(i => i.nome), ['Single-Family Home', 'Condo', 'Townhouse', 'Multi-Family', 'Commercial', 'Land/Lot']);
+  assert.deepEqual(us[2].itens.map(i => i.nome), ['Pre-Construction Developments', 'Master-Planned Communities']);
+  assert.ok(G.passa('comprar', false, 'c_apto', { subcategoria: 'cobertura' }));
+  assert.ok(!G.passa('comprar', false, 'c_apto', { subcategoria: 'casa_praia' }));
+  assert.ok(G.passa('comprar', false, 'c_rural', { categoria: 'agro' }));
+  assert.ok(G.passa('comprar', false, 'c_lanc', { categoria: 'residencial', situacao: 'na_planta' }));
+  assert.ok(G.passa('comprar', true, 'u_condo', { us: { tipo: 'Condo' } }));
+  assert.ok(!G.passa('comprar', true, 'u_condo', { us: { tipo: 'Townhouse' } }));
+  assert.ok(G.passa('investir', false, 'i_renda', { estrategia: F.ESTRATEGIAS[0] }));
+  assert.ok(!G.passa('investir', false, 'i_renda', {}));          // sem a estratégia marcada não entra no item
+  assert.ok(G.passa('investir', false, 'todas', {}));              // mas aparece em "Todas as oportunidades"
+  assert.deepEqual(G.ESTRATEGIAS, F.ESTRATEGIAS);
+  assert.equal(F.paraVitrine({ estrategia: F.ESTRATEGIAS[3], frente: 'investimento' }).estrategia, F.ESTRATEGIAS[3]);
+  assert.equal(F.paraVitrine({ estrategia: 'lixo' }).estrategia, '');
+});

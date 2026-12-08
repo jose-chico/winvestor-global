@@ -26,6 +26,7 @@ function limpar(b) {
   if (d.situacao === 'em_desenvolvimento') d.situacao = 'em_construcao';
   if (d.situacao && !TX.STATUS.some(s => s.id === d.situacao)) delete d.situacao;
   if (d.mobiliario !== undefined && !TX.mobiliario(d.mobiliario)) delete d.mobiliario;
+  if (d.estrategia !== undefined && !F.ESTRATEGIAS.includes(d.estrategia)) delete d.estrategia;   // filtros de Investir: só valores conhecidos
   if (d.moeda && !TX.MOEDAS.includes(d.moeda)) delete d.moeda;
   // Etapa 1 do Anunciar: pacote, prazo e Aceleração (validados pela tabela da diretoria)
   if (d.plano !== undefined) { d.plano = PL.limpar(d.plano); if (!d.plano) delete d.plano; }

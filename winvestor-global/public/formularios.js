@@ -19,6 +19,8 @@
   const m2deSqft = v => (v === '' || v == null || !isFinite(Number(v)) ? null : Math.round(Number(v) * SQFT_M2 * 10) / 10);
   const sqftDeM2 = v => (v === '' || v == null || !isFinite(Number(v)) ? null : Math.round(Number(v) / SQFT_M2));
   const ACRES_SQFT = 43560;
+  // estratégias do ativo (filtros de Investir) — mesmos textos de grupos.js
+  const ESTRATEGIAS = ['Renda de locação (Yield)', 'Short-Term Rental (Temporada)', 'Ativo corporativo / Sale & Leaseback', 'Galpão logístico locado', 'Terra produtiva / Agronegócio', 'Incorporação em captação (SPE / SCP)', 'Loteamento / Desenvolvimento urbano', 'Parceria em terreno (Permuta / JV)', 'Operação estruturada (CRI / Built-to-Suit)'];
   const TIPOS_US = ['Single-Family Home', 'Condo', 'Townhouse', 'Multi-Family', 'Land/Lot', 'Commercial'];
   const ESTRATEGIAS_US = ['Ready to Move', 'Pre-Construction', 'Short-Term Rental Allowed', 'Tenant Occupied'];
   // campos extras do formulário para imóveis nos EUA (unidades e termos do mercado americano)
@@ -47,6 +49,7 @@
     { id: 'cidade', rotulo: 'Cidade', tipo: 'texto', obrig: true },
     { id: 'bairro', rotulo: 'Bairro', tipo: 'texto' },
     { id: 'endereco', rotulo: 'Endereço', tipo: 'texto' },
+    { id: 'estrategia', rotulo: 'Estratégia do ativo (opcional — usada nos filtros de Investir)', tipo: 'opcoes', opcoes: ESTRATEGIAS },
     { id: 'pino', rotulo: 'Exibição do endereço', tipo: 'opcoes', opcoes: ['Exato', 'Aproximado'], obrig: true },
     { id: 'lat', rotulo: 'Posição no mapa', tipo: 'numero', obrig: true },
     { id: 'moeda', rotulo: 'Moeda', tipo: 'opcoes', opcoes: ['BRL', 'USD', 'EUR'], obrig: true },
@@ -270,7 +273,7 @@
       precoBRL: Math.round(num(a.valor) * taxa), moeda: a.moeda || 'BRL', valor: num(a.valor),
       rentabilidade: Math.round(rent * 10) / 10, match: Math.min(98, Math.round(60 + c * 0.38)), completude: c,
       moedaForte: a.moeda === 'USD' || a.moeda === 'EUR',
-      finalidade: a.frente === 'investimento' ? 'investir' : 'comprar',
+      finalidade: a.frente === 'investimento' ? 'investir' : 'comprar', estrategia: ESTRATEGIAS.includes(a.estrategia) ? a.estrategia : '',
       titulo: typeof a.titulo === 'string' ? { pt: a.titulo } : a.titulo, fotos: a.fotos || [],
       emp: empDe(a), us: dadosUS(a)
     };
@@ -330,7 +333,7 @@
 
   const CONDICOES_LOI = ['À vista', 'Financiado', 'Permuta', 'Estruturada'];
 
-  const FORMULARIOS = { dadosUS, ehUS, US_CAMPOS, SQFT_M2, m2deSqft, sqftDeM2, ACRES_SQFT, TIPOS_US, ESTRATEGIAS_US, checklistPara, selosDe, PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
+  const FORMULARIOS = { ESTRATEGIAS, dadosUS, ehUS, US_CAMPOS, SQFT_M2, m2deSqft, sqftDeM2, ACRES_SQFT, TIPOS_US, ESTRATEGIAS_US, checklistPara, selosDe, PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
   if (typeof module !== 'undefined' && module.exports) module.exports = FORMULARIOS;
   else raiz.FORMULARIOS = FORMULARIOS;
 })(typeof window !== 'undefined' ? window : globalThis);

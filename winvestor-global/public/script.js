@@ -164,19 +164,27 @@
     if (TERRENO_PARA[im.subcategoria]) return TERRENO_PARA[im.subcategoria];
     return im.categoria;
   }
+  // País = EUA (anel do globo ou local escolhido no filtro) → o seletor mostra as tipologias norte-americanas
+  const PAIS_EUA = /^(eua|usa|united states|estados unidos|ee\. ?uu\.?)/i;
+  function contextoEUA() {
+    if (destinoAtivo && PAIS_EUA.test(destinoAtivo)) return true;
+    const lv = (($('filtroLocal') || {}).value || '');
+    if (!lv || lv.startsWith('x:') || lv.startsWith('r:')) return false;
+    return IMOVEIS.some(im => PAIS_EUA.test(im.pais || '') && (im.cidade === lv || im.pais === lv));
+  }
   function preencherCategorias() {
-    const sel = $('filtroTipo'); if (!sel) return;
-    const atual = sel.value, mt = modoTx();
-    const cats = (TX ? TX.CATEGORIAS : []).filter(c => ['residencial', 'comercial', 'industrial', 'agro'].includes(c.id)).map(c => [c.id, c.id === 'agro' ? mt.rural : txNome(c)]);
-    const lista = modo === 'investir' ? [['emp', mt.emp]] : cats;
-    sel.innerHTML = `<option value="">${t('catTodas')}</option>` + lista.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
-    sel.value = lista.some(([v]) => v === atual) ? atual : '';
+    const sel = $('filtroTipo'); if (!sel || !window.GruposBusca) return;
+    const atual = sel.value, eua = contextoEUA();
+    const est = GruposBusca.estrutura(modo, eua, idioma);
+    // grupos de seção NÃO clicáveis (<optgroup>): Geral · Imóveis · Empreendimentos
+    sel.innerHTML = est.map(g => `<optgroup label="${esc(g.titulo)}">${g.itens.map(i => `<option value="${i.id === 'todas' ? '' : i.id}">${esc(i.nome)}</option>`).join('')}</optgroup>`).join('');
+    sel.value = est.some(g => g.itens.some(i => i.id === atual)) ? atual : '';
   }
   function chipsPlaceholderModo() {
     const mt = modoTx()[modo === 'investir' ? 'i' : 'c'];
-    const bt = $('buscaTexto'); if (bt) bt.placeholder = mt.ph;
+    const bt = $('buscaTexto'); if (bt) bt.placeholder = GruposBusca.copy(modo, 'ph', idioma);
     document.querySelectorAll('.sug[data-sug]').forEach((b, i) => { if (mt.s[i]) b.textContent = mt.s[i]; });
-    const sub = $('painelSub'); if (sub) sub.textContent = modoTx().sub[modo === 'investir' ? 'i' : 'c'];
+    const sub = $('painelSub'); if (sub) sub.textContent = GruposBusca.copy(modo, 'sub', idioma);
   }
   function preencherFiltros() {
     const tipoSel = $('filtroTipo'), localSel = $('filtroLocal');
@@ -1530,7 +1538,7 @@
       if (!verTodos && !porPais && modo === 'investir' && im.finalidade === 'comprar') return false;
       if (porPais && !noDestino(im)) return false;
       if (f.tipo && im.tipo !== f.tipo) return false;
-      if (catPainel && catUI(im) !== catPainel) return false;
+      if (catPainel && !GruposBusca.passa(modo, contextoEUA(), catPainel, im)) return false;
       if (f.local && im.cidade !== f.local && im.pais !== f.local) return false;
       if (regPainel && im.regiao !== regPainel) return false;
       if (f.situacao && im.situacao && im.situacao !== f.situacao) return false;
@@ -1545,7 +1553,7 @@
       menor: (a, b) => a.precoBRL - b.precoBRL, maior: (a, b) => b.precoBRL - a.precoBRL }[ord];
     listaAtual.sort(cmp);
     if ($('vf')) atualizarVfInfo();
-    renderizarCorredor(f.corredor || null, vf.cat || catPainel || (f.tipo && DM ? DM.tipoNovo(f.tipo) : ''));
+    renderizarCorredor(f.corredor || null, vf.cat || GruposBusca.legado(modo, contextoEUA(), catPainel) || (f.tipo && DM ? DM.tipoNovo(f.tipo) : ''));
     rotularSugestoes(f.corredor || null);
     renderizarCarrossel(listaAtual);
     if (window.GloboWG && GloboWG.definirImoveis) GloboWG.definirImoveis(listaAtual);
@@ -1605,6 +1613,7 @@
     const d = id ? PW.destino(id) : null;
     destinoAtivo = d ? d.id : null;
     regiaoAtiva = d ? d.regiao : null;
+    if (window.GruposBusca) preencherCategorias();   // EUA troca as tipologias do seletor
     document.querySelectorAll('.polo').forEach(b => {
       const on = b.dataset.regiao === regiaoAtiva;
       b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on);
@@ -1712,8 +1721,8 @@
     if (bp) { bp.classList.toggle('ativo', modo === 'investir'); bp.setAttribute('aria-pressed', modo === 'investir'); }
   }
   function textosPainel() {
-    $('painelTitulo').textContent = t(modo === 'investir' ? 'painelInvestir' : 'painelComprar');
-    $('painelSub').textContent = t(modo === 'investir' ? 'painelSubI' : 'painelSubC');
+    $('painelTitulo').textContent = GruposBusca.copy(modo, 'titulo', idioma);
+    $('painelSub').textContent = GruposBusca.copy(modo, 'sub', idioma);
     $('painelBusca').dataset.modo = modo;
     document.querySelectorAll('.pn-modo').forEach(x => { const on = x.dataset.pn === modo; x.classList.toggle('ativo', on); x.setAttribute('aria-pressed', on); });
     preencherCategorias(); chipsPlaceholderModo();
@@ -2007,7 +2016,7 @@
     if ($('btnVerTodos')) $('btnVerTodos').addEventListener('click', e => { verTodos = !verTodos; e.currentTarget.setAttribute('aria-pressed', verTodos); e.currentTarget.classList.toggle('ativo', verTodos); buscar(); });
     $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); if (!$('painelBusca').hidden) textosPainel(); else preencherCategorias(); buscar(); });
     $('filtroTipo').addEventListener('change', buscar);
-    $('filtroLocal').addEventListener('change', buscar);
+    $('filtroLocal').addEventListener('change', () => { if (window.GruposBusca) preencherCategorias(); buscar(); });
     document.querySelectorAll('.sug[data-sug]').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));
     $('sugLimpar').addEventListener('click', limparFiltros);
     document.querySelectorAll('.polo').forEach(b => b.addEventListener('click', () => selecionarRegiao(regiaoAtiva === b.dataset.regiao ? null : b.dataset.regiao)));
