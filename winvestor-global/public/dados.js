@@ -710,3 +710,7 @@ Object.assign(TEXTOS.pt, {apParcT: 'PARCERIAS', apParcS: 'cadastro para o mercad
 Object.assign(TEXTOS.en, {apParcT: 'PARTNERSHIPS', apParcS: 'market sign-up', apAdmT: 'ADMIN', apAdmS: 'AI Origination · administrator password'});
 Object.assign(TEXTOS.es, {apParcT: 'ALIANZAS', apParcS: 'registro para el mercado', apAdmT: 'ADMIN', apAdmS: 'Originación IA · contraseña de administrador'});
 Object.assign(TEXTOS.ar, {apParcT: 'الشراكات', apParcS: 'تسجيل للسوق', apAdmT: 'الإدارة', apAdmS: 'الاستقطاب بالذكاء الاصطناعي · كلمة مرور المسؤول'});
+Object.assign(TEXTOS.pt, {iaStatus: '✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.'});
+Object.assign(TEXTOS.en, {iaStatus: '✦ Predictive AI active: matching your Investment Profile against 100% of the validated assets in the selected hub.'});
+Object.assign(TEXTOS.es, {iaStatus: '✦ IA Predictiva activa: cruzando su Perfil de Inversión con el 100% de los activos validados en el polo seleccionado.'});
+Object.assign(TEXTOS.ar, {iaStatus: '✦ الذكاء الاصطناعي التنبؤي نشط: مطابقة ملفك الاستثماري مع 100% من الأصول الموثّقة في القطب المحدد.'});

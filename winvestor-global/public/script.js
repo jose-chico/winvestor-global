@@ -155,8 +155,16 @@
   }
 
   // Comprar x Investir (diretoria 05/12): Comprar = 4 categorias patrimoniais; Investir = só Empreendimentos
-  const MODO_TX = {"pt": {"c": {"ph": "Ex.: \"Fazenda produtiva no Tocantins ou apartamento frente-mar em Florianópolis\"", "s": ["Pronto para morar/operar", "Renda de locação", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ex.: \"Resort no Nordeste em moeda forte com TIR > 14% a.a. ou loteamento fechado\"", "s": ["Rentabilidade > 12% a.a.", "Moeda forte (US$ / €)", "Cotas / SPE", "Match Score > 92%"]}, "emp": "Empreendimentos", "rural": "Rural", "sub": {"c": "Compra de imóvel físico, com IA preditiva (Match Score Patrimonial).", "i": "Alocação em empreendimentos, com IA preditiva (Match Score de Investimento)."}}, "en": {"c": {"ph": "E.g. \"Productive farm in Tocantins or beachfront apartment in Florianópolis\"", "s": ["Ready to live in/operate", "Rental income", "Validated title", "Match Score > 90%"]}, "i": {"ph": "E.g. \"Beach resort in hard currency with IRR > 14% p.a. or gated subdivision\"", "s": ["Yield > 12% p.a.", "Hard currency (US$ / €)", "Shares / SPV", "Match Score > 92%"]}, "emp": "Developments", "rural": "Rural", "sub": {"c": "Buying physical property, with predictive AI (Property Match Score).", "i": "Allocating to developments, with predictive AI (Investment Match Score)."}}, "es": {"c": {"ph": "Ej.: \"Finca productiva en Tocantins o apartamento frente al mar en Florianópolis\"", "s": ["Listo para vivir/operar", "Renta de alquiler", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ej.: \"Resort en moneda fuerte con TIR > 14% anual o loteo cerrado\"", "s": ["Rentabilidad > 12% anual", "Moneda fuerte (US$ / €)", "Cuotas / SPE", "Match Score > 92%"]}, "emp": "Emprendimientos", "rural": "Rural", "sub": {"c": "Compra de inmueble físico, con IA predictiva (Match Score Patrimonial).", "i": "Asignación en emprendimientos, con IA predictiva (Match Score de Inversión)."}}, "ar": {"c": {"ph": "مثال: \"مزرعة منتجة في توكانتينس أو شقة على البحر في فلوريانوبوليس\"", "s": ["جاهز للسكن/التشغيل", "دخل الإيجار", "سند ملكية موثّق", "تطابق > 90%"]}, "i": {"ph": "مثال: \"منتجع بعملة قوية بعائد > 14% سنويًا أو مخطط مغلق\"", "s": ["عائد > 12% سنويًا", "عملة قوية (US$ / €)", "حصص / شركة غرض خاص", "تطابق > 92%"]}, "emp": "المشاريع", "rural": "ريفي", "sub": {"c": "شراء عقار فعلي مع الذكاء التنبؤي.", "i": "التخصيص في المشاريع مع الذكاء التنبؤي."}}};
+  const MODO_TX = {"pt": {"c": {"ph": "Ex.: \"Fazenda produtiva no Tocantins ou apartamento frente-mar em Florianópolis\"", "s": ["Pronto para morar/operar", "Renda de locação ativa", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ex.: \"Resort no Nordeste em moeda forte com TIR > 14% a.a. ou loteamento fechado\"", "s": ["Rentabilidade > 12% a.a.", "Lastro em moeda forte (US$ / €)", "Cotas / SPE", "Match Score > 90%"]}, "emp": "Empreendimentos", "rural": "Rural", "sub": {"c": "Compra de imóvel físico, com IA preditiva (Match Score Patrimonial).", "i": "Alocação em empreendimentos, com IA preditiva (Match Score de Investimento)."}}, "en": {"c": {"ph": "E.g. \"Productive farm in Tocantins or beachfront apartment in Florianópolis\"", "s": ["Ready to live in/operate", "Active rental income", "Validated title", "Match Score > 90%"]}, "i": {"ph": "E.g. \"Beach resort in hard currency with IRR > 14% p.a. or gated subdivision\"", "s": ["Yield > 12% p.a.", "Hard-currency backing (US$ / €)", "Shares / SPV", "Match Score > 90%"]}, "emp": "Developments", "rural": "Rural", "sub": {"c": "Buying physical property, with predictive AI (Property Match Score).", "i": "Allocating to developments, with predictive AI (Investment Match Score)."}}, "es": {"c": {"ph": "Ej.: \"Finca productiva en Tocantins o apartamento frente al mar en Florianópolis\"", "s": ["Listo para vivir/operar", "Renta de alquiler activa", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ej.: \"Resort en moneda fuerte con TIR > 14% anual o loteo cerrado\"", "s": ["Rentabilidad > 12% anual", "Respaldo en moneda fuerte (US$ / €)", "Cuotas / SPE", "Match Score > 90%"]}, "emp": "Emprendimientos", "rural": "Rural", "sub": {"c": "Compra de inmueble físico, con IA predictiva (Match Score Patrimonial).", "i": "Asignación en emprendimientos, con IA predictiva (Match Score de Inversión)."}}, "ar": {"c": {"ph": "مثال: \"مزرعة منتجة في توكانتينس أو شقة على البحر في فلوريانوبوليس\"", "s": ["جاهز للسكن/التشغيل", "دخل إيجار فعّال", "سند ملكية موثّق", "تطابق > 90%"]}, "i": {"ph": "مثال: \"منتجع بعملة قوية بعائد > 14% سنويًا أو مخطط مغلق\"", "s": ["عائد > 12% سنويًا", "غطاء بعملة قوية (US$ / €)", "حصص / SPE", "تطابق > 90%"]}, "emp": "المشاريع", "rural": "ريفي", "sub": {"c": "شراء عقار فعلي مع الذكاء التنبؤي.", "i": "التخصيص في المشاريع مع الذكاء التنبؤي."}}};
   const modoTx = () => MODO_TX[idioma] || MODO_TX.pt;
+  // Pílulas de busca rápida: filtros marcáveis (não escrevem na caixa de texto). Índice = posição da pílula na aba.
+  const PILULAS = { comprar: [{ situacao: 'pronto' }, { rentabMin: 1 }, {}, { matchMin: 90 }], investir: [{ rentabMin: 12 }, { moedaForte: true }, { spe: true }, { matchMin: 90 }] };
+  const pilulas = new Set();
+  function filtrosPilulas() {
+    const f = {}; (PILULAS[modo === 'investir' ? 'investir' : 'comprar'] || []).forEach((p, i) => { if (pilulas.has(i)) { if (p.matchMin) f.matchMin = Math.max(f.matchMin || 0, p.matchMin); if (p.rentabMin) f.rentabMin = Math.max(f.rentabMin || 0, p.rentabMin); ['situacao', 'moedaForte', 'spe'].forEach(k => { if (p[k]) f[k] = p[k]; }); } });
+    return f;
+  }
+  function marcarPilulas() { document.querySelectorAll('.sug[data-sug]').forEach((b, i) => { b.classList.toggle('ativa', pilulas.has(i)); b.setAttribute('aria-pressed', pilulas.has(i)); }); }
   const SUBS_EMP = new Set(['loteamento_aprovado', 'loteamento_fechado', 'loteamento_aberto', 'condominio_desenvolvimento', 'shopping_center', 'parque_tematico', 'area_incorporacao', 'gleba_urbana', 'hotel', 'resort', 'pousada', 'condo_hotel']);
   const TERRENO_PARA = { lote_residencial: 'residencial', terreno_comercial: 'comercial', area_industrial: 'industrial' };
   function catUI(im) {
@@ -1513,6 +1521,11 @@
 
   function buscar() {
     const f = interpretarTexto($('buscaTexto').value.trim());
+    const fp = filtrosPilulas();
+    if (fp.matchMin) f.matchMin = Math.max(f.matchMin || 0, fp.matchMin);
+    if (fp.rentabMin) f.rentabMin = Math.max(f.rentabMin || 0, fp.rentabMin);
+    if (fp.situacao) f.situacao = fp.situacao;
+    if (fp.moedaForte) f.moedaForte = true;
     const catPainel = $('filtroTipo').value;
     const localPainel = $('filtroLocal').value;
     const regPainel = localPainel.startsWith('r:') ? localPainel.slice(2) : null;   // polo por região (ex.: Europa)
@@ -1545,6 +1558,7 @@
       if (f.rentabMin && im.rentabilidade < f.rentabMin) return false;
       if (f.matchMin && im.match < f.matchMin) return false;
       if (f.moedaForte && !im.moedaForte) return false;
+      if (fp.spe && !/SPE|SCP/.test(im.estrategia || '')) return false;
       return true;
     });
     // No modo investir, ordena por rentabilidade; no comprar, por Match Score
@@ -1569,6 +1583,7 @@
     if (tit) tit.textContent = txt || t('vitrineTitulo');
   }
   function limparFiltros() {
+    pilulas.clear(); marcarPilulas();
     $('buscaTexto').value = ''; $('filtroTipo').value = ''; $('filtroLocal').value = ''; if (window.WinLocal) WinLocal.atualizar($('filtroLocal'));
     Object.assign(vf, VF_LIMPO); preencherVitrineFiltros();
     selecionarRegiao(null);
@@ -1725,6 +1740,7 @@
     $('painelSub').textContent = GruposBusca.copy(modo, 'sub', idioma);
     $('painelBusca').dataset.modo = modo;
     document.querySelectorAll('.pn-modo').forEach(x => { const on = x.dataset.pn === modo; x.classList.toggle('ativo', on); x.setAttribute('aria-pressed', on); });
+    pilulas.clear(); marcarPilulas();
     preencherCategorias(); chipsPlaceholderModo();
   }
   function abrirPainel(m, origem) {
@@ -2017,7 +2033,7 @@
     $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); if (!$('painelBusca').hidden) textosPainel(); else preencherCategorias(); buscar(); });
     $('filtroTipo').addEventListener('change', buscar);
     $('filtroLocal').addEventListener('change', () => { if (window.GruposBusca) preencherCategorias(); buscar(); });
-    document.querySelectorAll('.sug[data-sug]').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));
+    document.querySelectorAll('.sug[data-sug]').forEach((b, i) => b.addEventListener('click', () => { pilulas.has(i) ? pilulas.delete(i) : pilulas.add(i); marcarPilulas(); buscar(); }));
     $('sugLimpar').addEventListener('click', limparFiltros);
     document.querySelectorAll('.polo').forEach(b => b.addEventListener('click', () => selecionarRegiao(regiaoAtiva === b.dataset.regiao ? null : b.dataset.regiao)));
     document.addEventListener('click', e => {
