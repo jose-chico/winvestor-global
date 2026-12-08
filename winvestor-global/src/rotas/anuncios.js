@@ -27,6 +27,7 @@ function limpar(b) {
   if (d.situacao && !TX.STATUS.some(s => s.id === d.situacao)) delete d.situacao;
   if (d.mobiliario !== undefined && !TX.mobiliario(d.mobiliario)) delete d.mobiliario;
   if (d.estrategia !== undefined && !F.ESTRATEGIAS.includes(d.estrategia)) delete d.estrategia;   // filtros de Investir: só valores conhecidos
+  if (d.condicoes !== undefined) d.condicoes = Array.isArray(d.condicoes) ? d.condicoes.filter(c => F.CONDICOES.includes(c)) : [];   // filtros de Comprar
   if (d.moeda && !TX.MOEDAS.includes(d.moeda)) delete d.moeda;
   // Etapa 1 do Anunciar: pacote, prazo e Aceleração (validados pela tabela da diretoria)
   if (d.plano !== undefined) { d.plano = PL.limpar(d.plano); if (!d.plano) delete d.plano; }
@@ -149,7 +150,7 @@ async function publicar(req, im, auditoria) {
     im.brokerage = F.ehUS(d) && ['corretor', 'imobiliaria', 'incorporadora'].includes(d.perfilAnuncio) && nome ? { nome, licenca: q.licencaEUA || q.registroIncorporacao || '', estado: q.licencaUF || '' } : null; }
   im.creci = F.intermediado(d) && auditoria && auditoria.checklist && (auditoria.checklist.creci || auditoria.checklist.licencaUS) ? (((dono.qualificacao || {}).creci) || ((dono.qualificacao || {}).licencaEUA ? dono.qualificacao.licencaEUA + ' / ' + (dono.qualificacao.licencaUF || '') : null)) : null;
   Object.assign(im, F.paraVitrine(d, cot), { frente: d.frente, categoria: d.categoria, subcategoria: d.subcategoria, situacao: d.situacao || 'pronto',
-    mobiliario: d.mobiliario || null, cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', publicadoEm: agora(), nota: null, auditoria });
+    mobiliario: d.mobiliario || null, cidade: d.cidade, pais: d.pais, uf: d.uf || null, status: 'publicado', selo: 'auditado', dd: true, publicadoEm: agora(), nota: null, auditoria });   // dd: só publica depois do checklist completo do comitê
   historico(im, 'publicado');
 }
 

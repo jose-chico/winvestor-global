@@ -736,31 +736,30 @@ test('PARCERIAS (PDF): cada trilha tem o seu formulário, sem empresa/cargo gen�
   assert.match(P.limpar({ ...min, trilha: 'instituicao_financeira', campos: {} }).erro, /Nome da instituição/);
 });
 
-test('MODAL Comprar/Investir (PDF): grupos, itens, EUA e campo estratégia', async () => {
-  const G = require('../src/grupos'), F = require('../src/formularios');
-  const est = G.estrutura('comprar', false, 'pt');
-  assert.deepEqual(est.map(g => g.grupo), ['geral', 'imoveis', 'emp']);
-  assert.equal(est[1].itens.length, 6); assert.equal(est[2].itens.length, 4);
-  assert.deepEqual(G.estrutura('investir', false, 'pt').map(g => g.itens.length), [1, 5, 4]);
-  assert.equal(G.estrutura('investir', false, 'pt')[0].itens[0].nome, 'Todas as oportunidades');
-  assert.equal(G.copy('comprar', 'titulo', 'pt'), 'Encontre seu ativo imobiliário');
-  assert.equal(G.copy('investir', 'titulo', 'pt'), 'Alocação estratégica e participação');
-  assert.match(G.copy('comprar', 'ph', 'pt'), /apartamento frente mar, casa em condomínio ou loteamento/);
-  assert.match(G.copy('investir', 'ph', 'pt'), /galpão locado, SPE residencial, renda em dólar ou CRI/);
-  ['pt', 'en', 'es', 'ar'].forEach(l => G.estrutura('comprar', false, l).concat(G.estrutura('investir', true, l)).forEach(g => { assert.ok(g.titulo); g.itens.forEach(i => assert.ok(i.nome)); }));
+test('MODAL Comprar/Investir (PDF final): taxonomia hierárquica, cabeçalho, pílulas, EUA e novos campos', async () => {
+  const G = require('../src/grupos'), F = require('../src/formularios'), T = require('../src/taxonomia');
+  const c = G.estrutura('comprar', false, 'pt'), inv = G.estrutura('investir', false, 'pt');
+  assert.deepEqual(c.map(g => g.titulo), ['Geral', 'Residencial', 'Comercial & Corporativo', 'Industrial & Logístico', 'Rural & Agronegócio', 'Ativos Especiais']);
+  assert.deepEqual(c.slice(1).map(g => g.itens.length - 1), [5, 5, 4, 3, 3]);          // subtipos por categoria (sem o "Todos · …")
+  assert.deepEqual(inv.map(g => g.titulo), ['Geral', 'Empreendimentos Imobiliários', 'Infraestrutura & Renda', 'Estruturação & Dívida']);
+  assert.deepEqual(inv.slice(1).map(g => g.itens.length - 1), [4, 3, 3]);
+  assert.equal(inv[0].itens[0].nome, 'Todas as oportunidades');
+  ['pt', 'en', 'es', 'ar'].forEach(l => { assert.equal(G.copy('comprar', 'titulo', l), G.copy('investir', 'titulo', l)); G.estrutura('comprar', false, l).concat(G.estrutura('investir', false, l), G.estrutura('comprar', true, l), G.estrutura('investir', true, l)).forEach(g => { assert.ok(g.titulo); g.itens.forEach(i => assert.ok(i.nome)); }); });
+  assert.equal(G.copy('comprar', 'titulo', 'pt'), 'Explorar Oportunidades · IA Preditiva');
+  assert.equal(G.copy('comprar', 'aba', 'pt'), 'Comprar Ativo'); assert.equal(G.copy('investir', 'aba', 'pt'), 'Investir em Empreendimentos');
+  assert.match(G.copy('investir', 'ph', 'pt'), /Galpão logístico em Curitiba, resort no Nordeste, yield > 10%/);
+  // subtipos novos existem na taxonomia e no formulário
+  ['hospital', 'posto_automotivo', 'usina_solar', 'retrofit_urbano', 'cemiterio'].forEach(s => { assert.ok(T.CATEGORIAS.some(cat => cat.grupos.some(g => g.subcategorias.some(x => x.id === s))), s); assert.ok(F.grupoDe(s), s); });
+  assert.ok(G.passa('comprar', false, 's_cob', { subcategoria: 'cobertura' })); assert.ok(!G.passa('comprar', false, 's_aptos', { subcategoria: 'cobertura' }));
+  assert.ok(G.passa('comprar', false, 'k_c_esp', { subcategoria: 'cemiterio' })); assert.ok(G.passa('comprar', false, 's_porto', { subcategoria: 'terminal_intermodal' }));
+  assert.ok(G.passa('investir', false, 't_solar', { subcategoria: 'usina_solar' })); assert.ok(G.passa('investir', false, 't_cri', { estrategia: F.ESTRATEGIAS[10] }));
+  assert.ok(G.passa('investir', false, 't_fundos', { estrategia: 'Fundos & Club Deals' })); assert.ok(!G.passa('investir', false, 't_fundos', {}));
+  assert.ok(G.passa('investir', false, 'todas', {}));
+  // EUA (PDF anterior continua valendo)
   const us = G.estrutura('comprar', true, 'en');
-  assert.deepEqual(us[1].itens.map(i => i.nome), ['Single-Family Home', 'Condo', 'Townhouse', 'Multi-Family', 'Commercial', 'Land/Lot']);
-  assert.deepEqual(us[2].itens.map(i => i.nome), ['Pre-Construction Developments', 'Master-Planned Communities']);
-  assert.ok(G.passa('comprar', false, 'c_apto', { subcategoria: 'cobertura' }));
-  assert.ok(!G.passa('comprar', false, 'c_apto', { subcategoria: 'casa_praia' }));
-  assert.ok(G.passa('comprar', false, 'c_rural', { categoria: 'agro' }));
-  assert.ok(G.passa('comprar', false, 'c_lanc', { categoria: 'residencial', situacao: 'na_planta' }));
+  assert.deepEqual(us.find(g => g.grupo === 'imoveis').itens.map(i => i.nome), ['Single-Family Home', 'Condo', 'Townhouse', 'Multi-Family', 'Commercial', 'Land/Lot']);
   assert.ok(G.passa('comprar', true, 'u_condo', { us: { tipo: 'Condo' } }));
-  assert.ok(!G.passa('comprar', true, 'u_condo', { us: { tipo: 'Townhouse' } }));
-  assert.ok(G.passa('investir', false, 'i_renda', { estrategia: F.ESTRATEGIAS[0] }));
-  assert.ok(!G.passa('investir', false, 'i_renda', {}));          // sem a estratégia marcada não entra no item
-  assert.ok(G.passa('investir', false, 'todas', {}));              // mas aparece em "Todas as oportunidades"
   assert.deepEqual(G.ESTRATEGIAS, F.ESTRATEGIAS);
   assert.equal(F.paraVitrine({ estrategia: F.ESTRATEGIAS[3], frente: 'investimento' }).estrategia, F.ESTRATEGIAS[3]);
-  assert.equal(F.paraVitrine({ estrategia: 'lixo' }).estrategia, '');
+  assert.deepEqual(F.paraVitrine({ condicoes: ['Aceita permuta', 'lixo'] }).condicoes, ['Aceita permuta']);
 });

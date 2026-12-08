@@ -6,8 +6,8 @@
 
   // valores do campo "estratégia" (opcional, todos os anúncios) — mesmos textos de formularios.js
   const ESTRATEGIAS = ['Renda de locação (Yield)', 'Short-Term Rental (Temporada)', 'Ativo corporativo / Sale & Leaseback', 'Galpão logístico locado', 'Terra produtiva / Agronegócio',
-    'Incorporação em captação (SPE / SCP)', 'Loteamento / Desenvolvimento urbano', 'Parceria em terreno (Permuta / JV)', 'Operação estruturada (CRI / Built-to-Suit)'];
-  const [E_YIELD, E_STR, E_SLB, E_GALPAO, E_TERRA, E_SPE, E_LOTE, E_JV, E_CRI] = ESTRATEGIAS;
+    'Incorporação em captação (SPE / SCP)', 'Loteamento / Desenvolvimento urbano', 'Parceria em terreno (Permuta / JV)', 'Operação estruturada (CRI / Built-to-Suit)', 'Built-to-Suit (BTS)', 'CRI (Certificado de Recebíveis Imobiliários)', 'Fundos & Club Deals'];
+  const [E_YIELD, E_STR, E_SLB, E_GALPAO, E_TERRA, E_SPE, E_LOTE, E_JV, E_CRI, E_BTS, E_CRI2, E_FUNDOS] = ESTRATEGIAS;
 
   const sub = (...ids) => im => ids.includes(im.subcategoria);
   const NA_OBRA = im => ['na_planta', 'em_construcao'].includes(im.situacao);
@@ -28,36 +28,67 @@
   const GR_IMOVEIS = L('IMÓVEIS · Unidades prontas e avulsas', 'PROPERTIES · Ready and single units', 'INMUEBLES · Unidades listas e individuales', 'العقارات · وحدات جاهزة ومنفردة');
   const GR_EMP = L('EMPREENDIMENTOS · Lançamentos e projetos', 'DEVELOPMENTS · Launches and projects', 'EMPRENDIMIENTOS · Lanzamientos y proyectos', 'المشاريع · إطلاقات ومشاريع');
 
-  // ---- Brasil / padrão ----
-  const COMPRAR = [
-    { id: 'todas', grupo: 'geral', nome: L('Todas as categorias', 'All categories', 'Todas las categorías', 'جميع الفئات'), casa: () => true, legado: '' },
-    { id: 'c_apto', grupo: 'imoveis', nome: L('Apartamentos & Coberturas', 'Apartments & Penthouses', 'Apartamentos y Áticos', 'شقق وبنتهاوس'), casa: sub(...APTOS), legado: 'residencial' },
-    { id: 'c_casa', grupo: 'imoveis', nome: L('Casas & Condomínios Fechados', 'Houses & Gated Communities', 'Casas y Condominios Cerrados', 'منازل ومجمعات مغلقة'), casa: sub(...CASAS), legado: 'residencial' },
-    { id: 'c_comercial', grupo: 'imoveis', nome: L('Salas, Lajes & Lojas Comerciais', 'Offices, Floors & Retail Units', 'Oficinas, Plantas y Locales Comerciales', 'مكاتب وطوابق ومحلات تجارية'), casa: sub(...COMERC), legado: 'comercial' },
-    { id: 'c_galpao', grupo: 'imoveis', nome: L('Galpões & Áreas Logísticas', 'Warehouses & Logistics Areas', 'Galpones y Áreas Logísticas', 'مستودعات ومناطق لوجستية'), casa: sub(...GALPOES), legado: 'industrial' },
-    { id: 'c_terreno', grupo: 'imoveis', nome: L('Terrenos & Lotes Urbanos', 'Urban Land & Lots', 'Terrenos y Lotes Urbanos', 'أراضٍ وقطع حضرية'), casa: sub(...TERRENOS), legado: 'residencial' },
-    { id: 'c_rural', grupo: 'imoveis', nome: L('Fazendas & Propriedades Rurais', 'Farms & Rural Properties', 'Fincas y Propiedades Rurales', 'مزارع وعقارات ريفية'), casa: im => im.categoria === 'agro', legado: 'agro' },
-    { id: 'c_lanc', grupo: 'emp', nome: L('Lançamentos Residenciais (Na Planta / Em Obras)', 'Residential Launches (Off-Plan / Under Construction)', 'Lanzamientos Residenciales (En Planos / En Obra)', 'إطلاقات سكنية (على الخريطة / قيد الإنشاء)'),
-      casa: im => (im.categoria === 'residencial' && NA_OBRA(im)) || im.subcategoria === 'area_incorporacao', legado: 'emp' },
-    { id: 'c_mixed', grupo: 'emp', nome: L('Empreendimentos Comerciais & Mixed-Use', 'Commercial & Mixed-Use Developments', 'Emprendimientos Comerciales y Mixed-Use', 'مشاريع تجارية ومتعددة الاستخدام'),
-      casa: im => (im.categoria === 'comercial' && NA_OBRA(im)) || im.subcategoria === 'shopping_center', legado: 'emp' },
-    { id: 'c_lote', grupo: 'emp', nome: L('Loteamentos & Condomínios Planejados', 'Subdivisions & Planned Communities', 'Loteos y Condominios Planificados', 'تقسيمات ومجمعات مخططة'), casa: sub(...LOTEAM), legado: 'emp' },
-    { id: 'c_hosp', grupo: 'emp', nome: L('Multipropriedade & Hospitalidade / Resorts', 'Timeshare & Hospitality / Resorts', 'Multipropiedad y Hospitalidad / Resorts', 'ملكية مشتركة وضيافة / منتجعات'), casa: sub(...HOSP), legado: 'emp' }
-  ];
+  // ---- Brasil / padrão: dropdown hierárquico (categoria → subtipos) ----
+  const cat = (id, titulo, subtipos, legado) => {
+    const itens = subtipos.map(([sid, nome, casa]) => ({ id: sid, grupo: id, nome, casa, legado }));
+    const todos = { id: 'k_' + id, grupo: id, nome: L('Todos · ' + titulo.pt, 'All · ' + titulo.en, 'Todos · ' + titulo.es, 'الكل · ' + titulo.ar), casa: im => itens.some(x => x.casa(im)), legado };
+    TITULOS[id] = titulo; return [todos, ...itens];
+  };
+  const TITULOS = {};
+  const TODAS = (pt, en, es, ar) => ({ id: 'todas', grupo: 'geral', nome: L(pt, en, es, ar), casa: () => true, legado: '' });
+  const estAny = (...e) => im => e.includes(im.estrategia);
+  const cond = c => im => (im.condicoes || []).includes(c);
+  void cond;
 
-  const INVESTIR = [
-    { id: 'todas', grupo: 'geral', nome: L('Todas as oportunidades', 'All opportunities', 'Todas las oportunidades', 'جميع الفرص'), casa: () => true, legado: '' },
-    { id: 'i_renda', grupo: 'imoveis', nome: L('Imóveis com Renda de Locação (Yield)', 'Rental-Income Properties (Yield)', 'Inmuebles con Renta de Alquiler (Yield)', 'عقارات بدخل إيجاري (العائد)'), casa: est(E_YIELD), legado: '' },
-    { id: 'i_str', grupo: 'imoveis', nome: L('Imóveis para Short-Term Rental (Temporada)', 'Short-Term Rental Properties (Vacation)', 'Inmuebles para Short-Term Rental (Temporada)', 'عقارات للإيجار قصير الأجل (موسمي)'), casa: est(E_STR), legado: '' },
-    { id: 'i_slb', grupo: 'imoveis', nome: L('Ativos Corporativos / Sale & Leaseback', 'Corporate Assets / Sale & Leaseback', 'Activos Corporativos / Sale & Leaseback', 'أصول مؤسسية / البيع وإعادة الاستئجار'), casa: est(E_SLB), legado: '' },
-    { id: 'i_galpao', grupo: 'imoveis', nome: L('Galpões Logísticos Locados', 'Leased Logistics Warehouses', 'Galpones Logísticos Alquilados', 'مستودعات لوجستية مؤجرة'), casa: est(E_GALPAO), legado: '' },
-    { id: 'i_terra', grupo: 'imoveis', nome: L('Terras Produtivas & Agronegócio', 'Productive Land & Agribusiness', 'Tierras Productivas y Agronegocio', 'أراضٍ منتجة وأعمال زراعية'),
-      casa: ou(est(E_TERRA), sub('fazenda_agricultura', 'fazenda_pecuaria', 'dupla_aptidao')), legado: 'agro' },
-    { id: 'i_spe', grupo: 'emp', nome: L('Incorporações em Captação (SPE / SCP)', 'Developments Raising Capital (SPV / SCP)', 'Desarrollos en Captación (SPE / SCP)', 'مشاريع قيد جمع التمويل (SPE / SCP)'), casa: est(E_SPE), legado: 'emp' },
-    { id: 'i_lote', grupo: 'emp', nome: L('Loteamentos & Desenvolvimento Urbano', 'Subdivisions & Urban Development', 'Loteos y Desarrollo Urbano', 'تقسيمات وتطوير حضري'), casa: ou(est(E_LOTE), sub(...LOTEAM)), legado: 'emp' },
-    { id: 'i_jv', grupo: 'emp', nome: L('Parcerias em Terrenos (Permuta / Joint Venture)', 'Land Partnerships (Swap / Joint Venture)', 'Alianzas en Terrenos (Permuta / Joint Venture)', 'شراكات الأراضي (مقايضة / مشروع مشترك)'), casa: est(E_JV), legado: 'emp' },
-    { id: 'i_cri', grupo: 'emp', nome: L('Operações Estruturadas (CRI / Built-to-Suit)', 'Structured Operations (CRI / Built-to-Suit)', 'Operaciones Estructuradas (CRI / Built-to-Suit)', 'عمليات منظمة (CRI / البناء حسب الطلب)'), casa: est(E_CRI), legado: 'emp' }
-  ];
+  const COMPRAR = [TODAS('Todas as categorias', 'All categories', 'Todas las categorías', 'جميع الفئات'),
+    ...cat('c_res', L('Residencial', 'Residential', 'Residencial', 'سكني'), [
+      ['s_casas', L('Casas de Alto Padrão', 'Luxury Houses', 'Casas de Alto Nivel', 'منازل فاخرة'), sub(...CASAS)],
+      ['s_aptos', L('Apartamentos', 'Apartments', 'Apartamentos', 'شقق'), sub('apto_padrao', 'apto_alto_padrao', 'duplex', 'triplex', 'studio_loft', 'garden', 'flat')],
+      ['s_cob', L('Coberturas', 'Penthouses', 'Áticos', 'بنتهاوس'), sub('cobertura')],
+      ['s_cond', L('Condomínios Fechados', 'Gated Communities', 'Condominios Cerrados', 'مجمعات مغلقة'), sub('casa_condominio', 'loteamento_fechado')],
+      ['s_lotes', L('Terrenos Residenciais', 'Residential Land', 'Terrenos Residenciales', 'أراضٍ سكنية'), sub('lote_residencial')]
+    ], 'residencial'),
+    ...cat('c_com', L('Comercial & Corporativo', 'Commercial & Corporate', 'Comercial y Corporativo', 'تجاري ومؤسسي'), [
+      ['s_lajes', L('Lajes Corporativas', 'Corporate Floors', 'Plantas Corporativas', 'طوابق مؤسسية'), sub('andar_corporativo', 'conjunto_comercial')],
+      ['s_monousuario', L('Prédios Monousuário', 'Single-Tenant Buildings', 'Edificios Monousuario', 'مبانٍ لمستأجر واحد'), sub('predio_monousuario', 'predio_multiusuario')],
+      ['s_salas', L('Salas Comerciais', 'Office Suites', 'Oficinas', 'مكاتب تجارية'), sub('sala_comercial')],
+      ['s_lojas', L('Lojas / Street Retail', 'Shops / Street Retail', 'Locales / Street Retail', 'محلات / تجزئة الشوارع'), sub('loja_rua', 'loja_shopping', 'ponto_comercial', 'shopping_center')],
+      ['s_hoteis', L('Hotéis & Resorts', 'Hotels & Resorts', 'Hoteles y Resorts', 'فنادق ومنتجعات'), sub('hotel', 'resort', 'pousada', 'condo_hotel')]
+    ], 'comercial'),
+    ...cat('c_ind', L('Industrial & Logístico', 'Industrial & Logistics', 'Industrial y Logístico', 'صناعي ولوجستي'), [
+      ['s_galpoes', L('Galpões Logísticos (AAA)', 'Logistics Warehouses (AAA)', 'Naves Logísticas (AAA)', 'مستودعات لوجستية (AAA)'), sub('galpao_logistico', 'centro_distribuicao', 'armazem', 'data_center')],
+      ['s_condind', L('Condomínios Industriais', 'Industrial Parks', 'Parques Industriales', 'مجمعات صناعية'), sub('condominio_logistico', 'galpao_industrial')],
+      ['s_porto', L('Áreas Portuárias & Retroportuárias', 'Port & Back-Port Areas', 'Áreas Portuarias y Retroportuarias', 'مناطق الموانئ وما خلفها'), sub('terminal_intermodal')],
+      ['s_terrind', L('Terrenos Industriais', 'Industrial Land', 'Terrenos Industriales', 'أراضٍ صناعية'), sub('area_industrial')]
+    ], 'industrial'),
+    ...cat('c_rur', L('Rural & Agronegócio', 'Rural & Agribusiness', 'Rural y Agronegocio', 'ريفي وأعمال زراعية'), [
+      ['s_fazendas', L('Fazendas Produtivas (Grãos / Pecuária)', 'Productive Farms (Grain / Livestock)', 'Fincas Productivas (Granos / Ganadería)', 'مزارع منتجة (حبوب / ماشية)'), sub('fazenda_agricultura', 'fazenda_pecuaria', 'dupla_aptidao', 'gleba_rural')],
+      ['s_floresta', L('Áreas de Reflorestamento', 'Reforestation Areas', 'Áreas de Reforestación', 'مناطق إعادة التشجير'), sub('area_florestal')],
+      ['s_haras', L('Haras & Propriedades Rurais', 'Stud Farms & Rural Properties', 'Haras y Propiedades Rurales', 'مزارع خيول وعقارات ريفية'), sub('haras', 'sitio', 'chacara')]
+    ], 'agro'),
+    ...cat('c_esp', L('Ativos Especiais', 'Special Assets', 'Activos Especiales', 'أصول خاصة'), [
+      ['s_cemit', L('Cemitérios & Parques Memoriais', 'Cemeteries & Memorial Parks', 'Cementerios y Parques Memoriales', 'مقابر وحدائق تذكارية'), sub('cemiterio')],
+      ['s_hosp', L('Hospitais & Clínicas', 'Hospitals & Clinics', 'Hospitales y Clínicas', 'مستشفيات وعيادات'), sub('hospital', 'clinica')],
+      ['s_postos', L('Postos & Centros Automotivos', 'Fuel Stations & Automotive Centres', 'Gasolineras y Centros Automotrices', 'محطات وقود ومراكز سيارات'), sub('posto_automotivo')]
+    ], 'comercial')];
+
+  const INVESTIR = [TODAS('Todas as oportunidades', 'All opportunities', 'Todas las oportunidades', 'جميع الفرص'),
+    ...cat('i_emp', L('Empreendimentos Imobiliários', 'Real Estate Developments', 'Emprendimientos Inmobiliarios', 'مشاريع عقارية'), [
+      ['t_lote', L('Loteamentos Urbanos', 'Urban Subdivisions', 'Loteos Urbanos', 'تقسيمات حضرية'), ou(est(E_LOTE), sub(...LOTEAM))],
+      ['t_incorp', L('Incorporação Residencial', 'Residential Development', 'Promoción Residencial', 'تطوير سكني'), ou(sub('area_incorporacao', 'condominio_desenvolvimento'), im => im.categoria === 'residencial' && NA_OBRA(im))],
+      ['t_multi', L('Multipropriedade & Resorts', 'Timeshare & Resorts', 'Multipropiedad y Resorts', 'ملكية مشتركة ومنتجعات'), sub(...HOSP)],
+      ['t_retro', L('Retrofit Urbano', 'Urban Retrofit', 'Retrofit Urbano', 'تجديد حضري'), sub('retrofit_urbano')]
+    ], 'emp'),
+    ...cat('i_inf', L('Infraestrutura & Renda', 'Infrastructure & Income', 'Infraestructura y Renta', 'البنية التحتية والدخل'), [
+      ['t_bts', L('Galpões Built-to-Suit (BTS)', 'Built-to-Suit Warehouses (BTS)', 'Naves Built-to-Suit (BTS)', 'مستودعات البناء حسب الطلب (BTS)'), estAny(E_BTS, E_CRI)],
+      ['t_parques', L('Parques Logísticos', 'Logistics Parks', 'Parques Logísticos', 'مجمعات لوجستية'), ou(sub('condominio_logistico'), est(E_GALPAO))],
+      ['t_solar', L('Energia Solar / Usinas', 'Solar Energy / Plants', 'Energía Solar / Plantas', 'الطاقة الشمسية / المحطات'), sub('usina_solar')]
+    ], 'industrial'),
+    ...cat('i_est', L('Estruturação & Dívida', 'Structuring & Debt', 'Estructuración y Deuda', 'الهيكلة والدين'), [
+      ['t_spe', L('Cotas de SPE / SCP', 'SPV / SCP Shares', 'Cuotas de SPE / SCP', 'حصص SPE / SCP'), est(E_SPE)],
+      ['t_cri', L('CRI (Certificados de Recebíveis Imobiliários)', 'CRI (Real Estate Receivables Certificates)', 'CRI (Certificados de Cuentas por Cobrar Inmobiliarias)', 'CRI (شهادات المستحقات العقارية)'), estAny(E_CRI2, E_CRI)],
+      ['t_fundos', L('Fundos & Club Deals', 'Funds & Club Deals', 'Fondos y Club Deals', 'صناديق وصفقات النادي'), est(E_FUNDOS)]
+    ], 'emp')];
 
   // ---- Adaptação internacional (País = EUA): tipologias norte-americanas, no idioma escolhido ----
   const US_IMOVEIS = [
@@ -80,31 +111,28 @@
     if (modo === 'investir') return base.filter(i => i.grupo !== 'emp').concat(US_EMP);
     return base.filter(i => i.grupo === 'geral').concat(US_IMOVEIS, US_EMP);
   }
-  const TITULOS = { geral: GERAL.nome, imoveis: GR_IMOVEIS, emp: GR_EMP };
-  const ordem = ['geral', 'imoveis', 'emp'];
+  TITULOS.geral = GERAL.nome; TITULOS.imoveis = GR_IMOVEIS; TITULOS.emp = GR_EMP;
   const achar = (modo, eua, id) => itens(modo, eua).find(i => i.id === id) || null;
   const nome = (n, idioma) => (n && (n[idioma] || n.pt)) || '';
 
-  // [{ grupo, titulo, itens:[{id, nome}] }] — o grupo "Geral" traz só "Todas…" (sem rótulo clicável adicional)
+  // [{ grupo, titulo, itens:[{id, nome}] }] na ordem do seletor; cada grupo vira um <optgroup> (cabeçalho não clicável)
   function estrutura(modo, eua, idioma) {
-    return ordem.map(g => ({ grupo: g, titulo: nome(TITULOS[g], idioma), itens: itens(modo, eua).filter(i => i.grupo === g).map(i => ({ id: i.id, nome: nome(i.nome, idioma) })) })).filter(g => g.itens.length);
+    const ordem = []; const todos = itens(modo, eua);
+    todos.forEach(i => { if (!ordem.includes(i.grupo)) ordem.push(i.grupo); });
+    return ordem.map(g => ({ grupo: g, titulo: nome(TITULOS[g], idioma), itens: todos.filter(i => i.grupo === g).map(i => ({ id: i.id, nome: nome(i.nome, idioma) })) }));
   }
   // o imóvel passa pelo item? (id vazio = todas)
   function passa(modo, eua, id, im) { if (!id || id === 'todas') return true; const it = achar(modo, eua, id); return it ? !!it.casa(im) : true; }
   function legado(modo, eua, id) { const it = achar(modo, eua, id); return it ? it.legado : ''; }
 
   // placeholders e textos do cabeçalho do modal (copy sem redundância)
+  const TIT = L('Explorar Oportunidades · IA Preditiva', 'Explore Opportunities · Predictive AI', 'Explorar Oportunidades · IA Predictiva', 'استكشف الفرص · الذكاء الاصطناعي التنبؤي');
+  const PH = L('Ex.: Galpão logístico em Curitiba, resort no Nordeste, yield > 10%...', 'E.g. Logistics warehouse in Curitiba, resort in the Northeast, yield > 10%...', 'Ej.: Nave logística en Curitiba, resort en el Nordeste, yield > 10%...', 'مثال: مستودع لوجستي في كوريتيبا، منتجع في الشمال الشرقي، عائد > 10%...');
   const COPY = {
-    comprar: {
-      titulo: L('Encontre seu ativo imobiliário', 'Find your real estate asset', 'Encuentre su activo inmobiliario', 'اعثر على أصلك العقاري'),
-      sub: L('Aquisição direta de imóveis e empreendimentos selecionados com análise preditiva (Match Score Patrimonial).', 'Direct acquisition of selected properties and developments with predictive analysis (Wealth Match Score).', 'Adquisición directa de inmuebles y emprendimientos seleccionados con análisis predictivo (Match Score Patrimonial).', 'الاستحواذ المباشر على عقارات ومشاريع مختارة مع تحليل تنبؤي (مؤشر المطابقة الثروية).'),
-      ph: L('Ex.: apartamento frente mar, casa em condomínio ou loteamento...', 'E.g. beachfront apartment, house in a gated community or subdivision...', 'Ej.: apartamento frente al mar, casa en condominio o loteo...', 'مثال: شقة على البحر، منزل في مجمع مغلق أو تقسيم...')
-    },
-    investir: {
-      titulo: L('Alocação estratégica e participação', 'Strategic allocation and participation', 'Asignación estratégica y participación', 'التخصيص الاستراتيجي والمشاركة'),
-      sub: L('Operações estruturadas, desenvolvimento imobiliário e ativos geradores de renda com curadoria institucional.', 'Structured operations, real estate development and income-generating assets with institutional curation.', 'Operaciones estructuradas, desarrollo inmobiliario y activos generadores de renta con curaduría institucional.', 'عمليات منظمة وتطوير عقاري وأصول مدرّة للدخل مع إشراف مؤسسي.'),
-      ph: L('Ex.: galpão locado, SPE residencial, renda em dólar ou CRI...', 'E.g. leased warehouse, residential SPV, dollar income or CRI...', 'Ej.: galpón alquilado, SPE residencial, renta en dólares o CRI...', 'مثال: مستودع مؤجر، SPE سكني، دخل بالدولار أو CRI...')
-    }
+    comprar: { titulo: TIT, ph: PH, aba: L('Comprar Ativo', 'Buy Asset', 'Comprar Activo', 'شراء أصل'),
+      sub: L('Seleção inteligente com Match Score Patrimonial.', 'Smart selection with Wealth Match Score.', 'Selección inteligente con Match Score Patrimonial.', 'اختيار ذكي بمؤشر المطابقة الثروية.') },
+    investir: { titulo: TIT, ph: PH, aba: L('Investir em Empreendimentos', 'Invest in Developments', 'Invertir en Emprendimientos', 'الاستثمار في المشاريع'),
+      sub: L('Alocação em projetos e estruturações validadas.', 'Allocation in validated projects and structures.', 'Asignación en proyectos y estructuraciones validados.', 'التخصيص في مشاريع وهياكل موثّقة.') }
   };
   const copy = (modo, campo, idioma) => nome(COPY[modo === 'investir' ? 'investir' : 'comprar'][campo], idioma);
 
