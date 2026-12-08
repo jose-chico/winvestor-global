@@ -9,22 +9,22 @@
 // =====================================================
 (function () {
   const TX = {
-    pt: { entrar: 'Entrar / Cadastrar', areaT: 'Minha conta', abaE: 'Entrar', abaC: 'Criar Conta', email: 'E-mail', senha: 'Senha', senha8: 'Senha (mínimo de 8 caracteres)', nome: 'Nome completo', tel: 'Telefone / WhatsApp', ddi: 'País / DDI', pais: 'País', perfil: 'Perfil principal',
+    pt: { f2T:'Verificação em duas etapas',f2Txt:'Abra o aplicativo autenticador e digite o código de 6 dígitos.',f2Cod:'Código do aplicativo',f2Btn:'Confirmar',f2Cfg:'Primeiro acesso: escaneie o QR code no aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy) ou digite a chave abaixo. Depois digite o código de 6 dígitos.',f2Chave:'Chave de configuração',f2Voltar:'Voltar',mDesk:'EXEC DESK · IA',entrar: 'Entrar / Cadastrar', areaT: 'Minha conta', abaE: 'Entrar', abaC: 'Criar Conta', email: 'E-mail', senha: 'Senha', senha8: 'Senha (mínimo de 8 caracteres)', nome: 'Nome completo', tel: 'Telefone / WhatsApp', ddi: 'País / DDI', pais: 'País', perfil: 'Perfil principal',
       pInv: 'Investidor / Comprador', pPro: 'Proprietário', pCor: 'Corretor Licenciado', pImo: 'Imobiliária / Incorporadora', btnE: 'Entrar', btnC: 'Criar conta', esqueci: 'Esqueci minha senha', ou: 'ou continue com', ver: 'Mostrar senha',
       mPerfil: 'Meu Perfil de Afinidade', mSalvos: 'Ativos Salvos / Alertas', mAnuncios: 'Meus Anúncios', mSair: 'Sair', mVerificar: 'Verificar e-mail', conta: 'Conta', fechar: 'Fechar',
       vT: 'Confirme seu e-mail', vTxt: 'Enviamos um código de 6 dígitos e um link para', vCod: 'Código', vBtn: 'Confirmar', vRe: 'Reenviar código', vDepois: 'Verificar depois', vOk: 'E-mail confirmado.', vReOk: 'Enviamos um novo código.', vErro: 'Código incorreto.', vLinkOk: 'E-mail confirmado. Obrigado!', vLinkErro: 'Link inválido ou vencido. Entre na sua conta e peça um novo código.',
       bemVindo: 'Bem-vindo(a)', nomeObr: 'Informe nome e sobrenome.', mailObr: 'Informe um e-mail válido.', telObr: 'Informe o telefone com DDI e número.', paisObr: 'Escolha o país.', perfObr: 'Escolha o perfil principal.', senhaCurta: 'A senha precisa ter pelo menos 8 caracteres.', senhaObr: 'Informe a senha.', rede: 'Não foi possível conectar. Tente de novo.', demo: 'Modo demonstração: a conta fica salva só neste navegador.', salvosVazio: 'Você ainda não salvou ativos. Use ♡ Salvar nos cards.', salvosN: 'ativos salvos', socialErro: 'Não foi possível concluir o login social.', naoVer: 'E-mail não verificado' },
-    en: { entrar: 'Sign In / Register', areaT: 'My account', abaE: 'Sign In', abaC: 'Create Account', email: 'Email', senha: 'Password', senha8: 'Password (minimum 8 characters)', nome: 'Full name', tel: 'Phone / WhatsApp', ddi: 'Country / code', pais: 'Country', perfil: 'Main profile',
+    en: { f2T:'Two-step verification',f2Txt:'Open your authenticator app and enter the 6-digit code.',f2Cod:'App code',f2Btn:'Confirm',f2Cfg:'First access: scan the QR code with your authenticator app (Google Authenticator, Microsoft Authenticator, Authy) or type the key below. Then enter the 6-digit code.',f2Chave:'Setup key',f2Voltar:'Back',mDesk:'EXEC DESK · IA',entrar: 'Sign In / Register', areaT: 'My account', abaE: 'Sign In', abaC: 'Create Account', email: 'Email', senha: 'Password', senha8: 'Password (minimum 8 characters)', nome: 'Full name', tel: 'Phone / WhatsApp', ddi: 'Country / code', pais: 'Country', perfil: 'Main profile',
       pInv: 'Investor / Buyer', pPro: 'Owner', pCor: 'Licensed Broker', pImo: 'Real Estate Agency / Developer', btnE: 'Sign in', btnC: 'Create account', esqueci: 'Forgot my password', ou: 'or continue with', ver: 'Show password',
       mPerfil: 'My Affinity Profile', mSalvos: 'Saved Assets / Alerts', mAnuncios: 'My Listings', mSair: 'Sign out', mVerificar: 'Verify email', conta: 'Account', fechar: 'Close',
       vT: 'Confirm your email', vTxt: 'We sent a 6-digit code and a link to', vCod: 'Code', vBtn: 'Confirm', vRe: 'Resend code', vDepois: 'Verify later', vOk: 'Email confirmed.', vReOk: 'We sent a new code.', vErro: 'Incorrect code.', vLinkOk: 'Email confirmed. Thank you!', vLinkErro: 'Invalid or expired link. Sign in and request a new code.',
       bemVindo: 'Welcome', nomeObr: 'Enter first and last name.', mailObr: 'Enter a valid email.', telObr: 'Enter the phone with country code and number.', paisObr: 'Choose the country.', perfObr: 'Choose the main profile.', senhaCurta: 'The password needs at least 8 characters.', senhaObr: 'Enter the password.', rede: 'Could not connect. Try again.', demo: 'Demo mode: the account is saved only in this browser.', salvosVazio: 'You have not saved assets yet. Use ♡ Save on the cards.', salvosN: 'saved assets', socialErro: 'Could not complete the social sign-in.', naoVer: 'Email not verified' },
-    es: { entrar: 'Entrar / Registrarse', areaT: 'Mi cuenta', abaE: 'Entrar', abaC: 'Crear Cuenta', email: 'Correo', senha: 'Contraseña', senha8: 'Contraseña (mínimo 8 caracteres)', nome: 'Nombre completo', tel: 'Teléfono / WhatsApp', ddi: 'País / prefijo', pais: 'País', perfil: 'Perfil principal',
+    es: { f2T:'Verificación en dos pasos',f2Txt:'Abra su aplicación de autenticación e ingrese el código de 6 dígitos.',f2Cod:'Código de la aplicación',f2Btn:'Confirmar',f2Cfg:'Primer acceso: escanee el código QR con su aplicación de autenticación (Google Authenticator, Microsoft Authenticator, Authy) o escriba la clave. Luego ingrese el código de 6 dígitos.',f2Chave:'Clave de configuración',f2Voltar:'Volver',mDesk:'EXEC DESK · IA',entrar: 'Entrar / Registrarse', areaT: 'Mi cuenta', abaE: 'Entrar', abaC: 'Crear Cuenta', email: 'Correo', senha: 'Contraseña', senha8: 'Contraseña (mínimo 8 caracteres)', nome: 'Nombre completo', tel: 'Teléfono / WhatsApp', ddi: 'País / prefijo', pais: 'País', perfil: 'Perfil principal',
       pInv: 'Inversor / Comprador', pPro: 'Propietario', pCor: 'Corredor Licenciado', pImo: 'Inmobiliaria / Desarrolladora', btnE: 'Entrar', btnC: 'Crear cuenta', esqueci: 'Olvidé mi contraseña', ou: 'o continúe con', ver: 'Mostrar contraseña',
       mPerfil: 'Mi Perfil de Afinidad', mSalvos: 'Activos Guardados / Alertas', mAnuncios: 'Mis Anuncios', mSair: 'Salir', mVerificar: 'Verificar correo', conta: 'Cuenta', fechar: 'Cerrar',
       vT: 'Confirme su correo', vTxt: 'Enviamos un código de 6 dígitos y un enlace a', vCod: 'Código', vBtn: 'Confirmar', vRe: 'Reenviar código', vDepois: 'Verificar después', vOk: 'Correo confirmado.', vReOk: 'Enviamos un nuevo código.', vErro: 'Código incorrecto.', vLinkOk: '¡Correo confirmado! Gracias.', vLinkErro: 'Enlace inválido o vencido. Entre a su cuenta y pida un nuevo código.',
       bemVindo: 'Bienvenido(a)', nomeObr: 'Informe nombre y apellido.', mailObr: 'Informe un correo válido.', telObr: 'Informe el teléfono con prefijo y número.', paisObr: 'Elija el país.', perfObr: 'Elija el perfil principal.', senhaCurta: 'La contraseña necesita al menos 8 caracteres.', senhaObr: 'Informe la contraseña.', rede: 'No fue posible conectar. Intente de nuevo.', demo: 'Modo demostración: la cuenta queda guardada solo en este navegador.', salvosVazio: 'Aún no guardó activos. Use ♡ Guardar en las tarjetas.', salvosN: 'activos guardados', socialErro: 'No fue posible completar el acceso social.', naoVer: 'Correo no verificado' },
-    ar: { entrar: 'دخول / تسجيل', areaT: 'حسابي', abaE: 'دخول', abaC: 'إنشاء حساب', email: 'البريد الإلكتروني', senha: 'كلمة المرور', senha8: 'كلمة المرور (8 أحرف على الأقل)', nome: 'الاسم الكامل', tel: 'الهاتف / واتساب', ddi: 'الدولة / الرمز', pais: 'الدولة', perfil: 'الملف الرئيسي',
+    ar: { f2T:'التحقق بخطوتين',f2Txt:'افتح تطبيق المصادقة وأدخل الرمز المكوّن من 6 أرقام.',f2Cod:'رمز التطبيق',f2Btn:'تأكيد',f2Cfg:'أول دخول: امسح رمز QR بتطبيق المصادقة (Google Authenticator أو Microsoft Authenticator أو Authy) أو اكتب المفتاح أدناه. ثم أدخل الرمز المكوّن من 6 أرقام.',f2Chave:'مفتاح الإعداد',f2Voltar:'رجوع',mDesk:'EXEC DESK · IA',entrar: 'دخول / تسجيل', areaT: 'حسابي', abaE: 'دخول', abaC: 'إنشاء حساب', email: 'البريد الإلكتروني', senha: 'كلمة المرور', senha8: 'كلمة المرور (8 أحرف على الأقل)', nome: 'الاسم الكامل', tel: 'الهاتف / واتساب', ddi: 'الدولة / الرمز', pais: 'الدولة', perfil: 'الملف الرئيسي',
       pInv: 'مستثمر / مشترٍ', pPro: 'مالك', pCor: 'وسيط مرخّص', pImo: 'وكالة عقارية / مطوّر', btnE: 'دخول', btnC: 'إنشاء حساب', esqueci: 'نسيت كلمة المرور', ou: 'أو تابع باستخدام', ver: 'إظهار كلمة المرور',
       mPerfil: 'ملف التقارب الخاص بي', mSalvos: 'الأصول المحفوظة / التنبيهات', mAnuncios: 'إعلاناتي', mSair: 'خروج', mVerificar: 'تأكيد البريد', conta: 'الحساب', fechar: 'إغلاق',
       vT: 'أكّد بريدك الإلكتروني', vTxt: 'أرسلنا رمزًا من 6 أرقام ورابطًا إلى', vCod: 'الرمز', vBtn: 'تأكيد', vRe: 'إعادة إرسال الرمز', vDepois: 'التأكيد لاحقًا', vOk: 'تم تأكيد البريد.', vReOk: 'أرسلنا رمزًا جديدًا.', vErro: 'الرمز غير صحيح.', vLinkOk: 'تم تأكيد البريد. شكرًا!', vLinkErro: 'الرابط غير صالح أو منتهي. سجّل الدخول واطلب رمزًا جديدًا.',
@@ -73,11 +73,12 @@
   function abrirMenu(el) {
     const u = usuario(); if (!u) return abrirModal('entrar');
     if ($('ctMenu')) return fecharMenu();
-    const ehComite = u.perfil === 'auditor';
+    const ehComite = u.perfil === 'auditor' || u.perfil === 'founder_admin';
     const item = (id, rot, extra) => `<button type="button" role="menuitem" data-ct="${id}">${esc(rot)}${extra ? ` <small>${esc(extra)}</small>` : ''}</button>`;
     const naoVer = u.emailVerificado === false && cfg && cfg.email;
     const m = document.createElement('div'); m.id = 'ctMenu'; m.className = 'ct-menu'; m.setAttribute('role', 'menu');
     m.innerHTML = `<div class="ct-cab"><b>${esc(u.nome || '')}</b><span>${esc(u.email || '')}</span>${naoVer ? `<em>${esc(T('naoVer'))}</em>` : ''}</div>
+      ${u.perfil === 'founder_admin' ? item('desk', T('mDesk')) : ''}
       ${ehComite ? '' : item('perfil', T('mPerfil')) + item('salvos', T('mSalvos'))}
       ${!ehComite && ANUNCIANTE(u) ? item('anuncios', T('mAnuncios')) : ''}
       ${naoVer ? item('verificar', T('mVerificar')) : ''}
@@ -93,6 +94,7 @@
   async function acao(a) {
     if (a === 'perfil') { const b = $('vfPerfil'); if (b) b.click(); }
     else if (a === 'salvos') salvos();
+    else if (a === 'desk') { if (window.AdminOrigem) AdminOrigem.abrir(); }
     else if (a === 'anuncios') { if (window.Anunciar) Anunciar.abrir(); }
     else if (a === 'verificar') abrirModal('verificar');
     else if (a === 'sair') { try { await B().sair(); } catch (_) {} pintarTopo(); }
@@ -151,6 +153,19 @@
     $('ctArea').textContent = T('areaT'); $('ctFechar').setAttribute('aria-label', T('fechar'));
     const c = $('ctCorpo'); const err = S.erro ? `<p class="j-erro an-erro" role="alert">${esc(S.erro)}</p>` : '';
     const u = usuario();
+    if (S.passo === 'fa2') {
+      const D = S.fa2 || {};
+      $('ctTitulo').textContent = T('f2T');
+      c.innerHTML = `<p class="j-txt">${esc(T(D.qr ? 'f2Cfg' : 'f2Txt'))}</p>
+        ${D.qr ? `<div class="ct-qr"><img src="${esc(D.qr)}" alt="QR code" width="168" height="168"><small>${esc(T('f2Chave'))}</small><code dir="ltr">${esc(D.chave || '')}</code></div>` : ''}
+        <form class="j-form an-form" id="ctForm" novalidate>${campo('ctCod', T('f2Cod'), 'text', '', 'inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"')}${err}
+        <button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T('f2Btn'))}</button></form>
+        <button type="button" class="j-link j-alterna" data-ct-a="voltar">${esc(T('f2Voltar'))}</button>`;
+      $('ctForm').onsubmit = e => { e.preventDefault(); enviar2fa(); };
+      c.querySelectorAll('[data-ct-a="voltar"]').forEach(b => b.onclick = () => { S.passo = 'form'; S.fa2 = null; S.erro = ''; desenhar(); });
+      const ci = $('ctCod'); if (ci) { ci.addEventListener('input', () => { ci.value = ci.value.replace(/\D/g, '').slice(0, 6); }); ci.focus(); }
+      return;
+    }
     if (S.passo === 'verificar') {
       $('ctTitulo').textContent = T('vT');
       c.innerHTML = `<p class="j-txt">${esc(T('vTxt'))} <b>${esc((u && u.email) || S.d.email)}</b>.</p>
@@ -209,7 +224,18 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { S.erro = T('mailObr'); return desenhar(); }
     if (!senha) { S.erro = T('senhaObr'); return desenhar(); }
     S.ocupado = true; S.erro = ''; desenhar();
-    try { const us = await B().entrar(email, senha); S.ocupado = false; S.verificacao = false; pronto(us, false); }
+    try {
+      const us = await B().entrar(email, senha, true); S.ocupado = false; S.verificacao = false;
+      if (us && us.desafio) { S.fa2 = us; S.passo = 'fa2'; S.erro = ''; return desenhar(); }
+      pronto(us, false);
+    }
+    catch (e) { S.ocupado = false; S.erro = mensagem(e); desenhar(); }
+  }
+  async function enviar2fa() {
+    const cod = (($('ctCod') || {}).value || '').replace(/\D/g, '');
+    if (cod.length !== 6) { S.erro = T('f2Cod') + ' (6)'; return desenhar(); }
+    S.ocupado = true; S.erro = ''; desenhar();
+    try { const us = await B().confirmar2fa(S.fa2.desafio, cod); S.ocupado = false; S.fa2 = null; S.passo = 'form'; pronto(us, false); }
     catch (e) { S.ocupado = false; S.erro = mensagem(e); desenhar(); }
   }
   async function enviarCadastro() {
@@ -290,6 +316,7 @@
 
   // ---------- ligação ----------
   document.addEventListener('click', e => {
+    if (e.target.closest('.ao-btn')) return;   // botão dourado EXEC DESK tem ação própria
     const el = e.target.closest('[data-conta]');
     if (el) { e.preventDefault(); e.stopPropagation(); abrirMenuOuModal(el); return; }
     if (!e.target.closest('#ctMenu')) fecharMenu();

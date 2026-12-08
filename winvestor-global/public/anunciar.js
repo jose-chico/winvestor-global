@@ -546,7 +546,8 @@
       return WinAPI.req('POST', '/api/anuncios/leitura-pdf', { pdf: b64, subcategoria });
     },
     cadastrar: d => WinAPI.cadastrar(d),
-    entrar: (e, s) => WinAPI.entrar(e, s),
+    entrar: (e, s, a2) => WinAPI.entrar(e, s, a2),
+    confirmar2fa: (d, c) => WinAPI.confirmar2fa(d, c),
     sair: () => WinAPI.sair(),
     async perfis(perfis) { const r = await WinAPI.req('PUT', '/api/auth/perfis', { perfis }); WinAPI.trocarToken(r.token, r.usuario); return r.usuario; },
     async qualificar(q) { const r = await WinAPI.req('PUT', '/api/auth/qualificacao', q); WinAPI.atualizarUsuario(r.usuario); return r.usuario; },

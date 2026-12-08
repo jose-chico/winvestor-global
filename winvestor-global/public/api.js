@@ -11,7 +11,7 @@ window.WinAPI = (() => {
     try {
       r = await fetch(BASE + rota, {
         method: metodo,
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(window.__deskToken && /^\/api\/originacao/.test(rota) ? { 'X-Desk-Token': window.__deskToken } : {}) },
         body: corpo ? JSON.stringify(corpo) : undefined
       });
     } catch (_) { throw { status: 0, erro: 'rede', mensagem: '' }; }
@@ -43,7 +43,12 @@ window.WinAPI = (() => {
     get usuario() { return usuario; },
     async cadastrar(d) { const r = await req('POST', '/api/auth/cadastro', d); guardar(r.token, r.usuario); ultimaVerificacao = !!r.verificacao; return r.usuario; },
     get ultimaVerificacao() { return ultimaVerificacao; },
-    async entrar(email, senha) { const r = await req('POST', '/api/auth/login', { email, senha }); guardar(r.token, r.usuario); return r.usuario; },
+    async entrar(email, senha, aceita2fa) {
+      const r = await req('POST', '/api/auth/login', { email, senha });
+      if (r.desafio) { if (aceita2fa) return r; throw { mensagem: 'Esta conta exige o código do aplicativo autenticador. Entre pelo botão Entrar / Cadastrar do topo.' }; }
+      guardar(r.token, r.usuario); return r.usuario;
+    },
+    async confirmar2fa(desafio, codigo) { const r = await req('POST', '/api/auth/2fa', { desafio, codigo }); guardar(r.token, r.usuario); return r.usuario; },
     sair() { guardar(null, null); },
     atualizarUsuario(u) { if (u) usuario = u; },
     trocarToken(t, u) { guardar(t, u); }

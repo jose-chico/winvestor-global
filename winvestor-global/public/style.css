@@ -2909,3 +2909,26 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .ct-campo > span { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #9aa3b5; }
 #ctForm .ct-tel, #ctForm .ct-campo:has(.an-chips), #ctForm .ct-senha { grid-column: 1 / -1; }
 .ct-tel-l { grid-template-columns: minmax(150px, 45%) 1fr; }
+
+/* EXEC DESK · IA — botão dourado, PIN, Pitch Safe, 2FA */
+.ao-btn { border-color: #D4AF37; background: rgba(212,175,55,.08); color: #D4AF37; }
+.ao-btn:hover { background: rgba(212,175,55,.2); }
+.ao-topo h2 { color: #D4AF37; font-size: 13.5px; line-height: 1.3; }
+.ao-pitch { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ao-pitch small { color: #9aa3b5; font-size: 11.5px; }
+.ao-pitch-bt { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; border: 1px solid #d96a5f; background: rgba(217,106,95,.1); color: #f1a69e; font: 600 11.5px var(--f-marca); cursor: pointer; }
+.ao-pitch-bt.on { border-color: #3cc878; background: rgba(60,200,120,.12); color: #9be3b8; }
+.ao-idi button.ativo { background: #D4AF37; color: #111; border-color: #D4AF37; }
+.ao-pin-ov { z-index: 100001; display: flex; align-items: center; justify-content: center; background: rgba(5,8,14,.82); }
+.ao-pin-ov[hidden] { display: none; }
+.ao-pin-cx { position: relative; width: min(340px, 92vw); padding: 28px 22px 22px; border: 1px solid #D4AF37; border-radius: 16px; background: #0c111b; text-align: center; color: #e8ecf4; }
+.ao-pin-cx .ao-x { position: absolute; top: 8px; right: 10px; }
+.ao-pin-ic { color: #D4AF37; display: flex; justify-content: center; } .ao-pin-ic svg { width: 30px; height: 30px; }
+.ao-pin-cx h3 { margin: 8px 0 4px; font: 700 14px var(--f-marca); letter-spacing: .14em; color: #D4AF37; }
+.ao-pin-cx p { font-size: 13px; color: #b6bfd0; margin: 0 0 12px; }
+#aoPinI { width: 100%; box-sizing: border-box; text-align: center; letter-spacing: .6em; font-size: 22px; padding: 10px; border-radius: 10px; border: 1px solid #2a3350; background: #070b13; color: #fff; margin-bottom: 10px; }
+.ao-pin-erro { color: #f1a69e !important; font-size: 12.5px !important; }
+.ct-qr { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 6px 0 12px; }
+.ct-qr img { background: #fff; padding: 6px; border-radius: 10px; }
+.ct-qr small { color: #9aa3b5; font-size: 11px; }
+.ct-qr code { font-size: 13px; letter-spacing: .08em; word-break: break-all; text-align: center; color: #D4AF37; }

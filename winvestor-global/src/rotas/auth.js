@@ -7,6 +7,8 @@ const EMAIL = require('../email');
 const crypto = require('crypto');
 const { sha256 } = require('../util');
 const SOCIAL = require('../social');
+const FUN = require('../fundador');
+const QR = require('qrcode');
 
 // dados públicos do usuário (nunca devolve senha; documentos saem mascarados)
 const mascara = d => (d ? String(d).replace(/\d(?=\d{2})/g, '•') : null);
@@ -35,7 +37,7 @@ r.post('/cadastro', rota(async (req, res) => {
   if (telefone && !V.telefone(telefone)) return erro(res, 400, 'telefone_invalido', 'Informe o telefone com DDI, ex.: +55 11 99999-9999.');
   const { db } = req.store;
   const em = String(email).trim().toLowerCase();
-  if (db.usuarios.some(u => u.email === em)) return erro(res, 409, 'email_em_uso', 'Este e-mail já tem conta. Faça login.');
+  if (em === FUN.email() || em === COMITE_EMAIL || db.usuarios.some(u => u.email === em)) return erro(res, 409, 'email_em_uso', 'Este e-mail já tem conta. Faça login.');
   const u = {
     id: req.store.proximoId('usuarios'), nome: String(nome).trim(), email: em, tipoPessoa, perfis,
     perfil: perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor',
@@ -56,6 +58,17 @@ const COMITE = { id: 'comite', nome: 'Comitê de Auditoria', email: COMITE_EMAIL
 // POST /api/auth/login  { email, senha }
 r.post('/login', rota(async (req, res) => {
   const { email, senha } = req.body || {};
+  // Conta do Fundador (EXEC DESK · IA): senha → 2FA (aplicativo autenticador). Na primeira vez, mostra o QR para cadastrar o aplicativo.
+  if (FUN.ligado() && String(email || '').trim().toLowerCase() === FUN.email()) {
+    const st = FUN.estado(req.store.db);
+    if (FUN.bloqueado(st, 'bloqueioAte')) return erro(res, 429, 'bloqueado', `Muitas tentativas. Tente de novo em ${FUN.restaMin(st, 'bloqueioAte')} min.`);
+    if (!FUN.senhaOk(String(senha || ''))) { FUN.falha(st, 'falhas', 'bloqueioAte'); await req.store.salvar(); return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.'); }
+    const desafio = FUN.novoDesafio();
+    if (st.totp && st.totp.ativo) return res.json({ etapa: 'codigo', desafio });
+    if (!st.totp) { st.totp = { segredo: FUN.TOTP.novoSegredo(), ativo: false, ultimoPasso: 0 }; await req.store.salvar(); }
+    const uri = FUN.TOTP.otpauth(st.totp.segredo, FUN.email());
+    return res.json({ etapa: 'configurar', desafio, chave: st.totp.segredo, otpauth: uri, qr: await QR.toDataURL(uri, { margin: 1, width: 220 }) });
+  }
   if (COMITE_SENHA && String(email || '').trim().toLowerCase() === COMITE_EMAIL) {
     if (String(senha || '') !== COMITE_SENHA) return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.');
     return res.json({ token: gerarToken(COMITE), usuario: publico(COMITE) });
@@ -65,6 +78,21 @@ r.post('/login', rota(async (req, res) => {
   res.json({ token: gerarToken(u), usuario: publico(u) });
 }));
 
+
+// POST /api/auth/2fa  { desafio, codigo } — conclui o login do Fundador (e ativa o aplicativo autenticador na primeira vez)
+r.post('/2fa', rota(async (req, res) => {
+  const { desafio, codigo } = req.body || {};
+  if (!FUN.ligado() || !FUN.lerDesafio(desafio)) return erro(res, 401, 'desafio_invalido', 'Sessão de verificação vencida. Entre de novo.');
+  const st = FUN.estado(req.store.db);
+  if (FUN.bloqueado(st, 'bloqueioAte')) return erro(res, 429, 'bloqueado', `Muitas tentativas. Tente de novo em ${FUN.restaMin(st, 'bloqueioAte')} min.`);
+  if (!st.totp) return erro(res, 401, 'desafio_invalido', 'Entre de novo.');
+  const passo = FUN.TOTP.conferir(st.totp.segredo, codigo, { depoisDe: st.totp.ultimoPasso || 0 });
+  if (!passo) { FUN.falha(st, 'falhas', 'bloqueioAte'); await req.store.salvar(); return erro(res, 401, 'codigo_invalido', 'Código incorreto.'); }
+  st.totp.ativo = true; st.totp.ultimoPasso = passo; st.falhas = 0; st.bloqueioAte = 0;
+  (req.store.db.originacao = req.store.db.originacao || { crm: [], log: [] }).log.unshift({ em: agora(), acao: 'Login do Fundador (senha + 2FA)', comando: '', fontes: '' });
+  await req.store.salvar();
+  res.json({ token: gerarToken(FUN.FUNDADOR()), usuario: publico(FUN.FUNDADOR()) });
+}));
 
 // ---------- Esqueci minha senha ----------
 // A senha é guardada embaralhada (bcrypt), então ela nunca é "lembrada": o usuário recebe um link de uso único, válido por 1 hora,
@@ -77,7 +105,7 @@ r.post('/esqueci', rota(async (req, res) => {
   if (!V.email(em)) return erro(res, 400, 'email_invalido', 'Informe um e-mail válido.');
   const idioma = ['pt', 'en', 'es', 'ar'].includes((req.body || {}).idioma) ? req.body.idioma : 'pt';
   const resposta = { ok: true, envio: EMAIL.ativo() };
-  if (!EMAIL.ativo() || em === COMITE_EMAIL) return res.json(resposta);
+  if (!EMAIL.ativo() || em === COMITE_EMAIL || em === FUN.email()) return res.json(resposta);
   const { db } = req.store;
   const u = db.usuarios.find(x => x.email === em);
   if (!u) return res.json(resposta);
@@ -191,7 +219,7 @@ r.post('/social', rota(async (req, res) => {
   }
   if (!id.emailVerificado && b.provedor === 'google') return erro(res, 401, 'email_nao_verificado', 'O e-mail da sua conta Google não está verificado.');
   const { db } = req.store;
-  if (id.email === COMITE_EMAIL) return erro(res, 403, 'sem_permissao', 'Este e-mail não pode entrar por login social.');
+  if (id.email === COMITE_EMAIL || id.email === FUN.email()) return erro(res, 403, 'sem_permissao', 'Este e-mail não pode entrar por login social.');
   let u = db.usuarios.find(x => x.email === id.email), novo = false;
   if (!u) {
     const perfis = Array.isArray(b.perfis) && b.perfis.length && b.perfis.every(p => PERFIS.includes(p)) ? [...new Set(b.perfis)] : ['investidor'];
@@ -210,6 +238,7 @@ r.post('/social', rota(async (req, res) => {
 // GET /api/auth/eu
 r.get('/eu', exigirLogin(), (req, res) => {
   if (req.usuario.perfil === 'auditor') return res.json({ usuario: publico(COMITE) });
+  if (req.usuario.perfil === 'founder_admin' && FUN.ligado()) return res.json({ usuario: publico(FUN.FUNDADOR()) });
   const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
   if (!u) return erro(res, 404, 'usuario_nao_encontrado', 'Usuário não encontrado.');
   res.json({ usuario: publico(u) });

@@ -29,7 +29,7 @@ app.get('/api/taxonomia', (_req, res) => {
   res.json({ frentes: tx.FRENTES.map(f => ({ id: f.id, nome: f.nome, descricao: f.descricao })), categorias: tx.CATEGORIAS, status: tx.STATUS, mobiliario: tx.MOBILIARIO, comMobiliario: tx.COM_MOBILIARIO, selos: tx.SELOS, moedas: tx.MOEDAS });
 });
 // cada requisição das rotas abaixo recebe req.store (banco)
-for (const p of ['/api/auth', '/api/imoveis', '/api/favoritos', '/api/interesses', '/api/anuncios', '/api/jornadas', '/api/governanca', '/api/dataroom', '/api/demandas', '/api/parceiros', '/api/integracoes']) app.use(p, armazenamento.middleware);
+for (const p of ['/api/auth', '/api/imoveis', '/api/favoritos', '/api/interesses', '/api/anuncios', '/api/jornadas', '/api/governanca', '/api/dataroom', '/api/demandas', '/api/parceiros', '/api/integracoes', '/api/originacao']) app.use(p, armazenamento.middleware);
 app.use('/api/auth', require('./src/rotas/auth'));
 app.use('/api/imoveis', require('./src/rotas/imoveis'));
 app.use('/api/favoritos', require('./src/rotas/favoritos'));

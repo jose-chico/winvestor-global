@@ -621,15 +621,12 @@ test('EXCLUIR anúncio: rascunho e em auditoria saem; publicado não', async () 
   assert.equal((await chamar('DELETE', `/api/anuncios/${r.id}`, null, ta)).status, 404);
 });
 
-test('ORIGINAÇÃO IA: só comitê; sem chave fica desligada; resposta do Gemini é saneada', async () => {
+test('ORIGINAÇÃO IA: interpreta e saneia a resposta do Gemini; comitê NÃO acessa (só o Fundador)', async () => {
   const O = require('../src/originacao');
   assert.equal((await chamar('GET', '/api/originacao/status')).status, 401);
   const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
-  if (tc) {
-    const st = (await chamar('GET', '/api/originacao/status', null, tc)).json;
-    assert.equal(st.ligada, O.ligada());
-    if (!O.ligada()) assert.equal((await chamar('POST', '/api/originacao/mapear', { comando: 'Mapeie advogados no Japão' }, tc)).status, 503);
-  }
+  assert.ok(tc);
+  assert.equal((await chamar('GET', '/api/originacao/status', null, tc)).status, 403);   // PDF: exclusivo do Fundador
   const r = O.interpretar({ candidates: [{ content: { parts: [{ text: 'x {"parametros":{"pais_origem":"Japão","perfis":["advocacia"],"tese":"Brasil"},"instituicoes":[{"nome":"Firma Real","cidade_pais":"Tóquio / Japão","fonte_url":"javascript:alert(1)"},{"nome":""}]} y' }] }, groundingMetadata: { groundingChunks: [{ web: { uri: 'https://exemplo.jp' } }] } }] });
   assert.equal(r.instituicoes.length, 1); assert.equal(r.instituicoes[0].fonteUrl, ''); assert.deepEqual(r.fontes, ['https://exemplo.jp']); assert.equal(r.parametros.paisOrigem, 'Japão');
 });
@@ -840,4 +837,52 @@ test('PDF Especificação Unificada: topo com Entrar/Cadastrar, Rota B e textos 
   const dados = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'dados.js'), 'utf8');
   ['Perfil de Afinidade Ativo ✓', 'Affinity Profile Active ✓', 'Sign In / Register', 'Entrar / Cadastrar'].forEach(t => assert.ok(dados.includes(t), t));
   assert.ok(fsx.existsSync(pth.join(__dirname, '..', 'public', 'conta-topo.js')));
+});
+
+test('EXEC DESK · IA: Fundador com senha + 2FA (autenticador) + PIN; CRM e log no servidor; travas e bloqueio', async () => {
+  const T = require('../src/totp'), FUN = require('../src/fundador');
+  const E = 'fundador@winvestor.global';
+  // senha errada
+  assert.equal((await chamar('POST', '/api/auth/login', { email: E, senha: 'errada' })).status, 401);
+  // senha certa na 1ª vez: pede para cadastrar o aplicativo (QR + chave)
+  let r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' });
+  assert.equal(r.json.etapa, 'configurar'); assert.ok(r.json.qr.startsWith('data:image/png') && r.json.otpauth.startsWith('otpauth://totp/') && /^[A-Z2-7]+$/.test(r.json.chave));
+  assert.equal(r.json.token, undefined, 'sem 2FA não há token');
+  const chave = r.json.chave; let desafio = r.json.desafio;
+  // a mesma chave volta se pedir de novo (não troca no meio)
+  assert.equal((await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' })).json.chave, chave);
+  assert.equal((await chamar('POST', '/api/auth/2fa', { desafio: 'lixo', codigo: '123456' })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/2fa', { desafio, codigo: '000000' })).json.erro, 'codigo_invalido');
+  const passo = T.passoAtual();
+  r = await chamar('POST', '/api/auth/2fa', { desafio, codigo: T.codigo(chave, passo) });
+  assert.equal(r.status, 200); assert.equal(r.json.usuario.perfil, 'founder_admin'); const tf = r.json.token; assert.ok(tf);
+  assert.equal((await chamar('GET', '/api/auth/eu', null, tf)).json.usuario.perfil, 'founder_admin');
+  // o mesmo código não vale duas vezes
+  r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' }); assert.equal(r.json.etapa, 'codigo');
+  assert.equal((await chamar('POST', '/api/auth/2fa', { desafio: r.json.desafio, codigo: T.codigo(chave, passo) })).status, 401);
+  // e-mail reservado não cria conta comum
+  assert.equal((await chamar('POST', '/api/auth/cadastro', { nome: 'X Y', email: E, senha: 'abcdefgh1', origem: 'topo' })).status, 409);
+  // RBAC: visitante, investidor e comitê não entram; Fundador sem PIN também não
+  const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Inv Teste', email: 'inv.desk@teste.com', senha: 'abcdefgh1' })).json.token;
+  const tcm = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  for (const t of [undefined, ti, tcm]) assert.ok([401, 403].includes((await chamar('GET', '/api/originacao/dados', null, t)).status));
+  assert.equal((await chamar('GET', '/api/originacao/dados', null, tf)).json.erro, 'pin_necessario');
+  assert.equal((await chamar('GET', '/api/governanca/resumo', null, tf)).status, 403, 'Fundador não é comitê');
+  // PIN
+  assert.equal((await chamar('POST', '/api/originacao/pin', { pin: '111111' }, tf)).json.erro, 'pin_invalido');
+  r = await chamar('POST', '/api/originacao/pin', { pin: '123456' }, tf); assert.equal(r.status, 200); const desk = r.json.deskToken; assert.ok(desk);
+  const com = async (m, rota, corpo) => { const x = await fetch(base + rota, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tf, 'X-Desk-Token': desk }, body: corpo ? JSON.stringify(corpo) : undefined }); return { status: x.status, json: await x.json() }; };
+  // CRM e log no servidor
+  r = await com('POST', '/api/originacao/crm', { itens: [{ nome: 'Firma Teste LLP', local: 'Zurique / Suíça', esp: 'Multi-family office', canal: 'info@firma.ch', polo: 'Suíça' }, { nome: '' }] });
+  assert.equal(r.status, 201); assert.equal(r.json.crm.length, 1); assert.equal(r.json.crm[0].status, 'Mapeado');
+  const id = r.json.crm[0].id;
+  assert.equal((await com('PUT', `/api/originacao/crm/${id}`, { status: 'inexistente' })).status, 400);
+  r = await com('PUT', `/api/originacao/crm/${id}`, { status: 'Em contato' }); assert.equal(r.json.crm[0].status, 'Em contato');
+  await com('POST', '/api/originacao/log', { acao: 'Rascunho copiado para envio manual', comando: 'teste' });
+  r = await com('GET', '/api/originacao/dados'); assert.equal(r.json.crm[0].nome, 'Firma Teste LLP');
+  const acoes = r.json.log.map(l => l.acao).join(' | ');
+  ['Login do Fundador', 'PIN executivo incorreto', 'EXEC DESK desbloqueado', 'Salvou 1 no CRM', 'Em contato', 'Rascunho copiado'].forEach(t => assert.ok(acoes.includes(t), t));
+  // bloqueio após 5 senhas erradas
+  for (let i = 0; i < 5; i++) await chamar('POST', '/api/auth/login', { email: E, senha: 'x' + i });
+  r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' }); assert.equal(r.status, 429); assert.equal(r.json.erro, 'bloqueado');
 });
