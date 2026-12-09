@@ -938,3 +938,18 @@ test('Match Score: objetivo, horizonte, liquidez e países (PDF Contexto Geográ
   assert.equal(M.limparPerfil({ paisResid: 'XX', paisOrigem: 'PT', horizonte: 'longo', liquidez: 'x' }).paisOrigem, 'PT');
   assert.equal(M.limparPerfil({ paisResid: 'XX' }).paisResid, '');
 });
+
+test('Match Score: coerência país de origem + horizonte + moeda fica dentro do bloco de liquidez', () => {
+  const M = require('../src/match');
+  const ctx = { cot: { USDBRL: 5, EURBRL: 6 }, universo: [] };
+  const eu = { id: 1, tipo: 'Casa', regiao: 'europa', pais: 'Portugal', precoBRL: 2e6, rentabilidade: 6, selo: 'ouro', finalidade: 'comprar', situacao: 'pronto', moeda: 'EUR' };
+  const br = { ...eu, id: 2, regiao: 'brasil', pais: 'Brasil', moeda: 'BRL' };
+  const p = { objetivo: 'retorno', horizonte: 'longo', paisOrigem: 'PT', moeda: 'EUR' };
+  assert.ok(M.calcular(eu, p, ctx).total > M.calcular(br, p, ctx).total);
+  // horizonte curto + moeda da origem: favorece ativo na mesma moeda
+  const pc = { horizonte: 'curto', paisOrigem: 'PT', moeda: 'EUR' };
+  assert.ok(M.calcular(eu, pc, ctx).total > M.calcular(br, pc, ctx).total);
+  // sem país de origem não há efeito; o bloco continua com máximo 20
+  assert.equal(M.calcular(eu, { horizonte: 'longo' }, ctx).grupos.d.max, 20);
+  const g = M.calcular(eu, p, ctx).grupos.d; assert.ok(g.pts <= 20);
+});

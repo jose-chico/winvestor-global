@@ -1370,15 +1370,21 @@
     // países: nome no idioma da página (Intl.DisplayNames); campos opcionais, só dão contexto
     let nomePais = c => c; try { const dn = new Intl.DisplayNames([idioma], { type: 'region' }); nomePais = c => dn.of(c) || c; } catch (_) {}
     const sel = (campo, tit) => `<label class="mt-sel"><span>${esc(tit)}</span><select data-mtsel="${campo}"><option value="">${esc(t('paisSel'))}</option>${Object.keys(MT.PAISES).map(c => `<option value="${c}" ${p[campo] === c ? 'selected' : ''}>${esc(nomePais(c))}</option>`).join('')}</select></label>`;
-    const sug = p.paisResid ? MT.PAISES[p.paisResid][1] : '';
-    const dica = sug && p.moeda !== sug ? `<p class="mt-sug">${esc(t('sugMoeda').replace('{m}', sug))} <button type="button" class="j-link" data-mt="moeda:${sug}">${esc(t('sugUsar').replace('{m}', sug))}</button></p>` : '';
+    // moeda sugerida: pela residência; sem residência, pelo país de origem (só sugestão, nunca troca sozinho)
+    const sug = p.paisResid ? MT.PAISES[p.paisResid][1] : p.paisOrigem ? MT.PAISES[p.paisOrigem][1] : '';
+    const dica = sug && p.moeda !== sug ? `<p class="mt-sug">${esc(t(p.paisResid ? 'sugMoeda' : 'sugMoedaOrig').replace('{m}', sug))} <button type="button" class="j-link" data-mt="moeda:${sug}">${esc(t('sugUsar').replace('{m}', sug))}</button></p>` : '';
+    // corredor de capital (de onde vem o capital → onde quer investir) e coerência com a moeda: só leitura do perfil, não muda a pontuação
+    const alvo = p.regioes.length ? p.regioes.map(r => t(r)).join(', ') : (p.paisResid ? nomePais(p.paisResid) : '');
+    const corr = p.paisOrigem && alvo ? `<p class="mt-corr"><b>${esc(t('corrT'))}:</b> ${esc(nomePais(p.paisOrigem))} → ${esc(alvo)}</p>` : '';
+    const moOrig = p.paisOrigem ? MT.PAISES[p.paisOrigem][1] : '';
+    const aviso = moOrig && p.moeda && p.moeda !== moOrig ? `<p class="mt-sug mt-aviso">${esc(t('corrAviso').replace('{o}', nomePais(p.paisOrigem)).replace('{a}', moOrig).replace('{b}', p.moeda))}</p>` : '';
     // precisão do perfil: quanto do Match já é personalizado (critérios declarados por bloco; completude vem do anúncio)
     const tem = { moeda: !!p.moeda, faixa: !!p.faixa, tipos: p.tipos.length > 0, regioes: p.regioes.length > 0, objetivo: !!p.objetivo, horizonte: !!p.horizonte, liquidez: !!p.liquidez };
     const G = [['mtA', 30, ['moeda', 'faixa']], ['mtB', 30, ['tipos', 'regioes', 'objetivo']], ['mtD', 20, ['horizonte', 'liquidez']]];
     const feitos = Object.values(tem).filter(Boolean).length, total = Object.keys(tem).length;
     const linhas = G.map(([k, pts, cs]) => { const f = cs.filter(c => tem[c]).length / cs.length; return [t(k), pts, f, `${cs.filter(c => tem[c]).length}/${cs.length}`]; }).concat([[t('mtC'), 20, 1, t('precAuto')]]);
     const pct = Math.round(linhas.reduce((s, l) => s + l[1] * l[2], 0));
-    $('mtCorpo').innerHTML = `<div class="mt-ctx"><h4>${t('ctxT')}</h4><div class="mt-ctx-l">${sel('paisResid', t('paisResid'))}${sel('paisOrigem', t('paisOrigem'))}</div>${dica}</div>
+    $('mtCorpo').innerHTML = `<div class="mt-ctx"><h4>${t('ctxT')}</h4><div class="mt-ctx-l">${sel('paisResid', t('paisResid'))}${sel('paisOrigem', t('paisOrigem'))}</div>${dica}${corr}${aviso}</div>
       ${grupo(t('mtMoeda'), MT.MOEDAS.map(m => chip('moeda', m, m, p.moeda === m)).join(''))}
       ${grupo(t('mtTicket'), MT.FAIXAS.map(f => chip('faixa', f.id, simb + ' ' + t('fx_' + f.id), p.faixa === f.id)).join(''))}
       ${grupo(t('mtTipos'), MT.TIPOS.map(v => chip('tipos', v, t(v), p.tipos.includes(v))).join(''))}

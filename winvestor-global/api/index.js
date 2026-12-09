@@ -3,7 +3,6 @@
 // para o Express enxergar /api/imoveis, /api/jornadas/3/kyc etc.
 const app = require('../server');
 
-
 module.exports = (req, res) => {
   const u = new URL(req.url, 'http://local');
   if (u.searchParams.has('__rota')) {

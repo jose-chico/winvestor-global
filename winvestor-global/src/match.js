@@ -6,6 +6,7 @@
 //   (c) Conformidade documental e completude do ativo ....... 20 pontos
 //   (d) Risco-retorno, liquidez e microrregião .............. 20 pontos (12 + 8)
 // PDF "Match Score, Contexto Geográfico e Análise Comportamental": objetivo passa a pontuar em (b); horizonte e liquidez em (d).
+// Coerência origem + horizonte + moeda entra só no bloco de liquidez/horizonte (8 pts), sem mudar os pesos aprovados.
 // País onde reside e país de origem são só contexto (sugestão de moeda; o de origem alimenta o objetivo "Retorno para o país de origem").
 // Sem perfil declarado, (a) e (b) ficam em 75% (neutro). Ao declarar o perfil, o Match passa a ser pessoal.
 // Fase 2: os pesos são recalibrados pela IA preditiva (Vertex AI) com o histórico de negócios.
@@ -82,6 +83,12 @@
     if (perfil.horizonte === 'curto') v.push(prontoIm(im) ? 1 : emObra(im) ? 0.3 : 0.6);
     if (perfil.horizonte === 'medio') v.push(0.8);
     if (perfil.horizonte === 'longo') v.push(emObra(im) ? 1 : 0.7);
+    // coerência do país de origem com horizonte e moeda (PROPOSTA a validar com o Sérgio; fica dentro dos 8 pts de liquidez/horizonte)
+    const org = PAISES[perfil.paisOrigem];
+    if (org && perfil.horizonte) {
+      if (perfil.objetivo === 'retorno' && perfil.horizonte === 'longo') v.push(im.regiao === org[0] ? 1 : 0.4);
+      if (perfil.moeda && perfil.moeda === org[1]) v.push(perfil.horizonte === 'curto' ? (moedaDoAtivo(im) === perfil.moeda ? 1 : 0.5) : 0.8);
+    }
     return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NEUTRO;
   }
   const temLista = v => Array.isArray(v) && v.length > 0;
