@@ -727,6 +727,7 @@
     const im = IMOVEIS.find(i => i.id === id);
     if (!im) return;
     imAberto = im;
+    if (window.Interesse) { Interesse.sinal('tipologia', im.tipo); Interesse.sinal('regiao', im.regiao); }
     Object.entries(marcadores).forEach(([k, m]) => { const a = Number(k) === id; m.setIcon(iconePino(a)); m.setZIndexOffset(a ? 1000 : 0); });
     renderizarPainelMapa(im);
     if (mapa && voar) aproximar(im, 16);
@@ -1313,6 +1314,7 @@
     if (!$('vf')) return;
     Object.entries(VF_MAPA).forEach(([id, k]) => $(id).addEventListener('change', () => {
       vf[k] = $(id).value;
+      if (window.Interesse && vf[k]) { Interesse.sinal('filtro', k); if (k === 'local') Interesse.sinal('regiao', vf[k].replace(/^[a-z]:/, '')); }
       if (k === 'cat') { vf.sub = ''; vf.mob = ''; preencherVitrineFiltros(); }
       atualizarVfInfo(); buscar();
     }));
@@ -1331,11 +1333,12 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mtOverlay').hidden) fecharPerfilMatch(); });
     $('mtSalvar').addEventListener('click', () => salvarPerfilMatch(rascunhoPerfil));
     $('mtLimpar').addEventListener('click', () => salvarPerfilMatch(MT.limparPerfil({})));
+    $('mtCorpo').addEventListener('change', e => { const x = e.target.closest('[data-mtsel]'); if (!x) return; rascunhoPerfil[x.dataset.mtsel] = x.value; renderizarPerfilMatch(); const f = document.querySelector(`#mtCorpo [data-mtsel="${x.dataset.mtsel}"]`); if (f) f.focus(); });
     $('mtCorpo').addEventListener('click', e => {
       const b = e.target.closest('[data-mt]'); if (!b) return;
       const [campo, valor] = b.dataset.mt.split(':');
       if (campo === 'tipos' || campo === 'regioes') {
-        const l = rascunhoPerfil[campo], i = l.indexOf(valor); if (i >= 0) l.splice(i, 1); else l.push(valor);
+        const l = rascunhoPerfil[campo], i = l.indexOf(valor); if (i >= 0) l.splice(i, 1); else { l.push(valor); if (window.Interesse) Interesse.sinal(campo === 'tipos' ? 'tipologia' : 'regiao', valor); }
       } else rascunhoPerfil[campo] = rascunhoPerfil[campo] === valor ? '' : valor;
       renderizarPerfilMatch();
     });
@@ -1364,13 +1367,29 @@
     const p = rascunhoPerfil, simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[p.moeda || 'BRL'];
     const chip = (campo, v, rot, on) => `<button type="button" class="${on ? 'ativo' : ''}" aria-pressed="${on}" data-mt="${campo}:${v}">${esc(rot)}</button>`;
     const grupo = (tit, html) => `<div class="mt-grupo"><h4>${tit}</h4><div class="an-chips">${html}</div></div>`;
-    $('mtCorpo').innerHTML = `<p class="j-txt">${t('mtIntro')}</p>
+    // países: nome no idioma da página (Intl.DisplayNames); campos opcionais, só dão contexto
+    let nomePais = c => c; try { const dn = new Intl.DisplayNames([idioma], { type: 'region' }); nomePais = c => dn.of(c) || c; } catch (_) {}
+    const sel = (campo, tit) => `<label class="mt-sel"><span>${esc(tit)}</span><select data-mtsel="${campo}"><option value="">${esc(t('paisSel'))}</option>${Object.keys(MT.PAISES).map(c => `<option value="${c}" ${p[campo] === c ? 'selected' : ''}>${esc(nomePais(c))}</option>`).join('')}</select></label>`;
+    const sug = p.paisResid ? MT.PAISES[p.paisResid][1] : '';
+    const dica = sug && p.moeda !== sug ? `<p class="mt-sug">${esc(t('sugMoeda').replace('{m}', sug))} <button type="button" class="j-link" data-mt="moeda:${sug}">${esc(t('sugUsar').replace('{m}', sug))}</button></p>` : '';
+    // precisão do perfil: quanto do Match já é personalizado (critérios declarados por bloco; completude vem do anúncio)
+    const tem = { moeda: !!p.moeda, faixa: !!p.faixa, tipos: p.tipos.length > 0, regioes: p.regioes.length > 0, objetivo: !!p.objetivo, horizonte: !!p.horizonte, liquidez: !!p.liquidez };
+    const G = [['mtA', 30, ['moeda', 'faixa']], ['mtB', 30, ['tipos', 'regioes', 'objetivo']], ['mtD', 20, ['horizonte', 'liquidez']]];
+    const feitos = Object.values(tem).filter(Boolean).length, total = Object.keys(tem).length;
+    const linhas = G.map(([k, pts, cs]) => { const f = cs.filter(c => tem[c]).length / cs.length; return [t(k), pts, f, `${cs.filter(c => tem[c]).length}/${cs.length}`]; }).concat([[t('mtC'), 20, 1, t('precAuto')]]);
+    const pct = Math.round(linhas.reduce((s, l) => s + l[1] * l[2], 0));
+    $('mtCorpo').innerHTML = `<div class="mt-ctx"><h4>${t('ctxT')}</h4><div class="mt-ctx-l">${sel('paisResid', t('paisResid'))}${sel('paisOrigem', t('paisOrigem'))}</div>${dica}</div>
       ${grupo(t('mtMoeda'), MT.MOEDAS.map(m => chip('moeda', m, m, p.moeda === m)).join(''))}
       ${grupo(t('mtTicket'), MT.FAIXAS.map(f => chip('faixa', f.id, simb + ' ' + t('fx_' + f.id), p.faixa === f.id)).join(''))}
       ${grupo(t('mtTipos'), MT.TIPOS.map(v => chip('tipos', v, t(v), p.tipos.includes(v))).join(''))}
       ${grupo(t('mtRegioes'), MT.REGIOES.map(v => chip('regioes', v, t(v), p.regioes.includes(v))).join(''))}
       ${grupo(t('mtObjetivo'), MT.OBJETIVOS.map(v => chip('objetivo', v, t('ob_' + v), p.objetivo === v)).join(''))}
-      <p class="mt-nota">(a) ${t('mtA')} 30 · (b) ${t('mtB')} 30 · (c) ${t('mtC')} 20 · (d) ${t('mtD')} 20</p>`;
+      ${grupo(t('horizT'), MT.HORIZONTES.map(v => chip('horizonte', v, t('h_' + v), p.horizonte === v)).join(''))}
+      ${grupo(t('liqT'), MT.LIQUIDEZ.map(v => chip('liquidez', v, t('l_' + v), p.liquidez === v)).join(''))}
+      <div class="mt-prec" role="group" aria-label="${esc(t('precT'))}"><div class="mt-prec-topo"><b>${esc(t('precT'))}</b><span>${pct}% · ${esc(t('precDe').replace('{n}', feitos).replace('{t}', total))}</span></div>
+        <div class="mt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+        <ul class="mt-prec-l">${linhas.map(l => `<li><span>${esc(l[0])}</span><em>${l[1]} pts</em><div class="mt-barra mini"><i style="width:${Math.round(l[2] * 100)}%"></i></div><small>${esc(l[3])}</small></li>`).join('')}</ul>
+        <p class="mt-nota">${esc(t('precNota'))}</p></div>`;
   }
   // ---------- Perfil rápido: 4 micro-perguntas (zero-party data); cada resposta ajusta o Match Score na hora ----------
   let mqFoco = null;

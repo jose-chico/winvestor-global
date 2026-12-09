@@ -3003,3 +3003,30 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 .pk-acel-benef .an-saiba, .pk-tese .an-saiba { display: block; margin: 4px 0 0; }
 /* 5 faixas (Imobiliária): uma única linha no desktop, com "Grande Carteira" alinhada ao conjunto */
 @media (min-width: 900px) { .pk-pacotes:not(.pk-modal):has(> button:nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } }
+
+/* ===== Match Score: contexto geográfico, horizonte/liquidez e barra de precisão do perfil ===== */
+.mt-ctx { margin-top: 4px; }
+.mt-ctx h4 { margin: 0 0 8px; font: 600 12.5px var(--f-marca); letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+.mt-ctx-l { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mt-sel { display: grid; gap: 4px; font-size: 13px; color: var(--texto-2); }
+.mt-sel select { width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: var(--texto); font: inherit; font-size: 14px; }
+.mt-sel select:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.mt-sug { margin: 8px 0 0; font-size: 13.5px; color: var(--texto-2); }
+.mt-prec { margin-top: 22px; padding: 14px 16px; border: 1px solid var(--linha); border-radius: 14px; background: rgba(255,255,255,.03); }
+.mt-prec-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 14px; color: var(--texto); }
+.mt-prec-topo span { font: 600 14px var(--f-dado); color: var(--ouro-claro); }
+.mt-barra { height: 8px; margin-top: 8px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+.mt-barra i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--ouro), var(--ouro-claro)); transition: width .3s ease; }
+.mt-barra.mini { height: 5px; margin: 0; }
+.mt-prec-l { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.mt-prec-l li { display: grid; grid-template-columns: minmax(0, 1fr) 52px 90px auto; gap: 10px; align-items: center; font-size: 13.5px; color: var(--texto-2); }
+.mt-prec-l em { font: 500 13px var(--f-dado); font-style: normal; color: var(--ouro-claro); text-align: end; }
+.mt-prec-l small { font-size: 12.5px; color: var(--suave); min-width: 34px; }
+.mt-prec .mt-nota { margin-top: 12px; font: 400 13px/1.5 inherit; }
+@media (max-width: 560px) {
+  .mt-ctx-l { grid-template-columns: 1fr; }
+  .mt-prec-l li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .mt-prec-l li .mt-barra { grid-column: 1 / -1; order: 5; }
+  .mt-prec-l small { text-align: end; }
+}
+.mt-prec .mt-nota { font: inherit; font-size: 13px; line-height: 1.5; }

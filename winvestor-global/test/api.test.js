@@ -302,7 +302,7 @@ test('interesses (leads)', async () => {
   assert.equal((await chamar('POST', '/api/interesses', { tipo: 'mapear_demanda', email: 'lead@exemplo.com' })).status, 201);
 });
 
-test('Match Score: regra da diretoria (ticket/moeda 30 · tipologia/local 30 · completude 20 · risco-retorno 20)', () => {
+test('Match Score: regra da diretoria (moeda/ticket 30 · tipologia/região/objetivo 30 · risco/liquidez 20 · conformidade/completude 20)', () => {
   const M = require('../src/match');
   assert.deepEqual(Object.values(M.PESOS).reduce((s, v) => s + v, 0), 100);
   const universo = [
@@ -323,7 +323,7 @@ test('Match Score: regra da diretoria (ticket/moeda 30 · tipologia/local 30 · 
   const base = { ...universo[2] };
   assert.ok(M.calcular({ ...base, completude: 100 }, {}, ctx).total > M.calcular({ ...base, completude: 40 }, {}, ctx).total);
   // perfil inválido é limpo
-  assert.deepEqual(M.limparPerfil({ moeda: 'JPY', tipos: ['Casa', 'Nave'], objetivo: 'x' }), { moeda: '', faixa: '', tipos: ['Casa'], regioes: [], objetivo: '' });
+  assert.deepEqual(M.limparPerfil({ moeda: 'JPY', tipos: ['Casa', 'Nave'], objetivo: 'x' }), { moeda: '', faixa: '', tipos: ['Casa'], regioes: [], objetivo: '', horizonte: '', liquidez: '', paisResid: '', paisOrigem: '' });
   assert.equal(M.nivel(90), 'alto'); assert.equal(M.nivel(75), 'medio'); assert.equal(M.nivel(50), 'base');
 });
 
@@ -912,4 +912,29 @@ test('registro de receitas: 4 metadados obrigatórios, idempotência e resumo se
   const res = R.resumo(db);
   assert.equal(res.total_liquido_usd, 100); assert.equal(res.registros, 1); assert.deepEqual(res.por_pais, { EUA: 100 });
   assert.equal(R.resumo(db, { incluirSimulados: true }).total_liquido_usd, 150);
+});
+
+test('Match Score: objetivo, horizonte, liquidez e países (PDF Contexto Geográfico)', () => {
+  const M = require('../src/match');
+  assert.deepEqual(M.PESOS, { ticket: 20, moeda: 10, tipo: 10, local: 10, objetivo: 10, completude: 20, risco: 12, liquidez: 8 });
+  const ctx = { cot: { USDBRL: 5, EURBRL: 6 }, universo: [] };
+  const pronto = { id: 1, tipo: 'Casa', regiao: 'europa', pais: 'Portugal', precoBRL: 2e6, rentabilidade: 6, selo: 'ouro', finalidade: 'comprar', situacao: 'pronto' };
+  const obra = { ...pronto, id: 2, situacao: 'na_planta' };
+  // liquidez rápida favorece imóvel pronto; estruturação favorece obra
+  assert.ok(M.calcular(pronto, { liquidez: 'rapida' }, ctx).total > M.calcular(obra, { liquidez: 'rapida' }, ctx).total);
+  assert.ok(M.calcular(obra, { liquidez: 'estruturacao', horizonte: 'longo' }, ctx).total > M.calcular(pronto, { liquidez: 'estruturacao', horizonte: 'longo' }, ctx).total);
+  // retorno ao país de origem: favorece a região do país de origem
+  const br = { ...pronto, id: 3, regiao: 'brasil', pais: 'Brasil' };
+  const pf = { objetivo: 'retorno', paisOrigem: 'PT' };
+  assert.ok(M.calcular(pronto, pf, ctx).total > M.calcular(br, pf, ctx).total);
+  // diversificação cambial: ativo em moeda diferente da moeda do capital
+  assert.ok(M.calcular(pronto, { objetivo: 'cambial', moeda: 'BRL' }, ctx).total > M.calcular(br, { objetivo: 'cambial', moeda: 'BRL' }, ctx).total);
+  // países são só contexto: não personalizam sozinhos; horizonte/liquidez personalizam
+  assert.equal(M.calcular(pronto, { paisResid: 'US', paisOrigem: 'BR' }, ctx).personalizado, false);
+  assert.equal(M.calcular(pronto, { horizonte: 'curto' }, ctx).personalizado, true);
+  // grupos continuam somando 30/30/20/20
+  const g = M.calcular(pronto, { objetivo: 'renda' }, ctx).grupos;
+  assert.deepEqual([g.a.max, g.b.max, g.c.max, g.d.max], [30, 30, 20, 20]);
+  assert.equal(M.limparPerfil({ paisResid: 'XX', paisOrigem: 'PT', horizonte: 'longo', liquidez: 'x' }).paisOrigem, 'PT');
+  assert.equal(M.limparPerfil({ paisResid: 'XX' }).paisResid, '');
 });
