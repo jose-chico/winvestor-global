@@ -2962,3 +2962,44 @@ small, figcaption { font-size: max(12px, 1em); }
 
 .ir-tab .ao-rl { grid-template-columns: 1.4fr .9fr 1.1fr; }
 .ir-flag { vertical-align: -3px; border-radius: 2px; margin-right: 4px; object-fit: cover; }
+
+/* ===== Ajustes de didática, clareza visual e destaque de preços ===== */
+/* "Saiba mais" por clique (funciona igual no desktop e no celular) */
+.an-curto { display: inline; }
+.an-saiba { display: inline; margin-inline-start: 6px; }
+.an-saiba summary { display: inline; cursor: pointer; color: var(--ouro-claro); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.an-saiba summary::-webkit-details-marker { display: none; }
+.an-saiba summary:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; border-radius: 4px; }
+.an-saiba[open] summary { display: block; margin: 6px 0 2px; }
+.an-saiba p { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(217,174,98,.3); background: rgba(217,174,98,.06); font-size: 13.5px; line-height: 1.55; color: var(--texto); }
+/* "Preencher a partir de um PDF": ação secundária, compacta */
+details.an-pdf-det { padding: 0; }
+details.an-pdf-det > summary { cursor: pointer; padding: 10px 14px; font-size: 14px; color: var(--texto-2); list-style: none; }
+details.an-pdf-det > summary::-webkit-details-marker { display: none; }
+details.an-pdf-det > summary::before { content: '+'; display: inline-block; width: 18px; color: var(--ouro-claro); font-weight: 700; }
+details.an-pdf-det[open] > summary::before { content: '–'; }
+details.an-pdf-det > :not(summary) { margin-inline: 14px; }
+details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
+/* subperfil agrupado ao card do perfil */
+.pk-imob { margin-top: -2px; padding: 12px 14px; border: 1px solid var(--ouro); border-top-width: 3px; border-radius: 0 0 14px 14px; background: rgba(217,174,98,.06); }
+.pk-imob > span { font-weight: 600; color: var(--ouro-claro); }
+/* preços: valor em destaque, rótulos em segundo plano */
+.pk-pacotes em { font-size: 24px; font-weight: 700; line-height: 1.15; color: #fff; }
+.pk-pacotes em small { font-size: 13px; font-weight: 400; color: var(--suave); }
+.pk-pacotes button { padding: 16px 16px; gap: 6px; }
+.pk-pacotes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.pk-pacotes.pk-modal { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.pk-acel { gap: 12px; }
+.pk-acel em { font-size: 18px; font-weight: 700; color: #fff; }
+.pk-acel b { font-size: 13.5px; font-weight: 500; color: var(--suave); }
+.pk-portes em { font-size: 20px; font-weight: 700; color: #fff; }
+@media (min-width: 900px) { .jornada-caixa:has(.pk) { width: min(1020px, 100%); } }
+@media (max-width: 720px) {
+  .pk-pacotes em { font-size: 20px; }
+  .pk-acel em { font-size: 16px; }
+  .pk-pacotes { gap: 8px; }
+}
+.pk-pacotes em small, .pk-pacotes em small:last-child { display: block; white-space: normal; margin-top: 2px; }
+.pk-acel-benef .an-saiba, .pk-tese .an-saiba { display: block; margin: 4px 0 0; }
+/* 5 faixas (Imobiliária): uma única linha no desktop, com "Grande Carteira" alinhada ao conjunto */
+@media (min-width: 900px) { .pk-pacotes:not(.pk-modal):has(> button:nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } }
