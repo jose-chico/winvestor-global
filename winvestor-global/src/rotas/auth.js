@@ -9,6 +9,7 @@ const { sha256 } = require('../util');
 const SOCIAL = require('../social');
 const FUN = require('../fundador');
 const QR = require('qrcode');
+const IRD = require('../irdesk');
 
 // dados públicos do usuário (nunca devolve senha; documentos saem mascarados)
 const mascara = d => (d ? String(d).replace(/\d(?=\d{2})/g, '•') : null);
@@ -37,7 +38,7 @@ r.post('/cadastro', rota(async (req, res) => {
   if (telefone && !V.telefone(telefone)) return erro(res, 400, 'telefone_invalido', 'Informe o telefone com DDI, ex.: +55 11 99999-9999.');
   const { db } = req.store;
   const em = String(email).trim().toLowerCase();
-  if (em === FUN.email() || em === COMITE_EMAIL || db.usuarios.some(u => u.email === em)) return erro(res, 409, 'email_em_uso', 'Este e-mail já tem conta. Faça login.');
+  if (em === FUN.email() || em === COMITE_EMAIL || IRD.achar(db, em) || db.usuarios.some(u => u.email === em)) return erro(res, 409, 'email_em_uso', 'Este e-mail já tem conta. Faça login.');
   const u = {
     id: req.store.proximoId('usuarios'), nome: String(nome).trim(), email: em, tipoPessoa, perfis,
     perfil: perfis.some(p => ANUNCIANTES.includes(p)) ? 'anunciante' : 'investidor',
@@ -69,6 +70,19 @@ r.post('/login', rota(async (req, res) => {
     const uri = FUN.TOTP.otpauth(st.totp.segredo, FUN.email());
     return res.json({ etapa: 'configurar', desafio, chave: st.totp.segredo, otpauth: uri, qr: await QR.toDataURL(uri, { margin: 1, width: 220 }) });
   }
+  // Contas do IR Desk (sócio INVESTOR_PARTNER e financeiro): senha → 2FA. O sócio só entra com a feature flag ligada.
+  const ird = IRD.achar(req.store.db, email);
+  if (ird) {
+    if (!ird.ativo) return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.');
+    if (IRD.bloqueada(ird)) return erro(res, 429, 'bloqueado', `Muitas tentativas. Tente de novo em ${IRD.restaMin(ird)} min.`);
+    if (!(await IRD.senhaOk(ird, senha))) { IRD.falha(ird); await req.store.salvar(); return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.'); }
+    if (ird.papel === 'investor_partner' && !IRD.estado(req.store.db).flag) return erro(res, 403, 'irdesk_desligado', 'O IR Desk ainda não foi liberado.');
+    const desafio = IRD.novoDesafio(ird);
+    if (ird.totp && ird.totp.ativo) return res.json({ etapa: 'codigo', desafio });
+    if (!ird.totp) { ird.totp = { segredo: IRD.TOTP.novoSegredo(), ativo: false, ultimoPasso: 0 }; await req.store.salvar(); }
+    const uri = IRD.TOTP.otpauth(ird.totp.segredo, ird.email);
+    return res.json({ etapa: 'configurar', desafio, chave: ird.totp.segredo, otpauth: uri, qr: await QR.toDataURL(uri, { margin: 1, width: 220 }) });
+  }
   if (COMITE_SENHA && String(email || '').trim().toLowerCase() === COMITE_EMAIL) {
     if (String(senha || '') !== COMITE_SENHA) return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.');
     return res.json({ token: gerarToken(COMITE), usuario: publico(COMITE) });
@@ -82,7 +96,18 @@ r.post('/login', rota(async (req, res) => {
 // POST /api/auth/2fa  { desafio, codigo } — conclui o login do Fundador (e ativa o aplicativo autenticador na primeira vez)
 r.post('/2fa', rota(async (req, res) => {
   const { desafio, codigo } = req.body || {};
-  if (!FUN.ligado() || !FUN.lerDesafio(desafio)) return erro(res, 401, 'desafio_invalido', 'Sessão de verificação vencida. Entre de novo.');
+  const pd = FUN.lerDesafio(desafio);
+  if (pd && pd.sub !== 'fundador') {   // conta do IR Desk (sócio / financeiro)
+    const c = IRD.porId(req.store.db, pd.sub);
+    if (!c || !c.ativo || !c.totp) return erro(res, 401, 'desafio_invalido', 'Sessão de verificação vencida. Entre de novo.');
+    if (IRD.bloqueada(c)) return erro(res, 429, 'bloqueado', `Muitas tentativas. Tente de novo em ${IRD.restaMin(c)} min.`);
+    const passoC = IRD.TOTP.conferir(c.totp.segredo, codigo, { depoisDe: c.totp.ultimoPasso || 0 });
+    if (!passoC) { IRD.falha(c); await req.store.salvar(); return erro(res, 401, 'codigo_invalido', 'Código incorreto.'); }
+    c.totp.ativo = true; c.totp.ultimoPasso = passoC; c.falhas = 0; c.bloqueioAte = 0;
+    IRD.log(req.store.db, c.nome, 'Login (senha + 2FA)'); await req.store.salvar();
+    return res.json({ token: gerarToken(IRD.publicoConta(c)), usuario: IRD.publicoConta(c) });
+  }
+  if (!FUN.ligado() || !pd) return erro(res, 401, 'desafio_invalido', 'Sessão de verificação vencida. Entre de novo.');
   const st = FUN.estado(req.store.db);
   if (FUN.bloqueado(st, 'bloqueioAte')) return erro(res, 429, 'bloqueado', `Muitas tentativas. Tente de novo em ${FUN.restaMin(st, 'bloqueioAte')} min.`);
   if (!st.totp) return erro(res, 401, 'desafio_invalido', 'Entre de novo.');
@@ -105,7 +130,7 @@ r.post('/esqueci', rota(async (req, res) => {
   if (!V.email(em)) return erro(res, 400, 'email_invalido', 'Informe um e-mail válido.');
   const idioma = ['pt', 'en', 'es', 'ar'].includes((req.body || {}).idioma) ? req.body.idioma : 'pt';
   const resposta = { ok: true, envio: EMAIL.ativo() };
-  if (!EMAIL.ativo() || em === COMITE_EMAIL || em === FUN.email()) return res.json(resposta);
+  if (!EMAIL.ativo() || em === COMITE_EMAIL || em === FUN.email() || IRD.achar(req.store.db, em)) return res.json(resposta);
   const { db } = req.store;
   const u = db.usuarios.find(x => x.email === em);
   if (!u) return res.json(resposta);
@@ -219,7 +244,7 @@ r.post('/social', rota(async (req, res) => {
   }
   if (!id.emailVerificado && b.provedor === 'google') return erro(res, 401, 'email_nao_verificado', 'O e-mail da sua conta Google não está verificado.');
   const { db } = req.store;
-  if (id.email === COMITE_EMAIL || id.email === FUN.email()) return erro(res, 403, 'sem_permissao', 'Este e-mail não pode entrar por login social.');
+  if (id.email === COMITE_EMAIL || id.email === FUN.email() || IRD.achar(req.store.db, id.email)) return erro(res, 403, 'sem_permissao', 'Este e-mail não pode entrar por login social.');
   let u = db.usuarios.find(x => x.email === id.email), novo = false;
   if (!u) {
     const perfis = Array.isArray(b.perfis) && b.perfis.length && b.perfis.every(p => PERFIS.includes(p)) ? [...new Set(b.perfis)] : ['investidor'];
@@ -239,6 +264,7 @@ r.post('/social', rota(async (req, res) => {
 r.get('/eu', exigirLogin(), (req, res) => {
   if (req.usuario.perfil === 'auditor') return res.json({ usuario: publico(COMITE) });
   if (req.usuario.perfil === 'founder_admin' && FUN.ligado()) return res.json({ usuario: publico(FUN.FUNDADOR()) });
+  if (IRD.PAPEIS.includes(req.usuario.perfil)) { const c = IRD.porId(req.store.db, req.usuario.id); if (c && c.ativo) return res.json({ usuario: IRD.publicoConta(c) }); }
   const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
   if (!u) return erro(res, 404, 'usuario_nao_encontrado', 'Usuário não encontrado.');
   res.json({ usuario: publico(u) });

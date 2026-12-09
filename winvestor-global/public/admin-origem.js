@@ -127,7 +127,7 @@
   function renderIR(c) {
     const D = IR.dados, R = D ? (IR.incSim ? D.resumoTudo : D.resumoReal) : null;
     let h = abasHtml();
-    h += `<p class="ao-aviso"><b>IR ADMIN · FASE 1 (registro de receitas).</b> Os valores abaixo são <b>SIMULADOS</b>: o pagamento ainda é simulado, então nada aqui é faturamento real. Cadastro de sócios, percentuais e apurações mensais entram na Fase 2, depois do faturamento real.</p>`;
+    h += `<p class="ao-aviso"><b>IR ADMIN · FASE 1 (registro de receitas).</b> Os valores abaixo são <b>SIMULADOS</b>: o pagamento ainda é simulado, então nada aqui é faturamento real. Mais abaixo está a Fase 2 no Sandbox (cadastro de sócios, percentuais e fechamento mensal), com a feature flag desligada até o faturamento real.</p>`;
     if (IR.erro) h += `<p class="ao-aviso" role="alert">${esc(IR.erro)}</p>`;
     if (!D) { c.innerHTML = h + '<p class="ao-vazio">Carregando…</p>'; ligarAbas(c); return; }
     h += `<div class="ao-pitch"><button type="button" id="irSim" class="ao-pitch-bt ${IR.incSim ? 'on' : ''}" aria-pressed="${IR.incSim}"><span>Incluir simulados e testes: ${IR.incSim ? 'SIM' : 'NÃO'}</span></button><small>${IR.incSim ? 'Mostrando todos os registros, inclusive simulados.' : 'Só receitas reais (hoje ainda não há nenhuma).'}</small></div>`;
@@ -144,8 +144,9 @@
     h += `<h4 class="ao-h">3. Ranking por país de origem</h4>` + (paises.length ? `<div class="ao-radar ir-tab" role="table"><div class="ao-rl ao-rh" role="row"><span>País</span><span>Anúncios/registros</span><span>Receita líquida (USD)</span></div>${paises.map(p => `<div class="ao-rl ir-pais" role="row"><span>${bandeira((R.codigo_pais || {})[p])} <b>${esc(p)}</b></span><span>${(R.qtd_por_pais || {})[p] || 0}</span><span>${usd(R.por_pais[p])}</span></div>`).join('')}</div>` : `<p class="ao-vazio">Nenhum registro ainda. Use “Adicionar registro de teste” para ver a tela preenchida.</p>`);
     h += `<h4 class="ao-h">Registros recentes</h4>` + (D.registros.length ? `<ul class="ao-log">${D.registros.slice(0, 20).map(x => `<li><time>${esc(new Date(x.em).toLocaleString('pt-BR'))}</time> ${bandeira(x.pais_codigo)} ${esc(x.pais_origem)} · ${esc(ROT_PERFIL[x.perfil_cliente] || x.perfil_cliente)} · ${esc(x.linha_receita)} · <b>${usd(x.valor_liquido_usd)}</b> ${x.teste ? '<em>TESTE</em>' : x.simulado ? '<em>SIMULADO</em>' : ''}${x.incompleto ? ' <em>INCOMPLETO</em>' : ''}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem registros.</p>');
     h += `<div class="ao-linha"><button type="button" id="irTeste" class="ao-prim">Adicionar registro de teste</button><button type="button" id="irLimpar">Remover registros de teste</button><button type="button" id="irAtualizar">Atualizar</button></div>`;
-    h += `<h4 class="ao-h">Sócios, percentuais e apurações</h4><p class="j-txt">Cadastro de sócios investidores, percentuais societários e apurações mensais: <b>Fase 2</b> (depois do faturamento real). O painel dos sócios mostrará a cada um só a própria participação.</p>`;
+    h += `<h4 class="ao-h">Sócios, parâmetros e fechamento mensal (IR DESK · Fase 2)</h4><div id="irdAdm"></div>`;
     c.innerHTML = h; ligarAbas(c);
+    if (window.IRDesk && $('irdAdm')) IRDesk.montarAdmin($('irdAdm'), { papel: 'founder', pedirPin: cb => pedirPin(cb) });
     $('irSim').onclick = () => { IR.incSim = !IR.incSim; render(); };
     $('irTeste').onclick = () => acaoIR('POST', '/api/originacao/receitas/teste');
     $('irLimpar').onclick = () => acaoIR('DELETE', '/api/originacao/receitas/teste');
