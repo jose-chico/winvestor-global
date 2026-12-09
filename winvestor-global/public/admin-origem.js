@@ -111,7 +111,8 @@
   const ligarAbas = c => c.querySelectorAll('[data-aba]').forEach(b => b.onclick = () => { S.aba = b.dataset.aba; if (S.aba === 'ir') { render(); carregarIR(); } else render(); });
   let IR = { dados: null, incSim: true, erro: '' };
   const usd = v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(v || 0);
-  const bandeira = cod => /^[A-Z]{2}$/.test(cod || '') ? String.fromCodePoint(...[...cod].map(ch => 127397 + ch.charCodeAt(0))) : '🌐';
+  // bandeira como imagem (o Windows não desenha bandeiras-emoji: aparecia só "PT", "US"); se a imagem não carregar, mostra o código do país
+  const bandeira = cod => { const c = String(cod || '').toLowerCase(); return /^[a-z]{2}$/.test(c) ? `<img class="ir-flag" src="https://flagcdn.com/24x18/${c}.png" srcset="https://flagcdn.com/48x36/${c}.png 2x" width="22" height="16" alt="${c.toUpperCase()}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${c.toUpperCase()} '))">` : '🌐'; };
   const SEGMENTOS = [['Proprietários Diretos', ['proprietario']], ['Corretores Licenciados', ['corretor']], ['Imobiliárias', ['imobiliaria']], ['Incorporadoras / Empreendedores', ['incorporador', 'empreendedor']]];
   const ROT_PERFIL = { proprietario: 'Proprietário', corretor: 'Corretor', imobiliaria: 'Imobiliária', incorporador: 'Incorporadora', empreendedor: 'Empreendedor' };
   async function carregarIR() {
