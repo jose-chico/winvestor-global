@@ -3031,3 +3031,4 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 }
 .mt-prec .mt-nota { font: inherit; font-size: 13px; line-height: 1.5; }
 .mt-corr { margin: 8px 0 0; font-size: 13.5px; color: var(--texto); } .mt-corr b { color: var(--ouro-claro); } .mt-aviso { color: #ffc928; }
+.md-abas[hidden] { display: none !important; }
