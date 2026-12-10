@@ -3173,3 +3173,6 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 
 /* EXEC DESK · IA: o acesso fica só dentro do menu do Fundador (o botão dourado ao lado do avatar saiu) */
 #aoBtn { display: none !important; }
+
+/* Modo apresentação do Fundador (botão só aparece quando liberado na Vercel) */
+.ct-apres{margin-top:14px;width:100%}

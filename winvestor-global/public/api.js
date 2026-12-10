@@ -48,6 +48,8 @@ window.WinAPI = (() => {
       if (r.desafio) { if (aceita2fa) return r; throw { mensagem: 'Esta conta exige o código do aplicativo autenticador. Entre pelo botão Entrar / Cadastrar do topo.' }; }
       guardar(r.token, r.usuario); return r.usuario;
     },
+    async apresentacaoStatus() { try { return await req('GET', '/api/auth/apresentacao'); } catch (_) { return { ativo: false }; } },
+    async entrarApresentacao() { const r = await req('POST', '/api/auth/apresentacao', {}); guardar(r.token, r.usuario); return r; },
     async confirmar2fa(desafio, codigo) { const r = await req('POST', '/api/auth/2fa', { desafio, codigo }); guardar(r.token, r.usuario); return r.usuario; },
     sair() { guardar(null, null); },
     atualizarUsuario(u) { if (u) usuario = u; },

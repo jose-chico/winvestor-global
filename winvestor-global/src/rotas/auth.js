@@ -56,6 +56,17 @@ const COMITE_EMAIL = (process.env.COMITE_EMAIL || 'comite@winvestor.global').toL
 const COMITE_SENHA = process.env.COMITE_SENHA || (process.env.VERCEL || process.env.NODE_ENV === 'production' ? '' : 'comite123');
 const COMITE = { id: 'comite', nome: 'Comitê de Auditoria', email: COMITE_EMAIL, perfil: 'auditor', perfis: ['auditor'], tipoPessoa: 'pj', nivel: 2, pais: 'Brasil' };
 
+// Modo apresentação (temporário, ligado só pela variável FUNDADOR_ACESSO_DIRETO_ATE na Vercel): entra como Fundador com um clique, sem senha/2FA/PIN.
+r.get('/apresentacao', (_req, res) => res.json({ ativo: FUN.acessoDireto(), ate: FUN.acessoDiretoAte() }));
+r.post('/apresentacao', rota(async (req, res) => {
+  if (!FUN.acessoDireto()) return erro(res, 403, 'apresentacao_desligada', 'O acesso direto não está liberado.');
+  const db = req.store.db;
+  (db.originacao = db.originacao || { crm: [], log: [] }).log.unshift({ em: agora(), acao: 'Login do Fundador (MODO APRESENTAÇÃO · sem senha)', comando: '', fontes: '' });
+  await req.store.salvar();
+  const ate = FUN.acessoDiretoAte();
+  res.json({ token: gerarToken(FUN.FUNDADOR()), usuario: publico(FUN.FUNDADOR()), deskToken: FUN.novoDesk(), ate });
+}));
+
 // POST /api/auth/login  { email, senha }
 r.post('/login', rota(async (req, res) => {
   const { email, senha } = req.body || {};

@@ -225,7 +225,6 @@
   function ligar() {
     $('mdFechar').addEventListener('click', fechar);
     $('mdFecharRod').addEventListener('click', fechar);
-    $('mdOverlay').addEventListener('click', e => { if (e.target.id === 'mdOverlay') fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mdOverlay').hidden) fechar(); });
     $('mdAcao').addEventListener('click', acao);
     $('mdAbas').addEventListener('click', e => {

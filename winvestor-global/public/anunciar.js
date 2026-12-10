@@ -1818,7 +1818,6 @@
   function iniciar() {
     const ov = $('anOverlay'); if (!ov) return;
     $('anFechar').onclick = fechar;
-    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
     $('anVoltar').onclick = () => { if (S.alt && S.passo <= 3) return sairAlt(); if (S.passo > 0) irPara(S.passo - 1); };
     $('anAvancar').onclick = avancar;

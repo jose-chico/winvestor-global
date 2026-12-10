@@ -33,7 +33,7 @@
     ov = document.createElement('div'); ov.id = id; ov.className = 'ao-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.innerHTML = `<div class="ao-caixa"><div class="ao-topo"><h2 id="${id}T">${esc(titulo)}</h2><button type="button" class="ao-x" aria-label="Fechar" data-ird-x>×</button></div><div class="ao-corpo ir-corpo" id="${corpoId}"></div></div>`;
     document.body.appendChild(ov);
-    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-ird-x]')) fecharJan(ov); });
+    ov.addEventListener('click', e => { if (e.target.closest('[data-ird-x]')) fecharJan(ov); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fecharJan(ov); });
     return ov;
   }

@@ -1058,3 +1058,20 @@ test('IR Desk Fase 2: contas sócio/financeiro (senha + 2FA), flag, parâmetros 
   assert.equal((await F('POST', '/api/irdesk/fin/fechamento/' + mes + '/reabrir')).status, 200);
   assert.equal((await F('GET', '/api/irdesk/fin/estado')).json.meses.find(x => x.mes === mes).status, 'em_apuracao');
 });
+
+test('modo apresentação do Fundador: só com a variável com prazo futuro; entra sem senha/2FA/PIN', async () => {
+  const velho = process.env.FUNDADOR_ACESSO_DIRETO_ATE;
+  try {
+    delete process.env.FUNDADOR_ACESSO_DIRETO_ATE;
+    assert.equal((await chamar('GET', '/api/auth/apresentacao')).json.ativo, false);
+    assert.equal((await chamar('POST', '/api/auth/apresentacao', {})).status, 403);
+    process.env.FUNDADOR_ACESSO_DIRETO_ATE = new Date(Date.now() - 1000).toISOString();   // prazo vencido
+    assert.equal((await chamar('POST', '/api/auth/apresentacao', {})).status, 403);
+    process.env.FUNDADOR_ACESSO_DIRETO_ATE = new Date(Date.now() + 3600000).toISOString();
+    assert.equal((await chamar('GET', '/api/auth/apresentacao')).json.ativo, true);
+    const r = await chamar('POST', '/api/auth/apresentacao', {});
+    assert.equal(r.status, 200); assert.equal(r.json.usuario.perfil, 'founder_admin'); assert.ok(r.json.deskToken);
+    const o = (await fetch(base + '/api/originacao/dados', { headers: { Authorization: 'Bearer ' + r.json.token, 'X-Desk-Token': r.json.deskToken } })).status;
+    assert.equal(o, 200);
+  } finally { if (velho === undefined) delete process.env.FUNDADOR_ACESSO_DIRETO_ATE; else process.env.FUNDADOR_ACESSO_DIRETO_ATE = velho; }
+});

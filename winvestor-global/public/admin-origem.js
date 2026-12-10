@@ -225,7 +225,6 @@
     ov.innerHTML = '<div class="ao-pin-cx"><button type="button" class="ao-x" id="aoPinX" aria-label="Fechar">×</button><div class="ao-pin-ic">' + ICONE + '</div><h3>EXEC DESK · IA</h3><p>Digite o <b>PIN Executivo</b> de 6 dígitos para desbloquear a Central.</p><form id="aoPinF" novalidate><input id="aoPinI" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]*" aria-label="PIN Executivo" placeholder="••••••"><p class="ao-pin-erro" id="aoPinE" role="alert" hidden></p><button type="submit" class="ao-prim" id="aoPinOk">Desbloquear</button></form></div>';
     document.body.appendChild(ov);
     $('aoPinX').onclick = fecharPin;
-    ov.addEventListener('click', e => { if (e.target === ov) fecharPin(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fecharPin(); });
     $('aoPinI').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
     $('aoPinF').onsubmit = async e => {

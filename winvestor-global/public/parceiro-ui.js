@@ -78,7 +78,6 @@
       <div class="j-corpo an-corpo" id="pcCorpo"></div></div>`;
     document.body.appendChild(ov);
     document.getElementById('pcFechar').addEventListener('click', fechar);
-    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) { e.stopPropagation(); fechar(); } }, true);
   }
   async function abrir(modo, token) {

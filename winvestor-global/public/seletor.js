@@ -24,7 +24,7 @@
     ov = document.createElement('div'); ov.className = 'sel-ov'; ov.hidden = true;
     ov.innerHTML = `<div class="sel-folha" role="dialog" aria-modal="true" aria-labelledby="selTit"><div class="sel-cab"><i class="sel-alca" aria-hidden="true"></i><b id="selTit"></b><button type="button" class="sel-x" aria-label="Fechar">✕</button></div><div class="sel-lista" role="listbox"></div></div>`;
     document.body.appendChild(ov);
-    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('.sel-x')) fechar(); });
+    ov.addEventListener('click', e => { if (e.target.closest('.sel-x')) fechar(); });
     ov.querySelector('.sel-lista').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) escolher(+b.dataset.i); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && ov && !ov.hidden) { e.stopPropagation(); fechar(); } }, true);
   }

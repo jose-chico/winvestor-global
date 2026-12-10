@@ -547,7 +547,7 @@
     const L = FINC().LIMITES, br = FINC().disponivel(im.pais), brl = v => moeda(v, 'BRL');
     const valor = Number(im.precoBRL) || 0, F = { banco: null, entrada: L.entradaMinPct, prazo: 30, sistema: 'sac', taxa: null };
     if (!simOv) { simOv = document.createElement('div'); simOv.className = 'sim-ov'; simOv.hidden = true; document.body.appendChild(simOv);
-      simOv.addEventListener('click', e => { if (e.target === simOv || e.target.closest('[data-simx]')) fecharSimulador(); });
+      simOv.addEventListener('click', e => { if (e.target.closest('[data-simx]')) fecharSimulador(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && simOv && !simOv.hidden) { e.stopPropagation(); fecharSimulador(); } }, true); }
     const taxa = () => F.taxa != null ? F.taxa : ((F.banco && FINC().banco(F.banco)) || { taxaRefAA: 12 }).taxaRefAA;
     const corpo = br && valor > 0 ? `<div class="j-fin" id="simFin">
@@ -1332,7 +1332,6 @@
     document.addEventListener('click', e => { if (e.target.closest('[data-dataroom]') && window.Interesse) Interesse.registrar('dossie'); });
     document.addEventListener('click', e => { if (e.target.closest('#aoBtn,#aoBtnMob,#aoOverlay')) return; const b = e.target.closest('[data-perfil-match]'); if (b) abrirPerfilMatch(b); });
     $('mtFechar').addEventListener('click', fecharPerfilMatch);
-    $('mtOverlay').addEventListener('click', e => { if (e.target.id === 'mtOverlay') fecharPerfilMatch(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mtOverlay').hidden) fecharPerfilMatch(); });
     $('mtSalvar').addEventListener('click', () => salvarPerfilMatch(rascunhoPerfil));
     $('mtLimpar').addEventListener('click', () => { rascunhoPerfil = MT.limparPerfil({}); renderizarPerfilMatch(); const b = $('mtLimpar'); if (b) b.focus(); });   // limpa só os campos da tela e continua aberta; salvar é no botão "Salvar perfil"
@@ -1414,7 +1413,6 @@
       <footer class="j-rodape"><span></span><button type="button" class="j-nav principal" id="mqOk"></button></footer></div>`;
     document.body.appendChild(ov);
     $('mqFechar').addEventListener('click', fecharPerfilRapido); $('mqOk').addEventListener('click', fecharPerfilRapido);
-    ov.addEventListener('click', e => { if (e.target === ov) fecharPerfilRapido(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fecharPerfilRapido(); });
     $('mqCorpo').addEventListener('click', e => { const b = e.target.closest('[data-mq]'); if (!b) return; const [c, v] = b.dataset.mq.split(':'); mqAplicar(c, v); });
   }
@@ -2068,7 +2066,6 @@
       $('nav').classList.remove('aberto'); $('btnMenu').setAttribute('aria-expanded', 'false');
       abrirPainel(b.dataset.abrir, $('btnMenu'));
     }));
-    $('painelBusca').addEventListener('click', e => { if (e.target.id === 'painelBusca') fecharPainel(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('painelBusca').hidden) fecharPainel(); });
     if ($('btnVerTodos')) $('btnVerTodos').addEventListener('click', e => { verTodos = !verTodos; e.currentTarget.setAttribute('aria-pressed', verTodos); e.currentTarget.classList.toggle('ativo', verTodos); buscar(); });
     $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); if (!$('painelBusca').hidden) textosPainel(); else preencherCategorias(); buscar(); });
@@ -2089,7 +2086,6 @@
     $('setaEsq').addEventListener('click', () => rolarCarrossel(-1));
     $('setaDir').addEventListener('click', () => rolarCarrossel(1));
     $('modalFechar').addEventListener('click', fecharDetalhes);
-    $('modal').addEventListener('click', e => { if (e.target.id === 'modal') fecharDetalhes(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) fecharDetalhes(); });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
@@ -2097,7 +2093,6 @@
       else if (!$('explorador').hidden) fecharExplorador();
     });
     $('jFechar').addEventListener('click', fecharJornada);
-    $('jornada').addEventListener('click', e => { if (e.target.id === 'jornada') fecharJornada(); });
     $('jVoltar').addEventListener('click', () => { if (J && J.passo > 0) { J.passo--; renderizarJornada(); } });
     $('jAvancar').addEventListener('click', () => {
       if (!J || !J.feito[J.passo]) return;

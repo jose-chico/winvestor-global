@@ -214,7 +214,6 @@
     $('drFechar').onclick = fechar;
     $('drFecharRod').onclick = fechar;
     $('drAcao').onclick = acao;
-    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
     new MutationObserver(() => { if (!ov.hidden && S.im) { render(); $('drFecharRod').textContent = u('fechar'); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
