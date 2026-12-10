@@ -3124,3 +3124,10 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 .ao-h { line-height: 1.5; margin-top: 14px; }
 .ao-sub { line-height: 1.5; }
 .ao-topo h2 { line-height: 1.5; }
+
+/* Localização da vitrine: mesmo seletor do painel Explorar, com o visual dos outros filtros */
+.vf-campo .loc-botao { flex: none; width: 100%; min-width: 128px; max-width: 200px; height: 36px; padding: 0 30px 0 12px; border: 1px solid var(--linha); border-radius: 10px; color: var(--texto); font: 500 13px var(--f-texto);
+  background: var(--painel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9ae62' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px; }
+.vf-campo .loc-botao.vazio { color: var(--texto); }
+.vf-campo .loc-botao:hover { border-color: var(--linha-forte); }
+[dir="rtl"] .vf-campo .loc-botao { padding: 0 12px 0 30px; background-position: left 10px center; }

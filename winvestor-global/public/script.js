@@ -187,6 +187,7 @@
     // grupos de seção NÃO clicáveis (<optgroup>): Geral · Imóveis · Empreendimentos
     sel.innerHTML = est.map(g => `<optgroup label="${esc(g.titulo)}">${g.itens.map(i => `<option value="${i.id === 'todas' ? '' : i.id}">${esc(i.nome)}</option>`).join('')}</optgroup>`).join('');
     sel.value = est.some(g => g.itens.some(i => i.id === atual)) ? atual : '';
+    if ($('vfCat') && typeof preencherVitrineFiltros === 'function') preencherVitrineFiltros();   // a vitrine usa a mesma lista
   }
   function chipsPlaceholderModo() {
     const mt = modoTx()[modo === 'investir' ? 'i' : 'c'];
@@ -1261,20 +1262,21 @@
     const frentes = [...new Set(IMOVEIS.map(i => i.frente).filter(Boolean))];
     opc($('vfFrente'), frentes.map(f => { const fr = TX && TX.frente(f); return [f, fr ? txNome(fr) : f]; }), t('vfTodas'));
     // categoria primeiro; subtipo e mobiliário abrem conforme a categoria
-    opc($('vfCat'), TX.CATEGORIAS.map(c => [c.id, txNome(c)]), t('vfTodas'));
-    const cat = TX.categoria(vf.cat);
-    $('vfSubCampo').hidden = !cat; $('vfMobCampo').hidden = !(cat && TX.pedeMobiliario(cat.id));
-    opc($('vfSub'), cat ? cat.grupos.map(g => ({ grupo: txNome(g), itens: g.subcategorias.map(x => [x.id, txNome(x)]) })) : [], t('todos'));
-    opc($('vfMob'), cat && TX.pedeMobiliario(cat.id) ? TX.MOBILIARIO.map(m => [m.id, txNome(m)]) : [], t('todos'));
+    // Categoria = a mesma lista do painel "Explorar Oportunidades · IA Preditiva" (grupos + subcategorias)
+    if (window.GruposBusca) {
+      const est = GruposBusca.estrutura(modo, contextoEUA(), idioma), selC = $('vfCat');
+      selC.innerHTML = est.map(g => `<optgroup label="${esc(g.titulo)}">${g.itens.map(i => `<option value="${i.id === 'todas' ? '' : i.id}">${esc(i.nome)}</option>`).join('')}</optgroup>`).join('');
+      if (!est.some(g => g.itens.some(i => i.id === vf.cat))) vf.cat = '';
+      selC.value = vf.cat;
+    }
+    vf.sub = ''; vf.mob = ''; $('vfSubCampo').hidden = true; $('vfMobCampo').hidden = true;
     opc($('vfEst'), TX.STATUS.map(x => [x.id, txNome(x)]), t('todos'));
-    const paises = [...new Set(IMOVEIS.map(i => i.pais))].sort((a, b) => a.localeCompare(b));
-    const locais = paises.flatMap(p => [['p:' + p, p], ...[...new Set(IMOVEIS.filter(i => i.pais === p).map(i => i.cidade))].sort().map(c => ['c:' + c, '  · ' + c])]);
-    const manterLocal = vf.local;
-    opc($('vfLocal'), locais, t('todos'));
-    const corr = DM ? DM.corredores(paisesHabilitados()) : [];
-    if (corr.length) {
-      $('vfLocal').insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('corrGrupo'))}">${corr.map(id => `<option value="x:${esc(id)}">${esc(DM.nomePais(id, idioma))}</option>`).join('')}</optgroup>`);
-      if (manterLocal.startsWith('x:')) { vf.local = manterLocal; $('vfLocal').value = manterLocal; }
+    // Localização = o mesmo seletor do painel "Explorar Oportunidades" (polos, continentes, países, cidades, busca)
+    if (window.WinLocal) {
+      const selL = $('vfLocal'); selL.value = vf.local;
+      WinLocal.montar(selL, IMOVEIS, { idioma, nomePais: (id, ix) => (DM ? DM.nomePais(id, ix) : id), corredores: DM ? DM.corredores(paisesHabilitados()) : [] });
+      if (![...selL.options].some(o => o.value === vf.local)) vf.local = '';
+      selL.value = vf.local; WinLocal.atualizar(selL);
     }
     const simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[vf.moeda];
     opc($('vfFaixa'), MT.FAIXAS.map(f => [f.id, simb + ' ' + t('fx_' + f.id)]), t('vfQualquer'));
@@ -1298,11 +1300,12 @@
   }
   function passaVitrine(im) {
     if (vf.frente && im.frente !== vf.frente) return false;
-    if (vf.cat && im.categoria !== vf.cat) return false;
-    if (vf.sub && im.subcategoria !== vf.sub) return false;
-    if (vf.mob && im.mobiliario !== vf.mob) return false;
+    if (vf.cat && !GruposBusca.passa(modo, contextoEUA(), vf.cat, im)) return false;
     if (vf.est && (TX.status(im.situacao) || {}).id !== vf.est) return false;
-    if (vf.local && !vf.local.startsWith('x:')) { const [k, v] = [vf.local.slice(0, 1), vf.local.slice(2)]; if (k === 'p' ? im.pais !== v : im.cidade !== v) return false; }
+    if (vf.local && !vf.local.startsWith('x:')) {
+      if (vf.local.startsWith('r:')) { if (im.regiao !== vf.local.slice(2)) return false; }
+      else if (im.cidade !== vf.local && im.pais !== vf.local) return false;
+    }
     if (vf.faixa) {
       const f = MT.FAIXAS.find(x => x.id === vf.faixa), v = MT.precoEm(im, vf.moeda, { USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor });
       if (f && (v < f.min || v > f.max)) return false;
@@ -1605,7 +1608,7 @@
       menor: (a, b) => a.precoBRL - b.precoBRL, maior: (a, b) => b.precoBRL - a.precoBRL }[ord];
     listaAtual.sort(cmp);
     if ($('vf')) atualizarVfInfo();
-    renderizarCorredor(f.corredor || null, vf.cat || GruposBusca.legado(modo, contextoEUA(), catPainel) || (f.tipo && DM ? DM.tipoNovo(f.tipo) : ''));
+    renderizarCorredor(f.corredor || null, (vf.cat && GruposBusca.legado(modo, contextoEUA(), vf.cat)) || GruposBusca.legado(modo, contextoEUA(), catPainel) || (f.tipo && DM ? DM.tipoNovo(f.tipo) : ''));
     rotularSugestoes(f.corredor || null);
     renderizarCarrossel(listaAtual);
     if (window.GloboWG && GloboWG.definirImoveis) GloboWG.definirImoveis(listaAtual);
@@ -2160,8 +2163,9 @@
     filtrar(o) {
       o = o || {};
       $('buscaTexto').value = ''; $('filtroLocal').value = '';
-      vf.local = o.pais && IMOVEIS.some(i => i.pais === o.pais) ? 'p:' + o.pais : '';
-      vf.cat = DM && o.tipo ? DM.tipoNovo(o.tipo) : ''; vf.sub = ''; vf.mob = '';
+      vf.local = o.pais && IMOVEIS.some(i => i.pais === o.pais) ? o.pais : '';
+      const kat = DM && o.tipo ? 'k_' + ({ residencial: 'c_res', comercial: 'c_com', industrial: 'c_ind', agro: 'c_rur' }[DM.tipoNovo(o.tipo)] || '') : '';
+      vf.cat = window.GruposBusca && GruposBusca.estrutura(modo, contextoEUA(), idioma).some(g => g.itens.some(i => i.id === kat)) ? kat : ''; vf.sub = ''; vf.mob = '';
       preencherVitrineFiltros(); buscar();
       $('oportunidades').scrollIntoView({ behavior: 'smooth' });
     }
