@@ -136,7 +136,7 @@ const TEXTOS = {
     anunciar: "Anunciar", anunciarSub: "Imobiliárias, incorporadoras e proprietários",
     iaMatch: "IA preditiva · Match",
     mapear: "Mapear Demanda", mapearSub: "Leve o comprador ideal até o seu ativo",
-    vitrineTitulo: "Oportunidades em destaque", vitrineSub: "Selecionados pelo seu perfil e validados pelo Filtro de Confiança.",
+    vitrineTitulo: "Oportunidades em Destaque", vitrineSub: "Selecionados pelo seu perfil e validados pelo Filtro de Confiança.",
     ilustrativo: "Dados ilustrativos do MVP",
     validado: "Validado", ouro: "Selo Ouro", matchScore: "Match", rentab: "Rentab.", aa: "a.a.",
     encontrados: "ativos encontrados", encontrado: "ativo encontrado",

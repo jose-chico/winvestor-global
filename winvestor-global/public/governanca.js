@@ -312,7 +312,6 @@
     $('govFechar').onclick = fechar; $('govFecharRod').onclick = fechar;
     if ($('govAdmin')) $('govAdmin').onclick = () => { fechar(); if (window.AdminOrigem) AdminOrigem.abrir(); };
     $('govSair').onclick = () => { G().sair(); S.dossie = null; S.resumo = null; render(); };
-    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
     document.querySelectorAll('[data-governanca]').forEach(b => b.addEventListener('click', abrir));
     new MutationObserver(() => { if (!ov.hidden) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

@@ -35,10 +35,13 @@
     m.addEventListener('click', () => { const nav = $('nav'); abrir(); const mb = $('btnMenu'); if (mb && mb.getAttribute('aria-expanded') === 'true') mb.click(); });
     const nav = $('nav'); if (nav) nav.insertBefore(m, nav.firstChild);
   }
+  let VIS_ANT = null;
   function atualizarVisibilidade() {
     const v = admin();
     ['aoBtn', 'aoBtnMob'].forEach(id => { const e = $(id); if (e) e.hidden = !v; });
-    if (!v) { window.__deskToken = null; if ($('aoOverlay') && !$('aoOverlay').hidden) fechar(); if ($('aoPin') && !$('aoPin').hidden) fecharPin(); }
+    // só apaga o PIN quando a sessão do Fundador realmente termina (e não no carregamento da página, antes do login ser restaurado)
+    if (!v) { if (VIS_ANT === true) limparDesk(); if ($('aoOverlay') && !$('aoOverlay').hidden) fechar(); if ($('aoPin') && !$('aoPin').hidden) fecharPin(); }
+    VIS_ANT = v;
   }
 
   function interpretar(t) {
@@ -68,7 +71,7 @@
         const r = await WinAPI.req('POST', '/api/originacao/mapear', { comando: S.cmd });
         S.param = { pais: r.parametros.paisOrigem || S.param.pais, perfis: r.parametros.perfis.length ? r.parametros.perfis : S.param.perfis, tese: r.parametros.tese || S.param.tese };
         const internos = (window.Parceiros && Parceiros.lista ? Parceiros.lista() : []).map(p => ({ fonte: 'Base interna', nome: p.nome || p.instituicao || '—', local: [p.cidade, p.pais].filter(Boolean).join(' / ') || '—', esp: p.tipo || p.perfil || '—', resp: p.contato || '—', canal: p.email || p.site || '—' }));
-        S.achados = internos.concat(r.instituicoes.map(x => ({ fonte: 'Web · IA' + (x.fonteUrl ? ' · ' + x.fonteUrl : ''), nome: x.nome, local: x.local || '—', esp: x.esp || '—', resp: x.resp || '—', canal: x.canal || '—' })));
+        S.achados = internos.concat(r.instituicoes.map(x => ({ fonte: 'Web · Vertex AI' + (x.fonteUrl ? ' · ' + x.fonteUrl : ''), nome: x.nome, local: x.local || '—', esp: x.esp || '—', resp: x.resp || '—', canal: x.canal || '—' })));
         S.ia = true; S.erroIA = '';
         carregarDados();   // o servidor já registrou o mapeamento no log de auditoria
       } catch (e) { if (e && e.erro === 'pin_necessario') { S.erroIA = ''; return pedirPin(() => buscar()); } S.erroIA = (e && e.mensagem) || 'Não consegui mapear agora.'; S.achados = []; }
@@ -77,7 +80,7 @@
     S.ia = false;
     const internos = (window.Parceiros && Parceiros.lista ? Parceiros.lista() : []).map(p => ({ fonte: 'Base interna', nome: p.nome || p.instituicao || '—', local: [p.cidade, p.pais].filter(Boolean).join(' / ') || '—', esp: p.tipo || p.perfil || '—', resp: p.contato || '—', canal: p.email || p.site || '—' }));
     // Parte web (Vertex AI Grounding): ainda não conectada → linhas de EXEMPLO, claramente fictícias
-    const web = S.param.perfis.map((pf, i) => ({ fonte: 'EXEMPLO · web (IA pendente)', exemplo: true, nome: 'Instituição de exemplo ' + String.fromCharCode(65 + i), local: (S.param.pais || 'País a definir'), esp: pf, resp: 'Responsáveis públicos (a preencher pela IA)', canal: 'Canal institucional oficial (a preencher pela IA)' }));
+    const web = S.param.perfis.map((pf, i) => ({ fonte: 'EXEMPLO · web (Vertex AI pendente)', exemplo: true, nome: 'Instituição de exemplo ' + String.fromCharCode(65 + i), local: (S.param.pais || 'País a definir'), esp: pf, resp: 'Responsáveis públicos (a preencher pela IA)', canal: 'Canal institucional oficial (a preencher pela IA)' }));
     S.achados = internos.concat(web);
     registrar('Comando de voz/texto', 'Fontes: base interna (' + internos.length + ') + web (simulada)');
     render();
@@ -126,7 +129,7 @@
   }
   function renderIR(c) {
     const D = IR.dados, R = D ? (IR.incSim ? D.resumoTudo : D.resumoReal) : null;
-    let h = abasHtml();
+    let h = abasHtml() + '<div id="irdContas"></div>';
     h += `<p class="ao-aviso"><b>IR ADMIN · FASE 1 (registro de receitas).</b> Os valores abaixo são <b>SIMULADOS</b>: o pagamento ainda é simulado, então nada aqui é faturamento real. Mais abaixo está a Fase 2 no Sandbox (cadastro de sócios, percentuais e fechamento mensal), com a feature flag desligada até o faturamento real.</p>`;
     if (IR.erro) h += `<p class="ao-aviso" role="alert">${esc(IR.erro)}</p>`;
     if (!D) { c.innerHTML = h + '<p class="ao-vazio">Carregando…</p>'; ligarAbas(c); return; }
@@ -146,18 +149,22 @@
     h += `<div class="ao-linha"><button type="button" id="irTeste" class="ao-prim">Adicionar registro de teste</button><button type="button" id="irLimpar">Remover registros de teste</button><button type="button" id="irAtualizar">Atualizar</button></div>`;
     h += `<h4 class="ao-h">Sócios, parâmetros e fechamento mensal (IR DESK · Fase 2)</h4><div id="irdAdm"></div>`;
     c.innerHTML = h; ligarAbas(c);
-    if (window.IRDesk && $('irdAdm')) IRDesk.montarAdmin($('irdAdm'), { papel: 'founder', pedirPin: cb => pedirPin(cb) });
+    if (window.IRDesk && $('irdAdm')) IRDesk.montarAdmin($('irdAdm'), { papel: 'founder', alvoContas: 'irdContas', pedirPin: cb => pedirPin(cb) });
     $('irSim').onclick = () => { IR.incSim = !IR.incSim; render(); };
     $('irTeste').onclick = () => acaoIR('POST', '/api/originacao/receitas/teste');
     $('irLimpar').onclick = () => acaoIR('DELETE', '/api/originacao/receitas/teste');
     $('irAtualizar').onclick = carregarIR;
   }
+  let TOPO_ORIG = '';
   function render() {
     const d = ler(), c = $('aoCorpo'); if (!c) return;
+    // título do topo: na aba IR Admin fica só "INVESTOR RELATIONS"; na Originação IA, o título completo
+    const h2 = document.querySelector('#aoOverlay .ao-topo h2');
+    if (h2) { if (!TOPO_ORIG) TOPO_ORIG = h2.innerHTML; h2.innerHTML = S.aba === 'ir' ? 'INVESTOR RELATIONS' : TOPO_ORIG; }
     if (S.aba === 'ir') return renderIR(c);
-    let h = abasHtml() + (S.ia ? `<p class="ao-aviso ao-ok"><b>IA conectada.</b> Dados públicos e institucionais, com revisão humana antes de qualquer contato. Nada é enviado automaticamente.</p>` : `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`);
+    let h = abasHtml() + (S.ia ? `<p class="ao-aviso ao-ok"><b>IA conectada (Vertex AI).</b> Dados públicos e institucionais, com revisão humana antes de qualquer contato. Nada é enviado automaticamente.</p>` : `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`);
     h += `<div class="ao-pitch"><button type="button" id="aoPitch" class="ao-pitch-bt ${S.pitch ? 'on' : ''}" aria-pressed="${S.pitch}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/></svg><span>Modo Pitch Safe: ${S.pitch ? 'ON' : 'OFF'}</span></button><small>${S.pitch ? 'Contatos diretos ocultos (e-mails e telefones mascarados).' : 'Atenção: contatos visíveis. Ligue antes de apresentar a investidores.'}</small></div>`;
-    h += `<h4 class="ao-h">1. Comando de Voz (IA)</h4>`;
+    h += `<h4 class="ao-h">1. Comando de Voz (Vertex AI)</h4>`;
     h += `<div class="ao-cmd"><textarea id="aoCmd" rows="2" placeholder="Ex.: Mapeie escritórios de advocacia, contadores internacionais e multi-family offices no Japão com foco em investimentos no Brasil" data-sem-mic>${esc(S.cmd)}</textarea><div class="ao-linha">${SR ? '<button type="button" id="aoMic" class="ao-mic" aria-label="Falar comando">🎙 Falar</button>' : ''}<button type="button" id="aoBuscar" class="ao-prim">Mapear</button></div></div>`;
     if (S.erroIA) h += `<p class="ao-aviso" role="alert">${esc(S.erroIA)}</p>`;
     if (S.param) h += `<p class="ao-param">País-alvo: <b>${esc(S.param.pais || 'não identificado')}</b> · Perfis: <b>${esc(S.param.perfis.join(', '))}</b>${S.param.tese ? ' · Tese: <b>' + esc(S.param.tese) + '</b>' : ''}</p>`;
@@ -173,7 +180,7 @@
     h += `<h4 class="ao-h">Radar B2B2C &amp; Corredores</h4>` + (Object.keys(rad).length ? `<div class="ao-radar" role="table"><div class="ao-rl ao-rh" role="row"><span>Polo / corredor</span>${STATUS.map(s => `<span>${esc(s)}</span>`).join('')}</div>${Object.keys(rad).map(k => `<div class="ao-rl" role="row"><span><b>${esc(k)}</b></span>${STATUS.map(s => `<span>${rad[k][s] || 0}</span>`).join('')}</div>`).join('')}</div>` : `<p class="j-txt">Salve instituições no CRM para acompanhar o funil por polo/corredor.</p>`);
     h += `<h4 class="ao-h">CRM de Originação Global (${d.crm.length})</h4>`;
     h += d.crm.length ? `<div class="ao-crm">${d.crm.map(x => `<div class="ao-crm-l"><span><b>${esc(x.nome)}</b>${x.exemplo ? ' <em>exemplo</em>' : ''}<small>${esc(x.local)} · ${esc(x.esp)} · polo ${esc(x.polo)}${x.canal ? ' · ' + esc(mk(x.canal)) : ''}</small></span><select data-crm="${x.id}">${STATUS.map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('')}</div>` : '<p class="ao-vazio">Nenhum registro ainda.</p>';
-    h += `<h4 class="ao-h">Log de auditoria</h4>` + (d.log.length ? `<ul class="ao-log">${d.log.slice(0, 30).map(l => `<li><time>${esc(new Date(l.em).toLocaleString('pt-BR'))}</time> ${esc(l.acao)}${l.comando ? ' — “' + esc(l.comando.slice(0, 90)) + '”' : ''}${l.fontes ? ' · ' + esc(l.fontes) : ''}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem registros.</p>');
+    // o log de auditoria deixou de aparecer nesta tela (continua sendo gravado no servidor)
     c.innerHTML = h; ligarAbas(c);
     $('aoBuscar').onclick = buscar;
     const mic = $('aoMic'); if (mic) mic.onclick = falar;
@@ -198,21 +205,26 @@
     if ($('aoOverlay')) return;
     const ov = document.createElement('div');
     ov.id = 'aoOverlay'; ov.className = 'ao-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'EXEC DESK · IA — Central Executiva de Originação Global');
-    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>CENTRAL EXECUTIVA DE ORIGINAÇÃO GLOBAL · IA<small class="ao-sub">Inteligência de Voz &amp; Mapeamento Institucional — Family Offices, Escritórios Jurídicos &amp; Contabilidade Internacional</small></h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
+    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>CENTRAL EXECUTIVA DE ORIGINAÇÃO GLOBAL · VERTEX IA<small class="ao-sub">Inteligência de Voz &amp; Mapeamento Institucional —<br>Family&nbsp;Offices, Escritórios&nbsp;Jurídicos &amp; Contabilidade&nbsp;Internacional</small></h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
     document.body.appendChild(ov);
     $('aoFechar').onclick = fechar; $('aoVoltar').onclick = fechar;
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
   }
   // ---- PIN executivo (6 dígitos): destrava o painel por 30 min; o token fica só na memória da página (recarregar = pedir de novo) ----
+  // o PIN vale uma vez por sessão de login (8 h): fica na memória e na aba do navegador (sessionStorage), então fechar a janela ou recarregar a página não pede de novo
+  const SK_DESK = 'wg_desk';
+  const lerDesk = () => { try { const o = JSON.parse(sessionStorage.getItem(SK_DESK) || 'null'); if (o && o.t && o.ate > Date.now()) { window.__deskToken = o.t; window.__deskAte = o.ate; } } catch (_) { /* sem storage */ } };
+  const gravarDesk = () => { try { sessionStorage.setItem(SK_DESK, JSON.stringify({ t: window.__deskToken, ate: window.__deskAte })); } catch (_) { /* só memória */ } };
+  const limparDesk = () => { window.__deskToken = null; window.__deskAte = 0; try { sessionStorage.removeItem(SK_DESK); } catch (_) { /* ok */ } };
+  lerDesk();
   const deskOk = () => !!(window.__deskToken && window.__deskAte > Date.now());
-  async function carregarDados() { try { aplicar(await WinAPI.req('GET', '/api/originacao/dados')); if ($('aoCorpo')) render(); } catch (e) { if (e && e.erro === 'pin_necessario') { window.__deskToken = null; } } }
+  async function carregarDados() { try { aplicar(await WinAPI.req('GET', '/api/originacao/dados')); if ($('aoCorpo')) render(); } catch (e) { if (e && e.erro === 'pin_necessario') { limparDesk(); } } }
   function montarPin() {
     if ($('aoPin')) return;
     const ov = document.createElement('div'); ov.id = 'aoPin'; ov.className = 'ao-ov ao-pin-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'PIN Executivo');
     ov.innerHTML = '<div class="ao-pin-cx"><button type="button" class="ao-x" id="aoPinX" aria-label="Fechar">×</button><div class="ao-pin-ic">' + ICONE + '</div><h3>EXEC DESK · IA</h3><p>Digite o <b>PIN Executivo</b> de 6 dígitos para desbloquear a Central.</p><form id="aoPinF" novalidate><input id="aoPinI" type="password" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]*" aria-label="PIN Executivo" placeholder="••••••"><p class="ao-pin-erro" id="aoPinE" role="alert" hidden></p><button type="submit" class="ao-prim" id="aoPinOk">Desbloquear</button></form></div>';
     document.body.appendChild(ov);
     $('aoPinX').onclick = fecharPin;
-    ov.addEventListener('click', e => { if (e.target === ov) fecharPin(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fecharPin(); });
     $('aoPinI').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); });
     $('aoPinF').onsubmit = async e => {
@@ -221,7 +233,7 @@
       $('aoPinOk').disabled = true;
       try {
         const r = await WinAPI.req('POST', '/api/originacao/pin', { pin: v });
-        window.__deskToken = r.deskToken; window.__deskAte = Date.now() + (r.minutos || 30) * 60000 - 30000;
+        window.__deskToken = r.deskToken; window.__deskAte = Date.now() + (r.minutos || 30) * 60000 - 30000; gravarDesk();
         const depois = PIN_DEPOIS; PIN_DEPOIS = null; fecharPin(); if (depois) depois();
       } catch (x) { er.textContent = (x && x.mensagem) || 'Não consegui verificar agora.'; er.hidden = false; $('aoPinI').value = ''; $('aoPinI').focus(); }
       $('aoPinOk').disabled = false;
@@ -232,7 +244,7 @@
   function fecharPin() { const o = $('aoPin'); if (o) o.hidden = true; PIN_DEPOIS = null; if (!$('aoOverlay') || $('aoOverlay').hidden) document.body.style.overflow = ''; }
   function abrirPainel() { montarOverlay(); S.pitch = true; $('aoOverlay').hidden = false; document.body.style.overflow = 'hidden'; render(); carregarDados(); }
   function abrir() { if (!admin()) return; if (deskOk()) abrirPainel(); else pedirPin(abrirPainel); }
-  function fechar() { const o = $('aoOverlay'); if (o) o.hidden = true; document.body.style.overflow = ''; window.__deskToken = null; }
+  function fechar() { const o = $('aoOverlay'); if (o) o.hidden = true; document.body.style.overflow = ''; }
 
   function iniciar() { criarBotoes(); atualizarVisibilidade(); setInterval(atualizarVisibilidade, 1200); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();

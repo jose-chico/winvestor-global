@@ -160,6 +160,8 @@
     if (!painel) criarPainel();
     atual = { sel, btn }; const idi = sel._loc.ctx.idioma;
     painel.dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+    painel.classList.toggle('loc-vf', sel.id === 'vfLocal');   // na vitrine: visual escuro e sem microfone
+    painel.querySelector('.loc-busca').toggleAttribute('data-sem-mic', sel.id === 'vfLocal');
     painel.querySelector('.loc-busca').placeholder = tx(T.buscar, idi); painel.querySelector('.loc-busca').value = '';
     painel.querySelector('.loc-x').setAttribute('aria-label', tx(T.fechar, idi));
     listar(''); painel.hidden = false; document.body.classList.add('loc-aberto'); btn.setAttribute('aria-expanded', 'true'); posicionar();

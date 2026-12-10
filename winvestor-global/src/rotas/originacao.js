@@ -17,7 +17,7 @@ r.use(exigirLogin('founder_admin'));
 // GET /api/originacao/status → { ligada, provedor, pinConfigurado }
 r.get('/status', (_req, res) => res.json({ ligada: O.ligada(), provedor: O.provedor(), pinConfigurado: FUN.pinLigado() }));
 
-// POST /api/originacao/pin { pin } → { deskToken } (vale 30 min). 5 erros bloqueiam por 15 min.
+// POST /api/originacao/pin { pin } → { deskToken } (vale 8 h: o PIN é pedido uma vez por sessão). 5 erros bloqueiam por 15 min.
 r.post('/pin', rota(async (req, res) => {
   if (!FUN.pinLigado()) return erro(res, 503, 'pin_desligado', 'O PIN executivo ainda não foi configurado na Vercel (FUNDADOR_PIN).');
   const st = FUN.estado(req.store.db);
@@ -27,7 +27,7 @@ r.post('/pin', rota(async (req, res) => {
     return erro(res, 401, 'pin_invalido', 'PIN incorreto.');
   }
   st.pinFalhas = 0; st.pinBloqueioAte = 0; registrar(req, 'EXEC DESK desbloqueado (PIN)'); await req.store.salvar();
-  res.json({ deskToken: FUN.novoDesk(), minutos: 30 });
+  res.json({ deskToken: FUN.novoDesk(), minutos: 480 });
 }));
 
 // a partir daqui: só com o PIN já digitado

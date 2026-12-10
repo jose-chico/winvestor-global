@@ -117,7 +117,6 @@
       <div class="j-corpo an-corpo" id="ctCorpo"></div></div>`;
     document.body.appendChild(ov);
     $('ctFechar').addEventListener('click', fecharModal);
-    ov.addEventListener('click', e => { if (e.target === ov) fecharModal(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!ov.hidden) { e.stopPropagation(); fecharModal(); } else fecharMenu(); } }, true);
   }
   function ddiInicial() { return { pt: '55', en: '1', es: '34', ar: '966' }[idioma()] || '55'; }
@@ -128,6 +127,7 @@
     desenhar();
     const ov = $('ctOverlay'); ov.hidden = false; requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden';
+    if (B().apresentacaoStatus) B().apresentacaoStatus().then(r => { if (r && r.ativo && !S.apres) { S.apres = true; if (!ov.hidden && S.passo === 'form') { lerForm(); desenhar(); } } });
     carregarConfig().then(() => { if (!ov.hidden && S.passo === 'form' && cfg && cfg.ok) { lerForm(); desenhar(); } });
     setTimeout(() => { const i = ov.querySelector('input'); if (i) i.focus(); }, 90);
   }
@@ -187,7 +187,7 @@
     if (!criar) {
       h = `${abas}${aviso}<form class="j-form an-form" id="ctForm" novalidate>${campo('ctEmail', T('email'), 'email', S.d.email, 'autocomplete="email" inputmode="email"')}${senhaCampo('ctSenha', T('senha'), 'current-password')}${err}
         <button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T('btnE'))}</button></form>
-        ${window.RecuperarSenha && online() ? `<button type="button" class="j-link j-alterna" data-ct-a="esqueci">${esc(T('esqueci'))}</button>` : ''}${htmlSocial()}`;
+        ${window.RecuperarSenha && online() ? `<button type="button" class="j-link j-alterna" data-ct-a="esqueci">${esc(T('esqueci'))}</button>` : ''}${htmlSocial()}${S.apres ? '<button type="button" class="j-acao ct-apres" data-ct-a="apres">Entrar como Fundador (apresentação)</button>' : ''}`;
     } else {
       const d = S.d;
       h = `${abas}${aviso}<form class="j-form an-form" id="ctForm" novalidate>
@@ -204,6 +204,7 @@
     c.querySelectorAll('[data-ct-perfil]').forEach(b => b.onclick = () => { lerForm(); S.d.perfil = b.dataset.ctPerfil; desenhar(); });
     c.querySelectorAll('[data-ct-olho]').forEach(b => b.onclick = () => { const i = $(b.dataset.ctOlho); i.type = i.type === 'password' ? 'text' : 'password'; });
     c.querySelectorAll('[data-ct-a="esqueci"]').forEach(b => b.onclick = () => { const em = ($('ctEmail') || {}).value || ''; fecharModal(); RecuperarSenha.abrir('pedir', em); });
+    c.querySelectorAll('[data-ct-a="apres"]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await B().entrarApresentacao(); window.__deskToken = r.deskToken; window.__deskAte = Date.now() + 8 * 3600000 - 30000; try { sessionStorage.setItem('wg_desk', JSON.stringify({ t: window.__deskToken, ate: window.__deskAte })); } catch (_) { /* ok */ } pronto(r.usuario, false); } catch (e) { b.disabled = false; S.erro = mensagem(e); S.apres = false; desenhar(); } });
     const f = $('ctForm'); if (f) f.onsubmit = e => { e.preventDefault(); criar ? enviarCadastro() : enviarEntrar(); };
     const tel = $('ctTel'); if (tel) tel.addEventListener('input', () => { const dd = $('ctDdi').value, f2 = W() && W().formatarTel; tel.value = f2 ? f2(dd, tel.value) : tel.value.replace(/[^\d\s()-]/g, ''); });
     const dd = $('ctDdi'); if (dd) dd.addEventListener('change', () => { const p = $('ctPais'); const alvo = ddis().find(x => x[0] === dd.value); if (p && alvo && !p.value) p.value = alvo[2]; });

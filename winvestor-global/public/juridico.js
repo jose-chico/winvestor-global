@@ -137,7 +137,6 @@
   function iniciar() {
     const ov = $('jrOverlay'); if (!ov) return;
     $('jrFechar').onclick = fechar; $('jrFecharRod').onclick = fechar;
-    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
     document.addEventListener('click', e => {
       const t = e.target.closest('[data-ct-alt]'); if (!t) return;
@@ -184,7 +183,6 @@
     $('ckSoNec').onclick = () => { ckGravar({}); ckFechar(); aviso(); };
     $('ckSalvar').onclick = () => { ckGravar(ckDaTela()); ckFechar(); aviso(); };
     $('ckFechar').onclick = ckFechar;
-    $('ckOverlay').addEventListener('click', e => { if (e.target.id === 'ckOverlay') ckFechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ckOverlay').hidden) { e.stopPropagation(); ckFechar(); } }, true);
     document.addEventListener('click', e => { if (e.target.closest('[data-cookies-pref]')) { e.preventDefault(); ckAbrir(); } });
   }
