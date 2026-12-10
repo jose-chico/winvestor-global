@@ -198,7 +198,7 @@
     if ($('aoOverlay')) return;
     const ov = document.createElement('div');
     ov.id = 'aoOverlay'; ov.className = 'ao-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'EXEC DESK · IA — Central Executiva de Originação Global');
-    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>CENTRAL EXECUTIVA DE ORIGINAÇÃO GLOBAL · VERTEX AI<small class="ao-sub">Inteligência de Voz &amp; Mapeamento Institucional — Family Offices, Escritórios Jurídicos &amp; Contabilidade Internacional</small></h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
+    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>CENTRAL EXECUTIVA DE ORIGINAÇÃO GLOBAL · VERTEX IA<small class="ao-sub">Inteligência de Voz &amp; Mapeamento Institucional —<br>Family&nbsp;Offices, Escritórios&nbsp;Jurídicos &amp; Contabilidade&nbsp;Internacional</small></h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
     document.body.appendChild(ov);
     $('aoFechar').onclick = fechar; $('aoVoltar').onclick = fechar;
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
