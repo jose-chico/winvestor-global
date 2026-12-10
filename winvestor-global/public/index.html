@@ -205,6 +205,10 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg>
             <span data-i18n="preditiva">Leitura preditiva</span>
           </button>
+          <button type="button" class="vf-perfil" id="vfPerfil">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
+            <span id="vfPerfilTxt" data-i18n="mtCalibrar">Calibrar Perfil de Investimento</span><em id="vfPessoal" hidden></em>
+          </button>
         </div>
       </div>
       <div class="mt-convite" id="mtConvite" hidden><button type="button" class="mt-convite-b" data-perfil-match><span data-i18n="mtConvite">Calibre seu Match Score em 15 segundos</span></button><button type="button" class="mt-convite-x" id="mtConviteX" data-i18n-aria="fechar" aria-label="Fechar">×</button></div>
@@ -213,10 +217,6 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
           <button type="button" class="vf-abrir" id="vfAbrir" aria-expanded="false" aria-controls="vfCampos">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
             <span data-i18n="vfFiltros">Filtros</span><i id="vfN" hidden></i>
-          </button>
-          <button type="button" class="vf-perfil" id="vfPerfil">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
-            <span id="vfPerfilTxt" data-i18n="mtCalibrar">Calibrar Perfil de Investimento</span><em id="vfPessoal" hidden></em>
           </button>
         </div>
         <div class="vf-campos" id="vfCampos">

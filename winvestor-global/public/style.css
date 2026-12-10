@@ -3145,3 +3145,30 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 .loc-vf .loc-polos .loc-polo { border-color: #2a3345; }
 .loc-vf .loc-polos .loc-polo.ativo { border-color: var(--ouro, #d9ae62); }
 .loc-vf .loc-nada { color: #94a3b8; }
+
+/* Vitrine: título numa linha e, logo abaixo, todos os botões juntos (inclui Calibrar Perfil de Investimento) */
+.vitrine-cab { align-items: center; justify-content: flex-start; }
+.vitrine-cab .vitrine-meta { flex: 0 0 100%; justify-content: flex-start; }
+.vitrine-meta .vf-perfil { order: 9; }
+
+/* Filtros da vitrine: Modalidade → Ordenar numa linha só (desktop); abaixo de 1100px quebra de forma organizada */
+@media (min-width: 761px) {
+  .vf-campos { flex: 1 1 100%; flex-wrap: nowrap; gap: 12px; }
+  .vf-campo { flex: 1 1 0; }
+  .vf-campo.vf-valor { flex: 1.8 1 0; }
+  .vf select, .vf-campo .loc-botao { width: 100%; min-width: 0; max-width: none; }
+  .vf-dupla { width: 100%; }
+  .vf-dupla #vfMoeda { flex: 0 0 76px; width: 76px; }
+  .vf-dupla #vfFaixa { flex: 1 1 0; }
+  .vf-limpar { flex: none; align-self: flex-end; }
+  .vf-campo > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .vf-campos { flex-wrap: wrap; }
+  .vf-campo { flex: 1 1 150px; }
+  .vf-campo.vf-valor { flex: 2 1 260px; }
+}
+@media (min-width: 761px) {
+  .vf #vfFrente, .vf #vfCat, .vf #vfEst, .vf #vfLocal, .vf #vfFaixa, .vf #vfMatch, .vf #vfOrdem, .vf #vfSub, .vf #vfMob { width: 100%; }
+  .vf .vf-dupla #vfMoeda { width: 76px; }
+}
