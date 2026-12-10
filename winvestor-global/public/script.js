@@ -1335,7 +1335,7 @@
     $('mtOverlay').addEventListener('click', e => { if (e.target.id === 'mtOverlay') fecharPerfilMatch(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mtOverlay').hidden) fecharPerfilMatch(); });
     $('mtSalvar').addEventListener('click', () => salvarPerfilMatch(rascunhoPerfil));
-    $('mtLimpar').addEventListener('click', () => salvarPerfilMatch(MT.limparPerfil({})));
+    $('mtLimpar').addEventListener('click', () => { rascunhoPerfil = MT.limparPerfil({}); renderizarPerfilMatch(); const b = $('mtLimpar'); if (b) b.focus(); });   // limpa só os campos da tela e continua aberta; salvar é no botão "Salvar perfil"
     $('mtCorpo').addEventListener('change', e => { const x = e.target.closest('[data-mtsel]'); if (!x) return; rascunhoPerfil[x.dataset.mtsel] = x.value; renderizarPerfilMatch(); const f = document.querySelector(`#mtCorpo [data-mtsel="${x.dataset.mtsel}"]`); if (f) f.focus(); });
     $('mtCorpo').addEventListener('click', e => {
       const b = e.target.closest('[data-mt]'); if (!b) return;
@@ -1372,7 +1372,7 @@
     const grupo = (tit, html) => `<div class="mt-grupo"><h4>${tit}</h4><div class="an-chips">${html}</div></div>`;
     // países: nome no idioma da página (Intl.DisplayNames); campos opcionais, só dão contexto
     let nomePais = c => c; try { const dn = new Intl.DisplayNames([idioma], { type: 'region' }); nomePais = c => dn.of(c) || c; } catch (_) {}
-    const sel = (campo, tit) => `<label class="mt-sel"><span>${esc(tit)}</span><select data-mtsel="${campo}"><option value="">${esc(t('paisSel'))}</option>${Object.keys(MT.PAISES).map(c => `<option value="${c}" ${p[campo] === c ? 'selected' : ''}>${esc(nomePais(c))}</option>`).join('')}</select></label>`;
+    const sel = (campo, tit) => `<label class="mt-sel"><span>${esc(tit)}</span><select data-mtsel="${campo}"><option value="">${esc(t('paisSel'))}</option>${Object.keys(MT.PAISES).sort((a, b) => nomePais(a).localeCompare(nomePais(b), idioma)).map(c => `<option value="${c}" ${p[campo] === c ? 'selected' : ''}>${esc(nomePais(c))}</option>`).join('')}</select></label>`;
     // moeda sugerida: pela residência; sem residência, pelo país de origem (só sugestão, nunca troca sozinho)
     const sug = p.paisResid ? MT.PAISES[p.paisResid][1] : p.paisOrigem ? MT.PAISES[p.paisOrigem][1] : '';
     const dica = sug && p.moeda !== sug ? `<p class="mt-sug">${esc(t(p.paisResid ? 'sugMoeda' : 'sugMoedaOrig').replace('{m}', sug))} <button type="button" class="j-link" data-mt="moeda:${sug}">${esc(t('sugUsar').replace('{m}', sug))}</button></p>` : '';
