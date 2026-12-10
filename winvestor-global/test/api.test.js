@@ -302,7 +302,7 @@ test('interesses (leads)', async () => {
   assert.equal((await chamar('POST', '/api/interesses', { tipo: 'mapear_demanda', email: 'lead@exemplo.com' })).status, 201);
 });
 
-test('Match Score: regra da diretoria (moeda/ticket 30 · tipologia/região/objetivo 30 · risco/liquidez 20 · conformidade/completude 20)', () => {
+test('Match Score: regra da diretoria (ticket/moeda 30 · tipologia/local 30 · completude 20 · risco-retorno 20)', () => {
   const M = require('../src/match');
   assert.deepEqual(Object.values(M.PESOS).reduce((s, v) => s + v, 0), 100);
   const universo = [
@@ -323,7 +323,7 @@ test('Match Score: regra da diretoria (moeda/ticket 30 · tipologia/região/obje
   const base = { ...universo[2] };
   assert.ok(M.calcular({ ...base, completude: 100 }, {}, ctx).total > M.calcular({ ...base, completude: 40 }, {}, ctx).total);
   // perfil inválido é limpo
-  assert.deepEqual(M.limparPerfil({ moeda: 'JPY', tipos: ['Casa', 'Nave'], objetivo: 'x' }), { moeda: '', faixa: '', tipos: ['Casa'], regioes: [], objetivo: '', horizonte: '', liquidez: '', paisResid: '', paisOrigem: '' });
+  assert.deepEqual(M.limparPerfil({ moeda: 'JPY', tipos: ['Casa', 'Nave'], objetivo: 'x' }), { moeda: '', faixa: '', tipos: ['Casa'], regioes: [], objetivo: '' });
   assert.equal(M.nivel(90), 'alto'); assert.equal(M.nivel(75), 'medio'); assert.equal(M.nivel(50), 'base');
 });
 
@@ -912,149 +912,4 @@ test('registro de receitas: 4 metadados obrigatórios, idempotência e resumo se
   const res = R.resumo(db);
   assert.equal(res.total_liquido_usd, 100); assert.equal(res.registros, 1); assert.deepEqual(res.por_pais, { EUA: 100 });
   assert.equal(R.resumo(db, { incluirSimulados: true }).total_liquido_usd, 150);
-});
-
-test('Match Score: objetivo, horizonte, liquidez e países (PDF Contexto Geográfico)', () => {
-  const M = require('../src/match');
-  assert.deepEqual(M.PESOS, { ticket: 20, moeda: 10, tipo: 10, local: 10, objetivo: 10, completude: 20, risco: 12, liquidez: 8 });
-  const ctx = { cot: { USDBRL: 5, EURBRL: 6 }, universo: [] };
-  const pronto = { id: 1, tipo: 'Casa', regiao: 'europa', pais: 'Portugal', precoBRL: 2e6, rentabilidade: 6, selo: 'ouro', finalidade: 'comprar', situacao: 'pronto' };
-  const obra = { ...pronto, id: 2, situacao: 'na_planta' };
-  // liquidez rápida favorece imóvel pronto; estruturação favorece obra
-  assert.ok(M.calcular(pronto, { liquidez: 'rapida' }, ctx).total > M.calcular(obra, { liquidez: 'rapida' }, ctx).total);
-  assert.ok(M.calcular(obra, { liquidez: 'estruturacao', horizonte: 'longo' }, ctx).total > M.calcular(pronto, { liquidez: 'estruturacao', horizonte: 'longo' }, ctx).total);
-  // retorno ao país de origem: favorece a região do país de origem
-  const br = { ...pronto, id: 3, regiao: 'brasil', pais: 'Brasil' };
-  const pf = { objetivo: 'retorno', paisOrigem: 'PT' };
-  assert.ok(M.calcular(pronto, pf, ctx).total > M.calcular(br, pf, ctx).total);
-  // diversificação cambial: ativo em moeda diferente da moeda do capital
-  assert.ok(M.calcular(pronto, { objetivo: 'cambial', moeda: 'BRL' }, ctx).total > M.calcular(br, { objetivo: 'cambial', moeda: 'BRL' }, ctx).total);
-  // países são só contexto: não personalizam sozinhos; horizonte/liquidez personalizam
-  assert.equal(M.calcular(pronto, { paisResid: 'US', paisOrigem: 'BR' }, ctx).personalizado, false);
-  assert.equal(M.calcular(pronto, { horizonte: 'curto' }, ctx).personalizado, true);
-  // grupos continuam somando 30/30/20/20
-  const g = M.calcular(pronto, { objetivo: 'renda' }, ctx).grupos;
-  assert.deepEqual([g.a.max, g.b.max, g.c.max, g.d.max], [30, 30, 20, 20]);
-  assert.equal(M.limparPerfil({ paisResid: 'XX', paisOrigem: 'PT', horizonte: 'longo', liquidez: 'x' }).paisOrigem, 'PT');
-  assert.equal(M.limparPerfil({ paisResid: 'XX' }).paisResid, '');
-});
-
-test('Match Score: coerência país de origem + horizonte + moeda fica dentro do bloco de liquidez', () => {
-  const M = require('../src/match');
-  const ctx = { cot: { USDBRL: 5, EURBRL: 6 }, universo: [] };
-  const eu = { id: 1, tipo: 'Casa', regiao: 'europa', pais: 'Portugal', precoBRL: 2e6, rentabilidade: 6, selo: 'ouro', finalidade: 'comprar', situacao: 'pronto', moeda: 'EUR' };
-  const br = { ...eu, id: 2, regiao: 'brasil', pais: 'Brasil', moeda: 'BRL' };
-  const p = { objetivo: 'retorno', horizonte: 'longo', paisOrigem: 'PT', moeda: 'EUR' };
-  assert.ok(M.calcular(eu, p, ctx).total > M.calcular(br, p, ctx).total);
-  // horizonte curto + moeda da origem: favorece ativo na mesma moeda
-  const pc = { horizonte: 'curto', paisOrigem: 'PT', moeda: 'EUR' };
-  assert.ok(M.calcular(eu, pc, ctx).total > M.calcular(br, pc, ctx).total);
-  // sem país de origem não há efeito; o bloco continua com máximo 20
-  assert.equal(M.calcular(eu, { horizonte: 'longo' }, ctx).grupos.d.max, 20);
-  const g = M.calcular(eu, p, ctx).grupos.d; assert.ok(g.pts <= 20);
-});
-
-test('IR Desk Fase 2: contas sócio/financeiro (senha + 2FA), flag, parâmetros a validar, fechamento, sigilo do percentual', async () => {
-  const T = require('../src/totp');
-  const lerDb = () => JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8'));
-  // Fundador (já com 2FA ativo e bloqueado pelo teste anterior): avança o relógio 16 min só durante o login para sair do bloqueio
-  const E = 'fundador@winvestor.global', realAgora = Date.now;
-  Date.now = () => realAgora() + 16 * 60 * 1000;
-  let tf, pin;
-  try {
-    let r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' });
-    const segF = lerDb().fundador.totp.segredo;
-    r = await chamar('POST', '/api/auth/2fa', { desafio: r.json.desafio, codigo: T.codigo(segF, T.passoAtual()) });
-    assert.equal(r.status, 200); tf = r.json.token;
-    pin = (await chamar('POST', '/api/originacao/pin', { pin: '123456' }, tf)).json.deskToken;
-  } finally { Date.now = realAgora; }
-  const F = async (m, rota, corpo) => { const x = await fetch(base + rota, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tf, 'X-Desk-Token': pin }, body: corpo ? JSON.stringify(corpo) : undefined }); return { status: x.status, json: await x.json() }; };
-  // estado inicial: flag desligada, modo sandbox, 4 parâmetros "a validar"
-  let es = (await F('GET', '/api/irdesk/admin/estado')).json;
-  assert.equal(es.flag, false); assert.equal(es.modo, 'sandbox'); assert.equal(es.parametros.length, 4); assert.ok(es.parametros.every(p => p.status === 'a_validar'));
-  assert.equal((await chamar('GET', '/api/irdesk/admin/estado', null, tf)).json.erro, 'pin_necessario');
-  // cadastro: sócios (soma ≤ 100) e financeiro; senha temporária aparece uma vez
-  let c1 = await F('POST', '/api/irdesk/admin/contas', { nome: 'Sócio Um', email: 'socio1@teste.com', papel: 'investor_partner', percentual: 5 });
-  assert.equal(c1.status, 201); assert.ok(c1.json.senhaTemporaria.length >= 10); assert.equal(c1.json.conta.senhaHash, undefined);
-  const c2 = await F('POST', '/api/irdesk/admin/contas', { nome: 'Sócio Dois', email: 'socio2@teste.com', papel: 'investor_partner', percentual: 12.5 });
-  assert.equal(c2.status, 201);
-  assert.equal((await F('POST', '/api/irdesk/admin/contas', { nome: 'Grande', email: 'grande@teste.com', papel: 'investor_partner', percentual: 90 })).json.erro, 'soma_invalida');
-  assert.equal((await F('POST', '/api/irdesk/admin/contas', { nome: 'Dup', email: 'socio1@teste.com', papel: 'investor_partner', percentual: 1 })).status, 409);
-  const cf = await F('POST', '/api/irdesk/admin/contas', { nome: 'Financeiro Teste', email: 'fin@teste.com', papel: 'financeiro' });
-  assert.equal(cf.status, 201);
-  // e-mail reservado: não dá para cadastrar conta comum com o e-mail do sócio
-  assert.equal((await chamar('POST', '/api/auth/cadastro', { nome: 'X Y', email: 'socio1@teste.com', senha: 'abcdefgh1' })).status, 409);
-  // login do sócio com a flag desligada: bloqueado (depois da senha certa); senha errada = mensagem genérica
-  assert.equal((await chamar('POST', '/api/auth/login', { email: 'socio1@teste.com', senha: 'errada' })).status, 401);
-  assert.equal((await chamar('POST', '/api/auth/login', { email: 'socio1@teste.com', senha: c1.json.senhaTemporaria })).json.erro, 'irdesk_desligado');
-  // financeiro: senha + 2FA (QR na primeira vez)
-  const entrar = async (email, senha) => {
-    let x = await chamar('POST', '/api/auth/login', { email, senha });
-    assert.equal(x.json.etapa, 'configurar'); assert.ok(x.json.qr.startsWith('data:image/png'));
-    const c = lerDb().irdesk.contas.find(k => k.email === email);
-    x = await chamar('POST', '/api/auth/2fa', { desafio: x.json.desafio, codigo: T.codigo(c.totp.segredo, T.passoAtual()) });
-    assert.equal(x.status, 200); return x.json;
-  };
-  const fin = await entrar('fin@teste.com', cf.json.senhaTemporaria);
-  assert.equal(fin.usuario.perfil, 'financeiro'); const tfin = fin.token;
-  assert.equal((await chamar('GET', '/api/auth/eu', null, tfin)).json.usuario.perfil, 'financeiro');
-  // financeiro NÃO acessa o painel do sócio nem o admin do Fundador nem o EXEC DESK
-  assert.equal((await chamar('GET', '/api/irdesk/painel', null, tfin)).status, 403);
-  assert.equal((await chamar('GET', '/api/irdesk/admin/estado', null, tfin)).status, 403);
-  assert.equal((await chamar('GET', '/api/originacao/dados', null, tfin)).status, 403);
-  // receitas simuladas para apurar (valores brutos)
-  for (const x of [['Brasil', 'proprietario', 'ANUNCIO', 1000], ['EUA', 'corretor', 'ANUNCIO', 500], ['EAU', 'imobiliaria', 'COMISSAO', 500]]) await F('POST', '/api/originacao/receitas/teste');
-  const bruto = (await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json;
-  // parâmetros: editar volta para "a validar"; soma ≤ 100; validar marca
-  let p = await chamar('PUT', '/api/irdesk/fin/parametros/impostos', { pct: 10 }, tfin); assert.equal(p.status, 200);
-  assert.equal(p.json.parametros.find(x => x.id === 'impostos').pct, 10);
-  assert.equal((await chamar('PUT', '/api/irdesk/fin/parametros/impostos', { pct: 99 }, tfin)).json.erro, 'soma_invalida');
-  assert.equal((await chamar('PUT', '/api/irdesk/fin/parametros/impostos', { pct: -1 }, tfin)).json.erro, 'pct_invalido');
-  p = await chamar('POST', '/api/irdesk/fin/parametros/impostos/validar', null, tfin); assert.equal(p.json.parametros.find(x => x.id === 'impostos').status, 'validado');
-  // fechamento do mês: despesas fixas → fechar (financeiro) → auditar (só Fundador)
-  const mes = new Date().toISOString().slice(0, 7);
-  assert.equal((await chamar('PUT', '/api/irdesk/fin/fechamento/2026-13', { despesasFixas: 1 }, tfin)).json.erro, 'mes_invalido');
-  assert.equal((await chamar('PUT', '/api/irdesk/fin/fechamento/' + mes, { despesasFixas: -5 }, tfin)).json.erro, 'valor_invalido');
-  let m = (await chamar('PUT', '/api/irdesk/fin/fechamento/' + mes, { despesasFixas: 10 }, tfin)).json.meses.find(x => x.mes === mes);
-  assert.equal(m.status, 'em_apuracao'); assert.equal(m.despesasFixas, 10); assert.ok(m.bruto > 0);
-  // fórmula: distribuível = bruto − (impostos+pagamento+operacional) − despesas fixas − governança
-  const pr = (await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json.parametros, pc = id => pr.find(x => x.id === id).pct;
-  const esperado = Math.max(0, Math.round((m.bruto - m.bruto * (pc('impostos') + pc('pagamento') + pc('operacional')) / 100 - 10 - m.bruto * pc('governanca') / 100) * 100) / 100);
-  assert.ok(Math.abs(m.distribuivel - esperado) < 0.05, `distribuível ${m.distribuivel} ≠ ${esperado}`);
-  assert.equal((await chamar('POST', '/api/irdesk/fin/fechamento/' + mes + '/auditar', null, tfin)).status, 403, 'financeiro não audita');
-  assert.equal((await F('POST', '/api/irdesk/fin/fechamento/' + mes + '/auditar')).json.erro, 'mes_nao_fechado');
-  assert.equal((await chamar('POST', '/api/irdesk/fin/fechamento/' + mes + '/fechar', null, tfin)).status, 200);
-  assert.equal((await chamar('PUT', '/api/irdesk/fin/fechamento/' + mes, { despesasFixas: 1 }, tfin)).json.erro, 'mes_fechado');
-  // mudar parâmetro depois de fechado NÃO muda o mês fechado (retrato)
-  const antes = (await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json.meses.find(x => x.mes === mes).distribuivel;
-  await chamar('PUT', '/api/irdesk/fin/parametros/operacional', { pct: 20 }, tfin);
-  assert.equal((await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json.meses.find(x => x.mes === mes).distribuivel, antes);
-  assert.equal((await F('POST', '/api/irdesk/fin/fechamento/' + mes + '/auditar')).status, 200);
-  assert.equal((await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json.meses.find(x => x.mes === mes).status, 'auditado');
-  // liga a flag: o sócio entra com senha + 2FA e vê SÓ a própria participação
-  assert.equal((await F('POST', '/api/irdesk/admin/config', { flag: true })).json.flag, true);
-  const so = await entrar('socio1@teste.com', c1.json.senhaTemporaria);
-  assert.equal(so.usuario.perfil, 'investor_partner'); const ts = so.token;
-  const pn = await chamar('GET', '/api/irdesk/painel?mes=' + mes, null, ts); assert.equal(pn.status, 200);
-  assert.equal(pn.json.minhaParticipacao.percentual, 5); assert.equal(pn.json.sandbox, true); assert.equal(pn.json.status, 'auditado');
-  assert.equal(pn.json.bloco.proventoEstimado, Math.round(pn.json.bloco.distribuivel * 5) / 100);
-  const txt = JSON.stringify(pn.json);
-  assert.ok(!txt.includes('socio2') && !txt.includes('Sócio Dois') && !txt.includes('12.5') && !txt.includes('senhaHash'), 'sigilo: nunca mostra os demais sócios');
-  assert.equal(pn.json.segmentos.length, 4); assert.ok(pn.json.paises.length >= 1 && pn.json.evolucao.length >= 1);
-  // sócio não acessa financeiro, admin, EXEC DESK
-  for (const u of ['/api/irdesk/fin/estado', '/api/irdesk/admin/estado', '/api/originacao/dados']) assert.equal((await chamar('GET', u, null, ts)).status, 403);
-  // visitante e investidor comum não acessam o painel
-  assert.equal((await chamar('GET', '/api/irdesk/painel')).status, 401);
-  const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Inv Teste', email: 'inv.ird@teste.com', senha: 'abcdefgh1' })).json.token;
-  assert.equal((await chamar('GET', '/api/irdesk/painel', null, ti)).status, 403);
-  // desligar a flag fecha a porta do sócio (login e painel)
-  await F('POST', '/api/irdesk/admin/config', { flag: false });
-  assert.equal((await chamar('GET', '/api/irdesk/painel', null, ts)).json.erro, 'irdesk_desligado');
-  // desativar a conta impede o financeiro de continuar
-  const idFin = lerDb().irdesk.contas.find(k => k.email === 'fin@teste.com').id;
-  await F('PUT', '/api/irdesk/admin/contas/' + idFin, { ativo: false });
-  assert.equal((await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).status, 403);
-  // reabrir o mês (só Fundador)
-  assert.equal((await F('POST', '/api/irdesk/fin/fechamento/' + mes + '/reabrir')).status, 200);
-  assert.equal((await F('GET', '/api/irdesk/fin/estado')).json.meses.find(x => x.mes === mes).status, 'em_apuracao');
 });

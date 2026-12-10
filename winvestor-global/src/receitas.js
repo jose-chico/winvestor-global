@@ -27,8 +27,7 @@ function registrar(db, d) {
   const { pais, codigo } = normalizarPais(d.paisOrigem);
   const linha = String(d.linhaReceita || '').toUpperCase();
   const perfil = String(d.perfilCliente || '').toLowerCase();
-  const pctDeducoes = db.irdesk && db.irdesk.parametros && db.irdesk.parametros.length ? db.irdesk.parametros.reduce((s, p) => s + p.pct, 0) : TAXA_PCT();   // Fase 2: deduções = parâmetros configuráveis "a validar" (impostos, pagamento, custos, governança/CACC)
-  const bruto = Number(d.valorBrutoUSD), taxas = d.taxasUSD != null ? Number(d.taxasUSD) : arred(bruto * pctDeducoes / 100);
+  const bruto = Number(d.valorBrutoUSD), taxas = d.taxasUSD != null ? Number(d.taxasUSD) : arred(bruto * TAXA_PCT() / 100);
   const liquido = d.valorLiquidoUSD != null ? Number(d.valorLiquidoUSD) : arred(bruto - taxas);
   const faltas = [];
   if (!pais) faltas.push('pais_origem');
