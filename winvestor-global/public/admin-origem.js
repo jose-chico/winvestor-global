@@ -35,10 +35,13 @@
     m.addEventListener('click', () => { const nav = $('nav'); abrir(); const mb = $('btnMenu'); if (mb && mb.getAttribute('aria-expanded') === 'true') mb.click(); });
     const nav = $('nav'); if (nav) nav.insertBefore(m, nav.firstChild);
   }
+  let VIS_ANT = null;
   function atualizarVisibilidade() {
     const v = admin();
     ['aoBtn', 'aoBtnMob'].forEach(id => { const e = $(id); if (e) e.hidden = !v; });
-    if (!v) { window.__deskToken = null; if ($('aoOverlay') && !$('aoOverlay').hidden) fechar(); if ($('aoPin') && !$('aoPin').hidden) fecharPin(); }
+    // só apaga o PIN quando a sessão do Fundador realmente termina (e não no carregamento da página, antes do login ser restaurado)
+    if (!v) { if (VIS_ANT === true) limparDesk(); if ($('aoOverlay') && !$('aoOverlay').hidden) fechar(); if ($('aoPin') && !$('aoPin').hidden) fecharPin(); }
+    VIS_ANT = v;
   }
 
   function interpretar(t) {
@@ -152,8 +155,12 @@
     $('irLimpar').onclick = () => acaoIR('DELETE', '/api/originacao/receitas/teste');
     $('irAtualizar').onclick = carregarIR;
   }
+  let TOPO_ORIG = '';
   function render() {
     const d = ler(), c = $('aoCorpo'); if (!c) return;
+    // título do topo: na aba IR Admin fica só "INVESTOR RELATIONS"; na Originação IA, o título completo
+    const h2 = document.querySelector('#aoOverlay .ao-topo h2');
+    if (h2) { if (!TOPO_ORIG) TOPO_ORIG = h2.innerHTML; h2.innerHTML = S.aba === 'ir' ? 'INVESTOR RELATIONS' : TOPO_ORIG; }
     if (S.aba === 'ir') return renderIR(c);
     let h = abasHtml() + (S.ia ? `<p class="ao-aviso ao-ok"><b>IA conectada (Vertex AI).</b> Dados públicos e institucionais, com revisão humana antes de qualquer contato. Nada é enviado automaticamente.</p>` : `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`);
     h += `<div class="ao-pitch"><button type="button" id="aoPitch" class="ao-pitch-bt ${S.pitch ? 'on' : ''}" aria-pressed="${S.pitch}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/></svg><span>Modo Pitch Safe: ${S.pitch ? 'ON' : 'OFF'}</span></button><small>${S.pitch ? 'Contatos diretos ocultos (e-mails e telefones mascarados).' : 'Atenção: contatos visíveis. Ligue antes de apresentar a investidores.'}</small></div>`;
@@ -204,8 +211,14 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
   }
   // ---- PIN executivo (6 dígitos): destrava o painel por 30 min; o token fica só na memória da página (recarregar = pedir de novo) ----
+  // o PIN vale uma vez por sessão de login (8 h): fica na memória e na aba do navegador (sessionStorage), então fechar a janela ou recarregar a página não pede de novo
+  const SK_DESK = 'wg_desk';
+  const lerDesk = () => { try { const o = JSON.parse(sessionStorage.getItem(SK_DESK) || 'null'); if (o && o.t && o.ate > Date.now()) { window.__deskToken = o.t; window.__deskAte = o.ate; } } catch (_) { /* sem storage */ } };
+  const gravarDesk = () => { try { sessionStorage.setItem(SK_DESK, JSON.stringify({ t: window.__deskToken, ate: window.__deskAte })); } catch (_) { /* só memória */ } };
+  const limparDesk = () => { window.__deskToken = null; window.__deskAte = 0; try { sessionStorage.removeItem(SK_DESK); } catch (_) { /* ok */ } };
+  lerDesk();
   const deskOk = () => !!(window.__deskToken && window.__deskAte > Date.now());
-  async function carregarDados() { try { aplicar(await WinAPI.req('GET', '/api/originacao/dados')); if ($('aoCorpo')) render(); } catch (e) { if (e && e.erro === 'pin_necessario') { window.__deskToken = null; } } }
+  async function carregarDados() { try { aplicar(await WinAPI.req('GET', '/api/originacao/dados')); if ($('aoCorpo')) render(); } catch (e) { if (e && e.erro === 'pin_necessario') { limparDesk(); } } }
   function montarPin() {
     if ($('aoPin')) return;
     const ov = document.createElement('div'); ov.id = 'aoPin'; ov.className = 'ao-ov ao-pin-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'PIN Executivo');
@@ -221,7 +234,7 @@
       $('aoPinOk').disabled = true;
       try {
         const r = await WinAPI.req('POST', '/api/originacao/pin', { pin: v });
-        window.__deskToken = r.deskToken; window.__deskAte = Date.now() + (r.minutos || 30) * 60000 - 30000;
+        window.__deskToken = r.deskToken; window.__deskAte = Date.now() + (r.minutos || 30) * 60000 - 30000; gravarDesk();
         const depois = PIN_DEPOIS; PIN_DEPOIS = null; fecharPin(); if (depois) depois();
       } catch (x) { er.textContent = (x && x.mensagem) || 'Não consegui verificar agora.'; er.hidden = false; $('aoPinI').value = ''; $('aoPinI').focus(); }
       $('aoPinOk').disabled = false;
@@ -232,7 +245,7 @@
   function fecharPin() { const o = $('aoPin'); if (o) o.hidden = true; PIN_DEPOIS = null; if (!$('aoOverlay') || $('aoOverlay').hidden) document.body.style.overflow = ''; }
   function abrirPainel() { montarOverlay(); S.pitch = true; $('aoOverlay').hidden = false; document.body.style.overflow = 'hidden'; render(); carregarDados(); }
   function abrir() { if (!admin()) return; if (deskOk()) abrirPainel(); else pedirPin(abrirPainel); }
-  function fechar() { const o = $('aoOverlay'); if (o) o.hidden = true; document.body.style.overflow = ''; window.__deskToken = null; }
+  function fechar() { const o = $('aoOverlay'); if (o) o.hidden = true; document.body.style.overflow = ''; }
 
   function iniciar() { criarBotoes(); atualizarVisibilidade(); setInterval(atualizarVisibilidade, 1200); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();

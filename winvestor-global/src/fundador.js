@@ -13,7 +13,7 @@ const senha = () => process.env.FUNDADOR_SENHA || (PROD() ? '' : 'fundador123');
 const pin = () => process.env.FUNDADOR_PIN || (PROD() ? '' : '123456');
 const ligado = () => !!(email() && senha());
 const pinLigado = () => /^\d{6}$/.test(pin());
-const MAX_FALHAS = 5, BLOQUEIO_MS = 15 * 60 * 1000, DESK_MS = 30 * 60 * 1000;
+const MAX_FALHAS = 5, BLOQUEIO_MS = 15 * 60 * 1000, DESK_MS = 8 * 60 * 60 * 1000;
 
 const FUNDADOR = () => ({ id: 'fundador', nome: 'Fundador', email: email(), perfil: 'founder_admin', perfis: ['founder_admin'], tipoPessoa: 'pf', nivel: 2, pais: '', emailVerificado: true });
 
