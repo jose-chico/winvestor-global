@@ -3131,3 +3131,17 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 .vf-campo .loc-botao.vazio { color: var(--texto); }
 .vf-campo .loc-botao:hover { border-color: var(--linha-forte); }
 [dir="rtl"] .vf-campo .loc-botao { padding: 0 12px 0 30px; background-position: left 10px center; }
+
+/* Seletor de localização aberto pela vitrine: visual escuro, igual às listas de Categoria */
+.loc-painel.loc-vf { background: #0f1520; color: #e8ecf4; box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px var(--linha); }
+.loc-vf .loc-cab { border-bottom-color: var(--linha); }
+.loc-vf .loc-busca { background: #0b0f17; border-color: var(--linha-forte, #2a3345); color: #e8ecf4; }
+.loc-vf .loc-busca:focus { background: #0b0f17; border-color: var(--ouro, #d9ae62); }
+.loc-vf .loc-x { background: #1a2232; color: #c9d2e3; }
+.loc-vf .loc-item { color: #e8ecf4; }
+.loc-vf .loc-item small { color: #94a3b8; }
+.loc-vf .loc-item:hover, .loc-vf .loc-item:focus-visible { background: #1a2232; }
+.loc-vf .loc-item.ativo { background: #2a3345; color: #fff; }
+.loc-vf .loc-polos .loc-polo { border-color: #2a3345; }
+.loc-vf .loc-polos .loc-polo.ativo { border-color: var(--ouro, #d9ae62); }
+.loc-vf .loc-nada { color: #94a3b8; }
