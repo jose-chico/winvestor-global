@@ -3170,3 +3170,6 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 .ao-abas button { transition: color .18s, background-color .18s, border-color .18s; }
 .ao-abas button:hover, .ao-abas button:focus-visible { background-color: rgba(212,175,55,.16); color: #f0cf6a; border-color: rgba(212,175,55,.7); }
 .ao-abas button.ativo:hover { background-color: rgba(212,175,55,.22); color: #f6dc86; }
+
+/* EXEC DESK · IA: o acesso fica só dentro do menu do Fundador (o botão dourado ao lado do avatar saiu) */
+#aoBtn { display: none !important; }
