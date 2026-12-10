@@ -519,10 +519,10 @@ Object.assign(TEXTOS.es, { titulo2w: "con Seguridad Institucional e Inteligencia
 Object.assign(TEXTOS.ar, { titulo2w: "بأمان مؤسسي وذكاء تنبؤي", validadosT: "موثّقة", anunciantesP: "المعلنون", auditado: "مُدقَّق" });
 
 // taxonomia (rótulos da ficha)
-Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subtipo", txSituacao: "Estágio de obra", txMob: "Mobiliário", vfCat: "Categoria", vfSub: "Subtipo", vfMob: "Mobiliário", vfEst: "Estágio de obra", catTodas: "Todas as categorias" });
-Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Property type", txSituacao: "Construction stage", txMob: "Furnishing", vfCat: "Category", vfSub: "Property type", vfMob: "Furnishing", vfEst: "Construction stage", catTodas: "All categories" });
-Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subtipo", txSituacao: "Etapa de obra", txMob: "Mobiliario", vfCat: "Categoría", vfSub: "Subtipo", vfMob: "Mobiliario", vfEst: "Etapa de obra", catTodas: "Todas las categorías" });
-Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "النوع الفرعي", txSituacao: "مرحلة البناء", txMob: "الأثاث", vfCat: "الفئة", vfSub: "النوع الفرعي", vfMob: "الأثاث", vfEst: "مرحلة البناء", catTodas: "كل الفئات" });
+Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subtipo", txSituacao: "Estágio de obra", txMob: "Mobiliário", vfCat: "Categoria", vfSub: "Subtipo", vfMob: "Mobiliário", vfEst: "Estágio", catTodas: "Todas as categorias" });
+Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Property type", txSituacao: "Construction stage", txMob: "Furnishing", vfCat: "Category", vfSub: "Property type", vfMob: "Furnishing", vfEst: "Stage", catTodas: "All categories" });
+Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subtipo", txSituacao: "Etapa de obra", txMob: "Mobiliario", vfCat: "Categoría", vfSub: "Subtipo", vfMob: "Mobiliario", vfEst: "Etapa", catTodas: "Todas las categorías" });
+Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "النوع الفرعي", txSituacao: "مرحلة البناء", txMob: "الأثاث", vfCat: "الفئة", vfSub: "النوع الفرعي", vfMob: "الأثاث", vfEst: "المرحلة", catTodas: "كل الفئات" });
 
 // Painel de Governança e Data Room
 Object.assign(TEXTOS.pt, { painelComite: 'Painel do comitê de auditoria' });
@@ -532,7 +532,7 @@ Object.assign(TEXTOS.ar, { painelComite: 'لوحة لجنة التدقيق' });
 
 // Match Score (regra da diretoria) e filtros da vitrine
 Object.assign(TEXTOS.pt, {
-  vfFiltros: 'Filtros', vfFrente: 'Frente', vfTodas: 'Todas', vfTipo: 'Tipologia', vfLocal: 'Localização', vfFaixa: 'Faixa de valor',
+  vfFiltros: 'Filtros', vfFrente: 'Modalidade', vfTodas: 'Todas', vfTipo: 'Tipologia', vfLocal: 'Localização', vfFaixa: 'Faixa de valor',
   vfMatch: 'Match mínimo', vfOrdem: 'Ordenar', vfRelev: 'Relevância', vfOMatch: 'Maior Match', vfORent: 'Maior rentabilidade',
   vfOMenor: 'Menor preço', vfOMaior: 'Maior preço', vfQualquer: 'Qualquer', vfLimpar: 'Limpar', vfMoeda: 'Moeda',
   fx_ate1: 'Até 1 mi', fx_1a5: '1 a 5 mi', fx_5a20: '5 a 20 mi', fx_20mais: 'Acima de 20 mi',
@@ -546,7 +546,7 @@ Object.assign(TEXTOS.pt, {
   mtPersonalizar: 'Personalizar meu Match', mtGeral: 'Match geral', mtSeu: 'Seu Match'
 });
 Object.assign(TEXTOS.en, {
-  vfFiltros: 'Filters', vfFrente: 'Track', vfTodas: 'All', vfTipo: 'Type', vfLocal: 'Location', vfFaixa: 'Price range',
+  vfFiltros: 'Filters', vfFrente: 'Mode', vfTodas: 'All', vfTipo: 'Type', vfLocal: 'Location', vfFaixa: 'Price range',
   vfMatch: 'Minimum Match', vfOrdem: 'Sort', vfRelev: 'Relevance', vfOMatch: 'Highest Match', vfORent: 'Highest yield',
   vfOMenor: 'Lowest price', vfOMaior: 'Highest price', vfQualquer: 'Any', vfLimpar: 'Clear', vfMoeda: 'Currency',
   fx_ate1: 'Up to 1M', fx_1a5: '1 to 5M', fx_5a20: '5 to 20M', fx_20mais: 'Over 20M',
@@ -560,7 +560,7 @@ Object.assign(TEXTOS.en, {
   mtPersonalizar: 'Personalize my Match', mtGeral: 'General Match', mtSeu: 'Your Match'
 });
 Object.assign(TEXTOS.es, {
-  vfFiltros: 'Filtros', vfFrente: 'Frente', vfTodas: 'Todas', vfTipo: 'Tipología', vfLocal: 'Ubicación', vfFaixa: 'Rango de valor',
+  vfFiltros: 'Filtros', vfFrente: 'Modalidad', vfTodas: 'Todas', vfTipo: 'Tipología', vfLocal: 'Ubicación', vfFaixa: 'Rango de valor',
   vfMatch: 'Match mínimo', vfOrdem: 'Ordenar', vfRelev: 'Relevancia', vfOMatch: 'Mayor Match', vfORent: 'Mayor rentabilidad',
   vfOMenor: 'Menor precio', vfOMaior: 'Mayor precio', vfQualquer: 'Cualquiera', vfLimpar: 'Limpiar', vfMoeda: 'Moneda',
   fx_ate1: 'Hasta 1 M', fx_1a5: '1 a 5 M', fx_5a20: '5 a 20 M', fx_20mais: 'Más de 20 M',
@@ -574,7 +574,7 @@ Object.assign(TEXTOS.es, {
   mtPersonalizar: 'Personalizar mi Match', mtGeral: 'Match general', mtSeu: 'Su Match'
 });
 Object.assign(TEXTOS.ar, {
-  vfFiltros: 'الفلاتر', vfFrente: 'المسار', vfTodas: 'الكل', vfTipo: 'النوع', vfLocal: 'الموقع', vfFaixa: 'نطاق السعر',
+  vfFiltros: 'الفلاتر', vfFrente: 'النمط', vfTodas: 'الكل', vfTipo: 'النوع', vfLocal: 'الموقع', vfFaixa: 'نطاق السعر',
   vfMatch: 'الحد الأدنى للتطابق', vfOrdem: 'الترتيب', vfRelev: 'الأهمية', vfOMatch: 'أعلى تطابق', vfORent: 'أعلى عائد',
   vfOMenor: 'أقل سعر', vfOMaior: 'أعلى سعر', vfQualquer: 'أي', vfLimpar: 'مسح', vfMoeda: 'العملة',
   fx_ate1: 'حتى مليون', fx_1a5: '1 إلى 5 ملايين', fx_5a20: '5 إلى 20 مليونًا', fx_20mais: 'أكثر من 20 مليونًا',

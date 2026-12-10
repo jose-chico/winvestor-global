@@ -3116,3 +3116,11 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
   .ir-novo button { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) { .ir-faixa1, .ir-bloco { grid-template-columns: 1fr; } .ir-card b { font-size: 20px; } }
+
+/* Leitura mais arejada nas janelas Originação IA / IR Admin / IR Desk: mais espaço entre linhas e textos usando a largura toda */
+.ao-corpo, .ir-corpo, .ir-box { line-height: 1.6; }
+.ao-corpo p, .ao-corpo li, .ao-param, .ao-radar, .ao-aviso, .ao-vazio, .ao-log li, .ir-box p, .ir-flag-l small { line-height: 1.6; max-width: none; }
+.ao-corpo { gap: 16px; }
+.ao-h { line-height: 1.5; margin-top: 14px; }
+.ao-sub { line-height: 1.5; }
+.ao-topo h2 { line-height: 1.5; }
