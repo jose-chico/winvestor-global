@@ -11,7 +11,7 @@ window.WinAPI = (() => {
     try {
       r = await fetch(BASE + rota, {
         method: metodo,
-        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(window.__deskToken && /^\/api\/originacao/.test(rota) ? { 'X-Desk-Token': window.__deskToken } : {}) },
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...(window.__deskToken && /^\/api\/(originacao|irdesk)/.test(rota) ? { 'X-Desk-Token': window.__deskToken } : {}) },
         body: corpo ? JSON.stringify(corpo) : undefined
       });
     } catch (_) { throw { status: 0, erro: 'rede', mensagem: '' }; }

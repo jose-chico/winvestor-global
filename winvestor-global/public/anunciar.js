@@ -333,6 +333,11 @@
   Object.assign(UI.en, { pkAcelBenef: 'Homepage highlight: with acceleration, your property shows up right on the home screen, in the “Validated” strip (the 6 featured properties), instead of getting lost among hundreds or thousands of listings or depending only on the normal rotation.' });
   Object.assign(UI.es, { pkAcelBenef: 'Destaque en la página de inicio: con la aceleración, su inmueble aparece en la pantalla inicial, en la franja de “Validados” (los 6 inmuebles destacados), en lugar de perderse entre cientos o miles de anuncios o depender solo de la rotación normal.' });
   Object.assign(UI.ar, { pkAcelBenef: 'إبراز في الصفحة الرئيسية: مع التسريع يظهر عقارك مباشرة في الشاشة الرئيسية ضمن شريط «المعتمدة» (العقارات الستة المميزة)، بدلاً من أن يضيع بين مئات أو آلاف الإعلانات أو أن يعتمد على التناوب العادي فقط.' });
+  Object.assign(UI.pt, { saibaMais: 'Saiba mais', pkTeseC: 'Todo anúncio já inclui inteligência preditiva e busca ativa de compradores. Sem taxa básica para ligar o motor.', pkAcelBenefC: 'Com a aceleração, seu imóvel aparece na tela inicial, na faixa dos “Validados”.', pdfTxtC: 'Anexe um PDF do imóvel e preenchemos os campos que encontrarmos. Você confere tudo.', pdfExtrasC: 'Na demonstração também marcamos pacote, tipo, documentos e mapa.', pdfAbrir: 'Já tem um PDF do imóvel? Preencha mais rápido' });
+  Object.assign(UI.en, { saibaMais: 'Learn more', pkTeseC: 'Every listing already includes predictive intelligence and active buyer search. No basic fee to switch the engine on.', pkAcelBenefC: 'With acceleration, your property shows on the home screen, in the “Validated” strip.', pdfTxtC: 'Attach a property PDF and we fill in the fields we find. You review everything.', pdfExtrasC: 'In the demo we also set package, type, documents and map.', pdfAbrir: 'Have a property PDF? Fill in faster' });
+  Object.assign(UI.es, { saibaMais: 'Saber más', pkTeseC: 'Todo anuncio ya incluye inteligencia predictiva y búsqueda activa de compradores. Sin tarifa básica para encender el motor.', pkAcelBenefC: 'Con la aceleración, su inmueble aparece en la pantalla inicial, en la franja de “Validados”.', pdfTxtC: 'Adjunte un PDF del inmueble y completamos los campos que encontremos. Usted revisa todo.', pdfExtrasC: 'En la demostración también marcamos paquete, tipo, documentos y mapa.', pdfAbrir: '¿Tiene un PDF del inmueble? Complete más rápido' });
+  Object.assign(UI.ar, { saibaMais: 'اعرف المزيد', pkTeseC: 'كل إعلان يتضمن الذكاء التنبؤي والبحث النشط عن المشترين. بلا رسوم أساسية لتشغيل المحرك.', pkAcelBenefC: 'مع التسريع يظهر عقارك في الشاشة الرئيسية ضمن شريط «المعتمدة».', pdfTxtC: 'أرفق ملف PDF للعقار وسنملأ الحقول التي نجدها. وأنت تراجع كل شيء.', pdfExtrasC: 'في العرض التجريبي حدّدنا أيضًا الباقة والنوع والمستندات والخريطة.', pdfAbrir: 'لديك ملف PDF للعقار؟ عبّئ أسرع' });
+  const saiba = (curto, longo) => `<span class="an-curto">${esc(curto)}</span><details class="an-saiba"><summary>${esc(u('saibaMais'))}</summary><p>${esc(longo)}</p></details>`;
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const meses = n => Number(n) === 1 ? u('pkMes1') : u('pkMeses').replace('{n}', n);   // "1 mês", não "1 meses"
   const nomeTx = o => (TX && TX.nome ? TX.nome(o, idi()) : (o && o.nome && o.nome.pt) || '');
@@ -1001,17 +1006,18 @@
     return h + '</div>' + erroHtml();
   }
   // ---------- preencher a partir de um PDF (opcional) ----------
-  function htmlPdf() {
+  function htmlPdf(compacto) {
     const p = S.pdf || {};
     let st = '';
     if (p.lendo) st = `<p class="an-pdf-st" role="status">${esc(u('pdfLendo'))}</p>`;
     else if (p.erro) st = ['pdfBreve', 'pdfLimite'].includes(p.erro) ? `<p class="an-dica" role="status">${esc(u(p.erro))}</p>` : `<p class="j-erro an-erro" role="alert">${esc(u(p.erro))}</p>`;
     else if (p.preenchidos) st = p.preenchidos.length
-      ? `<div class="j-ok an-pdf-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>${esc(u('pdfOk').replace('{n}', p.preenchidos.length))}</b>${p.modo === 'demonstracao' ? ' ' + esc(u('pdfDemo')) : ''}<br><small>${p.preenchidos.map(x => esc(x.rotulo)).join(' · ')}</small>${p.mantidos ? '<br><small>' + esc(u('pdfMant').replace('{n}', p.mantidos)) + '</small>' : ''}${p.fotos ? '<br><small>' + esc(u('pdfFotos').replace('{n}', p.fotos)) + '</small>' : ''}${p.extras && p.extras.length ? '<br><small>' + esc(u('pdfExtras')) + '</small>' : ''}<br><small>${esc(u('pdfLoc'))}</small></span></div>`
+      ? `<div class="j-ok an-pdf-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><b>${esc(u('pdfOk').replace('{n}', p.preenchidos.length))}</b>${p.modo === 'demonstracao' ? ' ' + esc(u('pdfDemo')) : ''}<br><small>${p.preenchidos.map(x => esc(x.rotulo)).join(' · ')}</small>${p.mantidos ? '<br><small>' + esc(u('pdfMant').replace('{n}', p.mantidos)) + '</small>' : ''}${p.fotos ? '<br><small>' + esc(u('pdfFotos').replace('{n}', p.fotos)) + '</small>' : ''}${p.extras && p.extras.length ? '<br><small>' + saiba(u('pdfExtrasC'), u('pdfExtras')) + '</small>' : ''}<br><small>${esc(u('pdfLoc'))}</small></span></div>`
       : (p.fotos ? `<div class="j-ok an-pdf-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span><small>${esc(u('pdfFotos').replace('{n}', p.fotos))}</small></span></div>` : `<p class="an-dica">${esc(u('pdfNada'))}</p>`);
-    return `<div class="larga an-pdf"><p class="an-sub">${esc(u('pdfT'))} <i class="an-un">(${esc(u('pdfOpc'))})</i></p><p class="an-dica">${esc(u('pdfTxt'))}</p>
+    const aberto = !!(p.lendo || p.erro || p.preenchidos || p.fotos);
+    return `<details class="larga an-pdf an-pdf-det" ${aberto ? 'open' : ''}><summary><b>${esc(u('pdfAbrir'))}</b> <i class="an-un">(${esc(u('pdfOpc'))})</i></summary><div class="an-dica">${saiba(u('pdfTxtC'), u('pdfTxt'))}</div>
       <div class="an-pdf-acoes"><input type="file" id="anPdf" accept="application/pdf,.pdf" hidden><button type="button" class="j-nav" data-acao="pdf" ${p.lendo ? 'disabled' : ''}>${esc(u('pdfBtn'))}</button>
-      <a class="j-link" href="assets/exemplos/certidao-simulada-${/^(apto|duplex|triplex|cobertura|studio|garden|flat)/.test(S.d.subcategoria || '') ? 'apartamento' : 'casa'}.pdf" download>${esc(u('pdfExemplo'))}</a></div>${st}</div>`;
+      <a class="j-link" href="assets/exemplos/certidao-simulada-${/^(apto|duplex|triplex|cobertura|studio|garden|flat)/.test(S.d.subcategoria || '') ? 'apartamento' : 'casa'}.pdf" download>${esc(u('pdfExemplo'))}</a></div>${st}</details>`;
   }
   // só na certidão SIMULADA (demonstração): marca pacote, tipo, documentos e posição no mapa. Só preenche o que ainda está vazio.
   function aplicarExtras(ex) {
@@ -1230,7 +1236,7 @@
   }
   function htmlPacote() {
     const k = S.pk, r = RG(), g = k.grupo, pacotes = PL.PACOTES[g], emp = g === 'empreendedor', usm = PL.ehUS(k); MOE = usm ? 'USD' : 'BRL';
-    let h = `<div class="pk">${htmlPdf()}<p class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${esc(u('pkTese'))}</span></p>`;
+    let h = `<div class="pk"><div class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${saiba(u('pkTeseC'), u('pkTese'))}</span></div>`;
     // 1. perfil
     h += `<p class="an-sub"><i class="pk-n">1</i>${esc(u('pkPerfil'))}</p><div class="pk-perfis" role="radiogroup">${PL.GRUPOS.map(x => `<button type="button" role="radio" data-pkg="${x.id}" class="${g === x.id ? 'ativo' : ''}" aria-checked="${g === x.id}"><b>${esc(plNome(x.nome))}</b><small>${esc(plNome(usm && x.resumoUS ? x.resumoUS : x.resumo))}</small></button>`).join('')}</div>`;
     if (g === 'imobiliaria') h += `<div class="an-campo pk-imob"><span>${esc(u('pkSouImob'))}</span><div class="an-chips" role="group">${['imobiliaria', 'incorporador'].map(p => `<button type="button" data-pkp="${p}" class="${k.perfil === p ? 'ativo' : ''}" aria-pressed="${k.perfil === p}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;
@@ -1256,12 +1262,13 @@
     h += `<p class="an-sub"><i class="pk-n">3</i>${esc(u('pkPrazo'))}</p><div class="an-chips" role="group">${PL.PRAZOS[g].map(m => `<button type="button" data-pkpr="${m}" class="${Number(k.prazo) === m ? 'ativo' : ''}" aria-pressed="${Number(k.prazo) === m}">${esc(g === 'proprietario' ? (m === 1 ? u('pkMensal') : u('pkTrimestral')) : meses(m))}${m === PL.LONGO_PRAZO ? ` <i>${esc(u('pkLongo'))}</i>` : ''}</button>`).join('')}</div>`;
     // 4. aceleração
     const ac = PL.ACELERACAO[g];
-    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(usm && !emp ? tu('acel') : u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><p class="pk-acel-benef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>${esc(u('pkAcelBenef'))}</span></p><div class="pk-acel" role="radiogroup">`;
+    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(usm && !emp ? tu('acel') : u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><div class="pk-acel-benef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>${saiba(u('pkAcelBenefC'), u('pkAcelBenef'))}</span></div><div class="pk-acel" role="radiogroup">`;
     h += `<button type="button" role="radio" data-pkac="" class="${!k.acel ? 'ativo' : ''}" aria-checked="${!k.acel}"><b>${esc(u('pkSemAcel'))}</b><em>—</em></button>`;
     h += PL.JANELAS.map(j => `<button type="button" role="radio" data-pkac="${j.id}" class="${k.acel === j.id ? 'ativo' : ''}" aria-checked="${k.acel === j.id}"><b>${esc(plNome(j.nome))}</b><em>+ ${esc(brl(PL.paraMoeda(ac[j.id], k)))}</em></button>`).join('') + '</div>';
     // regras do perfil (fechamento e documentos)
     const rp = usm && !emp ? { rem: [tu('rem')], docs: tu(g === 'proprietario' ? 'd_prop' : g === 'corretor' ? 'd_corr' : 'd_imob'), nota: '', us: true } : r && r.perfis[k.perfil];
     if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(rp.us ? tu('regrasT') : u('pkRegras'))}</h4><ul>${rp.rem.map((x, i) => `<li${emp && k.pacote && pacotes.findIndex(pc => pc.id === k.pacote) === i ? ' class="rg-ativa" aria-current="true"' : ''}>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(rp.us ? tu('docsT') : u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
+    h += htmlPdf(true);
     // demonstrativo + OK
     h += htmlDemonstrativo(k);
     h += `<label class="an-aceite pk-ok"><input type="checkbox" id="pkOk" ${k.marcado ? 'checked' : ''}><span>${esc(emp ? empTx('chk') : u('pkOkChk'))}</span></label>`;

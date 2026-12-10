@@ -136,7 +136,7 @@ const TEXTOS = {
     anunciar: "Anunciar", anunciarSub: "Imobiliárias, incorporadoras e proprietários",
     iaMatch: "IA preditiva · Match",
     mapear: "Mapear Demanda", mapearSub: "Leve o comprador ideal até o seu ativo",
-    vitrineTitulo: "Oportunidades em destaque", vitrineSub: "Selecionados pelo seu perfil e validados pelo Filtro de Confiança.",
+    vitrineTitulo: "Oportunidades em Destaque", vitrineSub: "Selecionados pelo seu perfil e validados pelo Filtro de Confiança.",
     ilustrativo: "Dados ilustrativos do MVP",
     validado: "Validado", ouro: "Selo Ouro", matchScore: "Match", rentab: "Rentab.", aa: "a.a.",
     encontrados: "ativos encontrados", encontrado: "ativo encontrado",
@@ -519,10 +519,10 @@ Object.assign(TEXTOS.es, { titulo2w: "con Seguridad Institucional e Inteligencia
 Object.assign(TEXTOS.ar, { titulo2w: "بأمان مؤسسي وذكاء تنبؤي", validadosT: "موثّقة", anunciantesP: "المعلنون", auditado: "مُدقَّق" });
 
 // taxonomia (rótulos da ficha)
-Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subtipo", txSituacao: "Estágio de obra", txMob: "Mobiliário", vfCat: "Categoria", vfSub: "Subtipo", vfMob: "Mobiliário", vfEst: "Estágio de obra", catTodas: "Todas as categorias" });
-Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Property type", txSituacao: "Construction stage", txMob: "Furnishing", vfCat: "Category", vfSub: "Property type", vfMob: "Furnishing", vfEst: "Construction stage", catTodas: "All categories" });
-Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subtipo", txSituacao: "Etapa de obra", txMob: "Mobiliario", vfCat: "Categoría", vfSub: "Subtipo", vfMob: "Mobiliario", vfEst: "Etapa de obra", catTodas: "Todas las categorías" });
-Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "النوع الفرعي", txSituacao: "مرحلة البناء", txMob: "الأثاث", vfCat: "الفئة", vfSub: "النوع الفرعي", vfMob: "الأثاث", vfEst: "مرحلة البناء", catTodas: "كل الفئات" });
+Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subtipo", txSituacao: "Estágio de obra", txMob: "Mobiliário", vfCat: "Categoria", vfSub: "Subtipo", vfMob: "Mobiliário", vfEst: "Estágio", catTodas: "Todas as categorias" });
+Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Property type", txSituacao: "Construction stage", txMob: "Furnishing", vfCat: "Category", vfSub: "Property type", vfMob: "Furnishing", vfEst: "Stage", catTodas: "All categories" });
+Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subtipo", txSituacao: "Etapa de obra", txMob: "Mobiliario", vfCat: "Categoría", vfSub: "Subtipo", vfMob: "Mobiliario", vfEst: "Etapa", catTodas: "Todas las categorías" });
+Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "النوع الفرعي", txSituacao: "مرحلة البناء", txMob: "الأثاث", vfCat: "الفئة", vfSub: "النوع الفرعي", vfMob: "الأثاث", vfEst: "المرحلة", catTodas: "كل الفئات" });
 
 // Painel de Governança e Data Room
 Object.assign(TEXTOS.pt, { painelComite: 'Painel do comitê de auditoria' });
@@ -532,7 +532,7 @@ Object.assign(TEXTOS.ar, { painelComite: 'لوحة لجنة التدقيق' });
 
 // Match Score (regra da diretoria) e filtros da vitrine
 Object.assign(TEXTOS.pt, {
-  vfFiltros: 'Filtros', vfFrente: 'Frente', vfTodas: 'Todas', vfTipo: 'Tipologia', vfLocal: 'Localização', vfFaixa: 'Faixa de valor',
+  vfFiltros: 'Filtros', vfFrente: 'Modalidade', vfTodas: 'Todas', vfTipo: 'Tipologia', vfLocal: 'Localização', vfFaixa: 'Faixa de valor',
   vfMatch: 'Match mínimo', vfOrdem: 'Ordenar', vfRelev: 'Relevância', vfOMatch: 'Maior Match', vfORent: 'Maior rentabilidade',
   vfOMenor: 'Menor preço', vfOMaior: 'Maior preço', vfQualquer: 'Qualquer', vfLimpar: 'Limpar', vfMoeda: 'Moeda',
   fx_ate1: 'Até 1 mi', fx_1a5: '1 a 5 mi', fx_5a20: '5 a 20 mi', fx_20mais: 'Acima de 20 mi',
@@ -546,7 +546,7 @@ Object.assign(TEXTOS.pt, {
   mtPersonalizar: 'Personalizar meu Match', mtGeral: 'Match geral', mtSeu: 'Seu Match'
 });
 Object.assign(TEXTOS.en, {
-  vfFiltros: 'Filters', vfFrente: 'Track', vfTodas: 'All', vfTipo: 'Type', vfLocal: 'Location', vfFaixa: 'Price range',
+  vfFiltros: 'Filters', vfFrente: 'Mode', vfTodas: 'All', vfTipo: 'Type', vfLocal: 'Location', vfFaixa: 'Price range',
   vfMatch: 'Minimum Match', vfOrdem: 'Sort', vfRelev: 'Relevance', vfOMatch: 'Highest Match', vfORent: 'Highest yield',
   vfOMenor: 'Lowest price', vfOMaior: 'Highest price', vfQualquer: 'Any', vfLimpar: 'Clear', vfMoeda: 'Currency',
   fx_ate1: 'Up to 1M', fx_1a5: '1 to 5M', fx_5a20: '5 to 20M', fx_20mais: 'Over 20M',
@@ -560,7 +560,7 @@ Object.assign(TEXTOS.en, {
   mtPersonalizar: 'Personalize my Match', mtGeral: 'General Match', mtSeu: 'Your Match'
 });
 Object.assign(TEXTOS.es, {
-  vfFiltros: 'Filtros', vfFrente: 'Frente', vfTodas: 'Todas', vfTipo: 'Tipología', vfLocal: 'Ubicación', vfFaixa: 'Rango de valor',
+  vfFiltros: 'Filtros', vfFrente: 'Modalidad', vfTodas: 'Todas', vfTipo: 'Tipología', vfLocal: 'Ubicación', vfFaixa: 'Rango de valor',
   vfMatch: 'Match mínimo', vfOrdem: 'Ordenar', vfRelev: 'Relevancia', vfOMatch: 'Mayor Match', vfORent: 'Mayor rentabilidad',
   vfOMenor: 'Menor precio', vfOMaior: 'Mayor precio', vfQualquer: 'Cualquiera', vfLimpar: 'Limpiar', vfMoeda: 'Moneda',
   fx_ate1: 'Hasta 1 M', fx_1a5: '1 a 5 M', fx_5a20: '5 a 20 M', fx_20mais: 'Más de 20 M',
@@ -574,7 +574,7 @@ Object.assign(TEXTOS.es, {
   mtPersonalizar: 'Personalizar mi Match', mtGeral: 'Match general', mtSeu: 'Su Match'
 });
 Object.assign(TEXTOS.ar, {
-  vfFiltros: 'الفلاتر', vfFrente: 'المسار', vfTodas: 'الكل', vfTipo: 'النوع', vfLocal: 'الموقع', vfFaixa: 'نطاق السعر',
+  vfFiltros: 'الفلاتر', vfFrente: 'النمط', vfTodas: 'الكل', vfTipo: 'النوع', vfLocal: 'الموقع', vfFaixa: 'نطاق السعر',
   vfMatch: 'الحد الأدنى للتطابق', vfOrdem: 'الترتيب', vfRelev: 'الأهمية', vfOMatch: 'أعلى تطابق', vfORent: 'أعلى عائد',
   vfOMenor: 'أقل سعر', vfOMaior: 'أعلى سعر', vfQualquer: 'أي', vfLimpar: 'مسح', vfMoeda: 'العملة',
   fx_ate1: 'حتى مليون', fx_1a5: '1 إلى 5 ملايين', fx_5a20: '5 إلى 20 مليونًا', fx_20mais: 'أكثر من 20 مليونًا',
@@ -727,3 +727,15 @@ Object.assign(TEXTOS.pt, {mtAtivo: 'Perfil de Afinidade Ativo ✓', mtRapido: 'P
 Object.assign(TEXTOS.en, {mtAtivo: 'Affinity Profile Active ✓', mtRapido: 'Quick profile (5 criteria)', mtSub: 'Asset Affinity (Match Score): cross-checks your criteria with each asset to calculate the fit index.', afinEditar: 'Affinity Profile · Edit', mqIntro: 'Answer 5 criteria (currency, ticket, type, region and goal) and the Match Score adjusts to your profile right away. All are optional.', ctEntrar: 'Sign In / Register'});
 Object.assign(TEXTOS.es, {mtAtivo: 'Perfil de Afinidad Activo ✓', mtRapido: 'Perfil rápido (5 criterios)', mtSub: 'Afinidad Patrimonial (Match Score): cruza sus criterios con cada activo para calcular el índice de adherencia.', afinEditar: 'Perfil de Afinidad · Editar', mqIntro: 'Responda 5 criterios (moneda, ticket, tipología, región y objetivo) y el Match Score se ajusta a su perfil al instante. Todos son opcionales.', ctEntrar: 'Entrar / Registrarse'});
 Object.assign(TEXTOS.ar, {mtAtivo: 'ملف التقارب نشط ✓', mtRapido: 'ملف سريع (5 معايير)', mtSub: 'التقارب الاستثماري (Match Score): يطابق معاييرك مع كل أصل لحساب مؤشر الملاءمة.', afinEditar: 'ملف التقارب · تعديل', mqIntro: 'أجب عن 5 معايير (العملة، قيمة الاستثمار، النوع، المنطقة والهدف) وسيتكيّف Match Score مع ملفك فورًا. جميعها اختيارية.', ctEntrar: 'دخول / تسجيل'});
+
+// ---- PDF "Match Score, Contexto Geográfico e Análise Comportamental" (en/es/ar para revisão humana) ----
+Object.assign(TEXTOS.pt, { ctxT: 'Seu contexto (opcional)', paisResid: 'País onde você reside agora', paisOrigem: 'País de origem / nacionalidade', paisSel: 'Selecione', sugMoeda: 'Sugestão para quem reside aí: moeda {m}.', sugUsar: 'Usar {m}', horizT: 'Horizonte do investimento', h_curto: 'Curto prazo', h_medio: 'Médio prazo', h_longo: 'Longo prazo', liqT: 'Preferência de liquidez', l_rapida: 'Liquidez mais rápida', l_estruturacao: 'Estruturação / maior retorno', ob_cambial: 'Diversificação cambial / proteção', ob_retorno: 'Retorno para o país de origem', precT: 'Precisão do seu perfil', precDe: '{n} de {t} critérios', precAuto: 'automático, vem do anúncio', mtA: 'Moeda e ticket', mtB: 'Tipologia, região e objetivo', mtC: 'Conformidade documental e completude', mtD: 'Risco, liquidez e microrregião', precNota: 'Nada é obrigatório: cada critério preenchido deixa o Match mais preciso.' });
+Object.assign(TEXTOS.en, { ctxT: 'Your context (optional)', paisResid: 'Country where you live now', paisOrigem: 'Country of origin / nationality', paisSel: 'Select', sugMoeda: 'Suggestion for residents there: {m} currency.', sugUsar: 'Use {m}', horizT: 'Investment horizon', h_curto: 'Short term', h_medio: 'Medium term', h_longo: 'Long term', liqT: 'Liquidity preference', l_rapida: 'Faster liquidity', l_estruturacao: 'Structuring / higher return', ob_cambial: 'Currency diversification / protection', ob_retorno: 'Return to country of origin', precT: 'Profile accuracy', precDe: '{n} of {t} criteria', precAuto: 'automatic, comes from the listing', mtA: 'Currency and ticket', mtB: 'Property type, region and goal', mtC: 'Document compliance and completeness', mtD: 'Risk, liquidity and micro-region', precNota: 'Nothing is required: each criterion you fill in makes the Match more accurate.' });
+Object.assign(TEXTOS.es, { ctxT: 'Su contexto (opcional)', paisResid: 'País donde reside ahora', paisOrigem: 'País de origen / nacionalidad', paisSel: 'Seleccione', sugMoeda: 'Sugerencia para residentes allí: moneda {m}.', sugUsar: 'Usar {m}', horizT: 'Horizonte de inversión', h_curto: 'Corto plazo', h_medio: 'Mediano plazo', h_longo: 'Largo plazo', liqT: 'Preferencia de liquidez', l_rapida: 'Liquidez más rápida', l_estruturacao: 'Estructuración / mayor retorno', ob_cambial: 'Diversificación cambiaria / protección', ob_retorno: 'Retorno al país de origen', precT: 'Precisión de su perfil', precDe: '{n} de {t} criterios', precAuto: 'automático, viene del anuncio', mtA: 'Moneda y ticket', mtB: 'Tipología, región y objetivo', mtC: 'Conformidad documental y completitud', mtD: 'Riesgo, liquidez y microrregión', precNota: 'Nada es obligatorio: cada criterio completado hace el Match más preciso.' });
+Object.assign(TEXTOS.ar, { ctxT: 'سياقك (اختياري)', paisResid: 'بلد إقامتك الحالي', paisOrigem: 'بلد المنشأ / الجنسية', paisSel: 'اختر', sugMoeda: 'اقتراح للمقيمين هناك: عملة {m}.', sugUsar: 'استخدم {m}', horizT: 'أفق الاستثمار', h_curto: 'قصير الأجل', h_medio: 'متوسط الأجل', h_longo: 'طويل الأجل', liqT: 'تفضيل السيولة', l_rapida: 'سيولة أسرع', l_estruturacao: 'هيكلة / عائد أعلى', ob_cambial: 'تنويع العملات / الحماية', ob_retorno: 'العودة إلى بلد المنشأ', precT: 'دقة ملفك', precDe: '{n} من {t} معايير', precAuto: 'تلقائي، من الإعلان', mtA: 'العملة وقيمة الاستثمار', mtB: 'النوع والمنطقة والهدف', mtC: 'الامتثال للمستندات والاكتمال', mtD: 'المخاطر والسيولة والمنطقة الدقيقة', precNota: 'لا شيء إلزامي: كل معيار تملؤه يجعل التطابق أدق.' });
+
+// ---- Match Score · ajuste do Sérgio: país de origem qualifica o corredor de capital e a coerência com a moeda (en/es/ar para revisão humana) ----
+Object.assign(TEXTOS.pt, { corrT: 'Corredor de capital', corrAviso: 'Quem tem origem em {o} costuma usar {a}; você escolheu {b}. Tudo bem, é só um aviso.', sugMoedaOrig: 'Sugestão pelo seu país de origem: moeda {m}.' });
+Object.assign(TEXTOS.en, { corrT: 'Capital corridor', corrAviso: 'People from {o} usually use {a}; you chose {b}. That is fine, this is only a notice.', sugMoedaOrig: 'Suggestion based on your country of origin: {m} currency.' });
+Object.assign(TEXTOS.es, { corrT: 'Corredor de capital', corrAviso: 'Quien tiene origen en {o} suele usar {a}; usted eligió {b}. No hay problema, es solo un aviso.', sugMoedaOrig: 'Sugerencia según su país de origen: moneda {m}.' });
+Object.assign(TEXTOS.ar, { corrT: 'ممر رأس المال', corrAviso: 'من أصلهم من {o} يستخدمون عادةً {a}؛ وقد اخترت {b}. لا بأس، هذا مجرد تنبيه.', sugMoedaOrig: 'اقتراح بحسب بلد المنشأ: عملة {m}.' });

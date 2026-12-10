@@ -78,7 +78,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       <a href="#oportunidades" data-i18n="oportunidades">Oportunidades</a>
       <a href="#ecossistema" data-i18n="ecossistema">Ecossistema</a>
       <a href="#governanca" class="nav-gov"><svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none"/></svg><span data-i18n="governanca">Governança</span></a>
-      <a href="#anunciar" data-i18n="anunciar">Anunciar</a>
+      <a href="#anunciar" data-demo="anunciar" data-i18n="anunciar">Anunciar</a>
       <button type="button" class="ap-btn ap-btn-nav" data-ap-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.8v5.6c0 4.2-2.8 7.6-7 9.6-4.2-2-7-5.4-7-9.6V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg><span data-i18n="apRotulo">PARCERIAS</span></button>
       <div class="nav-acoes">
         <button type="button" class="nav-acao comprar" data-abrir="comprar"><span data-i18n="comprar">Comprar</span></button>
@@ -205,6 +205,10 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg>
             <span data-i18n="preditiva">Leitura preditiva</span>
           </button>
+          <button type="button" class="vf-perfil" id="vfPerfil">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
+            <span id="vfPerfilTxt" data-i18n="mtCalibrar">Calibrar Perfil de Investimento</span><em id="vfPessoal" hidden></em>
+          </button>
         </div>
       </div>
       <div class="mt-convite" id="mtConvite" hidden><button type="button" class="mt-convite-b" data-perfil-match><span data-i18n="mtConvite">Calibre seu Match Score em 15 segundos</span></button><button type="button" class="mt-convite-x" id="mtConviteX" data-i18n-aria="fechar" aria-label="Fechar">×</button></div>
@@ -214,17 +218,13 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
             <span data-i18n="vfFiltros">Filtros</span><i id="vfN" hidden></i>
           </button>
-          <button type="button" class="vf-perfil" id="vfPerfil">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
-            <span id="vfPerfilTxt" data-i18n="mtCalibrar">Calibrar Perfil de Investimento</span><em id="vfPessoal" hidden></em>
-          </button>
         </div>
         <div class="vf-campos" id="vfCampos">
-          <label class="vf-campo"><span data-i18n="vfFrente">Frente</span><select id="vfFrente"></select></label>
+          <label class="vf-campo"><span data-i18n="vfFrente">Modalidade</span><select id="vfFrente"></select></label>
           <label class="vf-campo"><span data-i18n="vfCat">Categoria</span><select id="vfCat"></select></label>
           <label class="vf-campo" id="vfSubCampo" hidden><span data-i18n="vfSub">Subtipo</span><select id="vfSub"></select></label>
           <label class="vf-campo" id="vfMobCampo" hidden><span data-i18n="vfMob">Mobiliário</span><select id="vfMob"></select></label>
-          <label class="vf-campo"><span data-i18n="vfEst">Estágio de obra</span><select id="vfEst"></select></label>
+          <label class="vf-campo"><span data-i18n="vfEst">Estágio</span><select id="vfEst"></select></label>
           <label class="vf-campo"><span data-i18n="vfLocal">Localização</span><select id="vfLocal"></select></label>
           <div class="vf-campo vf-valor"><span id="vfFaixaRot" data-i18n="vfFaixa">Faixa de valor</span>
             <div class="vf-dupla">
@@ -292,24 +292,6 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     </div>
   </section>
 
-  <!-- ===== ANUNCIAR ===== -->
-  <section class="anunciar" id="anunciar">
-    <div class="secao-inner">
-      <h2 data-i18n="anunciarTitulo">Para anunciantes</h2>
-      <div class="ctas">
-        <button type="button" class="cta" data-demo="anunciar">
-          <span class="cta-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span>
-          <span><b data-i18n="anunciar">Anunciar</b><small data-i18n="anunciarSub">Imobiliárias, incorporadoras e proprietários</small></span>
-          <i class="cta-seta" aria-hidden="true">→</i>
-        </button>
-        <button type="button" class="cta cta-ouro" data-demo="mapear">
-          <span class="cta-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
-          <span><b data-i18n="mapear">Mapear Demanda</b><small data-i18n="mapearSub">Leve o comprador ideal até o seu ativo</small></span>
-          <i class="cta-seta" aria-hidden="true">→</i>
-        </button>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="rodape">
@@ -660,6 +642,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="voltar.js"></script>
 <script src="microfone.js"></script>
 <script src="admin-origem.js"></script>
+<script src="irdesk.js"></script>
   <script src="juridico-tr.js" defer></script>
   <script src="juridico.js"></script>
 </body>
