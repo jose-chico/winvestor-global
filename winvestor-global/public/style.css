@@ -2672,7 +2672,7 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 @media (prefers-reduced-motion: reduce) { .vw-item { transition: none; } .vw-item:hover { transform: none; } }
 
 /* ===== ADMIN · ORIGINAÇÃO IA (só administrador) ===== */
-.ao-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(233,185,73,.6); background: rgba(233,185,73,.08); color: #e9b949; font: 600 12.5px/1 var(--f-marca); letter-spacing: 0.08em; cursor: pointer; white-space: nowrap; }
+.ao-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid rgba(233,185,73,.6); background: rgba(233,185,73,.08); color: #e9b949; font: 600 10.5px/1 var(--f-marca); letter-spacing: .12em; cursor: pointer; white-space: nowrap; }
 .ao-btn[hidden] { display: none; }
 .ao-btn:hover { background: rgba(233,185,73,.18); }
 .ao-btn-mob { display: none; }
@@ -2685,7 +2685,7 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .ao-topo h2 { margin: 0; flex: 1; font: 700 15px var(--f-marca); letter-spacing: .14em; color: #e9b949; }
 .ao-x { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--linha); background: none; color: inherit; font-size: 20px; cursor: pointer; }
 .ao-corpo { padding: 16px 18px 28px; overflow: auto; display: grid; gap: 12px; }
-.ao-aviso { margin: 0; padding: 10px 12px; border: 1px dashed rgba(255,170,60,.6); border-radius: 10px; font-size: 13.5px; color: #f0c98a; }
+.ao-aviso { margin: 0; padding: 10px 12px; border: 1px dashed rgba(255,170,60,.6); border-radius: 10px; font-size: 12.5px; color: #f0c98a; }
 .ao-cmd textarea, .ao-rasc textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linha); background: rgba(255,255,255,.04); color: inherit; font: inherit; resize: vertical; }
 .ao-linha { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .ao-corpo button:not(.ao-x):not(.vt-voltar) { height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--linha); background: rgba(255,255,255,.05); color: inherit; cursor: pointer; font-size: 13px; }
@@ -2693,21 +2693,21 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .ao-corpo button:disabled { opacity: .45; cursor: default; }
 .ao-param { margin: 0; font-size: 13px; color: var(--texto-2); }
 .ao-tab { display: grid; gap: 6px; overflow-x: auto; }
-.ao-th, .ao-tr { display: grid; grid-template-columns: 28px minmax(160px,1.3fr) minmax(110px,1fr) minmax(140px,1fr) minmax(140px,1.1fr) minmax(140px,1.1fr); gap: 10px; align-items: start; min-width: 760px; font-size: 13.5px; }
-.ao-th { color: #a8b4c7; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; }
+.ao-th, .ao-tr { display: grid; grid-template-columns: 28px minmax(160px,1.3fr) minmax(110px,1fr) minmax(140px,1fr) minmax(140px,1.1fr) minmax(140px,1.1fr); gap: 10px; align-items: start; min-width: 760px; font-size: 12.5px; }
+.ao-th { color: #9aa3b2; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
 .ao-tr { padding: 10px; border: 1px solid var(--linha); border-radius: 10px; cursor: pointer; }
 .ao-tr.ao-ex { border-style: dashed; opacity: .85; }
-.ao-tr small, .ao-crm-l small { display: block; color: #94a3b8; font-size: 12px; margin-top: 2px; }
+.ao-tr small, .ao-crm-l small { display: block; color: #8b93a1; font-size: 11px; margin-top: 2px; }
 .ao-rasc { display: grid; gap: 8px; padding: 12px; border: 1px solid rgba(233,185,73,.4); border-radius: 12px; }
 .ao-idi { display: flex; gap: 6px; }
-.ao-h { margin: 8px 0 0; font: 600 13.5px var(--f-marca); letter-spacing: 0.08em; text-transform: uppercase; color: #a8b4c7; }
+.ao-h { margin: 8px 0 0; font: 600 12px var(--f-marca); letter-spacing: .14em; text-transform: uppercase; color: #9aa3b2; }
 .ao-crm { display: grid; gap: 6px; }
 .ao-crm-l { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--linha); border-radius: 10px; font-size: 13px; }
-.ao-crm-l em { font-size: 12px; color: #f0c98a; }
+.ao-crm-l em { font-size: 10px; color: #f0c98a; }
 .ao-crm-l select { background: #0b0f17; color: inherit; border: 1px solid var(--linha); border-radius: 8px; padding: 6px; }
-.ao-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13.5px; color: var(--texto-2); }
-.ao-log time { color: #94a3b8; margin-inline-end: 6px; }
-.ao-vazio { margin: 0; font-size: 13.5px; color: #94a3b8; }
+.ao-log { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 12px; color: var(--texto-2); }
+.ao-log time { color: #8b93a1; margin-inline-end: 6px; }
+.ao-vazio { margin: 0; font-size: 12.5px; color: #8b93a1; }
 .ao-corpo { grid-auto-rows: max-content; align-content: start; }
 .ao-tab { overflow-y: visible; }
 .ao-aviso.ao-ok { border-style: solid; border-color: rgba(60,200,120,.55); color: #9be3b8; }
@@ -2753,10 +2753,10 @@ button.vt-modal { position: absolute; z-index: 5; top: 14px; inset-inline-start:
 .ap-menu button:hover { background: rgba(217,174,98,.12); }
 .ap-menu.ap-flutua { position: fixed; z-index: 100001; min-width: 0; }
 .ap-btn-nav { display: none; }
-.ao-sub { display: block; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: none; color: #a8b4c7; margin-top: 2px; }
-.ao-radar { display: grid; gap: 4px; font-size: 13.5px; }
+.ao-sub { display: block; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: none; color: #9aa3b5; margin-top: 2px; }
+.ao-radar { display: grid; gap: 4px; font-size: 12.5px; }
 .ao-rl { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 6px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; }
-.ao-rh { color: #a8b4c7; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; border-color: transparent; }
+.ao-rh { color: #9aa3b5; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; border-color: transparent; }
 @media (min-width: 1021px) {
   .acesso-ap { display: flex; grid-column: 3; grid-row: 2; align-items: center; }
   .topo .usuario { grid-column: 2 / 4 !important; }
