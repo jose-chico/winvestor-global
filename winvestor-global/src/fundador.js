@@ -17,7 +17,7 @@ const pinLigado = () => /^\d{6}$/.test(pin());
 // Enquanto valer, a tela de entrada mostra o botão "Entrar como Fundador (apresentação)" (sem senha, 2FA e PIN). Passou da hora, fecha sozinho. Máx. 12 h.
 const acessoDiretoAte = () => { const t = Date.parse(process.env.FUNDADOR_ACESSO_DIRETO_ATE || ''); return Number.isFinite(t) && t > Date.now() ? Math.min(t, Date.now() + 12 * 3600000) : 0; };
 const acessoDireto = () => ligado() && acessoDiretoAte() > 0;
-const MAX_FALHAS = 5, BLOQUEIO_MS = 15 * 60 * 1000, DESK_MS = 8 * 60 * 60 * 1000;
+const MAX_FALHAS = 15, BLOQUEIO_MS = 60 * 1000, DESK_MS = 8 * 60 * 60 * 1000;
 
 const FUNDADOR = () => ({ id: 'fundador', nome: 'Fundador', email: email(), perfil: 'founder_admin', perfis: ['founder_admin'], tipoPessoa: 'pf', nivel: 2, pais: '', emailVerificado: true });
 

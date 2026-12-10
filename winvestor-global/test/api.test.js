@@ -892,8 +892,8 @@ test('EXEC DESK · IA: Fundador com senha + 2FA (autenticador) + PIN; CRM e log 
   r = await com('GET', '/api/originacao/dados'); assert.equal(r.json.crm[0].nome, 'Firma Teste LLP');
   const acoes = r.json.log.map(l => l.acao).join(' | ');
   ['Login do Fundador', 'PIN executivo incorreto', 'EXEC DESK desbloqueado', 'Salvou 1 no CRM', 'Em contato', 'Rascunho copiado'].forEach(t => assert.ok(acoes.includes(t), t));
-  // bloqueio após 5 senhas erradas
-  for (let i = 0; i < 5; i++) await chamar('POST', '/api/auth/login', { email: E, senha: 'x' + i });
+  // bloqueio curto (1 min) só após 15 senhas erradas
+  for (let i = 0; i < 15; i++) await chamar('POST', '/api/auth/login', { email: E, senha: 'x' + i });
   r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' }); assert.equal(r.status, 429); assert.equal(r.json.erro, 'bloqueado');
 });
 
