@@ -11,7 +11,7 @@
   const KEY = 'winv_interesse';
   const PONTOS = { moeda: 10, analise: 20, simulacao: 30, dossie: 50 };
   const LIMITE = 3;   // cada tipo de ação conta no máximo 3 vezes (evita inflar a pontuação)
-  const ler = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return { eventos: o.eventos || {}, perfil: o.perfil || {}, sinais: o.sinais || {} }; } catch (_) { return { eventos: {}, perfil: {} }; } };
+  const ler = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); return { eventos: o.eventos || {}, perfil: o.perfil || {} }; } catch (_) { return { eventos: {}, perfil: {} }; } };
   const gravar = o => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) {} };
   const cookieOk = () => !!(window.WinCookies && WinCookies.permitido('desempenho'));
 
@@ -19,17 +19,6 @@
     if (!PONTOS[acao] || !cookieOk()) return false;
     const o = ler(); o.eventos[acao] = Math.min(LIMITE, (o.eventos[acao] || 0) + 1); gravar(o); return true;
   }
-  // sinais de navegação para refinar a recomendação (PDF "Match Score, Contexto Geográfico e Análise Comportamental"):
-  // regiões comparadas, tipologias abertas, filtros alterados e tempo de leitura do dossiê. Não entram na pontuação de interesse.
-  const SINAIS = ['regiao', 'tipologia', 'filtro', 'leitura'];
-  function sinal(tipo, valor, ms) {
-    if (!SINAIS.includes(tipo) || !cookieOk()) return false;
-    const o = ler(), x = (o.sinais = o.sinais || {}); const m = (x[tipo] = x[tipo] || {});
-    if (tipo === 'leitura') { m.segundos = Math.min(36000, (m.segundos || 0) + Math.max(0, Math.round((Number(ms) || 0) / 1000))); m.vezes = (m.vezes || 0) + 1; }
-    else { const k = String(valor || '').slice(0, 40); if (!k) return false; if (Object.keys(m).length < 30 || m[k]) m[k] = Math.min(99, (m[k] || 0) + 1); }
-    gravar(o); return true;
-  }
-  const sinais = () => ler().sinais || {};
   const pontuacao = ev => Object.keys(PONTOS).reduce((s, k) => s + PONTOS[k] * Math.min(LIMITE, (ev || {})[k] || 0), 0);
   const nivel = p => (p >= 80 ? 'qual' : p >= 30 ? 'morno' : 'curioso');
   const perfil = () => ler().perfil;
@@ -92,5 +81,5 @@
     if (window.Juridico && Juridico.abrir && !Juridico.__int) { const ab = Juridico.abrir; Juridico.abrir = function () { registrar('analise'); return ab.apply(this, arguments); }; Juridico.__int = 1; }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ligar); else ligar();
-  window.Interesse = { PONTOS, registrar, sinal, sinais, pontuacao, nivel, perfil, salvarPerfil, painel, total, cookieOk };
+  window.Interesse = { PONTOS, registrar, pontuacao, nivel, perfil, salvarPerfil, painel, total, cookieOk };
 })();

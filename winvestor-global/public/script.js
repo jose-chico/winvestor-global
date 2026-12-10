@@ -155,16 +155,8 @@
   }
 
   // Comprar x Investir (diretoria 05/12): Comprar = 4 categorias patrimoniais; Investir = só Empreendimentos
-  const MODO_TX = {"pt": {"c": {"ph": "Ex.: \"Fazenda produtiva no Tocantins ou apartamento frente-mar em Florianópolis\"", "s": ["Pronto para morar / operar", "Renda de locação ativa", "Matrícula validada", "Match Score > 90%", "Aceita permuta / parcelamento"]}, "i": {"ph": "Ex.: \"Resort no Nordeste em moeda forte com TIR > 14% a.a. ou loteamento fechado\"", "s": ["Rentabilidade > 12% a.a.", "Lastro em moeda forte (US$ / €)", "Cotas / SPE", "Due Diligence Concluída", "Match Score > 90%"]}, "emp": "Empreendimentos", "rural": "Rural", "sub": {"c": "Compra de imóvel físico, com IA preditiva (Match Score Patrimonial).", "i": "Alocação em empreendimentos, com IA preditiva (Match Score de Investimento)."}}, "en": {"c": {"ph": "E.g. \"Productive farm in Tocantins or beachfront apartment in Florianópolis\"", "s": ["Ready to live in / operate", "Active rental income", "Validated title", "Match Score > 90%", "Accepts swap / instalments"]}, "i": {"ph": "E.g. \"Beach resort in hard currency with IRR > 14% p.a. or gated subdivision\"", "s": ["Yield > 12% p.a.", "Hard-currency backing (US$ / €)", "Shares / SPV", "Due Diligence Completed", "Match Score > 90%"]}, "emp": "Developments", "rural": "Rural", "sub": {"c": "Buying physical property, with predictive AI (Property Match Score).", "i": "Allocating to developments, with predictive AI (Investment Match Score)."}}, "es": {"c": {"ph": "Ej.: \"Finca productiva en Tocantins o apartamento frente al mar en Florianópolis\"", "s": ["Listo para vivir / operar", "Renta de alquiler activa", "Matrícula validada", "Match Score > 90%", "Acepta permuta / pago en cuotas"]}, "i": {"ph": "Ej.: \"Resort en moneda fuerte con TIR > 14% anual o loteo cerrado\"", "s": ["Rentabilidad > 12% anual", "Respaldo en moneda fuerte (US$ / €)", "Cuotas / SPE", "Due Diligence Concluida", "Match Score > 90%"]}, "emp": "Emprendimientos", "rural": "Rural", "sub": {"c": "Compra de inmueble físico, con IA predictiva (Match Score Patrimonial).", "i": "Asignación en emprendimientos, con IA predictiva (Match Score de Inversión)."}}, "ar": {"c": {"ph": "مثال: \"مزرعة منتجة في توكانتينس أو شقة على البحر في فلوريانوبوليس\"", "s": ["جاهز للسكن / التشغيل", "دخل إيجار فعّال", "سند ملكية موثّق", "تطابق > 90%", "يقبل المقايضة / التقسيط"]}, "i": {"ph": "مثال: \"منتجع بعملة قوية بعائد > 14% سنويًا أو مخطط مغلق\"", "s": ["عائد > 12% سنويًا", "غطاء بعملة قوية (US$ / €)", "حصص / SPE", "العناية الواجبة مكتملة", "تطابق > 90%"]}, "emp": "المشاريع", "rural": "ريفي", "sub": {"c": "شراء عقار فعلي مع الذكاء التنبؤي.", "i": "التخصيص في المشاريع مع الذكاء التنبؤي."}}};
+  const MODO_TX = {"pt": {"c": {"ph": "Ex.: \"Fazenda produtiva no Tocantins ou apartamento frente-mar em Florianópolis\"", "s": ["Pronto para morar/operar", "Renda de locação", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ex.: \"Resort no Nordeste em moeda forte com TIR > 14% a.a. ou loteamento fechado\"", "s": ["Rentabilidade > 12% a.a.", "Moeda forte (US$ / €)", "Cotas / SPE", "Match Score > 92%"]}, "emp": "Empreendimentos", "rural": "Rural", "sub": {"c": "Compra de imóvel físico, com IA preditiva (Match Score Patrimonial).", "i": "Alocação em empreendimentos, com IA preditiva (Match Score de Investimento)."}}, "en": {"c": {"ph": "E.g. \"Productive farm in Tocantins or beachfront apartment in Florianópolis\"", "s": ["Ready to live in/operate", "Rental income", "Validated title", "Match Score > 90%"]}, "i": {"ph": "E.g. \"Beach resort in hard currency with IRR > 14% p.a. or gated subdivision\"", "s": ["Yield > 12% p.a.", "Hard currency (US$ / €)", "Shares / SPV", "Match Score > 92%"]}, "emp": "Developments", "rural": "Rural", "sub": {"c": "Buying physical property, with predictive AI (Property Match Score).", "i": "Allocating to developments, with predictive AI (Investment Match Score)."}}, "es": {"c": {"ph": "Ej.: \"Finca productiva en Tocantins o apartamento frente al mar en Florianópolis\"", "s": ["Listo para vivir/operar", "Renta de alquiler", "Matrícula validada", "Match Score > 90%"]}, "i": {"ph": "Ej.: \"Resort en moneda fuerte con TIR > 14% anual o loteo cerrado\"", "s": ["Rentabilidad > 12% anual", "Moneda fuerte (US$ / €)", "Cuotas / SPE", "Match Score > 92%"]}, "emp": "Emprendimientos", "rural": "Rural", "sub": {"c": "Compra de inmueble físico, con IA predictiva (Match Score Patrimonial).", "i": "Asignación en emprendimientos, con IA predictiva (Match Score de Inversión)."}}, "ar": {"c": {"ph": "مثال: \"مزرعة منتجة في توكانتينس أو شقة على البحر في فلوريانوبوليس\"", "s": ["جاهز للسكن/التشغيل", "دخل الإيجار", "سند ملكية موثّق", "تطابق > 90%"]}, "i": {"ph": "مثال: \"منتجع بعملة قوية بعائد > 14% سنويًا أو مخطط مغلق\"", "s": ["عائد > 12% سنويًا", "عملة قوية (US$ / €)", "حصص / شركة غرض خاص", "تطابق > 92%"]}, "emp": "المشاريع", "rural": "ريفي", "sub": {"c": "شراء عقار فعلي مع الذكاء التنبؤي.", "i": "التخصيص في المشاريع مع الذكاء التنبؤي."}}};
   const modoTx = () => MODO_TX[idioma] || MODO_TX.pt;
-  // Pílulas de busca rápida: filtros marcáveis (não escrevem na caixa de texto). Índice = posição da pílula na aba.
-  const PILULAS = { comprar: [{ situacao: 'pronto' }, { rentabMin: 1 }, {}, { matchMin: 90 }, { permuta: true }], investir: [{ rentabMin: 12 }, { moedaForte: true }, { spe: true }, { dd: true }, { matchMin: 90 }] };
-  const pilulas = new Set();
-  function filtrosPilulas() {
-    const f = {}; (PILULAS[modo === 'investir' ? 'investir' : 'comprar'] || []).forEach((p, i) => { if (pilulas.has(i)) { if (p.matchMin) f.matchMin = Math.max(f.matchMin || 0, p.matchMin); if (p.rentabMin) f.rentabMin = Math.max(f.rentabMin || 0, p.rentabMin); ['situacao', 'moedaForte', 'spe', 'permuta', 'dd'].forEach(k => { if (p[k]) f[k] = p[k]; }); } });
-    return f;
-  }
-  function marcarPilulas() { document.querySelectorAll('.sug[data-sug]').forEach((b, i) => { b.classList.toggle('ativa', pilulas.has(i)); b.setAttribute('aria-pressed', pilulas.has(i)); }); }
   const SUBS_EMP = new Set(['loteamento_aprovado', 'loteamento_fechado', 'loteamento_aberto', 'condominio_desenvolvimento', 'shopping_center', 'parque_tematico', 'area_incorporacao', 'gleba_urbana', 'hotel', 'resort', 'pousada', 'condo_hotel']);
   const TERRENO_PARA = { lote_residencial: 'residencial', terreno_comercial: 'comercial', area_industrial: 'industrial' };
   function catUI(im) {
@@ -172,28 +164,19 @@
     if (TERRENO_PARA[im.subcategoria]) return TERRENO_PARA[im.subcategoria];
     return im.categoria;
   }
-  // País = EUA (anel do globo ou local escolhido no filtro) → o seletor mostra as tipologias norte-americanas
-  const PAIS_EUA = /^(eua|usa|united states|estados unidos|ee\. ?uu\.?)/i;
-  function contextoEUA() {
-    if (destinoAtivo && PAIS_EUA.test(destinoAtivo)) return true;
-    const lv = (($('filtroLocal') || {}).value || '');
-    if (!lv || lv.startsWith('x:') || lv.startsWith('r:')) return false;
-    return IMOVEIS.some(im => PAIS_EUA.test(im.pais || '') && (im.cidade === lv || im.pais === lv));
-  }
   function preencherCategorias() {
-    const sel = $('filtroTipo'); if (!sel || !window.GruposBusca) return;
-    const atual = sel.value, eua = contextoEUA();
-    const est = GruposBusca.estrutura(modo, eua, idioma);
-    // grupos de seção NÃO clicáveis (<optgroup>): Geral · Imóveis · Empreendimentos
-    sel.innerHTML = est.map(g => `<optgroup label="${esc(g.titulo)}">${g.itens.map(i => `<option value="${i.id === 'todas' ? '' : i.id}">${esc(i.nome)}</option>`).join('')}</optgroup>`).join('');
-    sel.value = est.some(g => g.itens.some(i => i.id === atual)) ? atual : '';
-    if ($('vfCat') && typeof preencherVitrineFiltros === 'function') preencherVitrineFiltros();   // a vitrine usa a mesma lista
+    const sel = $('filtroTipo'); if (!sel) return;
+    const atual = sel.value, mt = modoTx();
+    const cats = (TX ? TX.CATEGORIAS : []).filter(c => ['residencial', 'comercial', 'industrial', 'agro'].includes(c.id)).map(c => [c.id, c.id === 'agro' ? mt.rural : txNome(c)]);
+    const lista = modo === 'investir' ? [['emp', mt.emp]] : cats;
+    sel.innerHTML = `<option value="">${t('catTodas')}</option>` + lista.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('');
+    sel.value = lista.some(([v]) => v === atual) ? atual : '';
   }
   function chipsPlaceholderModo() {
     const mt = modoTx()[modo === 'investir' ? 'i' : 'c'];
-    const bt = $('buscaTexto'); if (bt) bt.placeholder = GruposBusca.copy(modo, 'ph', idioma);
+    const bt = $('buscaTexto'); if (bt) bt.placeholder = mt.ph;
     document.querySelectorAll('.sug[data-sug]').forEach((b, i) => { if (mt.s[i]) b.textContent = mt.s[i]; });
-    const sub = $('painelSub'); if (sub) sub.textContent = GruposBusca.copy(modo, 'sub', idioma);
+    const sub = $('painelSub'); if (sub) sub.textContent = modoTx().sub[modo === 'investir' ? 'i' : 'c'];
   }
   function preencherFiltros() {
     const tipoSel = $('filtroTipo'), localSel = $('filtroLocal');
@@ -547,7 +530,7 @@
     const L = FINC().LIMITES, br = FINC().disponivel(im.pais), brl = v => moeda(v, 'BRL');
     const valor = Number(im.precoBRL) || 0, F = { banco: null, entrada: L.entradaMinPct, prazo: 30, sistema: 'sac', taxa: null };
     if (!simOv) { simOv = document.createElement('div'); simOv.className = 'sim-ov'; simOv.hidden = true; document.body.appendChild(simOv);
-      simOv.addEventListener('click', e => { if (e.target.closest('[data-simx]')) fecharSimulador(); });
+      simOv.addEventListener('click', e => { if (e.target === simOv || e.target.closest('[data-simx]')) fecharSimulador(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && simOv && !simOv.hidden) { e.stopPropagation(); fecharSimulador(); } }, true); }
     const taxa = () => F.taxa != null ? F.taxa : ((F.banco && FINC().banco(F.banco)) || { taxaRefAA: 12 }).taxaRefAA;
     const corpo = br && valor > 0 ? `<div class="j-fin" id="simFin">
@@ -728,7 +711,6 @@
     const im = IMOVEIS.find(i => i.id === id);
     if (!im) return;
     imAberto = im;
-    if (window.Interesse) { Interesse.sinal('tipologia', im.tipo); Interesse.sinal('regiao', im.regiao); }
     Object.entries(marcadores).forEach(([k, m]) => { const a = Number(k) === id; m.setIcon(iconePino(a)); m.setZIndexOffset(a ? 1000 : 0); });
     renderizarPainelMapa(im);
     if (mapa && voar) aproximar(im, 16);
@@ -1262,21 +1244,20 @@
     const frentes = [...new Set(IMOVEIS.map(i => i.frente).filter(Boolean))];
     opc($('vfFrente'), frentes.map(f => { const fr = TX && TX.frente(f); return [f, fr ? txNome(fr) : f]; }), t('vfTodas'));
     // categoria primeiro; subtipo e mobiliário abrem conforme a categoria
-    // Categoria = a mesma lista do painel "Explorar Oportunidades · IA Preditiva" (grupos + subcategorias)
-    if (window.GruposBusca) {
-      const est = GruposBusca.estrutura(modo, contextoEUA(), idioma), selC = $('vfCat');
-      selC.innerHTML = est.map(g => `<optgroup label="${esc(g.titulo)}">${g.itens.map(i => `<option value="${i.id === 'todas' ? '' : i.id}">${esc(i.nome)}</option>`).join('')}</optgroup>`).join('');
-      if (!est.some(g => g.itens.some(i => i.id === vf.cat))) vf.cat = '';
-      selC.value = vf.cat;
-    }
-    vf.sub = ''; vf.mob = ''; $('vfSubCampo').hidden = true; $('vfMobCampo').hidden = true;
+    opc($('vfCat'), TX.CATEGORIAS.map(c => [c.id, txNome(c)]), t('vfTodas'));
+    const cat = TX.categoria(vf.cat);
+    $('vfSubCampo').hidden = !cat; $('vfMobCampo').hidden = !(cat && TX.pedeMobiliario(cat.id));
+    opc($('vfSub'), cat ? cat.grupos.map(g => ({ grupo: txNome(g), itens: g.subcategorias.map(x => [x.id, txNome(x)]) })) : [], t('todos'));
+    opc($('vfMob'), cat && TX.pedeMobiliario(cat.id) ? TX.MOBILIARIO.map(m => [m.id, txNome(m)]) : [], t('todos'));
     opc($('vfEst'), TX.STATUS.map(x => [x.id, txNome(x)]), t('todos'));
-    // Localização = o mesmo seletor do painel "Explorar Oportunidades" (polos, continentes, países, cidades, busca)
-    if (window.WinLocal) {
-      const selL = $('vfLocal'); selL.value = vf.local;
-      WinLocal.montar(selL, IMOVEIS, { idioma, nomePais: (id, ix) => (DM ? DM.nomePais(id, ix) : id), corredores: DM ? DM.corredores(paisesHabilitados()) : [] });
-      if (![...selL.options].some(o => o.value === vf.local)) vf.local = '';
-      selL.value = vf.local; WinLocal.atualizar(selL);
+    const paises = [...new Set(IMOVEIS.map(i => i.pais))].sort((a, b) => a.localeCompare(b));
+    const locais = paises.flatMap(p => [['p:' + p, p], ...[...new Set(IMOVEIS.filter(i => i.pais === p).map(i => i.cidade))].sort().map(c => ['c:' + c, '  · ' + c])]);
+    const manterLocal = vf.local;
+    opc($('vfLocal'), locais, t('todos'));
+    const corr = DM ? DM.corredores(paisesHabilitados()) : [];
+    if (corr.length) {
+      $('vfLocal').insertAdjacentHTML('beforeend', `<optgroup label="${esc(t('corrGrupo'))}">${corr.map(id => `<option value="x:${esc(id)}">${esc(DM.nomePais(id, idioma))}</option>`).join('')}</optgroup>`);
+      if (manterLocal.startsWith('x:')) { vf.local = manterLocal; $('vfLocal').value = manterLocal; }
     }
     const simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[vf.moeda];
     opc($('vfFaixa'), MT.FAIXAS.map(f => [f.id, simb + ' ' + t('fx_' + f.id)]), t('vfQualquer'));
@@ -1300,12 +1281,11 @@
   }
   function passaVitrine(im) {
     if (vf.frente && im.frente !== vf.frente) return false;
-    if (vf.cat && !GruposBusca.passa(modo, contextoEUA(), vf.cat, im)) return false;
+    if (vf.cat && im.categoria !== vf.cat) return false;
+    if (vf.sub && im.subcategoria !== vf.sub) return false;
+    if (vf.mob && im.mobiliario !== vf.mob) return false;
     if (vf.est && (TX.status(im.situacao) || {}).id !== vf.est) return false;
-    if (vf.local && !vf.local.startsWith('x:')) {
-      if (vf.local.startsWith('r:')) { if (im.regiao !== vf.local.slice(2)) return false; }
-      else if (im.cidade !== vf.local && im.pais !== vf.local) return false;
-    }
+    if (vf.local && !vf.local.startsWith('x:')) { const [k, v] = [vf.local.slice(0, 1), vf.local.slice(2)]; if (k === 'p' ? im.pais !== v : im.cidade !== v) return false; }
     if (vf.faixa) {
       const f = MT.FAIXAS.find(x => x.id === vf.faixa), v = MT.precoEm(im, vf.moeda, { USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor });
       if (f && (v < f.min || v > f.max)) return false;
@@ -1317,7 +1297,6 @@
     if (!$('vf')) return;
     Object.entries(VF_MAPA).forEach(([id, k]) => $(id).addEventListener('change', () => {
       vf[k] = $(id).value;
-      if (window.Interesse && vf[k]) { Interesse.sinal('filtro', k); if (k === 'local') Interesse.sinal('regiao', vf[k].replace(/^[a-z]:/, '')); }
       if (k === 'cat') { vf.sub = ''; vf.mob = ''; preencherVitrineFiltros(); }
       atualizarVfInfo(); buscar();
     }));
@@ -1332,24 +1311,22 @@
     document.addEventListener('click', e => { if (e.target.closest('[data-dataroom]') && window.Interesse) Interesse.registrar('dossie'); });
     document.addEventListener('click', e => { if (e.target.closest('#aoBtn,#aoBtnMob,#aoOverlay')) return; const b = e.target.closest('[data-perfil-match]'); if (b) abrirPerfilMatch(b); });
     $('mtFechar').addEventListener('click', fecharPerfilMatch);
+    $('mtOverlay').addEventListener('click', e => { if (e.target.id === 'mtOverlay') fecharPerfilMatch(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mtOverlay').hidden) fecharPerfilMatch(); });
     $('mtSalvar').addEventListener('click', () => salvarPerfilMatch(rascunhoPerfil));
-    $('mtLimpar').addEventListener('click', () => { rascunhoPerfil = MT.limparPerfil({}); renderizarPerfilMatch(); const b = $('mtLimpar'); if (b) b.focus(); });   // limpa só os campos da tela e continua aberta; salvar é no botão "Salvar perfil"
-    $('mtCorpo').addEventListener('change', e => { const x = e.target.closest('[data-mtsel]'); if (!x) return; rascunhoPerfil[x.dataset.mtsel] = x.value; renderizarPerfilMatch(); const f = document.querySelector(`#mtCorpo [data-mtsel="${x.dataset.mtsel}"]`); if (f) f.focus(); });
+    $('mtLimpar').addEventListener('click', () => salvarPerfilMatch(MT.limparPerfil({})));
     $('mtCorpo').addEventListener('click', e => {
       const b = e.target.closest('[data-mt]'); if (!b) return;
       const [campo, valor] = b.dataset.mt.split(':');
       if (campo === 'tipos' || campo === 'regioes') {
-        const l = rascunhoPerfil[campo], i = l.indexOf(valor); if (i >= 0) l.splice(i, 1); else { l.push(valor); if (window.Interesse) Interesse.sinal(campo === 'tipos' ? 'tipologia' : 'regiao', valor); }
+        const l = rascunhoPerfil[campo], i = l.indexOf(valor); if (i >= 0) l.splice(i, 1); else l.push(valor);
       } else rascunhoPerfil[campo] = rascunhoPerfil[campo] === valor ? '' : valor;
       renderizarPerfilMatch();
     });
   }
 
   // ---------- Perfil do investidor (personaliza o Match) ----------
-  let rascunhoPerfil = null, focoPerfil = null, rotaB = false;
-  // Rota B (PDF Especificação Unificada): IA PREDITIVA · MATCH abre direto o Perfil de Afinidade; ao salvar, leva à vitrine ordenada por Match
-  function abrirRotaB(origem) { abrirPerfilMatch(origem); rotaB = true; }
+  let rascunhoPerfil = null, focoPerfil = null;
   function abrirPerfilMatch(origem) {
     rascunhoPerfil = JSON.parse(JSON.stringify(perfilMatch));
     focoPerfil = origem || document.activeElement;
@@ -1362,42 +1339,20 @@
   function fecharPerfilMatch() {
     const ov = $('mtOverlay'); ov.classList.remove('aberto');
     setTimeout(() => { if (!ov.classList.contains('aberto')) ov.hidden = true; }, 280);
-    document.body.style.overflow = ''; rotaB = false;
+    document.body.style.overflow = '';
     if (focoPerfil && focoPerfil.focus && document.contains(focoPerfil)) focoPerfil.focus();
   }
   function renderizarPerfilMatch() {
     const p = rascunhoPerfil, simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[p.moeda || 'BRL'];
     const chip = (campo, v, rot, on) => `<button type="button" class="${on ? 'ativo' : ''}" aria-pressed="${on}" data-mt="${campo}:${v}">${esc(rot)}</button>`;
     const grupo = (tit, html) => `<div class="mt-grupo"><h4>${tit}</h4><div class="an-chips">${html}</div></div>`;
-    // países: nome no idioma da página (Intl.DisplayNames); campos opcionais, só dão contexto
-    let nomePais = c => c; try { const dn = new Intl.DisplayNames([idioma], { type: 'region' }); nomePais = c => dn.of(c) || c; } catch (_) {}
-    const sel = (campo, tit) => `<label class="mt-sel"><span>${esc(tit)}</span><select data-mtsel="${campo}"><option value="">${esc(t('paisSel'))}</option>${Object.keys(MT.PAISES).sort((a, b) => nomePais(a).localeCompare(nomePais(b), idioma)).map(c => `<option value="${c}" ${p[campo] === c ? 'selected' : ''}>${esc(nomePais(c))}</option>`).join('')}</select></label>`;
-    // moeda sugerida: pela residência; sem residência, pelo país de origem (só sugestão, nunca troca sozinho)
-    const sug = p.paisResid ? MT.PAISES[p.paisResid][1] : p.paisOrigem ? MT.PAISES[p.paisOrigem][1] : '';
-    const dica = sug && p.moeda !== sug ? `<p class="mt-sug">${esc(t(p.paisResid ? 'sugMoeda' : 'sugMoedaOrig').replace('{m}', sug))} <button type="button" class="j-link" data-mt="moeda:${sug}">${esc(t('sugUsar').replace('{m}', sug))}</button></p>` : '';
-    // corredor de capital (de onde vem o capital → onde quer investir) e coerência com a moeda: só leitura do perfil, não muda a pontuação
-    const alvo = p.regioes.length ? p.regioes.map(r => t(r)).join(', ') : (p.paisResid ? nomePais(p.paisResid) : '');
-    const corr = p.paisOrigem && alvo ? `<p class="mt-corr"><b>${esc(t('corrT'))}:</b> ${esc(nomePais(p.paisOrigem))} → ${esc(alvo)}</p>` : '';
-    const moOrig = p.paisOrigem ? MT.PAISES[p.paisOrigem][1] : '';
-    const aviso = moOrig && p.moeda && p.moeda !== moOrig ? `<p class="mt-sug mt-aviso">${esc(t('corrAviso').replace('{o}', nomePais(p.paisOrigem)).replace('{a}', moOrig).replace('{b}', p.moeda))}</p>` : '';
-    // precisão do perfil: quanto do Match já é personalizado (critérios declarados por bloco; completude vem do anúncio)
-    const tem = { moeda: !!p.moeda, faixa: !!p.faixa, tipos: p.tipos.length > 0, regioes: p.regioes.length > 0, objetivo: !!p.objetivo, horizonte: !!p.horizonte, liquidez: !!p.liquidez };
-    const G = [['mtA', 30, ['moeda', 'faixa']], ['mtB', 30, ['tipos', 'regioes', 'objetivo']], ['mtD', 20, ['horizonte', 'liquidez']]];
-    const feitos = Object.values(tem).filter(Boolean).length, total = Object.keys(tem).length;
-    const linhas = G.map(([k, pts, cs]) => { const f = cs.filter(c => tem[c]).length / cs.length; return [t(k), pts, f, `${cs.filter(c => tem[c]).length}/${cs.length}`]; }).concat([[t('mtC'), 20, 1, t('precAuto')]]);
-    const pct = Math.round(linhas.reduce((s, l) => s + l[1] * l[2], 0));
-    $('mtCorpo').innerHTML = `<div class="mt-ctx"><h4>${t('ctxT')}</h4><div class="mt-ctx-l">${sel('paisResid', t('paisResid'))}${sel('paisOrigem', t('paisOrigem'))}</div>${dica}${corr}${aviso}</div>
+    $('mtCorpo').innerHTML = `<p class="j-txt">${t('mtIntro')}</p>
       ${grupo(t('mtMoeda'), MT.MOEDAS.map(m => chip('moeda', m, m, p.moeda === m)).join(''))}
       ${grupo(t('mtTicket'), MT.FAIXAS.map(f => chip('faixa', f.id, simb + ' ' + t('fx_' + f.id), p.faixa === f.id)).join(''))}
       ${grupo(t('mtTipos'), MT.TIPOS.map(v => chip('tipos', v, t(v), p.tipos.includes(v))).join(''))}
       ${grupo(t('mtRegioes'), MT.REGIOES.map(v => chip('regioes', v, t(v), p.regioes.includes(v))).join(''))}
       ${grupo(t('mtObjetivo'), MT.OBJETIVOS.map(v => chip('objetivo', v, t('ob_' + v), p.objetivo === v)).join(''))}
-      ${grupo(t('horizT'), MT.HORIZONTES.map(v => chip('horizonte', v, t('h_' + v), p.horizonte === v)).join(''))}
-      ${grupo(t('liqT'), MT.LIQUIDEZ.map(v => chip('liquidez', v, t('l_' + v), p.liquidez === v)).join(''))}
-      <div class="mt-prec" role="group" aria-label="${esc(t('precT'))}"><div class="mt-prec-topo"><b>${esc(t('precT'))}</b><span>${pct}% · ${esc(t('precDe').replace('{n}', feitos).replace('{t}', total))}</span></div>
-        <div class="mt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
-        <ul class="mt-prec-l">${linhas.map(l => `<li><span>${esc(l[0])}</span><em>${l[1]} pts</em><div class="mt-barra mini"><i style="width:${Math.round(l[2] * 100)}%"></i></div><small>${esc(l[3])}</small></li>`).join('')}</ul>
-        <p class="mt-nota">${esc(t('precNota'))}</p></div>`;
+      <p class="mt-nota">(a) ${t('mtA')} 30 · (b) ${t('mtB')} 30 · (c) ${t('mtC')} 20 · (d) ${t('mtD')} 20</p>`;
   }
   // ---------- Perfil rápido: 4 micro-perguntas (zero-party data); cada resposta ajusta o Match Score na hora ----------
   let mqFoco = null;
@@ -1413,6 +1368,7 @@
       <footer class="j-rodape"><span></span><button type="button" class="j-nav principal" id="mqOk"></button></footer></div>`;
     document.body.appendChild(ov);
     $('mqFechar').addEventListener('click', fecharPerfilRapido); $('mqOk').addEventListener('click', fecharPerfilRapido);
+    ov.addEventListener('click', e => { if (e.target === ov) fecharPerfilRapido(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fecharPerfilRapido(); });
     $('mqCorpo').addEventListener('click', e => { const b = e.target.closest('[data-mq]'); if (!b) return; const [c, v] = b.dataset.mq.split(':'); mqAplicar(c, v); });
   }
@@ -1427,37 +1383,34 @@
     document.body.style.overflow = ''; if (mqFoco && mqFoco.focus && document.contains(mqFoco)) mqFoco.focus();
   }
   function renderizarMq() {
-    const p = perfilMatch, simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[p.moeda || 'BRL'];
+    const r = mqPerfil(), simb = { BRL: 'R$', USD: 'US$', EUR: '€' }[perfilMatch.moeda || 'BRL'];
     const chip = (c, v, rot, on) => `<button type="button" class="${on ? 'ativo' : ''}" aria-pressed="${on}" data-mq="${c}:${v}">${esc(rot)}</button>`;
     const q = (n, tit, html) => `<div class="mt-grupo"><h4>${n}. ${tit}</h4><div class="an-chips">${html}</div></div>`;
     $('mqTitulo').textContent = t('mqTitulo'); $('mqOk').textContent = t('mqOk');
     $('mqCorpo').innerHTML = `<p class="j-txt">${t('mqIntro')}</p>
-      ${q(1, t('mtMoeda'), MT.MOEDAS.map(m => chip('moeda', m, m, p.moeda === m)).join(''))}
-      ${q(2, t('mtTicket'), MT.FAIXAS.map(f => chip('faixa', f.id, simb + ' ' + t('fx_' + f.id), p.faixa === f.id)).join(''))}
-      ${q(3, t('mtTipos'), MT.TIPOS.map(v => chip('tipos', v, t(v), p.tipos.includes(v))).join(''))}
-      ${q(4, t('mtRegioes'), MT.REGIOES.map(v => chip('regioes', v, t(v), p.regioes.includes(v))).join(''))}
-      ${q(5, t('mtObjetivo'), MT.OBJETIVOS.map(v => chip('objetivo', v, t('ob_' + v), p.objetivo === v)).join(''))}
+      ${q(1, t('mqQ1'), MQ_OBJ.map(v => chip('obj', v, t('mqObj_' + v), r.obj === v)).join(''))}
+      ${q(2, t('mqQ2'), MT.FAIXAS.map(f => chip('faixa', f.id, simb + ' ' + t('fx_' + f.id), r.faixa === f.id)).join(''))}
+      ${q(3, t('mqQ3'), MQ_PRAZO.map(v => chip('prazo', v, t('mqPrazo_' + v), r.prazo === v)).join(''))}
+      ${q(4, t('mqQ4'), MQ_VEIC.map(v => chip('veiculo', v, t('mqVeic_' + v), r.veiculo === v)).join(''))}
       <p class="mt-nota">${t('mqNota')}</p>`;
   }
-  // Perfil rápido (5 critérios · PDF "Especificação Unificada"): grava direto no Perfil de Afinidade (moeda, ticket, tipologia, região, objetivo)
   function mqAplicar(campo, valor) {
-    const m = JSON.parse(JSON.stringify(perfilMatch));
-    if (campo === 'tipos' || campo === 'regioes') { const i = m[campo].indexOf(valor); if (i >= 0) m[campo].splice(i, 1); else m[campo].push(valor); }
-    else m[campo] = m[campo] === valor ? '' : valor;
-    if (window.Interesse && (campo === 'objetivo' || campo === 'faixa')) {
-      const o = Object.assign({}, mqPerfil()); if (campo === 'faixa') o.faixa = m.faixa; else o.obj = m.objetivo ? { renda: 'renda', valorizacao: 'cambial', moradia: 'proprio' }[m.objetivo] : '';
-      Interesse.salvarPerfil(o);
+    const p = Object.assign({}, mqPerfil()); p[campo] = p[campo] === valor ? '' : valor;
+    if (window.Interesse) Interesse.salvarPerfil(p);
+    if (campo === 'obj' || campo === 'faixa') {
+      const m = JSON.parse(JSON.stringify(perfilMatch));
+      if (campo === 'obj') { m.objetivo = p.obj ? { renda: 'renda', cambial: 'valorizacao', proprio: 'moradia' }[p.obj] : ''; if (p.obj === 'cambial' && !m.moeda) m.moeda = 'USD'; }
+      else m.faixa = p.faixa || '';
+      perfilMatch = MT.limparPerfil(m);
+      try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfilMatch)); } catch (_) {}
+      atualizarVfInfo(); buscar();
+      if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
     }
-    perfilMatch = MT.limparPerfil(m);
-    try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfilMatch)); } catch (_) {}
-    atualizarVfInfo(); buscar();
-    if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
     renderizarMq();
     const ativo = document.querySelector('#mqCorpo [data-mq].ativo'); if (ativo) ativo.focus();
   }
 
   async function salvarPerfilMatch(p) {
-    const irVitrine = rotaB;
     perfilMatch = MT.limparPerfil(p);
     try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfilMatch)); } catch (_) {}
     try {
@@ -1470,12 +1423,6 @@
     toast(t(MT.perfilVazio(perfilMatch) ? 'mtLimpo' : 'mtSalvo'));
     atualizarVfInfo(); buscar();
     if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
-    if (irVitrine && !MT.perfilVazio(perfilMatch)) irParaVitrinePorMatch();
-  }
-  function irParaVitrinePorMatch() {
-    if (!$('painelBusca').hidden) fecharPainel();
-    vf.ordem = 'match'; preencherVitrineFiltros(); buscar();
-    const alvo = $('oportunidades'); if (alvo && alvo.scrollIntoView) setTimeout(() => alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
   }
 
 
@@ -1558,11 +1505,6 @@
 
   function buscar() {
     const f = interpretarTexto($('buscaTexto').value.trim());
-    const fp = filtrosPilulas();
-    if (fp.matchMin) f.matchMin = Math.max(f.matchMin || 0, fp.matchMin);
-    if (fp.rentabMin) f.rentabMin = Math.max(f.rentabMin || 0, fp.rentabMin);
-    if (fp.situacao) f.situacao = fp.situacao;
-    if (fp.moedaForte) f.moedaForte = true;
     const catPainel = $('filtroTipo').value;
     const localPainel = $('filtroLocal').value;
     const regPainel = localPainel.startsWith('r:') ? localPainel.slice(2) : null;   // polo por região (ex.: Europa)
@@ -1588,16 +1530,13 @@
       if (!verTodos && !porPais && modo === 'investir' && im.finalidade === 'comprar') return false;
       if (porPais && !noDestino(im)) return false;
       if (f.tipo && im.tipo !== f.tipo) return false;
-      if (catPainel && !GruposBusca.passa(modo, contextoEUA(), catPainel, im)) return false;
+      if (catPainel && catUI(im) !== catPainel) return false;
       if (f.local && im.cidade !== f.local && im.pais !== f.local) return false;
       if (regPainel && im.regiao !== regPainel) return false;
       if (f.situacao && im.situacao && im.situacao !== f.situacao) return false;
       if (f.rentabMin && im.rentabilidade < f.rentabMin) return false;
       if (f.matchMin && im.match < f.matchMin) return false;
       if (f.moedaForte && !im.moedaForte) return false;
-      if (fp.spe && !/SPE|SCP/.test(im.estrategia || '')) return false;
-      if (fp.permuta && !(im.condicoes || []).length) return false;
-      if (fp.dd && !im.dd) return false;
       return true;
     });
     // No modo investir, ordena por rentabilidade; no comprar, por Match Score
@@ -1606,7 +1545,7 @@
       menor: (a, b) => a.precoBRL - b.precoBRL, maior: (a, b) => b.precoBRL - a.precoBRL }[ord];
     listaAtual.sort(cmp);
     if ($('vf')) atualizarVfInfo();
-    renderizarCorredor(f.corredor || null, (vf.cat && GruposBusca.legado(modo, contextoEUA(), vf.cat)) || GruposBusca.legado(modo, contextoEUA(), catPainel) || (f.tipo && DM ? DM.tipoNovo(f.tipo) : ''));
+    renderizarCorredor(f.corredor || null, vf.cat || catPainel || (f.tipo && DM ? DM.tipoNovo(f.tipo) : ''));
     rotularSugestoes(f.corredor || null);
     renderizarCarrossel(listaAtual);
     if (window.GloboWG && GloboWG.definirImoveis) GloboWG.definirImoveis(listaAtual);
@@ -1622,7 +1561,6 @@
     if (tit) tit.textContent = txt || t('vitrineTitulo');
   }
   function limparFiltros() {
-    pilulas.clear(); marcarPilulas();
     $('buscaTexto').value = ''; $('filtroTipo').value = ''; $('filtroLocal').value = ''; if (window.WinLocal) WinLocal.atualizar($('filtroLocal'));
     Object.assign(vf, VF_LIMPO); preencherVitrineFiltros();
     selecionarRegiao(null);
@@ -1667,7 +1605,6 @@
     const d = id ? PW.destino(id) : null;
     destinoAtivo = d ? d.id : null;
     regiaoAtiva = d ? d.regiao : null;
-    if (window.GruposBusca) preencherCategorias();   // EUA troca as tipologias do seletor
     document.querySelectorAll('.polo').forEach(b => {
       const on = b.dataset.regiao === regiaoAtiva;
       b.classList.toggle('ativo', on); b.setAttribute('aria-pressed', on);
@@ -1775,11 +1712,10 @@
     if (bp) { bp.classList.toggle('ativo', modo === 'investir'); bp.setAttribute('aria-pressed', modo === 'investir'); }
   }
   function textosPainel() {
-    $('painelTitulo').textContent = GruposBusca.copy(modo, 'titulo', idioma);
-    $('painelSub').textContent = GruposBusca.copy(modo, 'sub', idioma);
+    $('painelTitulo').textContent = t(modo === 'investir' ? 'painelInvestir' : 'painelComprar');
+    $('painelSub').textContent = t(modo === 'investir' ? 'painelSubI' : 'painelSubC');
     $('painelBusca').dataset.modo = modo;
     document.querySelectorAll('.pn-modo').forEach(x => { const on = x.dataset.pn === modo; x.classList.toggle('ativo', on); x.setAttribute('aria-pressed', on); });
-    pilulas.clear(); marcarPilulas();
     preencherCategorias(); chipsPlaceholderModo();
   }
   function abrirPainel(m, origem) {
@@ -2059,19 +1995,20 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !imL.hidden) { imFechar(); imA.focus(); } });
     $('btnMenu').addEventListener('click', imFechar);
 
-    document.querySelectorAll('.modo').forEach(b => b.addEventListener('click', () => (b.dataset.rotaB ? abrirRotaB(b) : abrirPainel(b.dataset.modo, b))));
+    document.querySelectorAll('.modo').forEach(b => b.addEventListener('click', () => abrirPainel(b.dataset.modo, b)));
     $('formBusca').addEventListener('submit', e => { e.preventDefault(); buscar(); fecharPainel(); $('oportunidades').scrollIntoView({ behavior: 'smooth' }); });
     $('painelFechar').addEventListener('click', fecharPainel);
     document.querySelectorAll('[data-abrir]').forEach(b => b.addEventListener('click', () => {
       $('nav').classList.remove('aberto'); $('btnMenu').setAttribute('aria-expanded', 'false');
       abrirPainel(b.dataset.abrir, $('btnMenu'));
     }));
+    $('painelBusca').addEventListener('click', e => { if (e.target.id === 'painelBusca') fecharPainel(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('painelBusca').hidden) fecharPainel(); });
     if ($('btnVerTodos')) $('btnVerTodos').addEventListener('click', e => { verTodos = !verTodos; e.currentTarget.setAttribute('aria-pressed', verTodos); e.currentTarget.classList.toggle('ativo', verTodos); buscar(); });
     $('btnPreditiva').addEventListener('click', () => { modo = modo === 'investir' ? 'comprar' : 'investir'; sincronizarModo(); if (!$('painelBusca').hidden) textosPainel(); else preencherCategorias(); buscar(); });
     $('filtroTipo').addEventListener('change', buscar);
-    $('filtroLocal').addEventListener('change', () => { if (window.GruposBusca) preencherCategorias(); buscar(); });
-    document.querySelectorAll('.sug[data-sug]').forEach((b, i) => b.addEventListener('click', () => { pilulas.has(i) ? pilulas.delete(i) : pilulas.add(i); marcarPilulas(); buscar(); }));
+    $('filtroLocal').addEventListener('change', buscar);
+    document.querySelectorAll('.sug[data-sug]').forEach(b => b.addEventListener('click', () => { $('buscaTexto').value = b.textContent; buscar(); }));
     $('sugLimpar').addEventListener('click', limparFiltros);
     document.querySelectorAll('.polo').forEach(b => b.addEventListener('click', () => selecionarRegiao(regiaoAtiva === b.dataset.regiao ? null : b.dataset.regiao)));
     document.addEventListener('click', e => {
@@ -2086,6 +2023,7 @@
     $('setaEsq').addEventListener('click', () => rolarCarrossel(-1));
     $('setaDir').addEventListener('click', () => rolarCarrossel(1));
     $('modalFechar').addEventListener('click', fecharDetalhes);
+    $('modal').addEventListener('click', e => { if (e.target.id === 'modal') fecharDetalhes(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) fecharDetalhes(); });
     document.addEventListener('keydown', e => {
       if (e.key !== 'Escape') return;
@@ -2093,6 +2031,7 @@
       else if (!$('explorador').hidden) fecharExplorador();
     });
     $('jFechar').addEventListener('click', fecharJornada);
+    $('jornada').addEventListener('click', e => { if (e.target.id === 'jornada') fecharJornada(); });
     $('jVoltar').addEventListener('click', () => { if (J && J.passo > 0) { J.passo--; renderizarJornada(); } });
     $('jAvancar').addEventListener('click', () => {
       if (!J || !J.feito[J.passo]) return;
@@ -2158,9 +2097,8 @@
     filtrar(o) {
       o = o || {};
       $('buscaTexto').value = ''; $('filtroLocal').value = '';
-      vf.local = o.pais && IMOVEIS.some(i => i.pais === o.pais) ? o.pais : '';
-      const kat = DM && o.tipo ? 'k_' + ({ residencial: 'c_res', comercial: 'c_com', industrial: 'c_ind', agro: 'c_rur' }[DM.tipoNovo(o.tipo)] || '') : '';
-      vf.cat = window.GruposBusca && GruposBusca.estrutura(modo, contextoEUA(), idioma).some(g => g.itens.some(i => i.id === kat)) ? kat : ''; vf.sub = ''; vf.mob = '';
+      vf.local = o.pais && IMOVEIS.some(i => i.pais === o.pais) ? 'p:' + o.pais : '';
+      vf.cat = DM && o.tipo ? DM.tipoNovo(o.tipo) : ''; vf.sub = ''; vf.mob = '';
       preencherVitrineFiltros(); buscar();
       $('oportunidades').scrollIntoView({ behavior: 'smooth' });
     }
@@ -2179,24 +2117,6 @@
     } catch (_) { /* segue com os dados locais */ }
     iniciar();
   }
-  // Conta no topo (conta-topo.js): ao entrar/sair, traz favoritos e Perfil de Afinidade da conta; "Ativos Salvos" mostra só os favoritos
-  document.addEventListener('winvestor:conta', async e => {
-    const u = e.detail && e.detail.usuario;
-    try {
-      if (u && window.WinAPI && WinAPI.online) {
-        favoritos = new Set((await WinAPI.req('GET', '/api/favoritos')).favoritos);
-        const pr = u.preferencias;
-        if (pr && !MT.perfilVazio(pr)) { perfilMatch = MT.limparPerfil(pr); try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfilMatch)); } catch (_) {} }
-        else if (u.perfil !== 'auditor' && !MT.perfilVazio(perfilMatch)) { const r = await WinAPI.req('PUT', '/api/auth/preferencias', perfilMatch); if (r && r.usuario) WinAPI.atualizarUsuario(r.usuario); }
-      } else if (!u) favoritos = new Set();
-    } catch (_) { /* segue com o que há no navegador */ }
-    recalcularMatch(); atualizarVfInfo(); buscar(); renderizarCarrossel(listaAtual);
-  });
-  document.addEventListener('winvestor:salvos', e => {
-    const d = e.detail || {}, l = IMOVEIS.filter(im => favoritos.has(im.id));
-    if (!l.length) return toast(d.vazio || '');
-    renderizarCarrossel(l); toast(l.length + ' ' + (d.n || ''));
-  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', partida);
   else partida();
 })();

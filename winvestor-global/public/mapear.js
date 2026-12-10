@@ -111,8 +111,7 @@
 
   async function abrir(opts) {
     opts = opts || {};
-    // Ajuste pontual (diretoria): a aba "Registrar demanda" saiu desta janela; o registro continua disponível por baixo (Corredor em Expansão e painel do parceiro)
-    S.aba = 'painel'; S.erro = ''; S.ok = null;
+    S.aba = opts.aba || 'painel'; S.erro = ''; S.ok = null;
     S.f = novoForm(opts.form);
     S.foco = document.activeElement;
     const ov = $('mdOverlay'); ov.hidden = false;
@@ -193,7 +192,6 @@
   function render() {
     $('mdArea').textContent = u('area');
     $('mdTitulo').textContent = u('titulo');
-    $('mdAbas').hidden = true;
     $('mdAbas').innerHTML = ['painel', 'registrar'].map(a => `<button type="button" role="tab" aria-selected="${S.aba === a}" class="${S.aba === a ? 'ativo' : ''}" data-mdaba="${a}">${esc(u(a === 'painel' ? 'abaPainel' : 'abaRegistrar'))}</button>`).join('');
     $('mdCorpo').innerHTML = (S.aba === 'painel' ? telaPainel() : telaRegistrar()) + (S.erro ? `<p class="an-erro" role="alert">${esc(S.erro)}</p>` : '');
     if (S.aba === 'registrar' && !S.ok) {
@@ -225,6 +223,7 @@
   function ligar() {
     $('mdFechar').addEventListener('click', fechar);
     $('mdFecharRod').addEventListener('click', fechar);
+    $('mdOverlay').addEventListener('click', e => { if (e.target.id === 'mdOverlay') fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mdOverlay').hidden) fechar(); });
     $('mdAcao').addEventListener('click', acao);
     $('mdAbas').addEventListener('click', e => {

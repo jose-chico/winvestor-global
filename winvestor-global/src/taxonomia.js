@@ -56,9 +56,7 @@
           S('loja_rua', 'Loja de rua', 'Street shop', 'Local a pie de calle', 'محل على الشارع'),
           S('loja_shopping', 'Loja em shopping / strip mall', 'Mall / strip-mall unit', 'Local en centro comercial / strip mall', 'محل في مركز تسوق'),
           S('ponto_comercial', 'Ponto comercial', 'Business premises', 'Punto comercial', 'نقطة تجارية'),
-          S('clinica', 'Clínica / consultório', 'Clinic / medical office', 'Clínica / consultorio', 'عيادة'),
-          S('posto_automotivo', 'Posto de combustível / centro automotivo', 'Fuel station / automotive centre', 'Gasolinera / centro automotriz', 'محطة وقود / مركز سيارات'),
-          S('hospital', 'Hospital / centro médico', 'Hospital / medical centre', 'Hospital / centro médico', 'مستشفى / مركز طبي')
+          S('clinica', 'Clínica / consultório', 'Clinic / medical office', 'Clínica / consultorio', 'عيادة')
         ]),
         G('terrenos_com', L('Terrenos', 'Land', 'Terrenos', 'أراضٍ'), [
           S('terreno_comercial', 'Terreno comercial', 'Commercial land', 'Terreno comercial', 'أرض تجارية')
@@ -77,7 +75,6 @@
           S('centro_distribuicao', 'Centro de distribuição (CD)', 'Distribution centre', 'Centro de distribución', 'مركز توزيع'),
           S('armazem', 'Armazém geral / frigorificado', 'General / cold storage', 'Almacén general / frigorífico', 'مخزن عام / مبرد'),
           S('data_center', 'Data center / parque tecnológico', 'Data centre / tech park', 'Centro de datos / parque tecnológico', 'مركز بيانات / حديقة تقنية'),
-          S('usina_solar', 'Usina solar / energia renovável', 'Solar plant / renewable energy', 'Planta solar / energía renovable', 'محطة طاقة شمسية / طاقة متجددة'),
           S('terminal_intermodal', 'Terminal intermodal / retroárea portuária ou ferroviária', 'Intermodal terminal / port or rail back-up area', 'Terminal intermodal / retroárea portuaria o ferroviaria', 'محطة متعددة الوسائط / منطقة خلفية لميناء أو سكة حديد')
         ]),
         G('terrenos_ind', L('Terrenos', 'Land', 'Terrenos', 'أراضٍ'), [
@@ -113,7 +110,6 @@
         G('incorporacao', L('Incorporação', 'Development', 'Promoción', 'التطوير'), [
           S('condominio_desenvolvimento', 'Condomínio horizontal ou vertical em desenvolvimento (incorporação)', 'Horizontal or vertical condominium under development', 'Condominio horizontal o vertical en desarrollo (promoción)', 'مجمع أفقي أو رأسي قيد التطوير'),
           S('area_incorporacao', 'Área para incorporação', 'Land for development', 'Área para promoción', 'أرض للتطوير'),
-          S('retrofit_urbano', 'Retrofit urbano (requalificação de edifício)', 'Urban retrofit (building requalification)', 'Retrofit urbano (recalificación de edificio)', 'تجديد حضري (إعادة تأهيل مبنى)'),
           S('gleba_urbana', 'Gleba urbana para incorporação / parcelamento', 'Urban tract for development / subdivision', 'Gleba urbana para promoción / parcelación', 'أرض حضرية للتطوير / التقسيم')
         ]),
         G('hospitalidade', L('Hospitalidade', 'Hospitality', 'Hospitalidad', 'الضيافة'), [
@@ -124,8 +120,7 @@
         ]),
         G('especiais', L('Comercial e especiais', 'Commercial & special', 'Comercial y especiales', 'تجارية وخاصة'), [
           S('shopping_center', 'Shopping center / strip mall (centro de conveniência)', 'Shopping centre / strip mall (convenience centre)', 'Centro comercial / strip mall (centro de conveniencia)', 'مركز تسوق / ستريب مول'),
-          S('parque_tematico', 'Parque temático / empreendimento especial (ex.: cemitério parque, marina)', 'Theme park / special development (e.g. memorial park, marina)', 'Parque temático / emprendimiento especial (p. ej., cementerio parque, marina)', 'مدينة ملاهٍ / مشروع خاص (مثل مقبرة حديقة، مرسى)'),
-          S('cemiterio', 'Cemitério / parque memorial', 'Cemetery / memorial park', 'Cementerio / parque memorial', 'مقبرة / حديقة تذكارية')
+          S('parque_tematico', 'Parque temático / empreendimento especial (ex.: cemitério parque, marina)', 'Theme park / special development (e.g. memorial park, marina)', 'Parque temático / emprendimiento especial (p. ej., cementerio parque, marina)', 'مدينة ملاهٍ / مشروع خاص (مثل مقبرة حديقة، مرسى)')
         ])
       ]
     }

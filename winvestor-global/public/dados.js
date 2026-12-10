@@ -6,76 +6,76 @@
 
 // regiao: "brasil" | "eua" | "europa" | "golfo" (Arábia Saudita / Dubai) | "japao"  (usado pelos polos do globo)
 const IMOVEIS = [
-  { id: 1,  tipo: "Casa",        cidade: "Florianópolis", pais: "Brasil",   regiao: "brasil", lat: -27.59, lng: -48.55, precoBRL: 2850000,  rentabilidade: 7.2,  match: 95, selo: "auditado", condicoes: ["Aceita permuta", "Aceita parcelamento"], moedaForte: false, finalidade: "comprar",
+  { id: 1,  tipo: "Casa",        cidade: "Florianópolis", pais: "Brasil",   regiao: "brasil", lat: -27.59, lng: -48.55, precoBRL: 2850000,  rentabilidade: 7.2,  match: 95, selo: "auditado", moedaForte: false, finalidade: "comprar",
     frente: "compra", categoria: "residencial", subcategoria: "casa_praia", situacao: "pronto", mobiliario: "mobiliado", uf: "SC",
     titulo: { pt: "Casa com piscina e vista para o mar", en: "Pool house with ocean view", es: "Casa con piscina y vista al mar", ar: "منزل بمسبح وإطلالة على البحر" } },
-  { id: 2,  tipo: "Casa",        cidade: "Miami",         pais: "EUA",      regiao: "eua",    lat: 25.76,  lng: -80.19, precoBRL: 9800000,  rentabilidade: 8.6,  match: 90, selo: "ouro", dd: true,         moedaForte: true,  finalidade: "ambos", estrategia: "Short-Term Rental (Temporada)",
+  { id: 2,  tipo: "Casa",        cidade: "Miami",         pais: "EUA",      regiao: "eua",    lat: 25.76,  lng: -80.19, precoBRL: 9800000,  rentabilidade: 8.6,  match: 90, selo: "ouro",         moedaForte: true,  finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "casa_condominio", situacao: "pronto", mobiliario: "porteira_fechada", uf: "FL",
     titulo: { pt: "Mansão em condomínio fechado", en: "Gated-community mansion", es: "Mansión en condominio cerrado", ar: "قصر في مجمع مسوّر" } },
-  { id: 3,  tipo: "Comercial",   cidade: "São Paulo",     pais: "Brasil",   regiao: "brasil", lat: -23.55, lng: -46.63, precoBRL: 45000000, rentabilidade: 9.4,  match: 89, selo: "auditado", moedaForte: false, finalidade: "investir", estrategia: "Ativo corporativo / Sale & Leaseback",
+  { id: 3,  tipo: "Comercial",   cidade: "São Paulo",     pais: "Brasil",   regiao: "brasil", lat: -23.55, lng: -46.63, precoBRL: 45000000, rentabilidade: 9.4,  match: 89, selo: "auditado", moedaForte: false, finalidade: "investir",
     frente: "investimento", categoria: "comercial", subcategoria: "predio_monousuario", situacao: "pronto", mobiliario: "vazio", uf: "SP",
     titulo: { pt: "Edifício corporativo AAA", en: "Grade-AAA office building", es: "Edificio corporativo AAA", ar: "مبنى مكاتب من الفئة AAA" } },
-  { id: 4,  tipo: "Casa",        cidade: "Lisboa",        pais: "Portugal", regiao: "europa", lat: 38.72,  lng: -9.14,  precoBRL: 6200000,  rentabilidade: 6.1,  match: 93, selo: "auditado", condicoes: ["Aceita parcelamento"], moedaForte: true,  finalidade: "comprar",
+  { id: 4,  tipo: "Casa",        cidade: "Lisboa",        pais: "Portugal", regiao: "europa", lat: 38.72,  lng: -9.14,  precoBRL: 6200000,  rentabilidade: 6.1,  match: 93, selo: "auditado", moedaForte: true,  finalidade: "comprar",
     frente: "compra", categoria: "residencial", subcategoria: "villa", situacao: "pronto", mobiliario: "mobiliado", uf: null,
     titulo: { pt: "Villa de alto padrão", en: "High-end villa", es: "Villa de alto nivel", ar: "فيلا فاخرة" } },
-  { id: 5,  tipo: "Resort",      cidade: "Porto Seguro",  pais: "Brasil",   regiao: "brasil", lat: -16.45, lng: -39.06, precoBRL: 18500000, rentabilidade: 11.2, match: 85, selo: "ouro", dd: true,         moedaForte: false, finalidade: "investir", estrategia: "Incorporação em captação (SPE / SCP)",
+  { id: 5,  tipo: "Resort",      cidade: "Porto Seguro",  pais: "Brasil",   regiao: "brasil", lat: -16.45, lng: -39.06, precoBRL: 18500000, rentabilidade: 11.2, match: 85, selo: "ouro",         moedaForte: false, finalidade: "investir",
     frente: "investimento", categoria: "comercial", subcategoria: "resort", situacao: "em_construcao", mobiliario: "porteira_fechada", uf: "BA",
     titulo: { pt: "Resort com 40 bangalôs", en: "Resort with 40 bungalows", es: "Resort con 40 bungalós", ar: "منتجع بـ40 كوخًا" } },
-  { id: 6,  tipo: "Comercial",   cidade: "Dubai",         pais: "EAU",      regiao: "golfo",  lat: 25.20,  lng: 55.27,  precoBRL: 62000000, rentabilidade: 8.9,  match: 95, selo: "auditado", moedaForte: true,  finalidade: "investir", estrategia: "Renda de locação (Yield)",
+  { id: 6,  tipo: "Comercial",   cidade: "Dubai",         pais: "EAU",      regiao: "golfo",  lat: 25.20,  lng: 55.27,  precoBRL: 62000000, rentabilidade: 8.9,  match: 95, selo: "auditado", moedaForte: true,  finalidade: "investir",
     frente: "investimento", categoria: "comercial", subcategoria: "andar_corporativo", situacao: "na_planta", mobiliario: "vazio", uf: null,
     titulo: { pt: "Torre de escritórios premium", en: "Premium office tower", es: "Torre de oficinas premium", ar: "برج مكاتب فاخر" } },
-  { id: 7,  tipo: "Apartamento", cidade: "Nova York",     pais: "EUA",      regiao: "eua",    lat: 40.78,  lng: -73.97, precoBRL: 7400000,  rentabilidade: 5.4,  match: 82, selo: "auditado", condicoes: ["Aceita parcelamento"], moedaForte: true,  finalidade: "comprar",
+  { id: 7,  tipo: "Apartamento", cidade: "Nova York",     pais: "EUA",      regiao: "eua",    lat: 40.78,  lng: -73.97, precoBRL: 7400000,  rentabilidade: 5.4,  match: 82, selo: "auditado", moedaForte: true,  finalidade: "comprar",
     frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: "NY",
     titulo: { pt: "Apartamento frente ao parque", en: "Park-front apartment", es: "Apartamento frente al parque", ar: "شقة مطلة على الحديقة" } },
-  { id: 8,  tipo: "Terreno",     cidade: "Palmas",        pais: "Brasil",   regiao: "brasil", lat: -10.18, lng: -48.33, precoBRL: 24000000, rentabilidade: 12.5, match: 88, selo: "ouro", dd: true,         moedaForte: false, finalidade: "investir", estrategia: "Terra produtiva / Agronegócio",
+  { id: 8,  tipo: "Terreno",     cidade: "Palmas",        pais: "Brasil",   regiao: "brasil", lat: -10.18, lng: -48.33, precoBRL: 24000000, rentabilidade: 12.5, match: 88, selo: "ouro",         moedaForte: false, finalidade: "investir",
     frente: "compra", categoria: "agro", subcategoria: "fazenda_agricultura", situacao: "pronto", uf: "TO",
     titulo: { pt: "Fazenda produtiva 1.200 ha", en: "Productive farm, 1,200 ha", es: "Hacienda productiva 1.200 ha", ar: "مزرعة منتجة 1200 هكتار" } },
-  { id: 9,  tipo: "Apartamento", cidade: "Madri",         pais: "Espanha",  regiao: "europa", lat: 40.42,  lng: -3.70,  precoBRL: 5100000,  rentabilidade: 6.8,  match: 91, selo: "auditado", moedaForte: true,  finalidade: "ambos", estrategia: "Renda de locação (Yield)",
+  { id: 9,  tipo: "Apartamento", cidade: "Madri",         pais: "Espanha",  regiao: "europa", lat: 40.42,  lng: -3.70,  precoBRL: 5100000,  rentabilidade: 6.8,  match: 91, selo: "auditado", moedaForte: true,  finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "cobertura", situacao: "pronto", mobiliario: "porteira_fechada", uf: null,
     titulo: { pt: "Cobertura duplex", en: "Duplex penthouse", es: "Ático dúplex", ar: "بنتهاوس دوبلكس" } },
-  { id: 10, tipo: "Comercial",   cidade: "Curitiba",      pais: "Brasil",   regiao: "brasil", lat: -25.43, lng: -49.27, precoBRL: 13200000, rentabilidade: 10.1, match: 87, selo: "auditado", moedaForte: false, finalidade: "investir", estrategia: "Galpão logístico locado",
+  { id: 10, tipo: "Comercial",   cidade: "Curitiba",      pais: "Brasil",   regiao: "brasil", lat: -25.43, lng: -49.27, precoBRL: 13200000, rentabilidade: 10.1, match: 87, selo: "auditado", moedaForte: false, finalidade: "investir",
     frente: "compra", categoria: "industrial", subcategoria: "galpao_logistico", situacao: "pronto", uf: "PR",
     titulo: { pt: "Galpão logístico", en: "Logistics warehouse", es: "Galpón logístico", ar: "مستودع لوجستي" } },
-  { id: 11, tipo: "Apartamento", cidade: "Orlando",       pais: "EUA",      regiao: "eua",    lat: 28.54,  lng: -81.38, precoBRL: 1650000,  rentabilidade: 9.0,  match: 94, selo: "ouro", dd: true,         moedaForte: true,  finalidade: "ambos", estrategia: "Short-Term Rental (Temporada)",
+  { id: 11, tipo: "Apartamento", cidade: "Orlando",       pais: "EUA",      regiao: "eua",    lat: 28.54,  lng: -81.38, precoBRL: 1650000,  rentabilidade: 9.0,  match: 94, selo: "ouro",         moedaForte: true,  finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "studio_loft", situacao: "pronto", mobiliario: "mobiliado", uf: "FL",
     titulo: { pt: "Studio para renda", en: "Income studio apartment", es: "Estudio para renta", ar: "استوديو للدخل" } },
-  { id: 12, tipo: "Terreno",     cidade: "Goiânia",       pais: "Brasil",   regiao: "brasil", lat: -16.68, lng: -49.25, precoBRL: 980000,   rentabilidade: 7.9,  match: 80, selo: "auditado", condicoes: ["Aceita permuta"], moedaForte: false, finalidade: "comprar",
+  { id: 12, tipo: "Terreno",     cidade: "Goiânia",       pais: "Brasil",   regiao: "brasil", lat: -16.68, lng: -49.25, precoBRL: 980000,   rentabilidade: 7.9,  match: 80, selo: "auditado", moedaForte: false, finalidade: "comprar",
     frente: "compra", categoria: "terrenos", subcategoria: "lote_residencial", situacao: "pronto", uf: "GO",
     titulo: { pt: "Lote em área de expansão", en: "Lot in growth area", es: "Lote en zona de expansión", ar: "قطعة أرض في منطقة توسع" } },
-  { id: 13, tipo: "Apartamento", cidade: "Abu Dhabi",     pais: "EAU",      regiao: "golfo",  lat: 24.45,  lng: 54.38,  precoBRL: 4300000,  rentabilidade: 7.6,  match: 86, selo: "auditado", condicoes: ["Aceita parcelamento"], moedaForte: true,  finalidade: "ambos", estrategia: "Incorporação em captação (SPE / SCP)",
+  { id: 13, tipo: "Apartamento", cidade: "Abu Dhabi",     pais: "EAU",      regiao: "golfo",  lat: 24.45,  lng: 54.38,  precoBRL: 4300000,  rentabilidade: 7.6,  match: 86, selo: "auditado", moedaForte: true,  finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "na_planta", mobiliario: "vazio", uf: null,
     titulo: { pt: "Apartamento na orla", en: "Waterfront apartment", es: "Apartamento frente al mar", ar: "شقة على الواجهة البحرية" } },
-  { id: 14, tipo: "Apartamento", cidade: "Porto",         pais: "Portugal", regiao: "europa", lat: 41.15,  lng: -8.61,  precoBRL: 2300000,  rentabilidade: 6.4,  match: 92, selo: "ouro", dd: true,         moedaForte: true,  finalidade: "comprar",
+  { id: 14, tipo: "Apartamento", cidade: "Porto",         pais: "Portugal", regiao: "europa", lat: 41.15,  lng: -8.61,  precoBRL: 2300000,  rentabilidade: 6.4,  match: 92, selo: "ouro",         moedaForte: true,  finalidade: "comprar",
     frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "usado", mobiliario: "semimobiliado", uf: null,
     titulo: { pt: "Apartamento no centro histórico", en: "Historic-centre apartment", es: "Apartamento en el casco histórico", ar: "شقة في المركز التاريخي" } },
-  { id: 15, tipo: "Comercial",   cidade: "Riad",          pais: "Arábia Saudita", regiao: "golfo", lat: 24.71, lng: 46.68, precoBRL: 38000000, rentabilidade: 8.4, match: 90, selo: "auditado", moedaForte: true, finalidade: "investir", estrategia: "Operação estruturada (CRI / Built-to-Suit)",
+  { id: 15, tipo: "Comercial",   cidade: "Riad",          pais: "Arábia Saudita", regiao: "golfo", lat: 24.71, lng: 46.68, precoBRL: 38000000, rentabilidade: 8.4, match: 90, selo: "auditado", moedaForte: true, finalidade: "investir",
     frente: "investimento", categoria: "comercial", subcategoria: "loja_shopping", situacao: "em_construcao", mobiliario: "vazio", uf: null,
     titulo: { pt: "Centro comercial no distrito financeiro", en: "Retail centre in the financial district", es: "Centro comercial en el distrito financiero", ar: "مركز تجاري في الحي المالي" } },
-  { id: 16, tipo: "Apartamento", cidade: "Tóquio",        pais: "Japão",    regiao: "japao",  lat: 35.68,  lng: 139.69, precoBRL: 5600000,  rentabilidade: 5.2,  match: 88, selo: "auditado", moedaForte: true,  finalidade: "ambos", estrategia: "Renda de locação (Yield)",
+  { id: 16, tipo: "Apartamento", cidade: "Tóquio",        pais: "Japão",    regiao: "japao",  lat: 35.68,  lng: 139.69, precoBRL: 5600000,  rentabilidade: 5.2,  match: 88, selo: "auditado", moedaForte: true,  finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
     titulo: { pt: "Apartamento em Minato", en: "Apartment in Minato", es: "Apartamento en Minato", ar: "شقة في ميناتو" } },
-  { id: 17, tipo: "Comercial",   cidade: "Osaka",         pais: "Japão",    regiao: "japao",  lat: 34.69,  lng: 135.50, precoBRL: 21000000, rentabilidade: 6.3,  match: 84, selo: "auditado", moedaForte: true,  finalidade: "investir", estrategia: "Ativo corporativo / Sale & Leaseback",
+  { id: 17, tipo: "Comercial",   cidade: "Osaka",         pais: "Japão",    regiao: "japao",  lat: 34.69,  lng: 135.50, precoBRL: 21000000, rentabilidade: 6.3,  match: 84, selo: "auditado", moedaForte: true,  finalidade: "investir",
     frente: "compra", categoria: "comercial", subcategoria: "predio_monousuario", situacao: "pronto", mobiliario: "vazio", uf: null,
     titulo: { pt: "Edifício comercial em Umeda", en: "Commercial building in Umeda", es: "Edificio comercial en Umeda", ar: "مبنى تجاري في أوميدا" } },
-  { id: 900, tipo: "Apartamento", cidade: "Mumbai",       pais: "Índia",    regiao: "india",  lat: 19.08,  lng: 72.88,  precoBRL: 7400000,  rentabilidade: 7.1,  match: 87, selo: "auditado", moedaForte: false, finalidade: "ambos", estrategia: "Renda de locação (Yield)",
+  { id: 900, tipo: "Apartamento", cidade: "Mumbai",       pais: "Índia",    regiao: "india",  lat: 19.08,  lng: 72.88,  precoBRL: 7400000,  rentabilidade: 7.1,  match: 87, selo: "auditado", moedaForte: false, finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
     titulo: { pt: "Apartamento em Bandra, Mumbai", en: "Apartment in Bandra, Mumbai", es: "Apartamento en Bandra, Bombay", ar: "شقة في باندرا، مومباي" } },
-  { id: 901, tipo: "Apartamento", cidade: "Londres", pais: "Reino Unido", regiao: "europa", lat: 51.51, lng: -0.13, precoBRL: 8900000, rentabilidade: 5.4, match: 89, selo: "auditado", moedaForte: true, finalidade: "ambos", estrategia: "Renda de locação (Yield)",
+  { id: 901, tipo: "Apartamento", cidade: "Londres", pais: "Reino Unido", regiao: "europa", lat: 51.51, lng: -0.13, precoBRL: 8900000, rentabilidade: 5.4, match: 89, selo: "auditado", moedaForte: true, finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
     titulo: { pt: "Apartamento em Kensington, Londres", en: "Apartment in Kensington, London", es: "Apartamento en Kensington, Londres", ar: "شقة في كنسينغتون، لندن" } },
-  { id: 902, tipo: "Apartamento", cidade: "Milão", pais: "Itália", regiao: "europa", lat: 45.46, lng: 9.19, precoBRL: 4700000, rentabilidade: 5.8, match: 86, selo: "auditado", moedaForte: true, finalidade: "ambos", estrategia: "Renda de locação (Yield)",
+  { id: 902, tipo: "Apartamento", cidade: "Milão", pais: "Itália", regiao: "europa", lat: 45.46, lng: 9.19, precoBRL: 4700000, rentabilidade: 5.8, match: 86, selo: "auditado", moedaForte: true, finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "pronto", mobiliario: "semimobiliado", uf: null,
     titulo: { pt: "Apartamento no centro de Milão", en: "Apartment in central Milan", es: "Apartamento en el centro de Milán", ar: "شقة في وسط ميلانو" } },
   { id: 903, tipo: "Apartamento", cidade: "Paris", pais: "França", regiao: "europa", lat: 48.86, lng: 2.35, precoBRL: 7800000, rentabilidade: 4.6, match: 88, selo: "auditado", moedaForte: true, finalidade: "comprar",
     frente: "compra", categoria: "residencial", subcategoria: "apto_alto_padrao", situacao: "usado", mobiliario: "semimobiliado", uf: null,
     titulo: { pt: "Apartamento no Marais, Paris", en: "Apartment in Le Marais, Paris", es: "Apartamento en Le Marais, París", ar: "شقة في لو ماريه، باريس" } },
-  { id: 904, tipo: "Comercial", cidade: "Berlim", pais: "Alemanha", regiao: "europa", lat: 52.52, lng: 13.4, precoBRL: 16500000, rentabilidade: 5.1, match: 85, selo: "auditado", moedaForte: true, finalidade: "investir", estrategia: "Renda de locação (Yield)",
+  { id: 904, tipo: "Comercial", cidade: "Berlim", pais: "Alemanha", regiao: "europa", lat: 52.52, lng: 13.4, precoBRL: 16500000, rentabilidade: 5.1, match: 85, selo: "auditado", moedaForte: true, finalidade: "investir",
     frente: "compra", categoria: "comercial", subcategoria: "predio_monousuario", situacao: "pronto", mobiliario: "vazio", uf: null,
     titulo: { pt: "Edifício comercial em Mitte, Berlim", en: "Commercial building in Mitte, Berlin", es: "Edificio comercial en Mitte, Berlín", ar: "مبنى تجاري في ميته، برلين" } },
-  { id: 905, tipo: "Apartamento", cidade: "Dublin", pais: "Irlanda", regiao: "europa", lat: 53.35, lng: -6.26, precoBRL: 4100000, rentabilidade: 6.0, match: 84, selo: "auditado", moedaForte: true, finalidade: "ambos", estrategia: "Renda de locação (Yield)",
+  { id: 905, tipo: "Apartamento", cidade: "Dublin", pais: "Irlanda", regiao: "europa", lat: 53.35, lng: -6.26, precoBRL: 4100000, rentabilidade: 6.0, match: 84, selo: "auditado", moedaForte: true, finalidade: "ambos",
     frente: "compra", categoria: "residencial", subcategoria: "apto_padrao", situacao: "pronto", mobiliario: "mobiliado", uf: null,
     titulo: { pt: "Apartamento no centro de Dublin", en: "Apartment in central Dublin", es: "Apartamento en el centro de Dublín", ar: "شقة في وسط دبلن" } },
-  { id: 906, tipo: "Comercial", cidade: "Interlaken", pais: "Suíça", regiao: "europa", lat: 46.69, lng: 7.86, precoBRL: 28000000, rentabilidade: 6.2, match: 85, selo: "auditado", moedaForte: true, finalidade: "investir", estrategia: "Operação estruturada (CRI / Built-to-Suit)",
+  { id: 906, tipo: "Comercial", cidade: "Interlaken", pais: "Suíça", regiao: "europa", lat: 46.69, lng: 7.86, precoBRL: 28000000, rentabilidade: 6.2, match: 85, selo: "auditado", moedaForte: true, finalidade: "investir",
     frente: "compra", categoria: "comercial", subcategoria: "resort", situacao: "pronto", mobiliario: "mobiliado", uf: null,
     titulo: { pt: "Resort com piscina em Interlaken", en: "Resort with pool in Interlaken", es: "Resort con piscina en Interlaken", ar: "منتجع مع مسبح في إنترلاكن" } }
 ];
@@ -136,7 +136,7 @@ const TEXTOS = {
     anunciar: "Anunciar", anunciarSub: "Imobiliárias, incorporadoras e proprietários",
     iaMatch: "IA preditiva · Match",
     mapear: "Mapear Demanda", mapearSub: "Leve o comprador ideal até o seu ativo",
-    vitrineTitulo: "Oportunidades em Destaque", vitrineSub: "Selecionados pelo seu perfil e validados pelo Filtro de Confiança.",
+    vitrineTitulo: "Oportunidades em destaque", vitrineSub: "Selecionados pelo seu perfil e validados pelo Filtro de Confiança.",
     ilustrativo: "Dados ilustrativos do MVP",
     validado: "Validado", ouro: "Selo Ouro", matchScore: "Match", rentab: "Rentab.", aa: "a.a.",
     encontrados: "ativos encontrados", encontrado: "ativo encontrado",
@@ -519,10 +519,10 @@ Object.assign(TEXTOS.es, { titulo2w: "con Seguridad Institucional e Inteligencia
 Object.assign(TEXTOS.ar, { titulo2w: "بأمان مؤسسي وذكاء تنبؤي", validadosT: "موثّقة", anunciantesP: "المعلنون", auditado: "مُدقَّق" });
 
 // taxonomia (rótulos da ficha)
-Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subtipo", txSituacao: "Estágio de obra", txMob: "Mobiliário", vfCat: "Categoria", vfSub: "Subtipo", vfMob: "Mobiliário", vfEst: "Estágio", catTodas: "Todas as categorias" });
-Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Property type", txSituacao: "Construction stage", txMob: "Furnishing", vfCat: "Category", vfSub: "Property type", vfMob: "Furnishing", vfEst: "Stage", catTodas: "All categories" });
-Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subtipo", txSituacao: "Etapa de obra", txMob: "Mobiliario", vfCat: "Categoría", vfSub: "Subtipo", vfMob: "Mobiliario", vfEst: "Etapa", catTodas: "Todas las categorías" });
-Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "النوع الفرعي", txSituacao: "مرحلة البناء", txMob: "الأثاث", vfCat: "الفئة", vfSub: "النوع الفرعي", vfMob: "الأثاث", vfEst: "المرحلة", catTodas: "كل الفئات" });
+Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subtipo", txSituacao: "Estágio de obra", txMob: "Mobiliário", vfCat: "Categoria", vfSub: "Subtipo", vfMob: "Mobiliário", vfEst: "Estágio de obra", catTodas: "Todas as categorias" });
+Object.assign(TEXTOS.en, { txFrente: "Track", txCategoria: "Category", txSub: "Property type", txSituacao: "Construction stage", txMob: "Furnishing", vfCat: "Category", vfSub: "Property type", vfMob: "Furnishing", vfEst: "Construction stage", catTodas: "All categories" });
+Object.assign(TEXTOS.es, { txFrente: "Frente", txCategoria: "Categoría", txSub: "Subtipo", txSituacao: "Etapa de obra", txMob: "Mobiliario", vfCat: "Categoría", vfSub: "Subtipo", vfMob: "Mobiliario", vfEst: "Etapa de obra", catTodas: "Todas las categorías" });
+Object.assign(TEXTOS.ar, { txFrente: "المسار", txCategoria: "الفئة", txSub: "النوع الفرعي", txSituacao: "مرحلة البناء", txMob: "الأثاث", vfCat: "الفئة", vfSub: "النوع الفرعي", vfMob: "الأثاث", vfEst: "مرحلة البناء", catTodas: "كل الفئات" });
 
 // Painel de Governança e Data Room
 Object.assign(TEXTOS.pt, { painelComite: 'Painel do comitê de auditoria' });
@@ -532,7 +532,7 @@ Object.assign(TEXTOS.ar, { painelComite: 'لوحة لجنة التدقيق' });
 
 // Match Score (regra da diretoria) e filtros da vitrine
 Object.assign(TEXTOS.pt, {
-  vfFiltros: 'Filtros', vfFrente: 'Modalidade', vfTodas: 'Todas', vfTipo: 'Tipologia', vfLocal: 'Localização', vfFaixa: 'Faixa de valor',
+  vfFiltros: 'Filtros', vfFrente: 'Frente', vfTodas: 'Todas', vfTipo: 'Tipologia', vfLocal: 'Localização', vfFaixa: 'Faixa de valor',
   vfMatch: 'Match mínimo', vfOrdem: 'Ordenar', vfRelev: 'Relevância', vfOMatch: 'Maior Match', vfORent: 'Maior rentabilidade',
   vfOMenor: 'Menor preço', vfOMaior: 'Maior preço', vfQualquer: 'Qualquer', vfLimpar: 'Limpar', vfMoeda: 'Moeda',
   fx_ate1: 'Até 1 mi', fx_1a5: '1 a 5 mi', fx_5a20: '5 a 20 mi', fx_20mais: 'Acima de 20 mi',
@@ -546,7 +546,7 @@ Object.assign(TEXTOS.pt, {
   mtPersonalizar: 'Personalizar meu Match', mtGeral: 'Match geral', mtSeu: 'Seu Match'
 });
 Object.assign(TEXTOS.en, {
-  vfFiltros: 'Filters', vfFrente: 'Mode', vfTodas: 'All', vfTipo: 'Type', vfLocal: 'Location', vfFaixa: 'Price range',
+  vfFiltros: 'Filters', vfFrente: 'Track', vfTodas: 'All', vfTipo: 'Type', vfLocal: 'Location', vfFaixa: 'Price range',
   vfMatch: 'Minimum Match', vfOrdem: 'Sort', vfRelev: 'Relevance', vfOMatch: 'Highest Match', vfORent: 'Highest yield',
   vfOMenor: 'Lowest price', vfOMaior: 'Highest price', vfQualquer: 'Any', vfLimpar: 'Clear', vfMoeda: 'Currency',
   fx_ate1: 'Up to 1M', fx_1a5: '1 to 5M', fx_5a20: '5 to 20M', fx_20mais: 'Over 20M',
@@ -560,7 +560,7 @@ Object.assign(TEXTOS.en, {
   mtPersonalizar: 'Personalize my Match', mtGeral: 'General Match', mtSeu: 'Your Match'
 });
 Object.assign(TEXTOS.es, {
-  vfFiltros: 'Filtros', vfFrente: 'Modalidad', vfTodas: 'Todas', vfTipo: 'Tipología', vfLocal: 'Ubicación', vfFaixa: 'Rango de valor',
+  vfFiltros: 'Filtros', vfFrente: 'Frente', vfTodas: 'Todas', vfTipo: 'Tipología', vfLocal: 'Ubicación', vfFaixa: 'Rango de valor',
   vfMatch: 'Match mínimo', vfOrdem: 'Ordenar', vfRelev: 'Relevancia', vfOMatch: 'Mayor Match', vfORent: 'Mayor rentabilidad',
   vfOMenor: 'Menor precio', vfOMaior: 'Mayor precio', vfQualquer: 'Cualquiera', vfLimpar: 'Limpiar', vfMoeda: 'Moneda',
   fx_ate1: 'Hasta 1 M', fx_1a5: '1 a 5 M', fx_5a20: '5 a 20 M', fx_20mais: 'Más de 20 M',
@@ -574,7 +574,7 @@ Object.assign(TEXTOS.es, {
   mtPersonalizar: 'Personalizar mi Match', mtGeral: 'Match general', mtSeu: 'Su Match'
 });
 Object.assign(TEXTOS.ar, {
-  vfFiltros: 'الفلاتر', vfFrente: 'النمط', vfTodas: 'الكل', vfTipo: 'النوع', vfLocal: 'الموقع', vfFaixa: 'نطاق السعر',
+  vfFiltros: 'الفلاتر', vfFrente: 'المسار', vfTodas: 'الكل', vfTipo: 'النوع', vfLocal: 'الموقع', vfFaixa: 'نطاق السعر',
   vfMatch: 'الحد الأدنى للتطابق', vfOrdem: 'الترتيب', vfRelev: 'الأهمية', vfOMatch: 'أعلى تطابق', vfORent: 'أعلى عائد',
   vfOMenor: 'أقل سعر', vfOMaior: 'أعلى سعر', vfQualquer: 'أي', vfLimpar: 'مسح', vfMoeda: 'العملة',
   fx_ate1: 'حتى مليون', fx_1a5: '1 إلى 5 ملايين', fx_5a20: '5 إلى 20 مليونًا', fx_20mais: 'أكثر من 20 مليونًا',
@@ -710,32 +710,3 @@ Object.assign(TEXTOS.pt, {apParcT: 'PARCERIAS', apParcS: 'cadastro para o mercad
 Object.assign(TEXTOS.en, {apParcT: 'PARTNERSHIPS', apParcS: 'market sign-up', apAdmT: 'ADMIN', apAdmS: 'AI Origination · administrator password'});
 Object.assign(TEXTOS.es, {apParcT: 'ALIANZAS', apParcS: 'registro para el mercado', apAdmT: 'ADMIN', apAdmS: 'Originación IA · contraseña de administrador'});
 Object.assign(TEXTOS.ar, {apParcT: 'الشراكات', apParcS: 'تسجيل للسوق', apAdmT: 'الإدارة', apAdmS: 'الاستقطاب بالذكاء الاصطناعي · كلمة مرور المسؤول'});
-Object.assign(TEXTOS.pt, {iaStatus: '✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.'});
-Object.assign(TEXTOS.en, {iaStatus: '✦ Predictive AI active: matching your Investment Profile against 100% of the validated assets in the selected hub.'});
-Object.assign(TEXTOS.es, {iaStatus: '✦ IA Predictiva activa: cruzando su Perfil de Inversión con el 100% de los activos validados en el polo seleccionado.'});
-Object.assign(TEXTOS.ar, {iaStatus: '✦ الذكاء الاصطناعي التنبؤي نشط: مطابقة ملفك الاستثماري مع 100% من الأصول الموثّقة في القطب المحدد.'});
-Object.assign(TEXTOS.pt, {pnComprar: 'Comprar Ativo', pnInvestir: 'Investir em Empreendimentos'});
-Object.assign(TEXTOS.en, {pnComprar: 'Buy Asset', pnInvestir: 'Invest in Developments'});
-Object.assign(TEXTOS.es, {pnComprar: 'Comprar Activo', pnInvestir: 'Invertir en Emprendimientos'});
-Object.assign(TEXTOS.ar, {pnComprar: 'شراء أصل', pnInvestir: 'الاستثمار في المشاريع'});
-Object.assign(TEXTOS.pt, {sug5: 'Aceita permuta / parcelamento'});
-Object.assign(TEXTOS.en, {sug5: 'Accepts swap / instalments'});
-Object.assign(TEXTOS.es, {sug5: 'Acepta permuta / pago en cuotas'});
-Object.assign(TEXTOS.ar, {sug5: 'يقبل المقايضة / التقسيط'});
-// ---- PDF "Especificação Unificada de UX, Autenticação e Rotas": Perfil de Afinidade, perfil rápido (5 critérios), conta no topo ----
-Object.assign(TEXTOS.pt, {mtAtivo: 'Perfil de Afinidade Ativo ✓', mtRapido: 'Perfil rápido (5 critérios)', mtSub: 'Afinidade Patrimonial (Match Score): cruza seus critérios com cada ativo para calcular o índice de aderência.', afinEditar: 'Perfil de Afinidade · Editar', mqIntro: 'Responda 5 critérios (moeda, ticket, tipologia, região e objetivo) e o Match Score se ajusta ao seu perfil na hora. Todos são opcionais.', ctEntrar: 'Entrar / Cadastrar'});
-Object.assign(TEXTOS.en, {mtAtivo: 'Affinity Profile Active ✓', mtRapido: 'Quick profile (5 criteria)', mtSub: 'Asset Affinity (Match Score): cross-checks your criteria with each asset to calculate the fit index.', afinEditar: 'Affinity Profile · Edit', mqIntro: 'Answer 5 criteria (currency, ticket, type, region and goal) and the Match Score adjusts to your profile right away. All are optional.', ctEntrar: 'Sign In / Register'});
-Object.assign(TEXTOS.es, {mtAtivo: 'Perfil de Afinidad Activo ✓', mtRapido: 'Perfil rápido (5 criterios)', mtSub: 'Afinidad Patrimonial (Match Score): cruza sus criterios con cada activo para calcular el índice de adherencia.', afinEditar: 'Perfil de Afinidad · Editar', mqIntro: 'Responda 5 criterios (moneda, ticket, tipología, región y objetivo) y el Match Score se ajusta a su perfil al instante. Todos son opcionales.', ctEntrar: 'Entrar / Registrarse'});
-Object.assign(TEXTOS.ar, {mtAtivo: 'ملف التقارب نشط ✓', mtRapido: 'ملف سريع (5 معايير)', mtSub: 'التقارب الاستثماري (Match Score): يطابق معاييرك مع كل أصل لحساب مؤشر الملاءمة.', afinEditar: 'ملف التقارب · تعديل', mqIntro: 'أجب عن 5 معايير (العملة، قيمة الاستثمار، النوع، المنطقة والهدف) وسيتكيّف Match Score مع ملفك فورًا. جميعها اختيارية.', ctEntrar: 'دخول / تسجيل'});
-
-// ---- PDF "Match Score, Contexto Geográfico e Análise Comportamental" (en/es/ar para revisão humana) ----
-Object.assign(TEXTOS.pt, { ctxT: 'Seu contexto (opcional)', paisResid: 'País onde você reside agora', paisOrigem: 'País de origem / nacionalidade', paisSel: 'Selecione', sugMoeda: 'Sugestão para quem reside aí: moeda {m}.', sugUsar: 'Usar {m}', horizT: 'Horizonte do investimento', h_curto: 'Curto prazo', h_medio: 'Médio prazo', h_longo: 'Longo prazo', liqT: 'Preferência de liquidez', l_rapida: 'Liquidez mais rápida', l_estruturacao: 'Estruturação / maior retorno', ob_cambial: 'Diversificação cambial / proteção', ob_retorno: 'Retorno para o país de origem', precT: 'Precisão do seu perfil', precDe: '{n} de {t} critérios', precAuto: 'automático, vem do anúncio', mtA: 'Moeda e ticket', mtB: 'Tipologia, região e objetivo', mtC: 'Conformidade documental e completude', mtD: 'Risco, liquidez e microrregião', precNota: 'Nada é obrigatório: cada critério preenchido deixa o Match mais preciso.' });
-Object.assign(TEXTOS.en, { ctxT: 'Your context (optional)', paisResid: 'Country where you live now', paisOrigem: 'Country of origin / nationality', paisSel: 'Select', sugMoeda: 'Suggestion for residents there: {m} currency.', sugUsar: 'Use {m}', horizT: 'Investment horizon', h_curto: 'Short term', h_medio: 'Medium term', h_longo: 'Long term', liqT: 'Liquidity preference', l_rapida: 'Faster liquidity', l_estruturacao: 'Structuring / higher return', ob_cambial: 'Currency diversification / protection', ob_retorno: 'Return to country of origin', precT: 'Profile accuracy', precDe: '{n} of {t} criteria', precAuto: 'automatic, comes from the listing', mtA: 'Currency and ticket', mtB: 'Property type, region and goal', mtC: 'Document compliance and completeness', mtD: 'Risk, liquidity and micro-region', precNota: 'Nothing is required: each criterion you fill in makes the Match more accurate.' });
-Object.assign(TEXTOS.es, { ctxT: 'Su contexto (opcional)', paisResid: 'País donde reside ahora', paisOrigem: 'País de origen / nacionalidad', paisSel: 'Seleccione', sugMoeda: 'Sugerencia para residentes allí: moneda {m}.', sugUsar: 'Usar {m}', horizT: 'Horizonte de inversión', h_curto: 'Corto plazo', h_medio: 'Mediano plazo', h_longo: 'Largo plazo', liqT: 'Preferencia de liquidez', l_rapida: 'Liquidez más rápida', l_estruturacao: 'Estructuración / mayor retorno', ob_cambial: 'Diversificación cambiaria / protección', ob_retorno: 'Retorno al país de origen', precT: 'Precisión de su perfil', precDe: '{n} de {t} criterios', precAuto: 'automático, viene del anuncio', mtA: 'Moneda y ticket', mtB: 'Tipología, región y objetivo', mtC: 'Conformidad documental y completitud', mtD: 'Riesgo, liquidez y microrregión', precNota: 'Nada es obligatorio: cada criterio completado hace el Match más preciso.' });
-Object.assign(TEXTOS.ar, { ctxT: 'سياقك (اختياري)', paisResid: 'بلد إقامتك الحالي', paisOrigem: 'بلد المنشأ / الجنسية', paisSel: 'اختر', sugMoeda: 'اقتراح للمقيمين هناك: عملة {m}.', sugUsar: 'استخدم {m}', horizT: 'أفق الاستثمار', h_curto: 'قصير الأجل', h_medio: 'متوسط الأجل', h_longo: 'طويل الأجل', liqT: 'تفضيل السيولة', l_rapida: 'سيولة أسرع', l_estruturacao: 'هيكلة / عائد أعلى', ob_cambial: 'تنويع العملات / الحماية', ob_retorno: 'العودة إلى بلد المنشأ', precT: 'دقة ملفك', precDe: '{n} من {t} معايير', precAuto: 'تلقائي، من الإعلان', mtA: 'العملة وقيمة الاستثمار', mtB: 'النوع والمنطقة والهدف', mtC: 'الامتثال للمستندات والاكتمال', mtD: 'المخاطر والسيولة والمنطقة الدقيقة', precNota: 'لا شيء إلزامي: كل معيار تملؤه يجعل التطابق أدق.' });
-
-// ---- Match Score · ajuste do Sérgio: país de origem qualifica o corredor de capital e a coerência com a moeda (en/es/ar para revisão humana) ----
-Object.assign(TEXTOS.pt, { corrT: 'Corredor de capital', corrAviso: 'Quem tem origem em {o} costuma usar {a}; você escolheu {b}. Tudo bem, é só um aviso.', sugMoedaOrig: 'Sugestão pelo seu país de origem: moeda {m}.' });
-Object.assign(TEXTOS.en, { corrT: 'Capital corridor', corrAviso: 'People from {o} usually use {a}; you chose {b}. That is fine, this is only a notice.', sugMoedaOrig: 'Suggestion based on your country of origin: {m} currency.' });
-Object.assign(TEXTOS.es, { corrT: 'Corredor de capital', corrAviso: 'Quien tiene origen en {o} suele usar {a}; usted eligió {b}. No hay problema, es solo un aviso.', sugMoedaOrig: 'Sugerencia según su país de origen: moneda {m}.' });
-Object.assign(TEXTOS.ar, { corrT: 'ممر رأس المال', corrAviso: 'من أصلهم من {o} يستخدمون عادةً {a}؛ وقد اخترت {b}. لا بأس، هذا مجرد تنبيه.', sugMoedaOrig: 'اقتراح بحسب بلد المنشأ: عملة {m}.' });

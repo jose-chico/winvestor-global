@@ -48,20 +48,4 @@ function convite(idioma, nome, link, descad) {
     html: `<div dir="${idioma === 'ar' ? 'rtl' : 'ltr'}" style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111"><h2 style="margin:0 0 12px">Winvestor.Global</h2><p>${nome ? esc(nome) + ',<br><br>' : ''}${esc(T.t)}</p><p><a href="${esc(link)}" style="display:inline-block;background:#d9b45a;color:#111;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">${esc(T.b)}</a></p><p style="color:#555;font-size:13px">${esc(T.v)}</p>${descad ? `<p style="color:#777;font-size:12px"><a href="${esc(descad)}" style="color:#777">${esc(TXD[idioma] || TXD.pt)}</a></p>` : ''}</div>`
   };
 }
-
-// ---- Verificação de e-mail (cadastro rápido): código de 6 dígitos + link de uso único ----
-const TXV = {
-  pt: { a: 'Confirme seu e-mail · Winvestor.Global', t: 'Seu código de verificação da Winvestor.Global:', b: 'Ou confirme por este link', v: 'O código vale por 30 minutos. Se não foi você, ignore esta mensagem.' },
-  en: { a: 'Confirm your email · Winvestor.Global', t: 'Your Winvestor.Global verification code:', b: 'Or confirm with this link', v: 'The code is valid for 30 minutes. If this was not you, ignore this message.' },
-  es: { a: 'Confirme su correo · Winvestor.Global', t: 'Su código de verificación de Winvestor.Global:', b: 'O confirme con este enlace', v: 'El código vale por 30 minutos. Si no fue usted, ignore este mensaje.' },
-  ar: { a: 'أكّد بريدك الإلكتروني · Winvestor.Global', t: 'رمز التحقق الخاص بك في Winvestor.Global:', b: 'أو أكّد عبر هذا الرابط', v: 'الرمز صالح لمدة 30 دقيقة. إذا لم تكن أنت، تجاهل هذه الرسالة.' }
-};
-function verificacao(idioma, nome, codigo, link) {
-  const T = TXV[idioma] || TXV.pt, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  return {
-    assunto: T.a,
-    texto: `${nome ? nome + ',\n\n' : ''}${T.t} ${codigo}\n\n${T.b}: ${link}\n\n${T.v}`,
-    html: `<div dir="${idioma === 'ar' ? 'rtl' : 'ltr'}" style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#111"><h2 style="margin:0 0 12px">Winvestor.Global</h2><p>${nome ? esc(nome) + ',<br><br>' : ''}${T.t}</p><p style="font-size:30px;letter-spacing:8px;font-weight:700;margin:14px 0" dir="ltr">${esc(codigo)}</p><p><a href="${esc(link)}" style="color:#9c7637">${T.b}</a></p><p style="color:#666;font-size:13px">${T.v}</p></div>`
-  };
-}
-module.exports = { ativo, enviar, redefinicao, convite, verificacao, urlSite, caixaDeTeste };
+module.exports = { ativo, enviar, redefinicao, convite, urlSite, caixaDeTeste };

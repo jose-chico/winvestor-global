@@ -61,7 +61,6 @@
 
   async function abrir(im) {
     S.im = im; S.erro = ''; S.aceite = false; S.dados = null;
-    S.t0 = Date.now();
     S.loi = { moeda: im.moeda || 'BRL', condicao: 'À vista', validadeDias: 15, valor: '', mensagem: '' };
     const ov = $('drOverlay'); ov.hidden = false;
     requestAnimationFrame(() => ov.classList.add('aberto'));
@@ -69,7 +68,6 @@
     await carregar();
   }
   function fechar() {
-    if (S.t0 && window.Interesse) { Interesse.sinal('leitura', '', Date.now() - S.t0); S.t0 = 0; }
     const ov = $('drOverlay'); ov.classList.remove('aberto');
     setTimeout(() => { ov.hidden = true; }, 280);
     document.body.style.overflow = '';
@@ -214,6 +212,7 @@
     $('drFechar').onclick = fechar;
     $('drFecharRod').onclick = fechar;
     $('drAcao').onclick = acao;
+    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
     new MutationObserver(() => { if (!ov.hidden && S.im) { render(); $('drFecharRod').textContent = u('fechar'); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }

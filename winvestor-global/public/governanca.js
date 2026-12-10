@@ -88,7 +88,7 @@
     $('govArea').textContent = u('area');
     $('govTitulo').textContent = u('titulo');
     const logado = G().logado();
-    if ($('govAdmin')) $('govAdmin').hidden = true;   // EXEC DESK · IA é só do Fundador (PDF): o comitê não vê o acesso
+    if ($('govAdmin')) $('govAdmin').hidden = !logado;
     $('govSair').hidden = !logado; $('govSair').textContent = u('sair');
     $('govFecharRod').textContent = u('fechar');
     const abas = $('govAbas');
@@ -278,7 +278,7 @@
     const f = $('govLogin'); if (f) f.onsubmit = async e => {
       e.preventDefault(); S.login.email = $('govEmail').value.trim();
       try { await G().entrar(S.login.email, $('govSenha').value); S.erro = ''; } catch (err) { S.erro = err.mensagem || 'Erro'; }
-      if (window.__apAdmin) window.__apAdmin = false;   // veio de ADMIN / PARCERIAS: depois da senha, vai direto à Originação IA
+      if (window.__apAdmin && G().logado()) { window.__apAdmin = false; fechar(); if (window.AdminOrigem) return AdminOrigem.abrir(); }   // veio de ADMIN / PARCERIAS: depois da senha, vai direto à Originação IA
       carregar();
     };
   }
@@ -312,6 +312,7 @@
     $('govFechar').onclick = fechar; $('govFecharRod').onclick = fechar;
     if ($('govAdmin')) $('govAdmin').onclick = () => { fechar(); if (window.AdminOrigem) AdminOrigem.abrir(); };
     $('govSair').onclick = () => { G().sair(); S.dossie = null; S.resumo = null; render(); };
+    ov.addEventListener('click', e => { if (e.target === ov) fechar(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
     document.querySelectorAll('[data-governanca]').forEach(b => b.addEventListener('click', abrir));
     new MutationObserver(() => { if (!ov.hidden) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
