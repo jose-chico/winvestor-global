@@ -58,7 +58,10 @@ async function chamarGemini(comando) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 55000);
   try {
     const r = await fetch(url, { method: 'POST', headers, body: JSON.stringify(corpo), signal: ctl.signal });
-    if (!r.ok) throw Object.assign(new Error('gemini_http_' + r.status), { status: r.status });
+    if (!r.ok) {
+      let det = ''; try { const j = await r.json(); det = String((j.error && j.error.message) || '').replace(/key=[^\s&]+/gi, 'key=***').slice(0, 160); } catch (_) { /* sem corpo */ }
+      throw Object.assign(new Error('gemini_http_' + r.status + (det ? ': ' + det : '')), { status: r.status });
+    }
     return await r.json();
   } finally { clearTimeout(t); }
 }
@@ -90,7 +93,7 @@ async function mapear(req, comando) {
   uso.n++;
   let r;
   try { r = interpretar(await chamarGemini(comando)); }
-  catch (e) { await req.store.salvar(); console.error('[originacao]', e.message); throw falha(502, 'ia_falhou', 'Não consegui concluir o mapeamento agora. Tente novamente.'); }
+  catch (e) { await req.store.salvar(); console.error('[originacao]', e.message); throw falha(502, 'ia_falhou', 'Não consegui concluir o mapeamento agora. Tente novamente. [Detalhe técnico: ' + String(e.name === 'AbortError' ? 'tempo esgotado' : e.message).slice(0, 220) + ']'); }
   db.originacaoLog.unshift({ em: new Date().toISOString(), usuarioId: req.usuario.id, comando, provedor: provedor(), instituicoes: r.instituicoes.length, fontes: r.fontes });
   db.originacaoLog = db.originacaoLog.slice(0, 500);
   await req.store.salvar();

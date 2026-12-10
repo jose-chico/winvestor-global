@@ -88,7 +88,7 @@
     $('govArea').textContent = u('area');
     $('govTitulo').textContent = u('titulo');
     const logado = G().logado();
-    if ($('govAdmin')) $('govAdmin').hidden = !logado;
+    if ($('govAdmin')) $('govAdmin').hidden = true;   // EXEC DESK · IA é só do Fundador (PDF): o comitê não vê o acesso
     $('govSair').hidden = !logado; $('govSair').textContent = u('sair');
     $('govFecharRod').textContent = u('fechar');
     const abas = $('govAbas');
@@ -278,7 +278,7 @@
     const f = $('govLogin'); if (f) f.onsubmit = async e => {
       e.preventDefault(); S.login.email = $('govEmail').value.trim();
       try { await G().entrar(S.login.email, $('govSenha').value); S.erro = ''; } catch (err) { S.erro = err.mensagem || 'Erro'; }
-      if (window.__apAdmin && G().logado()) { window.__apAdmin = false; fechar(); if (window.AdminOrigem) return AdminOrigem.abrir(); }   // veio de ADMIN / PARCERIAS: depois da senha, vai direto à Originação IA
+      if (window.__apAdmin) window.__apAdmin = false;   // veio de ADMIN / PARCERIAS: depois da senha, vai direto à Originação IA
       carregar();
     };
   }

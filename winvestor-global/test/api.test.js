@@ -144,6 +144,11 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   const ct = (await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true, versao: 'CA-WG-1.0-2026-11' }, ta)).json.anuncio.contrato;
   assert.equal(ct.tipo, 'anunciantes'); assert.equal(ct.perfil, 'proprietario'); assert.match(ct.hash, /^[0-9a-f]{64}$/);
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.anuncio.status, 'em_auditoria');
+  // IR Desk · Fase 1: a cobrança do pacote ficou gravada com os 4 metadados obrigatórios
+  const rec = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')).receitas || [];
+  assert.equal(rec.length, 1);
+  assert.ok(rec[0].pais_origem); assert.equal(rec[0].perfil_cliente, 'proprietario'); assert.equal(rec[0].linha_receita, 'ANUNCIO');
+  assert.ok(rec[0].valor_liquido_usd > 0); assert.equal(rec[0].incompleto, false); assert.equal(rec[0].simulado, true); assert.equal(rec[0].ref, 'anuncio:' + a.id);
   assert.equal((await chamar('PUT', `/api/anuncios/${a.id}`, { titulo: 'x' }, ta)).status, 409);
   // decisão do comitê (Painel de Governança)
   assert.equal((await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'errada' })).status, 401);
@@ -297,7 +302,7 @@ test('interesses (leads)', async () => {
   assert.equal((await chamar('POST', '/api/interesses', { tipo: 'mapear_demanda', email: 'lead@exemplo.com' })).status, 201);
 });
 
-test('Match Score: regra da diretoria (ticket/moeda 30 · tipologia/local 30 · completude 20 · risco-retorno 20)', () => {
+test('Match Score: regra da diretoria (moeda/ticket 30 · tipologia/região/objetivo 30 · risco/liquidez 20 · conformidade/completude 20)', () => {
   const M = require('../src/match');
   assert.deepEqual(Object.values(M.PESOS).reduce((s, v) => s + v, 0), 100);
   const universo = [
@@ -318,7 +323,7 @@ test('Match Score: regra da diretoria (ticket/moeda 30 · tipologia/local 30 · 
   const base = { ...universo[2] };
   assert.ok(M.calcular({ ...base, completude: 100 }, {}, ctx).total > M.calcular({ ...base, completude: 40 }, {}, ctx).total);
   // perfil inválido é limpo
-  assert.deepEqual(M.limparPerfil({ moeda: 'JPY', tipos: ['Casa', 'Nave'], objetivo: 'x' }), { moeda: '', faixa: '', tipos: ['Casa'], regioes: [], objetivo: '' });
+  assert.deepEqual(M.limparPerfil({ moeda: 'JPY', tipos: ['Casa', 'Nave'], objetivo: 'x' }), { moeda: '', faixa: '', tipos: ['Casa'], regioes: [], objetivo: '', horizonte: '', liquidez: '', paisResid: '', paisOrigem: '' });
   assert.equal(M.nivel(90), 'alto'); assert.equal(M.nivel(75), 'medio'); assert.equal(M.nivel(50), 'base');
 });
 
@@ -422,6 +427,7 @@ test('esqueci minha senha: link de uso único e senha nova', async () => {
   process.env.EMAIL_TESTE = '1';
   const E = require('../src/email');
   await chamar('POST', '/api/auth/cadastro', { nome: 'Rita Teste', email: 'rita@teste.com', senha: 'antiga123', pais: 'Brasil' });
+  E.caixaDeTeste.length = 0;   // o cadastro já manda o e-mail de verificação
   // e-mail inexistente: mesma resposta, nada enviado
   let r = await chamar('POST', '/api/auth/esqueci', { email: 'ninguem@teste.com' });
   assert.equal(r.status, 200); assert.equal(r.json.ok, true); assert.equal(E.caixaDeTeste.length, 0);
@@ -620,15 +626,12 @@ test('EXCLUIR anúncio: rascunho e em auditoria saem; publicado não', async () 
   assert.equal((await chamar('DELETE', `/api/anuncios/${r.id}`, null, ta)).status, 404);
 });
 
-test('ORIGINAÇÃO IA: só comitê; sem chave fica desligada; resposta do Gemini é saneada', async () => {
+test('ORIGINAÇÃO IA: interpreta e saneia a resposta do Gemini; comitê NÃO acessa (só o Fundador)', async () => {
   const O = require('../src/originacao');
   assert.equal((await chamar('GET', '/api/originacao/status')).status, 401);
   const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
-  if (tc) {
-    const st = (await chamar('GET', '/api/originacao/status', null, tc)).json;
-    assert.equal(st.ligada, O.ligada());
-    if (!O.ligada()) assert.equal((await chamar('POST', '/api/originacao/mapear', { comando: 'Mapeie advogados no Japão' }, tc)).status, 503);
-  }
+  assert.ok(tc);
+  assert.equal((await chamar('GET', '/api/originacao/status', null, tc)).status, 403);   // PDF: exclusivo do Fundador
   const r = O.interpretar({ candidates: [{ content: { parts: [{ text: 'x {"parametros":{"pais_origem":"Japão","perfis":["advocacia"],"tese":"Brasil"},"instituicoes":[{"nome":"Firma Real","cidade_pais":"Tóquio / Japão","fonte_url":"javascript:alert(1)"},{"nome":""}]} y' }] }, groundingMetadata: { groundingChunks: [{ web: { uri: 'https://exemplo.jp' } }] } }] });
   assert.equal(r.instituicoes.length, 1); assert.equal(r.instituicoes[0].fonteUrl, ''); assert.deepEqual(r.fontes, ['https://exemplo.jp']); assert.equal(r.parametros.paisOrigem, 'Japão');
 });
@@ -734,4 +737,324 @@ test('PARCERIAS (PDF): cada trilha tem o seu formulário, sem empresa/cargo gen�
   assert.ok(P.limpar({ ...min, trilha: 'franqueador_master', campos: { paisPretendido: 'Japão', experiencia: 'x', royalties: '5%', estruturaLocal: 'y', conformidade: true } }).parceiro);
   assert.match(P.limpar({ ...min, pais: '', trilha: 'franqueador_master', campos: {} }).erro, /País de residência/);
   assert.match(P.limpar({ ...min, trilha: 'instituicao_financeira', campos: {} }).erro, /Nome da instituição/);
+});
+
+test('MODAL Comprar/Investir (PDF final): taxonomia hierárquica, cabeçalho, pílulas, EUA e novos campos', async () => {
+  const G = require('../src/grupos'), F = require('../src/formularios'), T = require('../src/taxonomia');
+  const c = G.estrutura('comprar', false, 'pt'), inv = G.estrutura('investir', false, 'pt');
+  assert.deepEqual(c.map(g => g.titulo), ['Geral', 'Residencial', 'Comercial & Corporativo', 'Industrial & Logístico', 'Rural & Agronegócio', 'Ativos Especiais']);
+  assert.deepEqual(c.slice(1).map(g => g.itens.length - 1), [5, 5, 4, 3, 3]);          // subtipos por categoria (sem o "Todos · …")
+  assert.deepEqual(inv.map(g => g.titulo), ['Geral', 'Empreendimentos Imobiliários', 'Infraestrutura & Renda', 'Estruturação & Dívida']);
+  assert.deepEqual(inv.slice(1).map(g => g.itens.length - 1), [4, 3, 3]);
+  assert.equal(inv[0].itens[0].nome, 'Todas as oportunidades');
+  ['pt', 'en', 'es', 'ar'].forEach(l => { assert.equal(G.copy('comprar', 'titulo', l), G.copy('investir', 'titulo', l)); G.estrutura('comprar', false, l).concat(G.estrutura('investir', false, l), G.estrutura('comprar', true, l), G.estrutura('investir', true, l)).forEach(g => { assert.ok(g.titulo); g.itens.forEach(i => assert.ok(i.nome)); }); });
+  assert.equal(G.copy('comprar', 'titulo', 'pt'), 'Explorar Oportunidades · IA Preditiva');
+  assert.equal(G.copy('comprar', 'aba', 'pt'), 'Comprar Ativo'); assert.equal(G.copy('investir', 'aba', 'pt'), 'Investir em Empreendimentos');
+  assert.match(G.copy('investir', 'ph', 'pt'), /Galpão logístico em Curitiba, resort no Nordeste, yield > 10%/);
+  // subtipos novos existem na taxonomia e no formulário
+  ['hospital', 'posto_automotivo', 'usina_solar', 'retrofit_urbano', 'cemiterio'].forEach(s => { assert.ok(T.CATEGORIAS.some(cat => cat.grupos.some(g => g.subcategorias.some(x => x.id === s))), s); assert.ok(F.grupoDe(s), s); });
+  assert.ok(G.passa('comprar', false, 's_cob', { subcategoria: 'cobertura' })); assert.ok(!G.passa('comprar', false, 's_aptos', { subcategoria: 'cobertura' }));
+  assert.ok(G.passa('comprar', false, 'k_c_esp', { subcategoria: 'cemiterio' })); assert.ok(G.passa('comprar', false, 's_porto', { subcategoria: 'terminal_intermodal' }));
+  assert.ok(G.passa('investir', false, 't_solar', { subcategoria: 'usina_solar' })); assert.ok(G.passa('investir', false, 't_cri', { estrategia: F.ESTRATEGIAS[10] }));
+  assert.ok(G.passa('investir', false, 't_fundos', { estrategia: 'Fundos & Club Deals' })); assert.ok(!G.passa('investir', false, 't_fundos', {}));
+  assert.ok(G.passa('investir', false, 'todas', {}));
+  // EUA (PDF anterior continua valendo)
+  const us = G.estrutura('comprar', true, 'en');
+  assert.deepEqual(us.find(g => g.grupo === 'imoveis').itens.map(i => i.nome), ['Single-Family Home', 'Condo', 'Townhouse', 'Multi-Family', 'Commercial', 'Land/Lot']);
+  assert.ok(G.passa('comprar', true, 'u_condo', { us: { tipo: 'Condo' } }));
+  assert.deepEqual(G.ESTRATEGIAS, F.ESTRATEGIAS);
+  assert.equal(F.paraVitrine({ estrategia: F.ESTRATEGIAS[3], frente: 'investimento' }).estrategia, F.ESTRATEGIAS[3]);
+  assert.deepEqual(F.paraVitrine({ condicoes: ['Aceita permuta', 'lixo'] }).condicoes, ['Aceita permuta']);
+});
+
+test('cadastro rápido do topo: senha de 8, verificação de e-mail por código e por link', async () => {
+  process.env.EMAIL_TESTE = '1';
+  const E = require('../src/email'); E.caixaDeTeste.length = 0;
+  const base = { nome: 'Vera Topo', email: 'vera@teste.com', pais: 'Brasil', telefone: '+55 11 99999-9999', perfis: ['investidor'], origem: 'topo', idioma: 'en' };
+  assert.equal((await chamar('POST', '/api/auth/cadastro', { ...base, senha: '1234567' })).json.erro, 'senha_curta');
+  let r = await chamar('POST', '/api/auth/cadastro', { ...base, senha: '12345678' });
+  assert.equal(r.status, 201); assert.equal(r.json.verificacao, true); assert.equal(r.json.usuario.emailVerificado, false);
+  const tk = r.json.token, caixa = E.caixaDeTeste[E.caixaDeTeste.length - 1];
+  assert.match(caixa.assunto, /Confirm/);
+  const codigo = (caixa.texto.match(/: (\d{6})/) || [])[1], link = (caixa.texto.match(/verificar=([a-f0-9]{64})/) || [])[1];
+  assert.ok(codigo && link);
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { codigo: '000000' })).status, 401);   // sem login
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { codigo: codigo === '000000' ? '111111' : '000000' }, tk)).json.erro, 'codigo_invalido');
+  r = await chamar('POST', '/api/auth/verificar-email', { codigo }, tk);
+  assert.equal(r.status, 200); assert.equal(r.json.usuario.emailVerificado, true);
+  assert.equal((await chamar('GET', '/api/auth/eu', null, tk)).json.usuario.emailVerificado, true);
+  // pelo link (outra conta)
+  E.caixaDeTeste.length = 0;
+  await chamar('POST', '/api/auth/cadastro', { ...base, email: 'vera2@teste.com', senha: '12345678' });
+  const l2 = (E.caixaDeTeste[0].texto.match(/verificar=([a-f0-9]{64})/) || [])[1];
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { token: 'x'.repeat(64) })).status, 400);
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { token: l2 })).json.usuario.emailVerificado, true);
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { token: l2 })).status, 400);   // uso único
+  // tentativas limitadas
+  E.caixaDeTeste.length = 0;
+  const c3 = await chamar('POST', '/api/auth/cadastro', { ...base, email: 'vera3@teste.com', senha: '12345678' });
+  for (let i = 0; i < 5; i++) await chamar('POST', '/api/auth/verificar-email', { codigo: '999999' }, c3.json.token);
+  const real = (E.caixaDeTeste[0].texto.match(/: (\d{6})/) || [])[1];
+  assert.equal((await chamar('POST', '/api/auth/verificar-email', { codigo: real }, c3.json.token)).json.erro, 'muitas_tentativas');
+  delete process.env.EMAIL_TESTE;
+  // sem e-mail configurado: cadastro segue e não pede código
+  r = await chamar('POST', '/api/auth/cadastro', { ...base, email: 'vera4@teste.com', senha: '12345678' });
+  assert.equal(r.json.verificacao, false);
+});
+
+test('login social Google/Apple: token assinado conferido; botões só com variável configurada', async () => {
+  const crypto = require('crypto'), jwt = require('jsonwebtoken'), S = require('../src/social');
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+  const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' };
+  S._trocarBuscador(async () => ({ keys: [jwk] }));
+  const gerar = (extra, opc) => jwt.sign({ sub: 'g-123', email: 'Gabi@Teste.com', email_verified: true, name: 'Gabi Social', ...extra }, privateKey, { algorithm: 'RS256', keyid: 'k1', audience: 'cid-google', issuer: 'https://accounts.google.com', expiresIn: '5m', ...opc });
+  delete process.env.GOOGLE_CLIENT_ID;
+  assert.equal((await chamar('GET', '/api/auth/config')).json.google, null);
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar() })).status, 503);
+  process.env.GOOGLE_CLIENT_ID = 'cid-google';
+  assert.equal((await chamar('GET', '/api/auth/config')).json.google, 'cid-google');
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: 'lixo' })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar({}, { audience: 'outro' }) })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar({}, { issuer: 'https://falso.com' }) })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar({ email_verified: false }) })).json.erro, 'email_nao_verificado');
+  const forjado = jwt.sign({ sub: 'x', email: 'a@b.com' }, crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey, { algorithm: 'RS256', keyid: 'k1', audience: 'cid-google', issuer: 'https://accounts.google.com' });
+  assert.equal((await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: forjado })).status, 401);
+  let r = await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar() });
+  assert.equal(r.status, 201); assert.equal(r.json.novo, true); assert.equal(r.json.usuario.email, 'gabi@teste.com'); assert.equal(r.json.usuario.emailVerificado, true);
+  r = await chamar('POST', '/api/auth/social', { provedor: 'google', credencial: gerar() });
+  assert.equal(r.status, 200); assert.equal(r.json.novo, false);
+  assert.equal((await chamar('GET', '/api/auth/eu', null, r.json.token)).json.usuario.nome, 'Gabi Social');
+  // Apple usa o mesmo caminho, com o próprio Client ID e emissor
+  process.env.APPLE_CLIENT_ID = 'cid-apple';
+  const ap = jwt.sign({ sub: 'a-1', email: 'ana@icloud.com', email_verified: 'true' }, privateKey, { algorithm: 'RS256', keyid: 'k1', audience: 'cid-apple', issuer: 'https://appleid.apple.com', expiresIn: '5m' });
+  r = await chamar('POST', '/api/auth/social', { provedor: 'apple', credencial: ap, nome: 'Ana Apple' });
+  assert.equal(r.status, 201); assert.equal(r.json.usuario.nome, 'Ana Apple');
+  delete process.env.GOOGLE_CLIENT_ID; delete process.env.APPLE_CLIENT_ID;
+});
+
+test('PDF Especificação Unificada: topo com Entrar/Cadastrar, Rota B e textos de Afinidade na página publicada', () => {
+  const fsx = require('fs'), pth = require('path');
+  const html = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  assert.ok(!/Investidor Demo/.test(html), 'rótulo provisório removido do topo');
+  assert.ok(html.includes('data-conta') && html.includes('conta-topo.js'));
+  assert.equal((html.match(/data-rota-b="1"/g) || []).length, 2, 'IA PREDITIVA · MATCH (web e mobile) abre o Perfil de Afinidade');
+  assert.ok(html.includes('id="iaEditar"') && html.includes('Perfil rápido (5 critérios)'));
+  const dados = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'dados.js'), 'utf8');
+  ['Perfil de Afinidade Ativo ✓', 'Affinity Profile Active ✓', 'Sign In / Register', 'Entrar / Cadastrar'].forEach(t => assert.ok(dados.includes(t), t));
+  assert.ok(fsx.existsSync(pth.join(__dirname, '..', 'public', 'conta-topo.js')));
+});
+
+test('EXEC DESK · IA: Fundador com senha + 2FA (autenticador) + PIN; CRM e log no servidor; travas e bloqueio', async () => {
+  const T = require('../src/totp'), FUN = require('../src/fundador');
+  const E = 'fundador@winvestor.global';
+  // senha errada
+  assert.equal((await chamar('POST', '/api/auth/login', { email: E, senha: 'errada' })).status, 401);
+  // senha certa na 1ª vez: pede para cadastrar o aplicativo (QR + chave)
+  let r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' });
+  assert.equal(r.json.etapa, 'configurar'); assert.ok(r.json.qr.startsWith('data:image/png') && r.json.otpauth.startsWith('otpauth://totp/') && /^[A-Z2-7]+$/.test(r.json.chave));
+  assert.equal(r.json.token, undefined, 'sem 2FA não há token');
+  const chave = r.json.chave; let desafio = r.json.desafio;
+  // a mesma chave volta se pedir de novo (não troca no meio)
+  assert.equal((await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' })).json.chave, chave);
+  assert.equal((await chamar('POST', '/api/auth/2fa', { desafio: 'lixo', codigo: '123456' })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/2fa', { desafio, codigo: '000000' })).json.erro, 'codigo_invalido');
+  const passo = T.passoAtual();
+  r = await chamar('POST', '/api/auth/2fa', { desafio, codigo: T.codigo(chave, passo) });
+  assert.equal(r.status, 200); assert.equal(r.json.usuario.perfil, 'founder_admin'); const tf = r.json.token; assert.ok(tf);
+  assert.equal((await chamar('GET', '/api/auth/eu', null, tf)).json.usuario.perfil, 'founder_admin');
+  // o mesmo código não vale duas vezes
+  r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' }); assert.equal(r.json.etapa, 'codigo');
+  assert.equal((await chamar('POST', '/api/auth/2fa', { desafio: r.json.desafio, codigo: T.codigo(chave, passo) })).status, 401);
+  // e-mail reservado não cria conta comum
+  assert.equal((await chamar('POST', '/api/auth/cadastro', { nome: 'X Y', email: E, senha: 'abcdefgh1', origem: 'topo' })).status, 409);
+  // RBAC: visitante, investidor e comitê não entram; Fundador sem PIN também não
+  const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Inv Teste', email: 'inv.desk@teste.com', senha: 'abcdefgh1' })).json.token;
+  const tcm = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+  for (const t of [undefined, ti, tcm]) assert.ok([401, 403].includes((await chamar('GET', '/api/originacao/dados', null, t)).status));
+  assert.equal((await chamar('GET', '/api/originacao/dados', null, tf)).json.erro, 'pin_necessario');
+  assert.equal((await chamar('GET', '/api/governanca/resumo', null, tf)).status, 403, 'Fundador não é comitê');
+  // PIN
+  assert.equal((await chamar('POST', '/api/originacao/pin', { pin: '111111' }, tf)).json.erro, 'pin_invalido');
+  r = await chamar('POST', '/api/originacao/pin', { pin: '123456' }, tf); assert.equal(r.status, 200); const desk = r.json.deskToken; assert.ok(desk);
+  const com = async (m, rota, corpo) => { const x = await fetch(base + rota, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tf, 'X-Desk-Token': desk }, body: corpo ? JSON.stringify(corpo) : undefined }); return { status: x.status, json: await x.json() }; };
+  // CRM e log no servidor
+  r = await com('POST', '/api/originacao/crm', { itens: [{ nome: 'Firma Teste LLP', local: 'Zurique / Suíça', esp: 'Multi-family office', canal: 'info@firma.ch', polo: 'Suíça' }, { nome: '' }] });
+  assert.equal(r.status, 201); assert.equal(r.json.crm.length, 1); assert.equal(r.json.crm[0].status, 'Mapeado');
+  const id = r.json.crm[0].id;
+  assert.equal((await com('PUT', `/api/originacao/crm/${id}`, { status: 'inexistente' })).status, 400);
+  r = await com('PUT', `/api/originacao/crm/${id}`, { status: 'Em contato' }); assert.equal(r.json.crm[0].status, 'Em contato');
+  await com('POST', '/api/originacao/log', { acao: 'Rascunho copiado para envio manual', comando: 'teste' });
+  // IR Admin (Fase 1): livro de receitas — leitura, registro de teste e limpeza só dos testes
+  r = await com('POST', '/api/originacao/receitas/teste'); assert.equal(r.status, 201);
+  r = await com('GET', '/api/originacao/receitas'); assert.equal(r.status, 200);
+  assert.ok(r.json.registros.some(x => x.teste === true)); assert.ok(r.json.resumoTudo.total_liquido_usd > 0); assert.equal(r.json.resumoReal.total_liquido_usd, 0);
+  r = await com('DELETE', '/api/originacao/receitas/teste'); assert.ok(r.json.removidos >= 1);
+  r = await com('GET', '/api/originacao/dados'); assert.equal(r.json.crm[0].nome, 'Firma Teste LLP');
+  const acoes = r.json.log.map(l => l.acao).join(' | ');
+  ['Login do Fundador', 'PIN executivo incorreto', 'EXEC DESK desbloqueado', 'Salvou 1 no CRM', 'Em contato', 'Rascunho copiado'].forEach(t => assert.ok(acoes.includes(t), t));
+  // bloqueio após 5 senhas erradas
+  for (let i = 0; i < 5; i++) await chamar('POST', '/api/auth/login', { email: E, senha: 'x' + i });
+  r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' }); assert.equal(r.status, 429); assert.equal(r.json.erro, 'bloqueado');
+});
+
+test('registro de receitas: 4 metadados obrigatórios, idempotência e resumo sem simulados', () => {
+  const R = require('../src/receitas'); const db = {};
+  const r1 = R.registrar(db, { ref: 'x1', paisOrigem: 'Estados Unidos', perfilCliente: 'corretor', linhaReceita: 'anuncio', valorBrutoUSD: 100, simulado: false });
+  assert.equal(r1.pais_origem, 'EUA'); assert.equal(r1.pais_codigo, 'US'); assert.equal(r1.linha_receita, 'ANUNCIO'); assert.equal(r1.valor_liquido_usd, 100);
+  assert.equal(R.registrar(db, { ref: 'x1', paisOrigem: 'EUA', perfilCliente: 'corretor', linhaReceita: 'ANUNCIO', valorBrutoUSD: 100 }).id, r1.id);   // mesma referência não duplica
+  assert.equal(db.receitas.length, 1);
+  assert.throws(() => R.registrar(db, { paisOrigem: '', perfilCliente: 'corretor', linhaReceita: 'ANUNCIO', valorBrutoUSD: 1 }), /pais_origem/);
+  assert.throws(() => R.registrar(db, { paisOrigem: 'Brasil', perfilCliente: 'x', linhaReceita: 'ANUNCIO', valorBrutoUSD: 1 }), /perfil_cliente/);
+  assert.throws(() => R.registrar(db, { paisOrigem: 'Brasil', perfilCliente: 'corretor', linhaReceita: 'OUTRA', valorBrutoUSD: 1 }), /linha_receita/);
+  R.registrar(db, { ref: 'x2', paisOrigem: 'Brasil', perfilCliente: 'proprietario', linhaReceita: 'COMISSAO', valorBrutoUSD: 50 });   // simulado por padrão
+  const inc = R.registrarSeguro(db, { ref: 'x3', paisOrigem: '', perfilCliente: 'corretor', linhaReceita: 'ANUNCIO', valorBrutoUSD: 10 });
+  assert.equal(inc.incompleto, true);   // nunca perde a cobrança, mas marca como incompleta
+  const res = R.resumo(db);
+  assert.equal(res.total_liquido_usd, 100); assert.equal(res.registros, 1); assert.deepEqual(res.por_pais, { EUA: 100 });
+  assert.equal(R.resumo(db, { incluirSimulados: true }).total_liquido_usd, 150);
+});
+
+test('Match Score: objetivo, horizonte, liquidez e países (PDF Contexto Geográfico)', () => {
+  const M = require('../src/match');
+  assert.deepEqual(M.PESOS, { ticket: 20, moeda: 10, tipo: 10, local: 10, objetivo: 10, completude: 20, risco: 12, liquidez: 8 });
+  const ctx = { cot: { USDBRL: 5, EURBRL: 6 }, universo: [] };
+  const pronto = { id: 1, tipo: 'Casa', regiao: 'europa', pais: 'Portugal', precoBRL: 2e6, rentabilidade: 6, selo: 'ouro', finalidade: 'comprar', situacao: 'pronto' };
+  const obra = { ...pronto, id: 2, situacao: 'na_planta' };
+  // liquidez rápida favorece imóvel pronto; estruturação favorece obra
+  assert.ok(M.calcular(pronto, { liquidez: 'rapida' }, ctx).total > M.calcular(obra, { liquidez: 'rapida' }, ctx).total);
+  assert.ok(M.calcular(obra, { liquidez: 'estruturacao', horizonte: 'longo' }, ctx).total > M.calcular(pronto, { liquidez: 'estruturacao', horizonte: 'longo' }, ctx).total);
+  // retorno ao país de origem: favorece a região do país de origem
+  const br = { ...pronto, id: 3, regiao: 'brasil', pais: 'Brasil' };
+  const pf = { objetivo: 'retorno', paisOrigem: 'PT' };
+  assert.ok(M.calcular(pronto, pf, ctx).total > M.calcular(br, pf, ctx).total);
+  // diversificação cambial: ativo em moeda diferente da moeda do capital
+  assert.ok(M.calcular(pronto, { objetivo: 'cambial', moeda: 'BRL' }, ctx).total > M.calcular(br, { objetivo: 'cambial', moeda: 'BRL' }, ctx).total);
+  // países são só contexto: não personalizam sozinhos; horizonte/liquidez personalizam
+  assert.equal(M.calcular(pronto, { paisResid: 'US', paisOrigem: 'BR' }, ctx).personalizado, false);
+  assert.equal(M.calcular(pronto, { horizonte: 'curto' }, ctx).personalizado, true);
+  // grupos continuam somando 30/30/20/20
+  const g = M.calcular(pronto, { objetivo: 'renda' }, ctx).grupos;
+  assert.deepEqual([g.a.max, g.b.max, g.c.max, g.d.max], [30, 30, 20, 20]);
+  assert.equal(M.limparPerfil({ paisResid: 'XX', paisOrigem: 'PT', horizonte: 'longo', liquidez: 'x' }).paisOrigem, 'PT');
+  assert.equal(M.limparPerfil({ paisResid: 'XX' }).paisResid, '');
+});
+
+test('Match Score: coerência país de origem + horizonte + moeda fica dentro do bloco de liquidez', () => {
+  const M = require('../src/match');
+  const ctx = { cot: { USDBRL: 5, EURBRL: 6 }, universo: [] };
+  const eu = { id: 1, tipo: 'Casa', regiao: 'europa', pais: 'Portugal', precoBRL: 2e6, rentabilidade: 6, selo: 'ouro', finalidade: 'comprar', situacao: 'pronto', moeda: 'EUR' };
+  const br = { ...eu, id: 2, regiao: 'brasil', pais: 'Brasil', moeda: 'BRL' };
+  const p = { objetivo: 'retorno', horizonte: 'longo', paisOrigem: 'PT', moeda: 'EUR' };
+  assert.ok(M.calcular(eu, p, ctx).total > M.calcular(br, p, ctx).total);
+  // horizonte curto + moeda da origem: favorece ativo na mesma moeda
+  const pc = { horizonte: 'curto', paisOrigem: 'PT', moeda: 'EUR' };
+  assert.ok(M.calcular(eu, pc, ctx).total > M.calcular(br, pc, ctx).total);
+  // sem país de origem não há efeito; o bloco continua com máximo 20
+  assert.equal(M.calcular(eu, { horizonte: 'longo' }, ctx).grupos.d.max, 20);
+  const g = M.calcular(eu, p, ctx).grupos.d; assert.ok(g.pts <= 20);
+});
+
+test('IR Desk Fase 2: contas sócio/financeiro (senha + 2FA), flag, parâmetros a validar, fechamento, sigilo do percentual', async () => {
+  const T = require('../src/totp');
+  const lerDb = () => JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8'));
+  // Fundador (já com 2FA ativo e bloqueado pelo teste anterior): avança o relógio 16 min só durante o login para sair do bloqueio
+  const E = 'fundador@winvestor.global', realAgora = Date.now;
+  Date.now = () => realAgora() + 16 * 60 * 1000;
+  let tf, pin;
+  try {
+    let r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' });
+    const segF = lerDb().fundador.totp.segredo;
+    r = await chamar('POST', '/api/auth/2fa', { desafio: r.json.desafio, codigo: T.codigo(segF, T.passoAtual()) });
+    assert.equal(r.status, 200); tf = r.json.token;
+    pin = (await chamar('POST', '/api/originacao/pin', { pin: '123456' }, tf)).json.deskToken;
+  } finally { Date.now = realAgora; }
+  const F = async (m, rota, corpo) => { const x = await fetch(base + rota, { method: m, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tf, 'X-Desk-Token': pin }, body: corpo ? JSON.stringify(corpo) : undefined }); return { status: x.status, json: await x.json() }; };
+  // estado inicial: flag desligada, modo sandbox, 4 parâmetros "a validar"
+  let es = (await F('GET', '/api/irdesk/admin/estado')).json;
+  assert.equal(es.flag, false); assert.equal(es.modo, 'sandbox'); assert.equal(es.parametros.length, 4); assert.ok(es.parametros.every(p => p.status === 'a_validar'));
+  assert.equal((await chamar('GET', '/api/irdesk/admin/estado', null, tf)).json.erro, 'pin_necessario');
+  // cadastro: sócios (soma ≤ 100) e financeiro; senha temporária aparece uma vez
+  let c1 = await F('POST', '/api/irdesk/admin/contas', { nome: 'Sócio Um', email: 'socio1@teste.com', papel: 'investor_partner', percentual: 5 });
+  assert.equal(c1.status, 201); assert.ok(c1.json.senhaTemporaria.length >= 10); assert.equal(c1.json.conta.senhaHash, undefined);
+  const c2 = await F('POST', '/api/irdesk/admin/contas', { nome: 'Sócio Dois', email: 'socio2@teste.com', papel: 'investor_partner', percentual: 12.5 });
+  assert.equal(c2.status, 201);
+  assert.equal((await F('POST', '/api/irdesk/admin/contas', { nome: 'Grande', email: 'grande@teste.com', papel: 'investor_partner', percentual: 90 })).json.erro, 'soma_invalida');
+  assert.equal((await F('POST', '/api/irdesk/admin/contas', { nome: 'Dup', email: 'socio1@teste.com', papel: 'investor_partner', percentual: 1 })).status, 409);
+  const cf = await F('POST', '/api/irdesk/admin/contas', { nome: 'Financeiro Teste', email: 'fin@teste.com', papel: 'financeiro' });
+  assert.equal(cf.status, 201);
+  // e-mail reservado: não dá para cadastrar conta comum com o e-mail do sócio
+  assert.equal((await chamar('POST', '/api/auth/cadastro', { nome: 'X Y', email: 'socio1@teste.com', senha: 'abcdefgh1' })).status, 409);
+  // login do sócio com a flag desligada: bloqueado (depois da senha certa); senha errada = mensagem genérica
+  assert.equal((await chamar('POST', '/api/auth/login', { email: 'socio1@teste.com', senha: 'errada' })).status, 401);
+  assert.equal((await chamar('POST', '/api/auth/login', { email: 'socio1@teste.com', senha: c1.json.senhaTemporaria })).json.erro, 'irdesk_desligado');
+  // financeiro: senha + 2FA (QR na primeira vez)
+  const entrar = async (email, senha) => {
+    let x = await chamar('POST', '/api/auth/login', { email, senha });
+    assert.equal(x.json.etapa, 'configurar'); assert.ok(x.json.qr.startsWith('data:image/png'));
+    const c = lerDb().irdesk.contas.find(k => k.email === email);
+    x = await chamar('POST', '/api/auth/2fa', { desafio: x.json.desafio, codigo: T.codigo(c.totp.segredo, T.passoAtual()) });
+    assert.equal(x.status, 200); return x.json;
+  };
+  const fin = await entrar('fin@teste.com', cf.json.senhaTemporaria);
+  assert.equal(fin.usuario.perfil, 'financeiro'); const tfin = fin.token;
+  assert.equal((await chamar('GET', '/api/auth/eu', null, tfin)).json.usuario.perfil, 'financeiro');
+  // financeiro NÃO acessa o painel do sócio nem o admin do Fundador nem o EXEC DESK
+  assert.equal((await chamar('GET', '/api/irdesk/painel', null, tfin)).status, 403);
+  assert.equal((await chamar('GET', '/api/irdesk/admin/estado', null, tfin)).status, 403);
+  assert.equal((await chamar('GET', '/api/originacao/dados', null, tfin)).status, 403);
+  // receitas simuladas para apurar (valores brutos)
+  for (const x of [['Brasil', 'proprietario', 'ANUNCIO', 1000], ['EUA', 'corretor', 'ANUNCIO', 500], ['EAU', 'imobiliaria', 'COMISSAO', 500]]) await F('POST', '/api/originacao/receitas/teste');
+  const bruto = (await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json;
+  // parâmetros: editar volta para "a validar"; soma ≤ 100; validar marca
+  let p = await chamar('PUT', '/api/irdesk/fin/parametros/impostos', { pct: 10 }, tfin); assert.equal(p.status, 200);
+  assert.equal(p.json.parametros.find(x => x.id === 'impostos').pct, 10);
+  assert.equal((await chamar('PUT', '/api/irdesk/fin/parametros/impostos', { pct: 99 }, tfin)).json.erro, 'soma_invalida');
+  assert.equal((await chamar('PUT', '/api/irdesk/fin/parametros/impostos', { pct: -1 }, tfin)).json.erro, 'pct_invalido');
+  p = await chamar('POST', '/api/irdesk/fin/parametros/impostos/validar', null, tfin); assert.equal(p.json.parametros.find(x => x.id === 'impostos').status, 'validado');
+  // fechamento do mês: despesas fixas → fechar (financeiro) → auditar (só Fundador)
+  const mes = new Date().toISOString().slice(0, 7);
+  assert.equal((await chamar('PUT', '/api/irdesk/fin/fechamento/2026-13', { despesasFixas: 1 }, tfin)).json.erro, 'mes_invalido');
+  assert.equal((await chamar('PUT', '/api/irdesk/fin/fechamento/' + mes, { despesasFixas: -5 }, tfin)).json.erro, 'valor_invalido');
+  let m = (await chamar('PUT', '/api/irdesk/fin/fechamento/' + mes, { despesasFixas: 10 }, tfin)).json.meses.find(x => x.mes === mes);
+  assert.equal(m.status, 'em_apuracao'); assert.equal(m.despesasFixas, 10); assert.ok(m.bruto > 0);
+  // fórmula: distribuível = bruto − (impostos+pagamento+operacional) − despesas fixas − governança
+  const pr = (await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json.parametros, pc = id => pr.find(x => x.id === id).pct;
+  const esperado = Math.max(0, Math.round((m.bruto - m.bruto * (pc('impostos') + pc('pagamento') + pc('operacional')) / 100 - 10 - m.bruto * pc('governanca') / 100) * 100) / 100);
+  assert.ok(Math.abs(m.distribuivel - esperado) < 0.05, `distribuível ${m.distribuivel} ≠ ${esperado}`);
+  assert.equal((await chamar('POST', '/api/irdesk/fin/fechamento/' + mes + '/auditar', null, tfin)).status, 403, 'financeiro não audita');
+  assert.equal((await F('POST', '/api/irdesk/fin/fechamento/' + mes + '/auditar')).json.erro, 'mes_nao_fechado');
+  assert.equal((await chamar('POST', '/api/irdesk/fin/fechamento/' + mes + '/fechar', null, tfin)).status, 200);
+  assert.equal((await chamar('PUT', '/api/irdesk/fin/fechamento/' + mes, { despesasFixas: 1 }, tfin)).json.erro, 'mes_fechado');
+  // mudar parâmetro depois de fechado NÃO muda o mês fechado (retrato)
+  const antes = (await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json.meses.find(x => x.mes === mes).distribuivel;
+  await chamar('PUT', '/api/irdesk/fin/parametros/operacional', { pct: 20 }, tfin);
+  assert.equal((await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json.meses.find(x => x.mes === mes).distribuivel, antes);
+  assert.equal((await F('POST', '/api/irdesk/fin/fechamento/' + mes + '/auditar')).status, 200);
+  assert.equal((await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).json.meses.find(x => x.mes === mes).status, 'auditado');
+  // liga a flag: o sócio entra com senha + 2FA e vê SÓ a própria participação
+  assert.equal((await F('POST', '/api/irdesk/admin/config', { flag: true })).json.flag, true);
+  const so = await entrar('socio1@teste.com', c1.json.senhaTemporaria);
+  assert.equal(so.usuario.perfil, 'investor_partner'); const ts = so.token;
+  const pn = await chamar('GET', '/api/irdesk/painel?mes=' + mes, null, ts); assert.equal(pn.status, 200);
+  assert.equal(pn.json.minhaParticipacao.percentual, 5); assert.equal(pn.json.sandbox, true); assert.equal(pn.json.status, 'auditado');
+  assert.equal(pn.json.bloco.proventoEstimado, Math.round(pn.json.bloco.distribuivel * 5) / 100);
+  const txt = JSON.stringify(pn.json);
+  assert.ok(!txt.includes('socio2') && !txt.includes('Sócio Dois') && !txt.includes('12.5') && !txt.includes('senhaHash'), 'sigilo: nunca mostra os demais sócios');
+  assert.equal(pn.json.segmentos.length, 4); assert.ok(pn.json.paises.length >= 1 && pn.json.evolucao.length >= 1);
+  // sócio não acessa financeiro, admin, EXEC DESK
+  for (const u of ['/api/irdesk/fin/estado', '/api/irdesk/admin/estado', '/api/originacao/dados']) assert.equal((await chamar('GET', u, null, ts)).status, 403);
+  // visitante e investidor comum não acessam o painel
+  assert.equal((await chamar('GET', '/api/irdesk/painel')).status, 401);
+  const ti = (await chamar('POST', '/api/auth/cadastro', { nome: 'Inv Teste', email: 'inv.ird@teste.com', senha: 'abcdefgh1' })).json.token;
+  assert.equal((await chamar('GET', '/api/irdesk/painel', null, ti)).status, 403);
+  // desligar a flag fecha a porta do sócio (login e painel)
+  await F('POST', '/api/irdesk/admin/config', { flag: false });
+  assert.equal((await chamar('GET', '/api/irdesk/painel', null, ts)).json.erro, 'irdesk_desligado');
+  // desativar a conta impede o financeiro de continuar
+  const idFin = lerDb().irdesk.contas.find(k => k.email === 'fin@teste.com').id;
+  await F('PUT', '/api/irdesk/admin/contas/' + idFin, { ativo: false });
+  assert.equal((await chamar('GET', '/api/irdesk/fin/estado', null, tfin)).status, 403);
+  // reabrir o mês (só Fundador)
+  assert.equal((await F('POST', '/api/irdesk/fin/fechamento/' + mes + '/reabrir')).status, 200);
+  assert.equal((await F('GET', '/api/irdesk/fin/estado')).json.meses.find(x => x.mes === mes).status, 'em_apuracao');
 });

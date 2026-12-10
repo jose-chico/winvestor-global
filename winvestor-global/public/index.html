@@ -72,13 +72,13 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     </a>
 
     <nav class="nav" id="nav" aria-label="Principal">
-      <span class="nav-usuario" aria-hidden="false" role="button" tabindex="0" data-perfil-match><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 4-8 8.5-8s8.5 3 8.5 8z" fill="currentColor" stroke="none"/></svg><span data-i18n="usuario">Investidor Demo</span></span>
+      <span class="nav-usuario" aria-hidden="false" role="button" tabindex="0" data-conta><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 4-8 8.5-8s8.5 3 8.5 8z" fill="currentColor" stroke="none"/></svg><span data-conta-nome data-i18n="ctEntrar">Entrar / Cadastrar</span></span>
       <span class="nav-dolar"><span id="ndRotulo">Dólar</span> <strong id="ndValor" dir="ltr">R$ --</strong></span>
       <a href="#" class="ativo" data-i18n="home">Home</a>
       <a href="#oportunidades" data-i18n="oportunidades">Oportunidades</a>
       <a href="#ecossistema" data-i18n="ecossistema">Ecossistema</a>
       <a href="#governanca" class="nav-gov"><svg class="cadeado" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="currentColor" stroke="none"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none"/></svg><span data-i18n="governanca">Governança</span></a>
-      <a href="#anunciar" data-i18n="anunciar">Anunciar</a>
+      <a href="#anunciar" data-demo="anunciar" data-i18n="anunciar">Anunciar</a>
       <button type="button" class="ap-btn ap-btn-nav" data-ap-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.8v5.6c0 4.2-2.8 7.6-7 9.6-4.2-2-7-5.4-7-9.6V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg><span data-i18n="apRotulo">PARCERIAS</span></button>
       <div class="nav-acoes">
         <button type="button" class="nav-acao comprar" data-abrir="comprar"><span data-i18n="comprar">Comprar</span></button>
@@ -110,9 +110,9 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       <button class="btn-icone" id="btnSom" type="button" aria-pressed="false" aria-label="Ativar trilha sonora">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><g class="som-off"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g><g class="som-on"><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 7a7 7 0 0 1 0 10"/></g></svg>
       </button>
-      <div class="usuario" role="button" tabindex="0" data-perfil-match data-i18n-aria="mtTitulo" aria-label="Seu perfil de investimento">
-        <span class="usuario-avatar" aria-hidden="true"><span class="ini">ID</span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 3.8-8.5 8.5-8.5s8.5 3.5 8.5 8.5z" fill="currentColor" stroke="none"/></svg></span>
-        <span class="usuario-nome" data-i18n="usuario">Investidor Demo</span>
+      <div class="usuario" role="button" tabindex="0" data-conta aria-label="Entrar / Cadastrar">
+        <span class="usuario-avatar" aria-hidden="true"><span class="ini"></span><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5" fill="currentColor" stroke="none"/><path d="M3.5 22c0-5 3.8-8.5 8.5-8.5s8.5 3.5 8.5 8.5z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="usuario-nome" data-i18n="ctEntrar">Entrar / Cadastrar</span>
       </div>
       <div class="idioma-mob" id="idiomaMob">
         <button type="button" class="im-atual" id="imAtual" aria-haspopup="true" aria-expanded="false" aria-controls="imLista" aria-label="Idioma">
@@ -140,12 +140,12 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         <div class="modos-hero" role="group" aria-label="Modo">
           <button type="button" class="modo mh-comprar mh-unico" data-modo="comprar" aria-haspopup="dialog">
             <span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
-          <button type="button" class="modo mh-link" data-modo="comprar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
+          <button type="button" class="modo mh-link" data-rota-b="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
         </div>
         <!-- só na web (layout da diretoria): ações em grade 2×2 e a faixa de validados -->
         <div class="acoes-web">
           <button type="button" class="modo aw-caixa aw-comprar aw-unico" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
-          <button type="button" class="modo aw-texto aw-ia" data-modo="comprar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
+          <button type="button" class="modo aw-texto aw-ia" data-rota-b="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
           <button type="button" class="aw-caixa aw-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
           <button type="button" class="aw-texto aw-map" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
         </div>
@@ -220,11 +220,11 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
           </button>
         </div>
         <div class="vf-campos" id="vfCampos">
-          <label class="vf-campo"><span data-i18n="vfFrente">Frente</span><select id="vfFrente"></select></label>
+          <label class="vf-campo"><span data-i18n="vfFrente">Modalidade</span><select id="vfFrente"></select></label>
           <label class="vf-campo"><span data-i18n="vfCat">Categoria</span><select id="vfCat"></select></label>
           <label class="vf-campo" id="vfSubCampo" hidden><span data-i18n="vfSub">Subtipo</span><select id="vfSub"></select></label>
           <label class="vf-campo" id="vfMobCampo" hidden><span data-i18n="vfMob">Mobiliário</span><select id="vfMob"></select></label>
-          <label class="vf-campo"><span data-i18n="vfEst">Estágio de obra</span><select id="vfEst"></select></label>
+          <label class="vf-campo"><span data-i18n="vfEst">Estágio</span><select id="vfEst"></select></label>
           <label class="vf-campo"><span data-i18n="vfLocal">Localização</span><select id="vfLocal"></select></label>
           <div class="vf-campo vf-valor"><span id="vfFaixaRot" data-i18n="vfFaixa">Faixa de valor</span>
             <div class="vf-dupla">
@@ -292,24 +292,6 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     </div>
   </section>
 
-  <!-- ===== ANUNCIAR ===== -->
-  <section class="anunciar" id="anunciar">
-    <div class="secao-inner">
-      <h2 data-i18n="anunciarTitulo">Para anunciantes</h2>
-      <div class="ctas">
-        <button type="button" class="cta" data-demo="anunciar">
-          <span class="cta-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span>
-          <span><b data-i18n="anunciar">Anunciar</b><small data-i18n="anunciarSub">Imobiliárias, incorporadoras e proprietários</small></span>
-          <i class="cta-seta" aria-hidden="true">→</i>
-        </button>
-        <button type="button" class="cta cta-ouro" data-demo="mapear">
-          <span class="cta-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>
-          <span><b data-i18n="mapear">Mapear Demanda</b><small data-i18n="mapearSub">Leve o comprador ideal até o seu ativo</small></span>
-          <i class="cta-seta" aria-hidden="true">→</i>
-        </button>
-      </div>
-    </div>
-  </section>
 </main>
 
 <footer class="rodape">
@@ -401,7 +383,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="pn-modos" role="group" aria-label="Modo"><button type="button" class="pn-modo" data-pn="comprar" data-i18n="comprar">Comprar</button><button type="button" class="pn-modo" data-pn="investir" data-i18n="investir">Investir</button></div>
+    <div class="pn-modos" role="group" aria-label="Modo"><button type="button" class="pn-modo" data-pn="comprar" data-i18n="pnComprar">Comprar Ativo</button><button type="button" class="pn-modo" data-pn="investir" data-i18n="pnInvestir">Investir em Empreendimentos</button></div>
     <form class="busca" id="formBusca" role="search">
           <div class="busca-filtros">
             <label class="busca-campo">
@@ -427,12 +409,14 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             </button>
           </div>
         </form>
+        <div class="ia-linha"><p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p><button type="button" class="ia-editar" id="iaEditar" data-perfil-match data-i18n="afinEditar">Perfil de Afinidade · Editar</button></div>
         <div class="sugestoes">
           <span data-i18n="sugestoes">Experimente:</span>
           <button type="button" class="sug sug-rent" data-sug="sug1">Moeda forte com rentabilidade &gt; 8%</button>
           <button type="button" class="sug sug-moeda" data-sug="sug2">Terreno com Match 85%</button>
           <button type="button" class="sug sug-match" data-sug="sug3">Apartamento em Lisboa</button>
           <button type="button" class="sug sug-4" data-sug="sug4">Match Score &gt; 90%</button>
+          <button type="button" class="sug sug-5" data-sug="sug5">Aceita permuta / parcelamento</button>
           <button type="button" class="sug sug-limpar" id="sugLimpar" data-i18n="limpar">Limpar filtros</button>
         </div>
 
@@ -525,6 +509,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       <div>
         <p class="j-imovel" data-i18n="mtArea">Match Score</p>
         <h2 id="mtTitulo" data-i18n="mtTitulo">Seu perfil de investimento</h2>
+        <p class="mt-sub" data-i18n="mtSub">Afinidade Patrimonial (Match Score): cruza seus critérios com cada ativo para calcular o índice de aderência.</p>
       </div>
       <button type="button" class="j-fechar" id="mtFechar" data-i18n-aria="fechar" aria-label="Fechar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -532,7 +517,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     </header>
     <div class="j-corpo an-corpo" id="mtCorpo"></div>
     <footer class="j-rodape">
-      <button type="button" class="j-nav" id="mtRapido" data-i18n="mtRapido">Perfil rápido (4 perguntas)</button>
+      <button type="button" class="j-nav" id="mtRapido" data-i18n="mtRapido">Perfil rápido (5 critérios)</button>
       <button type="button" class="j-nav" id="mtLimpar" data-i18n="mtLimpar">Limpar perfil</button>
       <button type="button" class="j-nav principal" id="mtSalvar" data-i18n="mtSalvar">Salvar perfil</button>
     </footer>
@@ -627,6 +612,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="taxonomia.js"></script>
 <script src="validacao.js"></script>
 <script src="formularios.js"></script>
+<script src="grupos.js"></script>
 <script src="leitura-pdf.js"></script>
 <script src="match.js"></script>
 <script src="due-diligence.js"></script>
@@ -649,12 +635,14 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="dataroom.js"></script>
 <script src="interesse.js"></script>
 <script src="senha.js"></script>
+<script src="conta-topo.js"></script>
 <script src="parceiro-ui.js"></script>
 <script src="governanca.js"></script>
 <script src="mapear.js"></script>
 <script src="voltar.js"></script>
 <script src="microfone.js"></script>
 <script src="admin-origem.js"></script>
+<script src="irdesk.js"></script>
   <script src="juridico-tr.js" defer></script>
   <script src="juridico.js"></script>
 </body>
