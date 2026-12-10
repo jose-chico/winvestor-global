@@ -68,7 +68,7 @@
         const r = await WinAPI.req('POST', '/api/originacao/mapear', { comando: S.cmd });
         S.param = { pais: r.parametros.paisOrigem || S.param.pais, perfis: r.parametros.perfis.length ? r.parametros.perfis : S.param.perfis, tese: r.parametros.tese || S.param.tese };
         const internos = (window.Parceiros && Parceiros.lista ? Parceiros.lista() : []).map(p => ({ fonte: 'Base interna', nome: p.nome || p.instituicao || '—', local: [p.cidade, p.pais].filter(Boolean).join(' / ') || '—', esp: p.tipo || p.perfil || '—', resp: p.contato || '—', canal: p.email || p.site || '—' }));
-        S.achados = internos.concat(r.instituicoes.map(x => ({ fonte: 'Web · IA' + (x.fonteUrl ? ' · ' + x.fonteUrl : ''), nome: x.nome, local: x.local || '—', esp: x.esp || '—', resp: x.resp || '—', canal: x.canal || '—' })));
+        S.achados = internos.concat(r.instituicoes.map(x => ({ fonte: 'Web · Vertex AI' + (x.fonteUrl ? ' · ' + x.fonteUrl : ''), nome: x.nome, local: x.local || '—', esp: x.esp || '—', resp: x.resp || '—', canal: x.canal || '—' })));
         S.ia = true; S.erroIA = '';
         carregarDados();   // o servidor já registrou o mapeamento no log de auditoria
       } catch (e) { if (e && e.erro === 'pin_necessario') { S.erroIA = ''; return pedirPin(() => buscar()); } S.erroIA = (e && e.mensagem) || 'Não consegui mapear agora.'; S.achados = []; }
@@ -77,7 +77,7 @@
     S.ia = false;
     const internos = (window.Parceiros && Parceiros.lista ? Parceiros.lista() : []).map(p => ({ fonte: 'Base interna', nome: p.nome || p.instituicao || '—', local: [p.cidade, p.pais].filter(Boolean).join(' / ') || '—', esp: p.tipo || p.perfil || '—', resp: p.contato || '—', canal: p.email || p.site || '—' }));
     // Parte web (Vertex AI Grounding): ainda não conectada → linhas de EXEMPLO, claramente fictícias
-    const web = S.param.perfis.map((pf, i) => ({ fonte: 'EXEMPLO · web (IA pendente)', exemplo: true, nome: 'Instituição de exemplo ' + String.fromCharCode(65 + i), local: (S.param.pais || 'País a definir'), esp: pf, resp: 'Responsáveis públicos (a preencher pela IA)', canal: 'Canal institucional oficial (a preencher pela IA)' }));
+    const web = S.param.perfis.map((pf, i) => ({ fonte: 'EXEMPLO · web (Vertex AI pendente)', exemplo: true, nome: 'Instituição de exemplo ' + String.fromCharCode(65 + i), local: (S.param.pais || 'País a definir'), esp: pf, resp: 'Responsáveis públicos (a preencher pela IA)', canal: 'Canal institucional oficial (a preencher pela IA)' }));
     S.achados = internos.concat(web);
     registrar('Comando de voz/texto', 'Fontes: base interna (' + internos.length + ') + web (simulada)');
     render();
@@ -155,9 +155,9 @@
   function render() {
     const d = ler(), c = $('aoCorpo'); if (!c) return;
     if (S.aba === 'ir') return renderIR(c);
-    let h = abasHtml() + (S.ia ? `<p class="ao-aviso ao-ok"><b>IA conectada.</b> Dados públicos e institucionais, com revisão humana antes de qualquer contato. Nada é enviado automaticamente.</p>` : `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`);
+    let h = abasHtml() + (S.ia ? `<p class="ao-aviso ao-ok"><b>IA conectada (Vertex AI).</b> Dados públicos e institucionais, com revisão humana antes de qualquer contato. Nada é enviado automaticamente.</p>` : `<p class="ao-aviso"><b>DEMONSTRAÇÃO.</b> Vertex AI / Gemini ainda não está conectado: a parte "web" abaixo é <b>exemplo fictício</b>, sem dados reais. A base interna, o funil, o rascunho e o log já funcionam. Nenhuma mensagem é enviada automaticamente.</p>`);
     h += `<div class="ao-pitch"><button type="button" id="aoPitch" class="ao-pitch-bt ${S.pitch ? 'on' : ''}" aria-pressed="${S.pitch}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l7 3v5c0 4.500-3 8-7 10-4-2-7-5.500-7-10V6z"/></svg><span>Modo Pitch Safe: ${S.pitch ? 'ON' : 'OFF'}</span></button><small>${S.pitch ? 'Contatos diretos ocultos (e-mails e telefones mascarados).' : 'Atenção: contatos visíveis. Ligue antes de apresentar a investidores.'}</small></div>`;
-    h += `<h4 class="ao-h">1. Comando de Voz (IA)</h4>`;
+    h += `<h4 class="ao-h">1. Comando de Voz (Vertex AI)</h4>`;
     h += `<div class="ao-cmd"><textarea id="aoCmd" rows="2" placeholder="Ex.: Mapeie escritórios de advocacia, contadores internacionais e multi-family offices no Japão com foco em investimentos no Brasil" data-sem-mic>${esc(S.cmd)}</textarea><div class="ao-linha">${SR ? '<button type="button" id="aoMic" class="ao-mic" aria-label="Falar comando">🎙 Falar</button>' : ''}<button type="button" id="aoBuscar" class="ao-prim">Mapear</button></div></div>`;
     if (S.erroIA) h += `<p class="ao-aviso" role="alert">${esc(S.erroIA)}</p>`;
     if (S.param) h += `<p class="ao-param">País-alvo: <b>${esc(S.param.pais || 'não identificado')}</b> · Perfis: <b>${esc(S.param.perfis.join(', '))}</b>${S.param.tese ? ' · Tese: <b>' + esc(S.param.tese) + '</b>' : ''}</p>`;
@@ -198,7 +198,7 @@
     if ($('aoOverlay')) return;
     const ov = document.createElement('div');
     ov.id = 'aoOverlay'; ov.className = 'ao-ov'; ov.hidden = true; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'EXEC DESK · IA — Central Executiva de Originação Global');
-    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>CENTRAL EXECUTIVA DE ORIGINAÇÃO GLOBAL · IA<small class="ao-sub">Inteligência de Voz &amp; Mapeamento Institucional — Family Offices, Escritórios Jurídicos &amp; Contabilidade Internacional</small></h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
+    ov.innerHTML = '<div class="ao-caixa"><header class="ao-topo"><button type="button" class="vt-voltar" id="aoVoltar" aria-label="Voltar">‹</button><h2>CENTRAL EXECUTIVA DE ORIGINAÇÃO GLOBAL · VERTEX AI<small class="ao-sub">Inteligência de Voz &amp; Mapeamento Institucional — Family Offices, Escritórios Jurídicos &amp; Contabilidade Internacional</small></h2><button type="button" class="ao-x" id="aoFechar" aria-label="Fechar">×</button></header><div class="ao-corpo" id="aoCorpo"></div></div>';
     document.body.appendChild(ov);
     $('aoFechar').onclick = fechar; $('aoVoltar').onclick = fechar;
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) fechar(); });
