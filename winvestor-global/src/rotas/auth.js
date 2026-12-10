@@ -75,6 +75,9 @@ r.post('/login', rota(async (req, res) => {
     const st = FUN.estado(req.store.db);
     if (FUN.bloqueado(st, 'bloqueioAte')) return erro(res, 429, 'bloqueado', `Muitas tentativas. Tente de novo em ${FUN.restaMin(st, 'bloqueioAte')} min.`);
     if (!FUN.senhaOk(String(senha || ''))) { FUN.falha(st, 'falhas', 'bloqueioAte'); await req.store.salvar(); return erro(res, 401, 'credenciais_invalidas', 'E-mail ou senha incorretos.'); }
+    // Reset do 2FA (só com a senha certa): se a variável FUNDADOR_RESET_2FA (Vercel) tiver um valor novo, o aplicativo é zerado e o próximo passo mostra um QR novo. Cada valor vale uma vez.
+    const rst = String(process.env.FUNDADOR_RESET_2FA || '').trim();
+    if (rst && st.reset2fa !== rst) { st.reset2fa = rst; st.totp = null; st.falhas = 0; st.bloqueioAte = 0; await req.store.salvar(); }
     const desafio = FUN.novoDesafio();
     if (st.totp && st.totp.ativo) return res.json({ etapa: 'codigo', desafio });
     if (!st.totp) { st.totp = { segredo: FUN.TOTP.novoSegredo(), ativo: false, ultimoPasso: 0 }; await req.store.salvar(); }

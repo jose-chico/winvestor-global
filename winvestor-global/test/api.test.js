@@ -1075,3 +1075,21 @@ test('modo apresentação do Fundador: só com a variável com prazo futuro; ent
     assert.equal(o, 200);
   } finally { if (velho === undefined) delete process.env.FUNDADOR_ACESSO_DIRETO_ATE; else process.env.FUNDADOR_ACESSO_DIRETO_ATE = velho; }
 });
+
+test('reset do 2FA do Fundador pela variável FUNDADOR_RESET_2FA (uma vez por valor)', async () => {
+  const E = 'fundador@winvestor.global', velho = process.env.FUNDADOR_RESET_2FA;
+  try {
+    let r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' });
+    const antes = r.json.etapa === 'configurar' ? r.json.chave : null;   // pode já estar ativo por testes anteriores
+    process.env.FUNDADOR_RESET_2FA = 'v1';
+    r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' });
+    assert.equal(r.json.etapa, 'configurar'); assert.ok(r.json.chave); assert.notEqual(r.json.chave, antes);
+    const chave = r.json.chave;
+    r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' });   // mesmo valor: não zera de novo
+    assert.equal(r.json.chave, chave);
+    assert.equal((await chamar('POST', '/api/auth/login', { email: E, senha: 'errada' })).status, 401);
+    process.env.FUNDADOR_RESET_2FA = 'v2';
+    r = await chamar('POST', '/api/auth/login', { email: E, senha: 'fundador123' });
+    assert.notEqual(r.json.chave, chave);
+  } finally { if (velho === undefined) delete process.env.FUNDADOR_RESET_2FA; else process.env.FUNDADOR_RESET_2FA = velho; }
+});
