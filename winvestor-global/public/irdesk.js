@@ -117,15 +117,18 @@
     function desenhar() {
       const d = ST.d; if (!d) { el.innerHTML = `<p class="ao-vazio">${esc(ST.erro || 'Carregando…')}</p>`; return; }
       const f = papel === 'founder', fin = (id, p) => `/api/irdesk/fin/${id}${p || ''}`;
+      let hB = '';
       let h = `<p class="ao-aviso"><b>IR DESK · FASE 2 · ${d.modo === 'sandbox' ? 'SANDBOX · DADOS SIMULADOS' : 'DADOS REAIS'}.</b> Todos os percentuais abaixo são <b>provisórios, “a validar”</b> pelo departamento financeiro/contábil e pela governança. O resultado distribuível é calculado automaticamente: receita bruta − impostos − taxas de meio de pagamento − custos e despesas operacionais − reservas de governança (CACC).</p>`;
       if (ST.erro) h += `<p class="ao-aviso" role="alert">${esc(ST.erro)}</p>`; if (ST.ok) h += `<p class="ao-aviso ao-ok">${esc(ST.ok)}</p>`;
       if (f) {
         h += `<h4 class="ao-h">A. Feature flag e modo</h4><div class="ir-flag-l"><div><b>Painel dos sócios (IR DESK · SÓCIOS): ${d.flag ? 'LIGADO' : 'DESLIGADO'}</b><small>${d.flag ? 'Sócios cadastrados já conseguem entrar.' : 'Invisível para todos; sócios não conseguem entrar. Ligar só depois do início do faturamento real e da validação final.'}</small></div><button type="button" data-a="flag" class="${d.flag ? '' : 'ao-prim'}">${d.flag ? 'Desligar' : 'Ligar flag'}</button></div>
           <div class="ir-flag-l"><div><b>Dados do painel: ${d.modo === 'sandbox' ? 'SANDBOX (soma simulados e testes)' : 'REAL (só faturamento real)'}</b><small>No modo real, registros simulados e de teste deixam de entrar nas apurações.</small></div><button type="button" data-a="modo">${d.modo === 'sandbox' ? 'Mudar para REAL' : 'Voltar para SANDBOX'}</button></div>`;
+        const hAntes = h; h = '';
         h += `<h4 class="ao-h">B. Contas (sócios e financeiro)</h4><p class="ao-param">Participações somam <b>${pct(d.somaPercentuais)}</b> de 100%. Só você vê a lista completa; cada sócio vê apenas a própria. Contas entram com senha temporária + aplicativo autenticador (2FA).</p>`;
         if (ST.senha) h += `<div class="ao-aviso ao-ok ir-senha" role="status"><b>Senha temporária de ${esc(ST.senha.nome)} (mostrada só agora):</b> <code>${esc(ST.senha.senha)}</code><br><small>Entregue por um canal seguro. Não fica registrada em lugar nenhum. No primeiro acesso, a pessoa cadastra o aplicativo autenticador.</small> <button type="button" data-a="okSenha">Entendi</button></div>`;
         h += `<div class="ir-contas">${d.contas.length ? d.contas.map(c => `<div class="ir-conta ${c.ativo ? '' : 'off'}"><div><b>${esc(c.nome)}</b><small>${esc(c.email)} · ${c.papel === 'investor_partner' ? 'Sócio' : 'Financeiro'} · 2FA ${c.totpAtivo ? 'ativo' : 'pendente'}${c.ativo ? '' : ' · inativa'}</small></div>${c.papel === 'investor_partner' ? `<label class="ir-pc"><span>%</span><input type="number" step="0.01" min="0.01" max="100" value="${c.percentual}" data-pc="${c.id}"></label><button type="button" data-a="pc" data-id="${c.id}">Salvar %</button>` : '<span></span><span></span>'}<button type="button" data-a="senha" data-id="${c.id}">Nova senha</button><button type="button" data-a="ativo" data-id="${c.id}" data-v="${c.ativo ? 0 : 1}">${c.ativo ? 'Desativar' : 'Ativar'}</button></div>`).join('') : '<p class="ao-vazio">Nenhuma conta ainda.</p>'}</div>
           <form class="ir-novo" id="irNovo"><input id="irNome" placeholder="Nome" required maxlength="80"><input id="irEmail" type="email" placeholder="E-mail" required><select id="irPapel"><option value="investor_partner">Sócio investidor</option><option value="financeiro">Financeiro</option></select><input id="irPct" type="number" step="0.01" min="0.01" max="100" placeholder="% (sócio)"><button type="submit" class="ao-prim">Cadastrar conta</button></form>`;
+        hB = h; h = hAntes;
       }
       h += `<h4 class="ao-h">${f ? 'C' : '1'}. Parâmetros de dedução <span class="ir-tag">a validar</span></h4><div class="ir-params">${d.parametros.map(p => `<div class="ir-par"><span>${esc(p.nome)}</span><label class="ir-pc"><input type="number" step="0.1" min="0" max="100" value="${p.pct}" data-pp="${p.id}" aria-label="${esc(p.nome)} %"><span>%</span></label><button type="button" data-a="pp" data-id="${p.id}">Salvar</button><button type="button" data-a="pv" data-id="${p.id}" ${p.status === 'validado' ? 'disabled' : ''}>${p.status === 'validado' ? 'Validado' : 'Validar'}</button><em class="${p.status === 'validado' ? 'ok' : 'ap'}">${p.status === 'validado' ? 'validado' : 'a validar'}</em></div>`).join('')}<p class="ao-param">Total de deduções: <b>${pct(d.pctTotal)}</b> da receita bruta (limite 100%). Cada fechamento guarda um retrato dos parâmetros usados.</p></div>`;
       h += `<h4 class="ao-h">${f ? 'D' : '2'}. Fechamento mensal</h4><div class="ir-meses">${d.meses.map(m => {
@@ -136,10 +139,13 @@
           ${aberto ? `<button type="button" data-a="df" data-id="${m.mes}">Salvar despesas</button><button type="button" data-a="fechar" data-id="${m.mes}" class="ao-prim">Fechar mês</button>` : ''}
           ${f && m.status === 'fechado' ? `<button type="button" data-a="auditar" data-id="${m.mes}" class="ao-prim">Auditar (Fundador)</button>` : ''}${f && !aberto ? `<button type="button" data-a="reabrir" data-id="${m.mes}">Reabrir</button>` : ''}</div></div>`;
       }).join('')}</div>`;
-      h += `<h4 class="ao-h">${f ? 'E' : '3'}. Registro de ações</h4>${d.log.length ? `<ul class="ao-log">${d.log.slice(0, 25).map(x => `<li><time>${esc(new Date(x.em).toLocaleString('pt-BR'))}</time> ${esc(x.por)} · ${esc(x.acao)}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem ações ainda.</p>'}`;
-      el.innerHTML = h;
-      const val = s => el.querySelector(s) && el.querySelector(s).value;
-      el.onclick = e => {
+      // no IR Admin do Fundador o registro de ações não aparece (continua gravado no servidor); o financeiro mantém o dele
+      if (!f) h += `<h4 class="ao-h">${f ? 'E' : '3'}. Registro de ações</h4>${d.log.length ? `<ul class="ao-log">${d.log.slice(0, 25).map(x => `<li><time>${esc(new Date(x.em).toLocaleString('pt-BR'))}</time> ${esc(x.por)} · ${esc(x.acao)}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem ações ainda.</p>'}`;
+      // no EXEC DESK, o bloco B (Contas) fica no topo da aba IR Admin, logo abaixo dos botões de aba
+      const alvo = opts && opts.alvoContas ? $(opts.alvoContas) : null;
+      if (alvo) { alvo.innerHTML = hB; el.innerHTML = h; } else el.innerHTML = hB + h;
+      const val = q => { const n = el.querySelector(q) || (alvo && alvo.querySelector(q)); return n && n.value; };
+      const cliqueAdmin = e => {
         const b = e.target.closest('[data-a]'); if (!b) return; const id = b.dataset.id, a = b.dataset.a;
         if (a === 'flag') acao('POST', '/api/irdesk/admin/config', { flag: !ST.d.flag }, ST.d.flag ? 'Flag desligada.' : 'Flag ligada: sócios cadastrados já podem entrar.');
         else if (a === 'modo') acao('POST', '/api/irdesk/admin/config', { modo: ST.d.modo === 'sandbox' ? 'real' : 'sandbox' }, 'Modo alterado.');
@@ -154,6 +160,7 @@
         else if (a === 'auditar') acao('POST', fin('fechamento/' + id + '/auditar'), null, 'Mês auditado pelo Fundador.');
         else if (a === 'reabrir') { if (confirm('Reabrir ' + mesRot(id) + '?')) acao('POST', fin('fechamento/' + id + '/reabrir'), null, 'Mês reaberto.'); }
       };
+      el.onclick = cliqueAdmin; if (alvo) alvo.onclick = cliqueAdmin;
       const nv = $('irNovo'); if (nv) nv.onsubmit = ev => { ev.preventDefault(); acao('POST', '/api/irdesk/admin/contas', { nome: val('#irNome'), email: val('#irEmail'), papel: val('#irPapel'), percentual: Number(val('#irPct')) || 0 }, 'Conta criada.'); };
     }
     el.innerHTML = '<p class="ao-vazio">Carregando…</p>'; carregar();

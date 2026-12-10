@@ -129,7 +129,7 @@
   }
   function renderIR(c) {
     const D = IR.dados, R = D ? (IR.incSim ? D.resumoTudo : D.resumoReal) : null;
-    let h = abasHtml();
+    let h = abasHtml() + '<div id="irdContas"></div>';
     h += `<p class="ao-aviso"><b>IR ADMIN · FASE 1 (registro de receitas).</b> Os valores abaixo são <b>SIMULADOS</b>: o pagamento ainda é simulado, então nada aqui é faturamento real. Mais abaixo está a Fase 2 no Sandbox (cadastro de sócios, percentuais e fechamento mensal), com a feature flag desligada até o faturamento real.</p>`;
     if (IR.erro) h += `<p class="ao-aviso" role="alert">${esc(IR.erro)}</p>`;
     if (!D) { c.innerHTML = h + '<p class="ao-vazio">Carregando…</p>'; ligarAbas(c); return; }
@@ -149,7 +149,7 @@
     h += `<div class="ao-linha"><button type="button" id="irTeste" class="ao-prim">Adicionar registro de teste</button><button type="button" id="irLimpar">Remover registros de teste</button><button type="button" id="irAtualizar">Atualizar</button></div>`;
     h += `<h4 class="ao-h">Sócios, parâmetros e fechamento mensal (IR DESK · Fase 2)</h4><div id="irdAdm"></div>`;
     c.innerHTML = h; ligarAbas(c);
-    if (window.IRDesk && $('irdAdm')) IRDesk.montarAdmin($('irdAdm'), { papel: 'founder', pedirPin: cb => pedirPin(cb) });
+    if (window.IRDesk && $('irdAdm')) IRDesk.montarAdmin($('irdAdm'), { papel: 'founder', alvoContas: 'irdContas', pedirPin: cb => pedirPin(cb) });
     $('irSim').onclick = () => { IR.incSim = !IR.incSim; render(); };
     $('irTeste').onclick = () => acaoIR('POST', '/api/originacao/receitas/teste');
     $('irLimpar').onclick = () => acaoIR('DELETE', '/api/originacao/receitas/teste');
@@ -180,7 +180,7 @@
     h += `<h4 class="ao-h">Radar B2B2C &amp; Corredores</h4>` + (Object.keys(rad).length ? `<div class="ao-radar" role="table"><div class="ao-rl ao-rh" role="row"><span>Polo / corredor</span>${STATUS.map(s => `<span>${esc(s)}</span>`).join('')}</div>${Object.keys(rad).map(k => `<div class="ao-rl" role="row"><span><b>${esc(k)}</b></span>${STATUS.map(s => `<span>${rad[k][s] || 0}</span>`).join('')}</div>`).join('')}</div>` : `<p class="j-txt">Salve instituições no CRM para acompanhar o funil por polo/corredor.</p>`);
     h += `<h4 class="ao-h">CRM de Originação Global (${d.crm.length})</h4>`;
     h += d.crm.length ? `<div class="ao-crm">${d.crm.map(x => `<div class="ao-crm-l"><span><b>${esc(x.nome)}</b>${x.exemplo ? ' <em>exemplo</em>' : ''}<small>${esc(x.local)} · ${esc(x.esp)} · polo ${esc(x.polo)}${x.canal ? ' · ' + esc(mk(x.canal)) : ''}</small></span><select data-crm="${x.id}">${STATUS.map(s => `<option ${s === x.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>`).join('')}</div>` : '<p class="ao-vazio">Nenhum registro ainda.</p>';
-    h += `<h4 class="ao-h">Log de auditoria</h4>` + (d.log.length ? `<ul class="ao-log">${d.log.slice(0, 30).map(l => `<li><time>${esc(new Date(l.em).toLocaleString('pt-BR'))}</time> ${esc(l.acao)}${l.comando ? ' — “' + esc(l.comando.slice(0, 90)) + '”' : ''}${l.fontes ? ' · ' + esc(l.fontes) : ''}</li>`).join('')}</ul>` : '<p class="ao-vazio">Sem registros.</p>');
+    // o log de auditoria deixou de aparecer nesta tela (continua sendo gravado no servidor)
     c.innerHTML = h; ligarAbas(c);
     $('aoBuscar').onclick = buscar;
     const mic = $('aoMic'); if (mic) mic.onclick = falar;
