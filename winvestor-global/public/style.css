@@ -3198,3 +3198,15 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 #ctOverlay .ct-apple { max-width: 400px; min-height: 48px; border-radius: 12px; }
 #ctOverlay #ctForm:not(:has(#ctNome)) .ct-campo { grid-column: 1 / -1; }
 #ctOverlay .ct-social-bt > div { max-width: 100%; }
+/* Entrar: mais compacto, para o botão do Google caber em telas baixas */
+#ctOverlay .j-topo { padding: 16px 26px 0; }
+#ctOverlay .j-topo h2 { font-size: 26px; margin-top: 2px; }
+#ctOverlay .j-corpo { padding-top: 6px; }
+#ctOverlay .ct-abas { margin: 0 0 12px; }
+#ctOverlay .ct-abas button { padding: 11px 6px; }
+#ctOverlay .ct-campo { gap: 6px; margin-bottom: 12px; }
+#ctOverlay .ct-campo input:not([type=checkbox]), #ctOverlay .ct-campo select { height: 48px; }
+#ctOverlay .j-form .j-acao { height: 48px; margin-top: 0; }
+#ctOverlay .j-alterna { margin-top: 6px; }
+#ctOverlay .ct-social { margin-top: 14px; }
+#ctOverlay .ct-social > p { margin-bottom: 10px; }
