@@ -236,8 +236,8 @@
   // A plataforma segue operando só em BRL, USD e EUR: AED/SAR aparecem só como referência no topo.
   const PARIDADE = { AED: 3.6725, SAR: 3.75 };   // câmbio fixo oficial (Banco Central dos EAU e SAMA)
   const COT_CHIP = {
-    pt: c => ({ band: 'us', rotulo: 'cotDolar', valor: 'R$ ' + num(c.USDBRL.valor, 2), va: c.USDBRL.variacao, title: `US$ 1 = R$ ${num(c.USDBRL.valor, 2)}` }),
-    en: c => ({ band: 'br', rotulo: 'cotReal', valor: 'US$ ' + num(1 / c.USDBRL.valor, 4), va: -c.USDBRL.variacao, title: `R$ 1 = US$ ${num(1 / c.USDBRL.valor, 4)} · US$ 1 = R$ ${num(c.USDBRL.valor, 2)}` }),
+    pt: c => ({ band: 'us', rotulo: 'cotDolar', valor: 'R$ ' + num(c.USDBRL.valor, 4), va: c.USDBRL.variacao, title: `US$ 1 = R$ ${num(c.USDBRL.valor, 4)}` }),
+    en: c => ({ band: 'br', rotulo: 'cotReal', valor: 'US$ ' + num(1 / c.USDBRL.valor, 4), va: -c.USDBRL.variacao, title: `R$ 1 = US$ ${num(1 / c.USDBRL.valor, 4)} · US$ 1 = R$ ${num(c.USDBRL.valor, 4)}` }),
     es: c => ({ band: 'us', rotulo: 'cotDolar', valor: num(1 / c.EURUSD.valor, 4) + ' €', va: -c.EURUSD.variacao, title: `US$ 1 = ${num(1 / c.EURUSD.valor, 4)} € · € 1 = US$ ${num(c.EURUSD.valor, 4)}` }),
     ar: c => ({ band: 'us', rotulo: 'cotDolar', valor: `${num(PARIDADE.AED, 2)} AED · ${num(PARIDADE.SAR, 2)} SAR`, va: null, title: `US$ 1 = ${num(PARIDADE.AED, 4)} AED (الإمارات) · US$ 1 = ${num(PARIDADE.SAR, 2)} SAR (السعودية)` })
   };

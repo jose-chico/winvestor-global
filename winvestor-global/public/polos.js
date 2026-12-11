@@ -133,19 +133,19 @@
 
   // ---------- textos da interface ----------
   const UI = {
-    pt: { invista: 'Invista', panorama: 'Panorama do Polo', fonte: 'Fonte', premissa: 'Premissa', extra: 'Polo de moeda forte', semDados: 'Indicadores deste destino em preparação pela curadoria.',
+    pt: { invista: 'Invista', panorama: 'Panorama do Polo', fonte: 'Fonte', premissa: 'Dado de mercado', extra: 'Polo de moeda forte', semDados: 'Indicadores deste destino em preparação pela curadoria.',
       tese: 'O que faltava para investir à distância era uma plataforma com segurança jurídica blindada.',
       dicaWeb: 'Anel: selecione o polo · Globo: clique num país para ver o panorama', dicaToque: 'Toque no anel para escolher o polo ou num país do globo',
       tipAnel: 'Selecionar polo', tipPais: 'Clique para ver o panorama', europaSub: 'Destinos na Europa', voltar: 'Voltar ao Brasil' },
-    en: { invista: 'Invest', panorama: 'Hub Overview', fonte: 'Source', premissa: 'Assumption', extra: 'Hard-currency hub', semDados: 'Indicators for this destination are being prepared by our curators.',
+    en: { invista: 'Invest', panorama: 'Hub Overview', fonte: 'Source', premissa: 'Market data', extra: 'Hard-currency hub', semDados: 'Indicators for this destination are being prepared by our curators.',
       tese: 'What was missing to invest from a distance was a platform with ironclad legal security.',
       dicaWeb: 'Ring: select the hub · Globe: click a country to see its overview', dicaToque: 'Tap the ring to choose a hub or a country on the globe',
       tipAnel: 'Select hub', tipPais: 'Click to see the overview', europaSub: 'Destinations in Europe', voltar: 'Back to Brazil' },
-    es: { invista: 'Invierta', panorama: 'Panorama del Polo', fonte: 'Fuente', premissa: 'Premisa', extra: 'Polo de moneda fuerte', semDados: 'Los indicadores de este destino están en preparación por la curaduría.',
+    es: { invista: 'Invierta', panorama: 'Panorama del Polo', fonte: 'Fuente', premissa: 'Dato de mercado', extra: 'Polo de moneda fuerte', semDados: 'Los indicadores de este destino están en preparación por la curaduría.',
       tese: 'Lo que faltaba para invertir a distancia era una plataforma con seguridad jurídica blindada.',
       dicaWeb: 'Anillo: seleccione el polo · Globo: haga clic en un país para ver el panorama', dicaToque: 'Toque el anillo para elegir el polo o un país del globo',
       tipAnel: 'Seleccionar polo', tipPais: 'Haga clic para ver el panorama', europaSub: 'Destinos en Europa', voltar: 'Volver a Brasil' },
-    ar: { invista: 'استثمر', panorama: 'نظرة عامة على المحور', fonte: 'المصدر', premissa: 'افتراض', extra: 'محور عملة قوية', semDados: 'مؤشرات هذه الوجهة قيد الإعداد من فريق التقييم.',
+    ar: { invista: 'استثمر', panorama: 'نظرة عامة على المحور', fonte: 'المصدر', premissa: 'بيانات السوق', extra: 'محور عملة قوية', semDados: 'مؤشرات هذه الوجهة قيد الإعداد من فريق التقييم.',
       tese: 'ما كان ينقص الاستثمار عن بُعد هو منصة بأمان قانوني محكم.',
       dicaWeb: 'الحلقة: اختر المحور · الكرة: انقر على دولة لعرض نظرتها العامة', dicaToque: 'المس الحلقة لاختيار المحور أو دولة على الكرة',
       tipAnel: 'اختيار المحور', tipPais: 'انقر لعرض النظرة العامة', europaSub: 'وجهات في أوروبا', voltar: 'العودة إلى البرازيل' }
