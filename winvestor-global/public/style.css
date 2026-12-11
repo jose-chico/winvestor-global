@@ -3176,3 +3176,25 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 
 /* Modo apresentação do Fundador (botão só aparece quando liberado na Vercel) */
 .ct-apres{margin-top:14px;width:100%}
+
+/* Tela Entrar / Criar Conta — novo visual (só aparência) */
+#ctOverlay .jornada-caixa { width: min(520px, 100%); border-radius: 24px; border-color: rgba(212,175,55,.35); background: linear-gradient(180deg, #0b111b, #070b12); }
+#ctOverlay .j-topo { padding: 24px 26px 4px; }
+#ctOverlay .j-topo h2 { font-size: 28px; margin-top: 6px; }
+#ctOverlay .j-fechar { width: 44px; height: 44px; }
+#ctOverlay .ct-abas { margin: 18px 0 20px; border-bottom-color: rgba(255,255,255,.12); }
+#ctOverlay .ct-abas button { padding: 14px 6px; font-size: 15px; }
+#ctOverlay .ct-campo { gap: 10px; margin-bottom: 18px; }
+#ctOverlay .ct-campo > span { font-size: 13px; letter-spacing: .1em; color: #9aa7ba; }
+#ctOverlay .ct-campo input:not([type=checkbox]), #ctOverlay .ct-campo select { height: 54px; padding: 0 18px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.02); font-size: 15.5px; }
+#ctOverlay .ct-campo input::placeholder { color: #7c8798; opacity: 1; }
+#ctOverlay .ct-campo input:focus, #ctOverlay .ct-campo select:focus { border-color: var(--ouro); box-shadow: 0 0 0 3px rgba(217,174,98,.18); }
+#ctOverlay .j-form .j-acao { justify-self: stretch; width: 100%; height: 54px; border-radius: 14px; font-size: 17px; margin-top: 6px; }
+#ctOverlay .j-alterna { margin-top: 10px; font-size: 15px; }
+#ctOverlay .ct-social { margin-top: 24px; }
+#ctOverlay .ct-social > p { font-size: 15px; color: #9aa7ba; margin-bottom: 16px; gap: 16px; }
+#ctOverlay .ct-social > p::before, #ctOverlay .ct-social > p::after { background: rgba(255,255,255,.12); }
+#ctOverlay .ct-social-bt { gap: 12px; }
+#ctOverlay .ct-apple { max-width: 400px; min-height: 48px; border-radius: 12px; }
+#ctOverlay #ctForm:not(:has(#ctNome)) .ct-campo { grid-column: 1 / -1; }
+#ctOverlay .ct-social-bt > div { max-width: 100%; }
