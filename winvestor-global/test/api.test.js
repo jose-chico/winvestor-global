@@ -1093,3 +1093,51 @@ test('reset do 2FA do Fundador pela variável FUNDADOR_RESET_2FA (uma vez por va
     assert.notEqual(r.json.chave, chave);
   } finally { if (velho === undefined) delete process.env.FUNDADOR_RESET_2FA; else process.env.FUNDADOR_RESET_2FA = velho; }
 });
+
+test('Fundador consegue percorrer a jornada de negociação (identidade sem país e cartório)', async () => {
+  const velho = process.env.FUNDADOR_ACESSO_DIRETO_ATE;
+  try {
+    process.env.FUNDADOR_ACESSO_DIRETO_ATE = new Date(Date.now() + 3600000).toISOString();
+    const f = (await chamar('POST', '/api/auth/apresentacao', {})).json;
+    const h = f.token;
+    const lista = (await chamar('GET', '/api/imoveis')).json;
+    const im = (lista.imoveis || lista)[0];
+    const j = await chamar('POST', '/api/jornadas', { imovelId: im.id, modo: 'comprar' }, h);
+    assert.equal(j.status, 201);
+    const k = await chamar('POST', `/api/jornadas/${j.json.jornada.id}/kyc`, { nome: 'Fundador', email: 'sergiowg2026@gmail.com', pais: '' }, h);
+    assert.equal(k.status, 200, JSON.stringify(k.json));
+    assert.equal(k.json.usuario.perfil, 'founder_admin');
+    const id = j.json.jornada.id, ped = j.json.jornada.pedidoUSD;
+    assert.equal((await chamar('POST', `/api/jornadas/${id}/due-diligence`, null, h)).status, 200);
+    const pr = await chamar('POST', `/api/jornadas/${id}/propostas`, { valorUSD: ped, condicao: 'vista' }, h);
+    assert.equal(pr.status, 200, JSON.stringify(pr.json));
+    assert.equal((await chamar('POST', `/api/jornadas/${id}/escrow`, null, h)).status, 200);
+    const ct = await chamar('POST', `/api/jornadas/${id}/cartorio`, null, h);
+    assert.equal(ct.status, 200, JSON.stringify(ct.json));
+  } finally { if (velho === undefined) delete process.env.FUNDADOR_ACESSO_DIRETO_ATE; else process.env.FUNDADOR_ACESSO_DIRETO_ATE = velho; }
+});
+
+test('Fundador consegue anunciar um imóvel do início ao envio', async () => {
+  const velho = process.env.FUNDADOR_ACESSO_DIRETO_ATE;
+  try {
+    process.env.FUNDADOR_ACESSO_DIRETO_ATE = new Date(Date.now() + 3600000).toISOString();
+    const tf = (await chamar('POST', '/api/auth/apresentacao', {})).json.token;
+    const a = await chamar('POST', '/api/anuncios', { frente: 'compra', categoria: 'residencial', subcategoria: 'apto_padrao', titulo: 'Apto do Fundador' }, tf);
+    assert.equal(a.status, 201, JSON.stringify(a.json));
+    const id = a.json.anuncio.id;
+    assert.equal((await chamar('GET', '/api/anuncios', null, tf)).status, 200);
+    const q = await chamar('PUT', '/api/auth/qualificacao', { documento: '529.982.247-25', nacionalidade: 'Brasileira', nascimento: '1980-05-10', estadoCivil: 'Casado(a)', profissao: 'Empresário',
+      cep: '74000-000', cidade: 'Goiânia', endereco: 'Rua A', pep: 'Não', origemRecursos: 'Salário', aceite: true }, tf);
+    assert.ok(q.status === 200 || q.status === 404 || q.status === 403, 'qualificação: ' + q.status + JSON.stringify(q.json));
+    const dados = { perfilAnuncio: 'proprietario', pais: 'Brasil', uf: 'GO', cidade: 'Goiânia', pino: 'Aproximado', lat: -16.68, lng: -49.25, moeda: 'BRL', valor: 980000, situacao: 'pronto', mobiliario: 'semimobiliado',
+      esp: { areaPrivativa: 120, quartos: 3, banheiros: 2 }, lastro: { matricula: true, onus: true }, fotos: ['data:image/jpeg;base64,AAAA'] };
+    const s = await chamar('PUT', `/api/anuncios/${id}`, dados, tf);
+    assert.equal(s.status, 200, JSON.stringify(s.json));
+    const p = await chamar('PUT', `/api/anuncios/${id}`, { plano: { grupo: 'proprietario', perfil: 'proprietario', pacote: 'avulso', prazo: 3, acel: 'm1', ok: true, okEm: '2026-12-11T12:00:00Z' } }, tf);
+    assert.equal(p.status, 200, JSON.stringify(p.json));
+    const ct = await chamar('POST', `/api/anuncios/${id}/contrato`, { aceite: true, versao: 'CA-WG-1.0-2026-11' }, tf);
+    assert.equal(ct.status, 200, JSON.stringify(ct.json));
+    const e = await chamar('POST', `/api/anuncios/${id}/enviar`, null, tf);
+    assert.equal(e.status, 200, JSON.stringify(e.json));
+  } finally { if (velho === undefined) delete process.env.FUNDADOR_ACESSO_DIRETO_ATE; else process.env.FUNDADOR_ACESSO_DIRETO_ATE = velho; }
+});

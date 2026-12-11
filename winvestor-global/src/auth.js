@@ -6,7 +6,7 @@ const VALIDADE = process.env.JWT_VALIDADE || '7d';
 
 // perfis que podem anunciar (multi-perfil: um usuário pode ser investidor e proprietário ao mesmo tempo)
 const PERFIS = ['investidor', 'proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
-const ANUNCIANTES = ['anunciante', 'proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
+const ANUNCIANTES = ['anunciante', 'founder_admin', 'proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'];
 const perfisDe = u => (Array.isArray(u.perfis) && u.perfis.length ? u.perfis : [u.perfil || 'investidor']);
 const gerarToken = u => jwt.sign({ sub: u.id, perfil: u.perfil, perfis: perfisDe(u) }, SEGREDO, { expiresIn: VALIDADE });
 const hashSenha = senha => bcrypt.hash(senha, 10);
@@ -32,4 +32,10 @@ const exigirLogin = (...perfis) => (req, res, next) => {
 };
 
 const tokenDescadastro = id => require('crypto').createHmac('sha256', SEGREDO).update('descadastro:' + id).digest('hex').slice(0, 32);
-module.exports = { tokenDescadastro, PERFIS, ANUNCIANTES, perfisDe, gerarToken, hashSenha, conferirSenha, lerUsuario, exigirLogin };
+// O Fundador não está na lista de usuários comuns: para usar a jornada de negociação e o Anunciar ele ganha um cadastro de apoio guardado no banco.
+const usuarioDoReq = req => req.store.db.usuarios.find(x => x.id === req.usuario.id)
+  || (req.usuario.perfil === 'founder_admin'
+    ? Object.assign(req.store.db.fundadorPerfil = req.store.db.fundadorPerfil || { pais: '', kyc: null }, { id: 'fundador', nome: req.usuario.nome || 'Fundador', email: req.usuario.email || require('./fundador').email(), perfil: 'founder_admin', perfis: require('./fundador').FUNDADOR().perfis, tipoPessoa: 'pf', nivel: 2, emailVerificado: true })
+    : null);
+
+module.exports = { usuarioDoReq, tokenDescadastro, PERFIS, ANUNCIANTES, perfisDe, gerarToken, hashSenha, conferirSenha, lerUsuario, exigirLogin };

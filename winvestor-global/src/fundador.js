@@ -19,7 +19,7 @@ const acessoDiretoAte = () => { const t = Date.parse(process.env.FUNDADOR_ACESSO
 const acessoDireto = () => ligado() && acessoDiretoAte() > 0;
 const MAX_FALHAS = 15, BLOQUEIO_MS = 60 * 1000, DESK_MS = 8 * 60 * 60 * 1000;
 
-const FUNDADOR = () => ({ id: 'fundador', nome: 'Fundador', email: email(), perfil: 'founder_admin', perfis: ['founder_admin'], tipoPessoa: 'pf', nivel: 2, pais: '', emailVerificado: true });
+const FUNDADOR = () => ({ id: 'fundador', nome: 'Fundador', email: email(), perfil: 'founder_admin', perfis: ['founder_admin', 'investidor', 'proprietario', 'corretor', 'imobiliaria', 'incorporador', 'empreendedor'], tipoPessoa: 'pf', nivel: 2, pais: '', emailVerificado: true });
 
 const igual = (a, b) => { const x = crypto.createHash('sha256').update(String(a)).digest(), y = crypto.createHash('sha256').update(String(b)).digest(); return crypto.timingSafeEqual(x, y); };
 const senhaOk = s => igual(s || '', senha());

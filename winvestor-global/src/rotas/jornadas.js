@@ -17,6 +17,8 @@ function minhaJornada(req, res) {
   if (!j) { erro(res, 404, 'jornada_nao_encontrada', 'Jornada não encontrada.'); return null; }
   return j;
 }
+const { usuarioDoReq } = require('../auth');
+const usuarioDe = usuarioDoReq;
 function exigirEtapa(j, res, etapa) {
   const precisa = ETAPAS.indexOf(etapa);
   const feitas = ETAPAS.filter(e => j.concluidas.includes(e));
@@ -35,7 +37,7 @@ r.post('/', rota(async (req, res) => {
   const im = req.store.imoveis.find(i => i.id === Number(imovelId) && i.status === 'publicado');
   if (!im) return erro(res, 404, 'imovel_nao_encontrado', 'Imóvel não encontrado.');
   const pedidoUSD = Math.round(im.precoBRL / await cotUSD());
-  const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
+  const u = usuarioDe(req);
   const j = {
     id: req.store.proximoId('jornadas'), usuarioId: req.usuario.id, imovelId: im.id, modo, pedidoUSD,
     etapaAtual: 'kyc', concluidas: [], kyc: null, dd: null, propostas: [], acordo: null, assinatura: null, escrow: null, cartorio: null, trilha: null,
@@ -54,7 +56,7 @@ r.get('/:id', (req, res) => { const j = minhaJornada(req, res); if (j) res.json(
 // POST /api/jornadas/:id/kyc { nome, email, pais }
 r.post('/:id/kyc', rota(async (req, res) => {
   const j = minhaJornada(req, res); if (!j || !exigirEtapa(j, res, 'kyc')) return;
-  const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
+  const u = usuarioDe(req);
   const dados = { nome: (req.body && req.body.nome) || u.nome, email: (req.body && req.body.email) || u.email, pais: (req.body && req.body.pais) || u.pais };
   const resultado = await prov.kyc.verificar(dados);
   j.kyc = { ...resultado, verificadoEm: agora() };
@@ -136,7 +138,7 @@ r.post('/:id/cartorio', rota(async (req, res) => {
   j.cartorio = await prov.cartorio.protocolar({ imovelId: j.imovelId });
   await prov.pagamentos.liberarMarco(j.escrow, 'registro');
   await prov.pagamentos.liberarMarco(j.escrow, 'chaves');
-  const u = req.store.db.usuarios.find(x => x.id === req.usuario.id);
+  const u = usuarioDe(req);
   j.trilha = sha256(JSON.stringify({ imovel: j.imovelId, comprador: u.nome, acordo: j.acordo, propostas: j.propostas, assinatura: j.assinatura, protocolo: j.cartorio.protocolo }));
   concluir(j, 'cartorio'); await req.store.salvar();
   res.json({ jornada: j });

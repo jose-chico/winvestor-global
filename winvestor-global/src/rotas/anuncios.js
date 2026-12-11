@@ -17,7 +17,7 @@ const CAMPOS = ['frente', 'categoria', 'subcategoria', ...F.BASE.map(c => c.id),
 const MAX_FOTOS = 6;
 
 const meu = req => req.store.imoveis.find(i => i.id === Number(req.params.id) && i.anuncianteId === req.usuario.id && i.dados);
-const usuarioDe = req => req.store.db.usuarios.find(u => u.id === req.usuario.id) || {};
+const usuarioDe = req => require('../auth').usuarioDoReq(req) || {};
 const historico = (im, status, nota) => { im.historico = [...(im.historico || []), { status, em: agora(), ...(nota ? { nota } : {}) }]; };
 
 function limpar(b) {
