@@ -722,6 +722,8 @@
       setTimeout(() => { if (meu === tokVoo && mapa) mapa.setView(c, alvo, { animate: true, duration: 0.4, easeLinearity: 0.5 }); }, 90);
     } else mapa.setView(c, alvo, { animate: false });
   }
+  // nível em que o mapa para ao abrir um imóvel (diretoria 11/12): 14 = cidade e bairros ao redor (antes 16 = quadras). O zoom manual (+/−) continua livre.
+  const ZOOM_CHEGADA = 14;
   const ZOOM_CURTO = true;   // false = abre direto, sem animação
 
   function selecionarNoMapa(id, voar) {
@@ -731,7 +733,7 @@
     if (window.Interesse) { Interesse.sinal('tipologia', im.tipo); Interesse.sinal('regiao', im.regiao); }
     Object.entries(marcadores).forEach(([k, m]) => { const a = Number(k) === id; m.setIcon(iconePino(a)); m.setZIndexOffset(a ? 1000 : 0); });
     renderizarPainelMapa(im);
-    if (mapa && voar) aproximar(im, 16);
+    if (mapa && voar) aproximar(im, ZOOM_CHEGADA);
   }
 
   function mostrarExplorador(im, veioDoGlobo) {
@@ -744,8 +746,8 @@
     selecionarNoMapa(im.id, false);
     if (temMapa) {
       mapa.invalidateSize();
-      aproximar(im, 16);
-      setTimeout(() => { mapa.invalidateSize(); aproximar(im, 16); }, 120);   // reajusta depois do painel assentar
+      aproximar(im, ZOOM_CHEGADA);
+      setTimeout(() => { mapa.invalidateSize(); aproximar(im, ZOOM_CHEGADA); }, 120);   // reajusta depois do painel assentar
     } else $('mapaFalha').hidden = false;
     $('mapaVoltar').focus({ preventScroll: true });
   }
@@ -753,7 +755,7 @@
   // aquece o cache do navegador com os tiles do destino (durante o mergulho do globo), para o zoom final não chegar em mosaico
   function preaquecerTiles(im) {
     try {
-      [8, 10, 12, 14, 16].forEach(z => {
+      [8, 10, 12, 14].forEach(z => {
         const n = 2 ** z, x0 = Math.floor((im.lng + 180) / 360 * n), r = im.lat * Math.PI / 180;
         const y0 = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
         for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
