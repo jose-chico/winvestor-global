@@ -3210,3 +3210,13 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 #ctOverlay .j-alterna { margin-top: 6px; }
 #ctOverlay .ct-social { margin-top: 14px; }
 #ctOverlay .ct-social > p { margin-bottom: 10px; }
+
+/* Subtítulo da marca: maior e com mais contraste */
+.marca-sub { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: #dcc891; }
+@media (max-width: 640px) { .marca-sub { font-size: 9px; letter-spacing: .04em; margin-top: 3px; } }
+/* Linha horizontal abaixo do menu: um pouco mais clara */
+@media (min-width: 1021px) { .topo-inner { border-bottom-color: rgba(255,255,255,.4); } }
+/* Menu do usuário: itens do IR Desk separados por uma linha */
+.ct-menu button.ct-sep { border-top: 1px solid rgba(255,255,255,.14); margin-top: 6px; padding-top: 12px; }
+/* IR Desk do sócio: aviso único e discreto */
+.ir-sbx-tag { display: inline-block; margin-inline-start: 10px; padding: 2px 9px; border: 1px solid rgba(233,185,73,.55); border-radius: 999px; color: #e9b949; font: 600 11px var(--f-marca); letter-spacing: .06em; vertical-align: middle; }

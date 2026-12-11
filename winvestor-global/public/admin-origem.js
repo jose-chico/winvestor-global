@@ -244,11 +244,12 @@
   function fecharPin() { const o = $('aoPin'); if (o) o.hidden = true; PIN_DEPOIS = null; if (!$('aoOverlay') || $('aoOverlay').hidden) document.body.style.overflow = ''; }
   function abrirPainel() { montarOverlay(); S.pitch = true; $('aoOverlay').hidden = false; document.body.style.overflow = 'hidden'; render(); carregarDados(); }
   function abrir() { if (!admin()) return; if (deskOk()) abrirPainel(); else pedirPin(abrirPainel); }
+  function abrirIR() { if (!admin()) return; const ir = () => { S.aba = 'ir'; abrirPainel(); carregarIR(); }; if (deskOk()) ir(); else pedirPin(ir); }
   function fechar() { const o = $('aoOverlay'); if (o) o.hidden = true; document.body.style.overflow = ''; }
 
   function iniciar() { criarBotoes(); atualizarVisibilidade(); setInterval(atualizarVisibilidade, 1200); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
-  window.AdminOrigem = { abrir, fechar };
+  window.AdminOrigem = { abrir, abrirIR, fechar };
 })();
 
 /* Acesso consolidado ADMIN / PARCERIAS (linha de baixo no computador; dentro do menu no celular).

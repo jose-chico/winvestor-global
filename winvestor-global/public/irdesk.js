@@ -58,8 +58,8 @@
     const segCor = (i) => COR[i % COR.length];
     let acc = 0; const conic = d.segmentos.some(s => s.pct > 0) ? d.segmentos.map((s, i) => { const a = acc; acc += s.pct; return `${segCor(i)} ${a}% ${acc}%`; }).join(', ') : 'rgba(255,255,255,.12) 0 100%';
     c.dir = idioma() === 'ar' ? 'rtl' : 'ltr';
-    c.innerHTML = `${d.sandbox ? `<p class="ao-aviso ir-sbx"><b>${esc(T('sbx'))}</b></p>` : ''}
-      <div class="ir-topo"><div><small>${esc(T('sub'))}</small></div><label class="ir-per"><span>${esc(T('per'))}</span><select id="irPer"><option value="acumulado" ${d.mes === 'acumulado' ? 'selected' : ''}>${esc(T('acum'))}</option>${d.meses.map(m => `<option value="${m}" ${d.mes === m ? 'selected' : ''}>${mesRot(m)}</option>`).join('')}</select></label><span class="ir-st ${stCls}">${esc(T('st_' + d.status))}</span></div>
+    c.innerHTML = `
+      <div class="ir-topo"><div><small>${esc(T('sub'))}</small>${d.sandbox ? `<span class="ir-sbx-tag">${esc(T('sbx'))}</span>` : ''}</div><label class="ir-per"><span>${esc(T('per'))}</span><select id="irPer"><option value="acumulado" ${d.mes === 'acumulado' ? 'selected' : ''}>${esc(T('acum'))}</option>${d.meses.map(m => `<option value="${m}" ${d.mes === m ? 'selected' : ''}>${mesRot(m)}</option>`).join('')}</select></label><span class="ir-st ${stCls}">${esc(T('st_' + d.status))}</span></div>
       <div class="ir-faixa1">
         <div class="ir-card"><small>${esc(T('cT'))}</small><b>${usd(cd.receitaTotalMes)}</b><i>${esc(T('cMes'))}</i><i>${usd(cd.receitaTotalAcumulada)} ${esc(T('cAc'))}</i><i dir="ltr">≈ ${brl(cd.receitaTotalAcumulada * cambio)} ${esc(T('brl'))}</i></div>
         <div class="ir-card"><small>${esc(T('cAn'))}</small><b>${usd(cd.anuncios)}</b></div>
