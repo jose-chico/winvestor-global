@@ -275,7 +275,12 @@
   }
 
   // ---------- login social ----------
-  function carregarScript(src) { return new Promise((ok, no) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  // Carrega o script uma vez só e só avisa "pronto" quando ele terminou de carregar (antes, uma segunda chamada achava a tag já criada e seguia sem esperar, e o botão do Google sumia na 1ª abertura).
+  const SCRIPTS = {};
+  function carregarScript(src) {
+    if (SCRIPTS[src]) return SCRIPTS[src];
+    return (SCRIPTS[src] = new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = true; s.onload = ok; s.onerror = () => { delete SCRIPTS[src]; s.remove(); no(); }; document.head.appendChild(s); }));
+  }
   async function socialEntrar(provedor, credencial, nome) {
     try {
       lerForm();
@@ -289,7 +294,7 @@
       try {
         await carregarScript('https://accounts.google.com/gsi/client');
         google.accounts.id.initialize({ client_id: cfg.google, callback: r => socialEntrar('google', r.credential) });
-        const alvo = $('ctGoogle'); if (alvo) google.accounts.id.renderButton(alvo, { theme: 'filled_black', size: 'large', shape: 'rectangular', text: 'continue_with', width: Math.min(400, alvo.parentElement.clientWidth || 300) });
+        const alvo = $('ctGoogle'); if (alvo && !alvo.dataset.gsi) { alvo.dataset.gsi = '1'; google.accounts.id.renderButton(alvo, { theme: 'filled_black', size: 'large', shape: 'rectangular', text: 'continue_with', width: Math.min(400, alvo.parentElement.clientWidth || 300) }); }
       } catch (_) { const alvo = $('ctGoogle'); if (alvo) alvo.remove(); }
     }
     if (cfg.apple && $('ctApple')) {
