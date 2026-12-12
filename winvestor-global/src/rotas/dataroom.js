@@ -10,7 +10,7 @@ const VERSAO_NDA = 'NDA-WG-v1';
 r.use(exigirLogin());
 
 const imovel = req => req.store.imoveis.find(i => i.id === Number(req.params.id) && i.status === 'publicado');
-const usuario = req => req.store.db.usuarios.find(u => u.id === req.usuario.id) || {};
+const usuario = req => require('../auth').usuarioDoReq(req) || {};
 const ndaDe = req => (req.store.db.ndas || []).find(n => n.imovelId === Number(req.params.id) && n.usuarioId === req.usuario.id);
 
 // GET /api/dataroom/minhas/lois → propostas do investidor

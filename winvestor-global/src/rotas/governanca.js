@@ -9,7 +9,7 @@ const { publicar, resumo, historico } = require('./anuncios');
 r.use(exigirLogin('auditor'));
 
 const anuncios = req => req.store.imoveis.filter(i => i.dados);
-const dono = (req, im) => req.store.db.usuarios.find(u => u.id === im.anuncianteId);
+const dono = (req, im) => req.store.db.usuarios.find(u => u.id === im.anuncianteId) || (im.anuncianteId === 'fundador' ? req.store.db.fundadorPerfil : undefined);
 const anunciante = u => (u ? { nome: u.nome, email: u.email, tipoPessoa: u.tipoPessoa || 'pf', perfis: u.perfis || [u.perfil], nivel: u.nivel || 1, pais: u.pais || '' } : null);
 const achar = req => anuncios(req).find(i => i.id === Number(req.params.id));
 

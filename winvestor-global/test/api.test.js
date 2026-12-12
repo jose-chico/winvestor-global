@@ -1141,3 +1141,18 @@ test('Fundador consegue anunciar um imóvel do início ao envio', async () => {
     assert.equal(e.status, 200, JSON.stringify(e.json));
   } finally { if (velho === undefined) delete process.env.FUNDADOR_ACESSO_DIRETO_ATE; else process.env.FUNDADOR_ACESSO_DIRETO_ATE = velho; }
 });
+
+test('Fundador abre o Data Room (Nível 2 do Fundador), aceita o NDA e vê o conteúdo', async () => {
+  const velho = process.env.FUNDADOR_ACESSO_DIRETO_ATE;
+  try {
+    process.env.FUNDADOR_ACESSO_DIRETO_ATE = new Date(Date.now() + 3600000).toISOString();
+    const tf = (await chamar('POST', '/api/auth/apresentacao', {})).json.token;
+    const lista = (await chamar('GET', '/api/imoveis')).json;
+    const im = (lista.imoveis || lista)[0];
+    const a = await chamar('GET', `/api/dataroom/${im.id}`, null, tf);
+    assert.equal(a.status, 200); assert.equal(a.json.acesso.nivel2, true); assert.equal(a.json.acesso.nda, false);
+    assert.equal((await chamar('POST', `/api/dataroom/${im.id}/nda`, { aceite: true }, tf)).status, 201);
+    const b = await chamar('GET', `/api/dataroom/${im.id}`, null, tf);
+    assert.ok(b.json.conteudo);
+  } finally { if (velho === undefined) delete process.env.FUNDADOR_ACESSO_DIRETO_ATE; else process.env.FUNDADOR_ACESSO_DIRETO_ATE = velho; }
+});
