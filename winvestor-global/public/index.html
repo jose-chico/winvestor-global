@@ -35,9 +35,9 @@
 @keyframes aberturaAnel{from{opacity:.9;transform:scale(.2)}to{opacity:0;transform:scale(5)}}
 @keyframes aberturaEntra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes aberturaSeguranca{to{opacity:0;visibility:hidden;pointer-events:none}}
-/* globo da logo: pulsa (zoom suave) e brilha (fluorescente) em ciclo de 4,1 s (8 batidas da música), depois de entrar (para retirar: apague estas 3 linhas) */
-#abertura .ab-logo{animation:aberturaEntra 1s cubic-bezier(.2,.7,.2,1) both,aberturaPulso 4.1s ease-in-out 1.2s infinite;will-change:transform,filter}
-@keyframes aberturaPulso{0%,100%{transform:scale(1);filter:drop-shadow(0 0 6px rgba(70,200,255,.25)) brightness(1)}50%{transform:scale(1.07);filter:drop-shadow(0 0 22px rgba(90,225,255,.8)) drop-shadow(0 0 40px rgba(24,224,96,.35)) brightness(1.18)}}
+/* globo da logo: pulsa (zoom suave) e brilha (fluorescente) em ciclo de 6,1 s (12 batidas da música), depois de entrar (para retirar: apague estas 3 linhas) */
+#abertura .ab-logo{animation:aberturaEntra 1s cubic-bezier(.2,.7,.2,1) both,aberturaPulso 6.1s ease-in-out 1.2s infinite;will-change:transform,filter}
+@keyframes aberturaPulso{0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px rgba(70,200,255,.18)) brightness(1)}50%{transform:scale(1.06);filter:drop-shadow(0 0 12px rgba(90,200,255,.45)) brightness(1.08)}}
 @media (prefers-reduced-motion:reduce){#abertura .ab-logo,#abertura .ab-nome,#abertura .ab-tag,#abertura .ab-sub{animation:none}}
 </style>
 <link rel="stylesheet" href="leaflet.css">
