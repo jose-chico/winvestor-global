@@ -57,20 +57,35 @@
   audio.volume = 1;
   let saindo = false;
 
+  // tenta ligar o som; devolve uma promessa que diz se realmente está tocando com som
   function liberarSom() {
-    if (saindo) return;
+    if (saindo) return Promise.resolve(true);
     audio.muted = false;
     const p = audio.play();
-    if (p && p.catch) p.catch(function () { /* ainda bloqueado: espera o próximo gesto */ });
-    dica.hidden = true;
+    const conferir = function () {
+      return new Promise(function (ok) {
+        setTimeout(function () { ok(!audio.paused && !audio.muted); }, 250);
+      });
+    };
+    if (p && p.then) return p.then(conferir, function () { return false; });
+    return conferir();
   }
+  // no celular o navegador só libera o som quando o dedo LEVANTA (touchend/pointerup/click), não quando encosta;
+  // por isso escuta todos e só para de escutar depois que o som realmente ligou
   function esperarGesto() {
     dica.hidden = false;
-    const ev = ['pointerdown', 'keydown', 'touchstart'];
+    const ev = ['pointerup', 'touchend', 'click', 'keydown'];
     const f = function (e) {
       if (e && e.target && btn.contains(e.target)) return;   // clicar em Entrar não liga a música
-      ev.forEach(function (n) { document.removeEventListener(n, f, true); });
-      liberarSom();
+      liberarSom().then(function (tocando) {
+        if (tocando) {
+          ev.forEach(function (n) { document.removeEventListener(n, f, true); });
+          dica.hidden = true;
+        } else {
+          audio.muted = true;                                   // não deu: volta ao mudo e tenta no próximo toque
+          audio.play().catch(function () { /* segue esperando */ });
+        }
+      });
     };
     ev.forEach(function (n) { document.addEventListener(n, f, true); });
   }
