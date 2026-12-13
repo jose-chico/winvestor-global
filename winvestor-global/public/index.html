@@ -23,7 +23,7 @@
   animation:aberturaEntra 1s .2s cubic-bezier(.2,.7,.2,1) both;transition:transform .9s cubic-bezier(.6,0,.4,1),opacity .9s ease .1s,filter .9s ease}
 #abertura .ab-nome i{font-style:normal;color:#18e060}
 #abertura .ab-tag{margin-top:clamp(40px,9vh,92px);font:700 clamp(13px,1.9vw,27px)/1.2 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#18e060;animation:aberturaEntra 1s .45s cubic-bezier(.2,.7,.2,1) both}
-#abertura .ab-sub{margin-top:clamp(20px,4vh,40px);font:italic 500 clamp(11px,1.7vw,24px)/1.35 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.07em;color:#dcdcdc;max-width:92vw;animation:aberturaEntra 1s .65s cubic-bezier(.2,.7,.2,1) both}
+#abertura .ab-sub{margin-top:clamp(20px,4vh,40px);font:normal 400 clamp(11px,1.7vw,24px)/1.35 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.07em;color:#c9ced3;max-width:92vw;animation:aberturaEntra 1s .65s cubic-bezier(.2,.7,.2,1) both;word-break:keep-all;overflow-wrap:normal;hyphens:none;text-wrap:balance}
 #abertura.saiu .ab-nome{transform:scaleX(.03) scaleY(.12);opacity:0;filter:blur(2px)}
 #abertura .ab-logo,#abertura .ab-tag,#abertura .ab-sub{transition:opacity 1.2s ease}
 #abertura.saiu .ab-logo,#abertura.saiu .ab-tag,#abertura.saiu .ab-sub{opacity:0}
@@ -41,9 +41,9 @@
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="script" href="three.min.js">
 
-<div id="abertura" role="status" aria-label="Carregando Winvestor.Global"><img class="ab-logo" src="assets/logo-winvestor.png" alt=""><div class="ab-nome">WINVESTOR<i>.</i>GLOBAL</div><div class="ab-tag" id="abTag">Somos o que faltava para você</div><div class="ab-sub" id="abSub">Segurança Jurídica e Inteligência para Investir em Imóveis</div></div>
+<div id="abertura" role="status" aria-label="Carregando Winvestor.Global"><img class="ab-logo" src="assets/logo-winvestor.png" alt=""><div class="ab-nome">WINVESTOR<i>.</i>GLOBAL</div><div class="ab-tag" id="abTag">Somos o que faltava para você</div><div class="ab-sub" id="abSub">Segurança Jurídica e Inteligência Imobiliária</div></div>
 <script src="musica-abertura.js"></script>
-<script>(function(){try{var l=localStorage.getItem('wg-idioma')||'pt',T={en:['We are what was missing for you','Legal Security and Intelligence for Investing in Real Estate'],es:['Somos lo que te faltaba','Seguridad Jurídica e Inteligencia para Invertir en Inmuebles'],ar:['نحن ما كان ينقصك','الأمان القانوني والذكاء للاستثمار في العقارات']}[l];if(T){document.getElementById('abTag').textContent=T[0];document.getElementById('abSub').textContent=T[1];if(l==='ar')document.getElementById('abertura').dir='rtl'}}catch(e){}})();</script>
+<script>(function(){try{var l=localStorage.getItem('wg-idioma')||'pt',T={en:['We are what was missing for you','Legal Security and Real Estate Intelligence'],es:['Somos lo que te faltaba','Seguridad Jurídica e Inteligencia Inmobiliaria'],ar:['نحن ما كان ينقصك','الأمان القانوني والذكاء العقاري']}[l];if(T){document.getElementById('abTag').textContent=T[0];document.getElementById('abSub').textContent=T[1];if(l==='ar')document.getElementById('abertura').dir='rtl'}}catch(e){}})();</script>
 <script>
 // sai quando a página terminou de carregar e o globo ficou pronto (mínimo ~3,5 s, some suave em 3,2 s; máximo 8 s)
 (function(){var t0=Date.now(),el=document.getElementById('abertura');function conector(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var n=el.querySelector('.ab-nome').getBoundingClientRect(),x0=n.left+n.width/2,y0=n.top+n.height/2,W=innerWidth,H=innerHeight;
