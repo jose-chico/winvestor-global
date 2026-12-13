@@ -37,7 +37,7 @@
 @keyframes aberturaSeguranca{to{opacity:0;visibility:hidden;pointer-events:none}}
 /* globo da logo: pulsa (zoom suave) e brilha (fluorescente) em ciclo de 6,1 s (12 batidas da música), depois de entrar (para retirar: apague estas 3 linhas) */
 #abertura .ab-logo{animation:aberturaEntra 1s cubic-bezier(.2,.7,.2,1) both,aberturaPulso 6.1s ease-in-out 1.2s infinite;will-change:transform,filter}
-@keyframes aberturaPulso{0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px rgba(70,200,255,.18)) brightness(1)}50%{transform:scale(1.06);filter:drop-shadow(0 0 12px rgba(90,200,255,.45)) brightness(1.08)}}
+@keyframes aberturaPulso{0%,100%{transform:scale(1);filter:drop-shadow(0 0 5px rgba(70,200,255,.22)) brightness(1)}50%{transform:scale(1.06);filter:drop-shadow(0 0 18px rgba(90,215,255,.68)) brightness(1.14)}}
 @media (prefers-reduced-motion:reduce){#abertura .ab-logo,#abertura .ab-nome,#abertura .ab-tag,#abertura .ab-sub{animation:none}}
 </style>
 <link rel="stylesheet" href="leaflet.css">
