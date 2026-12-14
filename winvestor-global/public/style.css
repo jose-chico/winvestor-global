@@ -3220,3 +3220,7 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 .ct-menu button.ct-sep { border-top: 1px solid rgba(255,255,255,.14); margin-top: 6px; padding-top: 12px; }
 /* IR Desk do sócio: aviso único e discreto */
 .ir-sbx-tag { display: inline-block; margin-inline-start: 10px; padding: 2px 9px; border: 1px solid rgba(233,185,73,.55); border-radius: 999px; color: #e9b949; font: 600 11px var(--f-marca); letter-spacing: .06em; vertical-align: middle; }
+
+/* Pedido da diretoria (14/12): em "Oportunidades em Destaque" não mostrar mais o filtro "Polo: …  ×" nem o convite
+   "Calibre seu Match Score em 15 segundos ×". Só esconde: a lógica continua intacta. Para voltar, apague este bloco. */
+#filtroPolo, #mtConvite { display: none !important; }
