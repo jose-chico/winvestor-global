@@ -138,8 +138,8 @@
   // ícone: silencia/ativa
   dica.addEventListener('click', function () {
     if (saindo) return;
-    if (audivel()) { pausadoManual = true; audio.pause(); }
-    else { pausadoManual = false; liberarSom(); }
+    if (audivel()) { pausadoManual = true; window.__wgMusicaMudo = true; audio.pause(); }
+    else { pausadoManual = false; window.__wgMusicaMudo = false; liberarSom(); }
   });
 
   // 1) tenta tocar com som; 2) se o navegador bloquear, toca mudo e liga o som no primeiro gesto
