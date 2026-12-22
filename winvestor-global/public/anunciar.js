@@ -377,7 +377,7 @@
     const vitrine = a => ({ id: a.id, ...F.paraVitrine(a.dados, W().cotacoes ? W().cotacoes() : {}), frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
       situacao: a.dados.situacao || 'pronto', cidade: a.dados.cidade, pais: a.dados.pais, uf: a.dados.uf || null, status: 'publicado', selo: 'auditado', anuncianteId: 'demo',
       brokerage: brokerageDe(a.dados, (st.usuarios.find(x => x.email === a.dono) || {})),
-      selos: F.selosDe(a.dados, a.auditoria && a.auditoria.checklist), creci: F.intermediado(a.dados) && a.auditoria && a.auditoria.checklist && (a.auditoria.checklist.creci || a.auditoria.checklist.licencaUS) ? ((q_ => q_.creci || (q_.licencaEUA ? q_.licencaEUA + ' / ' + (q_.licencaUF || '') : null))(((st.usuarios.find(x => x.email === a.dono) || {}).qualificacao || {})) || null) : null });
+      selos: F.selosDe(a.dados, a.auditoria && a.auditoria.checklist), creci: F.intermediado(a.dados) && a.auditoria && a.auditoria.checklist && (a.auditoria.checklist.creci || a.auditoria.checklist.licencaUS || a.auditoria.checklist.licencaLocal) ? ((q_ => q_.creci || (q_.licencaEUA ? q_.licencaEUA + ' / ' + (q_.licencaUF || '') : null))(((st.usuarios.find(x => x.email === a.dono) || {}).qualificacao || {})) || null) : null });
     return {
       usuario: () => { const x = eu(); if (!x) return null; const { senha, ...pub } = x; return pub; },
       // PDF → campos. Sem servidor só a certidão simulada de exemplo é lida (marca WINV-SIM); PDF real fica para a API
@@ -992,6 +992,7 @@
     h += `<p class="an-sub larga">${esc(u('local'))}</p>`;
     h += camposBase(['pais', 'cep', 'uf', 'cidade', 'bairro', 'endereco']);
     if (F.ehUS(d)) h += campoUS(['condado']);
+    if (window.LicencasPais && F.paisChave) h += camposBase(['licencaLocal', 'licencaLocalValidade']) + LicencasPais.painel(F.paisChave(d));   // diretoria 22/12: licença e documentos por país
     if (S.msgCep) h += `<p class="an-dica larga">${esc(S.msgCep)}</p>`;
     h += `<div class="larga an-mapa-bloco"><div class="an-mapa-topo"><span class="an-dica">${esc(u('mapaDica'))}</span><button type="button" class="j-link" data-acao="geo">${esc(u('localizar'))}</button></div><div class="an-mapa" id="anMapa" role="application" aria-label="${esc(u('local'))}"></div>
       <p class="an-coord">${d.lat !== undefined && d.lat !== '' ? `${Number(d.lat).toFixed(5)}, ${Number(d.lng).toFixed(5)}` : '—'}</p></div>`;

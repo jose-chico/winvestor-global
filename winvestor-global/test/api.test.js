@@ -8,7 +8,7 @@ const path = require('path');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'winv-'));
 fs.copyFileSync(path.join(__dirname, '..', 'data', 'imoveis.json'), path.join(tmp, 'imoveis.json'));
 process.env.DADOS_DIR = tmp;
-process.env.LATENCIA_MS = '0';
+process.env.LATENCIA_MS = '0'; process.env.INSIGHTS_MACRO = process.env.INSIGHTS_MACRO || 'off';
 const app = require('../server');
 
 let srv, base;
@@ -1155,4 +1155,30 @@ test('Fundador abre o Data Room (Nível 2 do Fundador), aceita o NDA e vê o con
     const b = await chamar('GET', `/api/dataroom/${im.id}`, null, tf);
     assert.ok(b.json.conteudo);
   } finally { if (velho === undefined) delete process.env.FUNDADOR_ACESSO_DIRETO_ATE; else process.env.FUNDADOR_ACESSO_DIRETO_ATE = velho; }
+});
+
+test('INSIGHTS: webhook com chave, nota mínima 8, rascunho → publicado por idioma', async () => {
+  const velha = process.env.INSIGHTS_WEBHOOK_CHAVE;
+  try {
+    delete process.env.INSIGHTS_WEBHOOK_CHAVE;
+    assert.equal((await chamar('POST', '/api/insights/webhook', {})).status, 503);
+    process.env.INSIGHTS_WEBHOOK_CHAVE = 'chave-de-teste-123456';
+    const chamarW = async (corpo, chave) => { const r = await fetch(base + '/api/insights/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(chave ? { 'x-insights-chave': chave } : {}) }, body: JSON.stringify(corpo) }); return { status: r.status, json: await r.json() }; };
+    const brief = { titulo: 'Banco Central mantém a Selic e muda o câmbio', resumo: 'Síntese própria em dois parágrafos sobre juros e câmbio, com atribuição à fonte original e link.', fonte: 'Banco Central', fonteUrl: 'https://www.bcb.gov.br', idioma: 'pt', categoria: 'juros_cambio', nota: 9 };
+    assert.equal((await chamarW(brief, 'errada')).status, 401);
+    assert.equal((await chamarW({ ...brief, nota: 5 }, process.env.INSIGHTS_WEBHOOK_CHAVE)).json.ignorado, true);
+    assert.equal((await chamarW({ ...brief, resumo: 'x'.repeat(1500) }, process.env.INSIGHTS_WEBHOOK_CHAVE)).json.erro, 'resumo_longo');
+    const ok = await chamarW(brief, process.env.INSIGHTS_WEBHOOK_CHAVE);
+    assert.equal(ok.status, 201); assert.equal(ok.json.status, 'rascunho');
+    assert.equal((await chamarW(brief, process.env.INSIGHTS_WEBHOOK_CHAVE)).json.duplicado, true);
+    // rascunho não aparece no público
+    assert.equal((await chamar('GET', '/api/insights?idioma=pt')).json.itens.length, 0);
+    assert.equal((await chamar('GET', '/api/insights/moderacao')).status, 401);
+    const tc = (await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'comite123' })).json.token;
+    const mod = (await chamar('GET', '/api/insights/moderacao', null, tc)).json;
+    assert.equal(mod.itens.length, 1); assert.equal(mod.webhookAtivo, true);
+    assert.equal((await chamar('POST', '/api/insights/decidir', { ids: [mod.itens[0].id], acao: 'publicar' }, tc)).json.alterados, 1);
+    assert.equal((await chamar('GET', '/api/insights?idioma=pt', null)).json.itens.length, 1);
+    assert.equal((await chamar('GET', '/api/insights?idioma=en')).json.itens.length, 0); // sem misturar idiomas
+  } finally { if (velha === undefined) delete process.env.INSIGHTS_WEBHOOK_CHAVE; else process.env.INSIGHTS_WEBHOOK_CHAVE = velha; }
 });

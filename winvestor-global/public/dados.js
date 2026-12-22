@@ -739,3 +739,8 @@ Object.assign(TEXTOS.pt, { corrT: 'Corredor de capital', corrAviso: 'Quem tem or
 Object.assign(TEXTOS.en, { corrT: 'Capital corridor', corrAviso: 'People from {o} usually use {a}; you chose {b}. That is fine, this is only a notice.', sugMoedaOrig: 'Suggestion based on your country of origin: {m} currency.' });
 Object.assign(TEXTOS.es, { corrT: 'Corredor de capital', corrAviso: 'Quien tiene origen en {o} suele usar {a}; usted eligió {b}. No hay problema, es solo un aviso.', sugMoedaOrig: 'Sugerencia según su país de origen: moneda {m}.' });
 Object.assign(TEXTOS.ar, { corrT: 'ممر رأس المال', corrAviso: 'من أصلهم من {o} يستخدمون عادةً {a}؛ وقد اخترت {b}. لا بأس، هذا مجرد تنبيه.', sugMoedaOrig: 'اقتراح بحسب بلد المنشأ: عملة {m}.' });
+
+Object.assign(TEXTOS.pt, {insRotulo: 'INSIGHTS'});
+Object.assign(TEXTOS.en, {insRotulo: 'INSIGHTS'});
+Object.assign(TEXTOS.es, {insRotulo: 'INSIGHTS'});
+Object.assign(TEXTOS.ar, {insRotulo: 'INSIGHTS'});

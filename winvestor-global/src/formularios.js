@@ -16,6 +16,13 @@
   const ehUS = a => !!a && ((a.plano && a.plano.mercado === 'us') || PAIS_US.test(String(a.pais || '').trim()));
   const usSo = a => ehUS(a);
   const naoUS = a => !ehUS(a);
+  // País do imóvel → chave de regra de licença (diretoria 22/12: CRECI é exclusivo do Brasil; nos demais países vale a licença local)
+  const PAIS_CHAVES = [['br', /^(brasil|brazil)$/i], ['jp', /^(jap[aã]o|japan|jap[oó]n)$/i], ['sa', /^(ar[aá]bia saudita|saudi arabia|arabia saudita|ksa)$/i], ['in', /^([ií]ndia|india)$/i],
+    ['eu', /^(portugal|espanha|spain|espa[ñn]a|fran[cç]a|france|francia|alemanha|germany|alemania|reino unido|united kingdom|uk|inglaterra|england|it[aá]lia|italy|italia|irlanda|ireland|holanda|pa[ií]ses baixos|netherlands|gr[eé]cia|greece|su[ií][cç]a|switzerland)$/i]];
+  const paisChave = a => { if (!a) return 'br'; if (ehUS(a)) return 'us'; const p = String(a.pais || '').trim(); if (!p) return 'br'; for (const [k, re] of PAIS_CHAVES) if (re.test(p)) return k; return 'outro'; };
+  const licencaLocalCabe = a => intermediado(a) && !['br', 'us'].includes(paisChave(a));
+  const ROTULO_LICENCA = { jp: 'Licença Takken (MLIT ou província)', sa: 'Licença REGA / Fal (Real Estate General Authority)', in: 'Registro RERA do corretor (quando exigido)',
+    eu: 'Licença / registro do país (PT: AMI · ES: registro regional · FR: Carte Pro · DE: §34c GewO · UK: redress scheme + AML/HMRC)', outro: 'Licença profissional local (órgão do país do imóvel)' };
   const m2deSqft = v => (v === '' || v == null || !isFinite(Number(v)) ? null : Math.round(Number(v) * SQFT_M2 * 10) / 10);
   const sqftDeM2 = v => (v === '' || v == null || !isFinite(Number(v)) ? null : Math.round(Number(v) / SQFT_M2));
   const ACRES_SQFT = 43560;
@@ -52,6 +59,8 @@
     { id: 'endereco', rotulo: 'Endereço', tipo: 'texto' },
     { id: 'condicoes', rotulo: 'Condições aceitas (opcional — usadas nos filtros de Comprar)', tipo: 'multi', opcoes: CONDICOES },
     { id: 'estrategia', rotulo: 'Estratégia do ativo (opcional — usada nos filtros de Investir)', tipo: 'opcoes', opcoes: ESTRATEGIAS },
+    { id: 'licencaLocal', rotulo: 'Licença profissional local (órgão do país do imóvel)', rotuloFn: a => ROTULO_LICENCA[paisChave(a)] || ROTULO_LICENCA.outro, tipo: 'texto', quando: a => licencaLocalCabe(a) },
+    { id: 'licencaLocalValidade', rotulo: 'Validade da licença (mês/ano)', tipo: 'data', quando: a => licencaLocalCabe(a) },
     { id: 'pino', rotulo: 'Exibição do endereço', tipo: 'opcoes', opcoes: ['Exato', 'Aproximado'], obrig: true },
     { id: 'lat', rotulo: 'Posição no mapa', tipo: 'numero', obrig: true },
     { id: 'moeda', rotulo: 'Moeda', tipo: 'opcoes', opcoes: ['BRL', 'USD', 'EUR'], obrig: true },
@@ -184,7 +193,7 @@
     a = a || {};
     const esp = a.esp || {}, fin = a.fin || {}, lastro = a.lastro || {};
     const lista = [];
-    BASE.forEach(c => ativo(c, a) && lista.push({ ...c, bloco: 'base', valor: a[c.id] }));
+    BASE.forEach(c => ativo(c, a) && lista.push({ ...c, rotulo: c.rotuloFn ? c.rotuloFn(a) : c.rotulo, bloco: 'base', valor: a[c.id] }));
     if (ehUS(a)) US_CAMPOS.forEach(c => ativo(c, a) && lista.push({ ...c, bloco: 'base', valor: a[c.id] }));
     const g = grupoDe(a.subcategoria);
     // EUA: as áreas em m² são substituídas pelos campos em sq ft (o m² é calculado na exibição)
@@ -291,7 +300,8 @@
     { id: 'midia', rotulo: 'Fotos e descrição adequadas' },
     // itens que só valem para alguns perfis (contratos separados)
     { id: 'mandato', rotulo: 'Mandato escrito conferido: quem assina é o proprietário da matrícula', quando: d => intermediado(d) },
-    { id: 'creci', rotulo: 'CRECI ativo conferido no CRECI / COFECI (consulta manual até a Fase 2)', quando: d => intermediado(d) && !ehUS(d) },
+    { id: 'creci', rotulo: 'CRECI ativo conferido no CRECI / COFECI (consulta manual até a Fase 2)', quando: d => intermediado(d) && paisChave(d) === 'br' },
+    { id: 'licencaLocal', rotulo: 'Licença profissional local conferida no órgão do país do imóvel (ou isenção legal para anúncio direto; consulta manual)', quando: d => licencaLocalCabe(d) },
     { id: 'licencaUS', rotulo: 'State Real Estate License e Brokerage conferidos no órgão do estado emissor (consulta manual)', quando: d => intermediado(d) && ehUS(d) },
     { id: 'projeto', rotulo: 'Documentação do projeto compatível com a modalidade e o estágio declarado', quando: d => ehEmpreendedor(d) }
   ];
@@ -302,7 +312,8 @@
     const c = checklist || {}, s = ['docs'];
     if (c.titularidade) s.push('matricula');
     if (intermediado(d) && c.mandato) s.push('mandato');
-    if (intermediado(d) && !ehUS(d) && c.creci) s.push('creci');
+    if (intermediado(d) && paisChave(d) === 'br' && c.creci) s.push('creci');
+    if (licencaLocalCabe(d) && c.licencaLocal) s.push('creci');
     if (intermediado(d) && ehUS(d) && c.licencaUS) s.push('creci');
     if (ehEmpreendedor(d) && c.projeto) s.push('projeto');
     return s;
@@ -335,7 +346,7 @@
 
   const CONDICOES_LOI = ['À vista', 'Financiado', 'Permuta', 'Estruturada'];
 
-  const FORMULARIOS = { ESTRATEGIAS, CONDICOES, dadosUS, ehUS, US_CAMPOS, SQFT_M2, m2deSqft, sqftDeM2, ACRES_SQFT, TIPOS_US, ESTRATEGIAS_US, checklistPara, selosDe, PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
+  const FORMULARIOS = { paisChave, licencaLocalCabe, ESTRATEGIAS, CONDICOES, dadosUS, ehUS, US_CAMPOS, SQFT_M2, m2deSqft, sqftDeM2, ACRES_SQFT, TIPOS_US, ESTRATEGIAS_US, checklistPara, selosDe, PERFIS_ANUNCIO, MODALIDADES, intermediado, ehEmpreendedor, nomesConferem, CHECKLIST_COMITE, checklistCompleto, dataRoom, CONDICOES_LOI, BASE, FINANCEIRO, GRUPOS, LASTRO, MAPA_GRUPO, grupoDe, campos, completude, preenchido, regiaoDe, tipoDe, paraVitrine };
   if (typeof module !== 'undefined' && module.exports) module.exports = FORMULARIOS;
   else raiz.FORMULARIOS = FORMULARIOS;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -3224,3 +3224,13 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 /* Pedido da diretoria (14/12): em "Oportunidades em Destaque" não mostrar mais o filtro "Polo: …  ×" nem o convite
    "Calibre seu Match Score em 15 segundos ×". Só esconde: a lógica continua intacta. Para voltar, apague este bloco. */
 #filtroPolo, #mtConvite { display: none !important; }
+
+/* INSIGHTS (diretoria 22/12): botão ao lado de PARCERIAS */
+.acesso-ap{gap:18px}
+.nav .ins-btn.ap-btn-nav{margin:6px 0}
+
+/* Licença e documentos por país (diretoria 22/12) */
+.an-lic{border:1px solid rgba(217,174,98,.35);border-radius:10px;padding:8px 12px;background:rgba(217,174,98,.05);font-size:13px;line-height:1.5}
+.an-lic summary{cursor:pointer;font-weight:700;color:var(--ouro-claro,#f2cd84)}
+.an-lic p{margin:8px 0 0;color:#cbd5e1}
+.an-lic p b{color:#fff}
