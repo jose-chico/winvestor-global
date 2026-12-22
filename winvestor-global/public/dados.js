@@ -84,8 +84,13 @@ const IMOVEIS = [
 const COTACOES_PADRAO = {
   USDBRL: { valor: 5.30, variacao: 0.00 },
   EURBRL: { valor: 6.15, variacao: 0.00 },
-  EURUSD: { valor: 1.16, variacao: 0.00 }
-};   // diretriz: a plataforma opera só em BRL, USD e EUR
+  EURUSD: { valor: 1.16, variacao: 0.00 },
+  // moedas do anúncio (diretoria 22/12): só para converter o preço do anúncio; compras, propostas e filtros seguem em BRL, USD e EUR
+  GBPBRL: { valor: 7.00, variacao: 0.00 },
+  JPYBRL: { valor: 0.0353, variacao: 0.00 },
+  SARBRL: { valor: 1.4133, variacao: 0.00 },
+  INRBRL: { valor: 0.0631, variacao: 0.00 }
+};   // o ticker e os filtros operam em BRL, USD e EUR; o anúncio aceita também GBP, JPY, SAR e INR
 
 // Micro-legendas (briefing da diretoria). Fontes informadas pela diretoria.
 const LEGENDAS = [

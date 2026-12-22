@@ -21,7 +21,7 @@
 
   // ---------- Utilidades ----------
   function moeda(valor, cod, compacto) {
-    const loc = { BRL: 'pt-BR', USD: 'en-US', EUR: 'de-DE' }[cod];
+    const loc = { BRL: 'pt-BR', USD: 'en-US', EUR: 'de-DE', GBP: 'en-GB', JPY: 'ja-JP', SAR: 'en-US', INR: 'en-IN' }[cod];
     return new Intl.NumberFormat(loc, { style: 'currency', currency: cod, maximumFractionDigits: compacto ? 1 : 0, notation: compacto ? 'compact' : 'standard' }).format(valor);
   }
   const num = (v, casas) => new Intl.NumberFormat(LOCALE[idioma] === 'ar-AE' ? 'en-US' : LOCALE[idioma], { minimumFractionDigits: casas, maximumFractionDigits: casas }).format(v);
@@ -226,6 +226,11 @@
     } catch (erro) {
       console.warn('Usando cotações de referência:', erro.message);
     }
+    try {   // moedas do anúncio (GBP, JPY, INR); o riyal (SAR) segue a paridade fixa com o dólar. Chamada separada: se falhar, ficam os valores de referência.
+      const r2 = await fetch('https://economia.awesomeapi.com.br/json/last/GBP-BRL,JPY-BRL,INR-BRL');
+      if (r2.ok) { const d2 = await r2.json(); for (const par of ['GBPBRL', 'JPYBRL', 'INRBRL']) if (d2[par] && parseFloat(d2[par].bid) > 0) cotacoes[par] = { valor: parseFloat(d2[par].bid), variacao: parseFloat(d2[par].pctChange) }; }
+    } catch (_) { /* mantém a referência */ }
+    cotacoes.SARBRL = { valor: cotacoes.USDBRL.valor / 3.75, variacao: cotacoes.USDBRL.variacao };
     atualizarCotacoesNaTela();
   }
 
@@ -445,6 +450,7 @@
         ${htmlSelos(im)}
         <div class="modal-grade">
           ${im.us ? `<div class="destaque"><small>USD · ${t('origem')}</small><b>${moeda(usd, 'USD')}</b></div>${im.us.sqft ? `<div><small>sq ft · m²</small><b>${num(im.us.sqft, 0)} sq ft <em>≈ ${num(im.us.m2, 0)} m²</em></b></div>` : ''}` : ''}
+          ${['GBP', 'JPY', 'SAR', 'INR'].includes(im.moeda) && im.valor ? `<div class="destaque"><small>${im.moeda} · ${t('origem')}</small><b>${moeda(im.valor, im.moeda)}</b></div>` : ''}
           <div><small>BRL${im.us ? '' : ' · ' + t('origem')}</small><b>${moeda(im.precoBRL, 'BRL')}</b></div>
           <div><small>USD</small><b>${moeda(usd, 'USD')}</b></div>
           <div><small>EUR</small><b>${moeda(eur, 'EUR')}</b></div>
@@ -2149,7 +2155,7 @@
     tocarDestino: id => selecionarDestinoClique(id),   // mesmo caminho do toque no anel / país (testes)   // destino do globo (anel/país) — também usado nos testes
     // testes: abre a jornada de um imóvel já num passo (ex.: 2 = Deal Room)
     _jornadaTeste(filtro, passo) { const im = IMOVEIS.find(filtro); abrirJornada(im, 'comprar'); J.api = false; for (let i = 0; i < passo; i++) J.feito[i] = true; J.passo = passo; renderizarJornada(); return im.pais; },
-    cotacoes: () => ({ USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor, EURUSD: cotacoes.EURUSD.valor }),
+    cotacoes: () => ({ USDBRL: cotacoes.USDBRL.valor, EURBRL: cotacoes.EURBRL.valor, EURUSD: cotacoes.EURUSD.valor, GBPBRL: cotacoes.GBPBRL.valor, JPYBRL: cotacoes.JPYBRL.valor, SARBRL: cotacoes.SARBRL.valor, INRBRL: cotacoes.INRBRL.valor }),
     publicar(im) {
       const i = IMOVEIS.findIndex(x => x.id === im.id);
       if (i >= 0) IMOVEIS.splice(i, 1, im); else IMOVEIS.unshift(im);

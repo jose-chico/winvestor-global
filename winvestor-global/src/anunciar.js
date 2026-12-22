@@ -1085,9 +1085,10 @@
   function conversao() {
     const v = Number(S.d.valor) || 0; if (!v || !W().cotacoes) return '';
     const c = W().cotacoes(), m = S.d.moeda || 'BRL';
-    const brl = m === 'USD' ? v * c.USDBRL : m === 'EUR' ? v * c.EURBRL : v;
+    const taxaBRL = { BRL: 1, USD: c.USDBRL, EUR: c.EURBRL, GBP: c.GBPBRL, JPY: c.JPYBRL, SAR: c.SARBRL, INR: c.INRBRL };
+    const brl = v * (taxaBRL[m] || 1);
     const outros = { BRL: brl, USD: brl / c.USDBRL, EUR: brl / c.EURBRL };
-    return '≈ ' + ['BRL', 'USD', 'EUR'].filter(k => k !== m).map(k => W().moeda(outros[k], k)).join(' · ');
+    return '≈ ' + ['USD', 'BRL', 'EUR'].filter(k => k !== m).map(k => W().moeda(outros[k], k)).join(' · ');   // o dólar vem primeiro
   }
 
   // ---------- passo 4: detalhes (específicos + financeiro) ----------

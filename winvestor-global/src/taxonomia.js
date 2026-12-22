@@ -216,13 +216,14 @@
 
   // Diretriz de moedas e câmbio: a plataforma opera exclusivamente em BRL, USD e EUR
   const MOEDAS = ['BRL', 'USD', 'EUR'];
+  const MOEDAS_ANUNCIO = ['BRL', 'USD', 'EUR', 'GBP', 'JPY', 'SAR', 'INR'];   // moedas aceitas no anúncio (diretoria 22/12)
 
   // ---------- consultas ----------
   const indice = {};
   CATEGORIAS.forEach(c => c.grupos.forEach(g => g.subcategorias.forEach(s => { indice[s.id] = { categoria: c, grupo: g, subcategoria: s }; })));
 
   const TAXONOMIA = {
-    FRENTES, CATEGORIAS, STATUS, MOBILIARIO, COM_MOBILIARIO, SELOS, MOEDAS,
+    FRENTES, CATEGORIAS, STATUS, MOBILIARIO, COM_MOBILIARIO, SELOS, MOEDAS, MOEDAS_ANUNCIO,
     frente: id => FRENTES.find(f => f.id === id) || null,
     categoria: id => CATEGORIAS.find(c => c.id === id) || null,
     status: id => STATUS.find(s => s.id === (MIGRA_STATUS[id] || id)) || null,

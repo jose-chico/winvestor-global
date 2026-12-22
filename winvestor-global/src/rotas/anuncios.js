@@ -29,7 +29,7 @@ function limpar(b) {
   if (d.mobiliario !== undefined && !TX.mobiliario(d.mobiliario)) delete d.mobiliario;
   if (d.estrategia !== undefined && !F.ESTRATEGIAS.includes(d.estrategia)) delete d.estrategia;   // filtros de Investir: só valores conhecidos
   if (d.condicoes !== undefined) d.condicoes = Array.isArray(d.condicoes) ? d.condicoes.filter(c => F.CONDICOES.includes(c)) : [];   // filtros de Comprar
-  if (d.moeda && !TX.MOEDAS.includes(d.moeda)) delete d.moeda;
+  if (d.moeda && !TX.MOEDAS_ANUNCIO.includes(d.moeda)) delete d.moeda;
   // Etapa 1 do Anunciar: pacote, prazo e Aceleração (validados pela tabela da diretoria)
   if (d.plano !== undefined) { d.plano = PL.limpar(d.plano); if (!d.plano) delete d.plano; }
   if (d.perfilAnuncio !== undefined && !F.PERFIS_ANUNCIO.includes(d.perfilAnuncio)) delete d.perfilAnuncio;
@@ -157,7 +157,7 @@ r.post('/:id/contrato', exigirLogin('anunciante'), rota(async (req, res) => {
 // Publicação (chamada pelo Painel de Governança): entra na vitrine, no mapa e no globo como "Validado"
 async function publicar(req, im, auditoria) {
   let cot = {};
-  try { const c = (await prov.cambio.cotacoes()).cotacoes; cot = { USDBRL: c.USDBRL && c.USDBRL.valor, EURBRL: c.EURBRL && c.EURBRL.valor }; } catch (_) { /* usa a taxa padrão */ }
+  try { const c = (await prov.cambio.cotacoes()).cotacoes; const ref = prov.cambio.referenciaAnuncio || {}; cot = { USDBRL: c.USDBRL && c.USDBRL.valor, EURBRL: c.EURBRL && c.EURBRL.valor, GBPBRL: ref.GBPBRL, JPYBRL: ref.JPYBRL, INRBRL: ref.INRBRL, SARBRL: c.USDBRL && c.USDBRL.valor / 3.75 }; } catch (_) { /* usa a taxa padrão */ }
   const d = im.dados;
   const dono = req.store.db.usuarios.find(u => u.id === im.anuncianteId) || {};
   im.selos = F.selosDe(d, auditoria && auditoria.checklist);

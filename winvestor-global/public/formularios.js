@@ -63,7 +63,7 @@
     { id: 'licencaLocalValidade', rotulo: 'Validade da licença (mês/ano)', tipo: 'data', quando: a => licencaLocalCabe(a) },
     { id: 'pino', rotulo: 'Exibição do endereço', tipo: 'opcoes', opcoes: ['Exato', 'Aproximado'], obrig: true },
     { id: 'lat', rotulo: 'Posição no mapa', tipo: 'numero', obrig: true },
-    { id: 'moeda', rotulo: 'Moeda', tipo: 'opcoes', opcoes: ['BRL', 'USD', 'EUR'], obrig: true },
+    { id: 'moeda', rotulo: 'Moeda', tipo: 'opcoes', opcoes: ['BRL', 'USD', 'EUR', 'GBP', 'JPY', 'SAR', 'INR'], obrig: true },
     { id: 'valor', rotulo: 'Valor pedido', tipo: 'moeda', obrig: true },
     { id: 'iptu', rotulo: 'IPTU / ITR anual', tipo: 'moeda' },
     { id: 'condominio', rotulo: 'Condomínio mensal', tipo: 'moeda' },
@@ -272,7 +272,7 @@
       hoa: num(a.hoa) || 0, hoaPeriodo: a.hoaPeriodo || '', propertyTax: num(a.propertyTax) || 0, estrategia: Array.isArray(a.estrategiaUS) ? a.estrategiaUS : [], quartos: (a.esp || {}).quartos || '', banheiros: (a.esp || {}).banheiros || '' };
   }
   function paraVitrine(a, cot) {
-    const taxa = a.moeda === 'USD' ? num(cot && cot.USDBRL) || 5.4 : a.moeda === 'EUR' ? num(cot && cot.EURBRL) || 6.2 : 1;
+    const taxa = a.moeda === 'USD' ? num(cot && cot.USDBRL) || 5.4 : a.moeda === 'EUR' ? num(cot && cot.EURBRL) || 6.2 : ({ GBP: 7.0, JPY: 0.0353, SAR: 1.4133, INR: 0.0631 }[a.moeda] ? num(cot && cot[a.moeda + 'BRL']) || { GBP: 7.0, JPY: 0.0353, SAR: 1.4133, INR: 0.0631 }[a.moeda] : 1);
     const fin = a.fin || {}, esp = a.esp || {};
     const aluguelAno = num(esp.aluguelAtual) * 12;
     const rent = num(fin.yield) || num(fin.tir) || (aluguelAno && num(a.valor) ? (aluguelAno / num(a.valor)) * 100 : 0);
@@ -283,7 +283,7 @@
       tipo: tipoDe(a), regiao: regiaoDe(a.pais, num(a.lat), num(a.lng)), lat: pos(a.lat), lng: pos(a.lng),
       precoBRL: Math.round(num(a.valor) * taxa), moeda: a.moeda || 'BRL', valor: num(a.valor),
       rentabilidade: Math.round(rent * 10) / 10, match: Math.min(98, Math.round(60 + c * 0.38)), completude: c,
-      moedaForte: a.moeda === 'USD' || a.moeda === 'EUR',
+      moedaForte: a.moeda === 'USD' || a.moeda === 'EUR' || a.moeda === 'GBP',
       finalidade: a.frente === 'investimento' ? 'investir' : 'comprar', estrategia: ESTRATEGIAS.includes(a.estrategia) ? a.estrategia : '', condicoes: Array.isArray(a.condicoes) ? a.condicoes.filter(c => CONDICOES.includes(c)) : [],
       titulo: typeof a.titulo === 'string' ? { pt: a.titulo } : a.titulo, fotos: a.fotos || [],
       emp: empDe(a), us: dadosUS(a)

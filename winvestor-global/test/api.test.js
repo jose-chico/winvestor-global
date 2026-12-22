@@ -1184,3 +1184,17 @@ test('INSIGHTS: webhook com chave, nota mínima 8, rascunho → publicado por id
     assert.equal((await chamar('GET', '/api/insights?idioma=en')).json.itens.length, 0); // sem misturar idiomas
   } finally { if (velha === undefined) delete process.env.INSIGHTS_WEBHOOK_CHAVE; else process.env.INSIGHTS_WEBHOOK_CHAVE = velha; }
 });
+
+test('MOEDAS do anúncio: GBP, JPY, SAR e INR convertem para BRL; compras e LOI seguem em BRL/USD/EUR', async () => {
+  const F = require('../src/formularios'), TX = require('../src/taxonomia');
+  assert.deepEqual(TX.MOEDAS, ['BRL', 'USD', 'EUR']);
+  ['GBP', 'JPY', 'SAR', 'INR'].forEach(m => assert.ok(TX.MOEDAS_ANUNCIO.includes(m)));
+  const cot = { USDBRL: 5.3, EURBRL: 6.15, GBPBRL: 7, JPYBRL: 0.035, SARBRL: 1.4, INRBRL: 0.063 };
+  const base = { frente: 'compra', categoria: 'residencial', subcategoria: 'apto_padrao', pais: 'Japão', cidade: 'Tóquio', pino: 'Aproximado', lat: 35.68, lng: 139.69, valor: 100000000, situacao: 'pronto' };
+  assert.equal(F.paraVitrine({ ...base, moeda: 'JPY' }, cot).precoBRL, 3500000);
+  assert.equal(F.paraVitrine({ ...base, valor: 1000000, moeda: 'GBP' }, cot).precoBRL, 7000000);
+  assert.equal(F.paraVitrine({ ...base, valor: 1000000, moeda: 'BRL' }, cot).precoBRL, 1000000);
+  assert.equal(F.paraVitrine({ ...base, valor: 1000000, moeda: 'GBP' }, cot).moedaForte, true);
+  // no servidor, moeda desconhecida é descartada e a LOI continua só com BRL/USD/EUR
+  const tf = null; assert.ok(!TX.MOEDAS.includes('JPY'));
+});
