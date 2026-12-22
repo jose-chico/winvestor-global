@@ -8,7 +8,7 @@
 // A versão oficial é a em português; as telas em outros idiomas mostram o texto oficial com aviso.
 // =====================================================
 (function (raiz) {
-  const VERSOES = { anunciantes: 'CA-WG-1.0-2026-11', empreendedores: 'CE-WG-1.0-2026-11' };
+  const VERSOES = { anunciantes: 'CA-WG-1.1-2026-12', empreendedores: 'CE-WG-1.0-2026-11' };
   const FORO = '[Cidade/UF da sede da Winvestor.Global — a definir]';
   const tipoDoPerfil = p => (p === 'empreendedor' ? 'empreendedores' : 'anunciantes');
 
@@ -22,11 +22,11 @@
         { t: 'Cláusula 2ª — Vitrine Ativa, Busca Inteligente e Aceleração Opcional', p: [
           'Vitrine ativa e inteligência preditiva: todos os planos contemplam o motor de inteligência preditiva, análise comportamental e busca ativa para conectar o imóvel ou carteira a compradores e investidores no Brasil e em polos internacionais, sem promessa de venda ou negócio em prazo certo.',
           'Aceleração opcional: a contratação de campanhas adicionais de Aceleração nas janelas de 15 dias, 1 mês (30 dias) ou até 3 meses (90 dias) é facultativa, cobrada separadamente e não substitui nem abate as remunerações variáveis previstas na Cláusula 3ª.'] },
-        { t: 'Cláusula 3ª — Remuneração Variável e Comissionamento no Êxito', p: ['Sem prejuízo dos valores da assinatura/pacote e eventual Aceleração, o Anunciante obriga-se a pagar à Winvestor.Global a remuneração variável abaixo sempre que a venda, transação ou financiamento decorrer de apresentação, conexão, lead ou intermediação originada na plataforma:'],
+        { t: 'Cláusula 3ª — Taxa de Plataforma & Tecnologia (no Êxito)', p: ['Sem prejuízo dos valores da assinatura/pacote e eventual Aceleração, o Anunciante obriga-se a pagar à Winvestor.Global a Taxa de Plataforma & Tecnologia abaixo sempre que a venda, transação ou financiamento decorrer de apresentação, conexão, lead ou intermediação originada na plataforma. A taxa remunera a infraestrutura tecnológica, a verificação documental e a conexão internacional, é calculada conforme o país do imóvel indicado no Quadro Resumo (1,0% no Brasil; 0,5% nos demais países, inclusive Estados Unidos) e não se confunde com a comissão de intermediação local, devida somente ao corretor ou à imobiliária habilitados no país do imóvel:'],
           tabela: [
-            ['Proprietário (Avulso)', '3,0% (referência contratual) sobre a compra e venda concluída + 1,0% sobre financiamento bancário, quando aplicável.', 'Incide sobre o valor total do negócio fechado e, quando houver financiamento bancário, sobre o montante financiado.'],
-            ['Corretor de Imóveis e Imobiliária', '1,0% sobre a compra e venda concluída + 1,0% sobre financiamento bancário, quando aplicável.', 'Incide sobre o valor da operação concluída com comprador ou investidor originado pela plataforma, respeitando a atuação profissional habilitada.'],
-            ['Incorporadora (Unidades / Carteira)', 'Percentual/regra de êxito acordada no Quadro Resumo (referência de 1,0% sobre venda concluída + 1,0% sobre financiamento bancário, quando aplicável, sem duplicidade de cobrança).', 'Incide sobre cada unidade ou ativo comercializado por meio da plataforma, vedada a cobrança em duplicidade sobre o mesmo fechamento.']] },
+            ['Proprietário (Avulso)', '1,0% (Brasil) ou 0,5% (demais países, inclusive Estados Unidos) sobre a compra e venda concluída + 1,0% sobre financiamento bancário, quando aplicável.', 'Incide sobre o valor total do negócio fechado e, quando houver financiamento bancário, sobre o montante financiado.'],
+            ['Corretor de Imóveis e Imobiliária', '1,0% (Brasil) ou 0,5% (demais países, inclusive Estados Unidos) sobre a compra e venda concluída + 1,0% sobre financiamento bancário, quando aplicável.', 'Incide sobre o valor da operação concluída com comprador ou investidor originado pela plataforma, respeitando a atuação profissional habilitada. A comissão de intermediação local, quando devida, é do corretor ou da imobiliária habilitados e não integra esta taxa.'],
+            ['Incorporadora (Unidades / Carteira)', 'Taxa de Plataforma & Tecnologia acordada no Quadro Resumo (referência de 1,0% no Brasil ou 0,5% nos demais países, sobre venda concluída + 1,0% sobre financiamento bancário, quando aplicável, sem duplicidade de cobrança).', 'Incide sobre cada unidade ou ativo comercializado por meio da plataforma, vedada a cobrança em duplicidade sobre o mesmo fechamento.']] },
         { t: 'Cláusula 4ª — Campos Obrigatórios, Sem Chancela Sem Documentação, CRECI/COFECI e Sigilo', p: [
           'Sem campos obrigatórios não há chancela nem publicação: o Anunciante declara ciência e concordância de que sem o preenchimento integral dos campos obrigatórios e o envio da documentação exigida, não é possível, sob qualquer hipótese, a chancela, validação institucional ou publicação ativa do anúncio na Winvestor.Global. Investidores e compradores — inclusive à distância ou no exterior — exigem segurança jurídica e comprovação documental, sendo esta regra essencial da plataforma.',
           'CRECI ativo, checagem COFECI e multa por irregularidade: Corretores e Imobiliárias declaram sob as penas da lei possuir inscrição ativa e regular no CRECI, sujeita à validação/checagem perante o COFECI e conselho regional, devendo mantê-la válida durante toda a vigência. A irregularidade, suspensão, cancelamento ou falsidade autoriza a PLATAFORMA a bloquear/excluir imediatamente os anúncios, rescindir por justa causa sem reembolso do período pago e aplicar multa contratual de 20% (vinte por cento) sobre o valor do pacote (ou piso mínimo fixado), sem prejuízo de perdas e danos e comunicações legais cabíveis.',
@@ -66,10 +66,10 @@
 
   // remuneração variável que entra no Quadro Resumo, conforme o perfil / a modalidade
   const REMUNERACAO = {
-    proprietario: '3,0% sobre a compra e venda concluída (referência) + 1,0% sobre o financiamento bancário, quando aplicável',
-    corretor: '1,0% sobre a compra e venda concluída + 1,0% sobre o financiamento bancário, quando aplicável',
-    imobiliaria: '1,0% sobre a compra e venda concluída + 1,0% sobre o financiamento bancário, quando aplicável',
-    incorporador: '1,0% por unidade vendida (referência) + 1,0% sobre o financiamento bancário, quando aplicável, sem duplicidade',
+    proprietario: '1,0% (Brasil) ou 0,5% (demais países, inclusive Estados Unidos) sobre a compra e venda concluída + 1,0% sobre o financiamento bancário, quando aplicável',
+    corretor: '1,0% (Brasil) ou 0,5% (demais países, inclusive Estados Unidos) sobre a compra e venda concluída + 1,0% sobre o financiamento bancário, quando aplicável',
+    imobiliaria: '1,0% (Brasil) ou 0,5% (demais países, inclusive Estados Unidos) sobre a compra e venda concluída + 1,0% sobre o financiamento bancário, quando aplicável',
+    incorporador: '1,0% (Brasil) ou 0,5% (demais países) por unidade vendida (referência) + 1,0% sobre o financiamento bancário, quando aplicável, sem duplicidade',
     cri: 'Modalidade 1 — CRI: 1,5% sobre o capital captado (referência), sem 0,5% de VGV',
     projeto_unico: 'Modalidade 2 — Projeto Único: 1,0% a 5,0% sobre o capital captado (a fixar) + 0,5% sobre o VGV',
     cotas: 'Modalidade 3 — Sociedade / Cotas: êxito sobre a cota ou participação alienada + 0,5% sobre o VGV',
@@ -79,15 +79,16 @@
   const NOME_MOD = { cri: 'CRI (ativo existente)', projeto_unico: 'Projeto Único', cotas: 'Sociedade / Cotas', unidades: 'Comercialização de Unidades' };
   const mascarar = doc => { if (String(doc || '').includes('•')) return String(doc); const d = String(doc || '').replace(/\D/g, ''); return d ? d.replace(/\d(?=\d{2})/g, '•') : ''; };
 
-  // ---------- EUA (diretoria 07/12): sem comissão / sem VGV; a Winvestor.Global não é Real Estate Broker ----------
-  const NOTA_US_CHECKOUT = 'Tabela US Market (USD) — Sem comissão sobre venda (0% VGV): precificação calibrada cerca de 20% abaixo dos custos médios de distribuição internacional nos Estados Unidos. Inclui vitrine global, tradução automática, conversão USD/BRL e sq ft/m², e curadoria de conformidade.';
-  const CLAUSULA_US = 'A Winvestor.Global não atua como Real Estate Broker ou intermediária imobiliária nos Estados Unidos e não cobra comissão, corretagem ou percentual sobre o valor de venda (VGV). O valor contratado refere-se exclusivamente à disponibilização de infraestrutura tecnológica, publicação internacional, conversão multimétrica/multilíngue e exposição qualificada do anúncio.';
+  // ---------- EUA (diretoria 07/12; atualizado em 22/12): assinatura + Taxa de Plataforma & Tecnologia de 0,5% só no êxito, sem comissão de corretagem; a Winvestor.Global não é Real Estate Broker ----------
+  const NOTA_US_CHECKOUT = 'Tabela US Market (USD) — Sem comissão de corretagem: assinatura em USD + Taxa de Plataforma & Tecnologia de 0,5% apenas no êxito (venda concluída). Precificação calibrada cerca de 20% abaixo dos custos médios de distribuição internacional nos Estados Unidos. Inclui vitrine global, tradução automática, conversão USD/BRL e sq ft/m², e curadoria de conformidade.';
+  const CLAUSULA_US = 'A Winvestor.Global não atua como Real Estate Broker ou intermediária imobiliária nos Estados Unidos. A assinatura e a Taxa de Plataforma & Tecnologia (0,5% sobre a venda concluída, apenas no êxito) remuneram exclusivamente a disponibilização de infraestrutura tecnológica, publicação internacional, conversão multimétrica/multilíngue, verificação documental e exposição qualificada do anúncio, e não constituem comissão de corretagem. Eventual comissão de corretagem é devida somente ao corretor licenciado no estado.';
   const ehQuadroUS = linhas => (linhas || []).some(l => l[0] === 'Tabela US Market (USD)');
   const TEXTOS_US = { anunciantes: { ...TEXTOS.anunciantes,
     subtitulo: 'Contrato de Adesão e Vitrine Ativa — Mercado dos Estados Unidos (US Market, USD) · Aplicável a Proprietários (Owner/FSBO), Corretores (Sales Associate/Agent) e Imobiliárias/Incorporadoras (Brokerage/Developer)',
     clausulas: TEXTOS.anunciantes.clausulas.map((cl, i) => i === 2
-      ? { t: 'Cláusula 3ª — Remuneração Exclusivamente por Assinatura (Sem Comissão e Sem VGV)', p: [
-          'Remuneração exclusivamente por assinatura/pacote de exposição: a receita da plataforma decorre unicamente da contratação do plano mensal/periódico de publicação e visibilidade internacional em dólar (USD), sem qualquer vínculo com o fechamento ou a intermediação da transação imobiliária.',
+      ? { t: 'Cláusula 3ª — Assinatura e Taxa de Plataforma & Tecnologia (no Êxito)', p: [
+          'Assinatura/pacote de exposição: a contratação do plano mensal/periódico de publicação e visibilidade internacional em dólar (USD) é devida independentemente do fechamento da transação.',
+          'Taxa de Plataforma & Tecnologia no êxito: 0,5% sobre o valor da venda concluída originada na plataforma, cobrada como serviço de tecnologia e infraestrutura, nos termos do Quadro Resumo.',
           'Cláusula obrigatória (EUA): ' + CLAUSULA_US] }
       : i === 3
         ? { t: 'Cláusula 4ª — Campos Obrigatórios, Habilitação Estadual, Titularidade e Sigilo (EUA)', p: [
@@ -121,8 +122,8 @@
       linhas.push(['Perfil Selecionado', NOME_PERFIL[perfil] || '—']);
       linhas.push(['Pacote, Imóvel/Carteira e Prazo', 'Imóvel ' + (an.codigo || 'em rascunho') + (d.titulo ? ' — ' + d.titulo : '') + ' · Pacote e vigência definidos na contratação do pacote']);
       linhas.push(['Mensalidade e Aceleração', 'Valor do ciclo/pacote + Aceleração opcional (15 dias / 1 mês / até 3 meses), se contratada']);
-      if (usMkt) linhas.push(['Remuneração', 'Exclusivamente por assinatura/pacote de exposição em USD. Sem comissão, corretagem ou percentual sobre o valor de venda (0% VGV).']);
-      else linhas.push(['Percentual Variável no Fechamento', REMUNERACAO[perfil] || '—']);
+      if (usMkt) linhas.push(['Taxa de Plataforma & Tecnologia (no êxito)', 'Assinatura/pacote de exposição em USD + 0,5% sobre a venda concluída, apenas no êxito, cobrada como serviço de tecnologia e infraestrutura. Não é comissão de corretagem.']);
+      else linhas.push(['Taxa de Plataforma & Tecnologia (no êxito)', REMUNERACAO[perfil] || '—']);
     }
     if (usMkt) linhas.push(['Nota da tabela de preços (checkout EUA)', NOTA_US_CHECKOUT]);
     if (usMkt) linhas.push(['Tabela US Market (USD)', 'Tabela US Market (USD): aplicável a imóveis localizados nos Estados Unidos. Já contempla distribuição internacional para investidores brasileiros e globais, conversão automática de métricas (sq ft / m²) e moedas (USD / BRL), adaptação multilíngue e curadoria de conformidade.']);

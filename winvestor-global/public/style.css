@@ -3234,3 +3234,11 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 .an-lic summary{cursor:pointer;font-weight:700;color:var(--ouro-claro,#f2cd84)}
 .an-lic p{margin:8px 0 0;color:#cbd5e1}
 .an-lic p b{color:#fff}
+
+/* Resumo financeiro com linhas separadas (diretoria 22/12) */
+.j-taxas{margin:12px 0;padding:10px 12px;border:1px solid rgba(217,174,98,.35);border-radius:10px;background:rgba(217,174,98,.05)}
+.j-taxas h4{margin:0 0 6px;font-size:13px;color:var(--ouro-claro,#f2cd84)}
+.j-taxas dl{margin:0;display:grid;gap:6px}
+.j-taxas dl>div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.j-taxas dt{color:#cbd5e1}.j-taxas dd{margin:0;color:#fff;font-weight:600;text-align:end}
+.j-taxas small{display:block;margin-top:8px;color:#9aa3b5;font-size:11.5px;line-height:1.4}

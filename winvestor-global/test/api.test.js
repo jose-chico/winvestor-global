@@ -141,7 +141,7 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.erro, 'contrato_pendente');
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: false }, ta)).json.erro, 'aceite_obrigatorio');
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true, versao: 'velha' }, ta)).json.erro, 'versao_desatualizada');
-  const ct = (await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true, versao: 'CA-WG-1.0-2026-11' }, ta)).json.anuncio.contrato;
+  const ct = (await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true, versao: 'CA-WG-1.1-2026-12' }, ta)).json.anuncio.contrato;
   assert.equal(ct.tipo, 'anunciantes'); assert.equal(ct.perfil, 'proprietario'); assert.match(ct.hash, /^[0-9a-f]{64}$/);
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.anuncio.status, 'em_auditoria');
   // IR Desk · Fase 1: a cobrança do pacote ficou gravada com os 4 metadados obrigatórios
@@ -160,7 +160,7 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   const dossie = (await chamar('GET', `/api/governanca/anuncios/${a.id}`, null, tc)).json;
   assert.ok(dossie.anuncio.dados.lastro.matricula); assert.equal(dossie.checklist.length, 6);
   const ac = dossie.anuncio.contratoAceite;
-  assert.ok(ac.ip && ac.em && ac.usuarioId); assert.ok(ac.quadro.some(l => l[0] === 'Percentual Variável no Fechamento' && l[1].startsWith('3,0%')));
+  assert.ok(ac.ip && ac.em && ac.usuarioId); assert.ok(ac.quadro.some(l => l[0] === 'Taxa de Plataforma & Tecnologia (no êxito)' && l[1].startsWith('1,0% (Brasil) ou 0,5%')));
   assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/ajuste`, { nota: '' }, tc)).json.erro, 'nota_obrigatoria');
   assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/ajuste`, { nota: 'Matrícula vencida' }, tc)).json.anuncio.status, 'ajuste_solicitado');
   await chamar('PUT', `/api/anuncios/${a.id}`, { lastro: { matricula: true, onus: true, escritura: true } }, ta);
@@ -716,11 +716,13 @@ test('EUA (PDF 07/12): contrato sem comissão/VGV, cláusula Real Estate Broker,
   const C = require('../src/contratos'), PL = require('../src/planos');
   const q = C.quadro({ nome: 'A', tipoPessoa: 'pf', qualificacao: {} }, { codigo: 'X', dados: { perfilAnuncio: 'corretor', plano: { mercado: 'us' } } });
   const txt = C.canonico('anunciantes', q);
-  assert.match(txt, /não atua como Real Estate Broker/); assert.doesNotMatch(txt, /Comissionamento no Êxito/); assert.ok(!q.some(l => l[0] === 'Percentual Variável no Fechamento'));
-  assert.ok(q.some(l => l[0] === 'Nota da tabela de preços (checkout EUA)' && /0% VGV/.test(l[1])));
+  assert.match(txt, /não atua como Real Estate Broker/); assert.doesNotMatch(txt, /Comissionamento/); assert.match(txt, /Taxa de Plataforma & Tecnologia/); assert.match(txt, /0,5%/);
+  assert.ok(!q.some(l => l[0] === 'Percentual Variável no Fechamento'));
+  assert.ok(q.some(l => l[0] === 'Taxa de Plataforma & Tecnologia (no êxito)' && /0,5%/.test(l[1]) && /Não é comissão de corretagem/.test(l[1])));
+  assert.ok(q.some(l => l[0] === 'Nota da tabela de preços (checkout EUA)' && /0,5%/.test(l[1]) && !/0% VGV/.test(l[1])));
   assert.ok(q.some(l => l[0] === 'Tabela US Market (USD)'));   // as duas notas permanecem
   const br = C.quadro({ nome: 'A', tipoPessoa: 'pf', qualificacao: {} }, { codigo: 'X', dados: { perfilAnuncio: 'corretor' } });
-  assert.match(C.canonico('anunciantes', br), /Comissionamento no Êxito/);   // Brasil não muda
+  assert.match(C.canonico('anunciantes', br), /1,0% \(Brasil\) ou 0,5% \(demais países/); assert.doesNotMatch(C.canonico('anunciantes', br), /Comissionamento/);   // 1% Brasil, 0,5% demais países (diretoria 22/12)
   assert.notEqual(C.canonico('anunciantes', q), C.canonico('anunciantes', br));
   assert.equal(PL.USD_POR_IMOVEL.i4, 29);
 });
@@ -1135,7 +1137,7 @@ test('Fundador consegue anunciar um imóvel do início ao envio', async () => {
     assert.equal(s.status, 200, JSON.stringify(s.json));
     const p = await chamar('PUT', `/api/anuncios/${id}`, { plano: { grupo: 'proprietario', perfil: 'proprietario', pacote: 'avulso', prazo: 3, acel: 'm1', ok: true, okEm: '2026-12-11T12:00:00Z' } }, tf);
     assert.equal(p.status, 200, JSON.stringify(p.json));
-    const ct = await chamar('POST', `/api/anuncios/${id}/contrato`, { aceite: true, versao: 'CA-WG-1.0-2026-11' }, tf);
+    const ct = await chamar('POST', `/api/anuncios/${id}/contrato`, { aceite: true, versao: 'CA-WG-1.1-2026-12' }, tf);
     assert.equal(ct.status, 200, JSON.stringify(ct.json));
     const e = await chamar('POST', `/api/anuncios/${id}/enviar`, null, tf);
     assert.equal(e.status, 200, JSON.stringify(e.json));

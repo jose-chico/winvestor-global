@@ -3,7 +3,7 @@
 // Fonte: "Modelo Comercial, Planos e Comissionamento" e "Fluxo de Anúncio, Pacotes, KYC e Pagamento"
 // (diretoria, 2026). Valores são as mensalidades sugeridas de referência, em BRL.
 // Busca ativa e inteligência preditiva já vêm em todo plano: não existe taxa básica de impulsionamento.
-// Aceleração é opcional (15 dias, 1 mês ou até 3 meses) e não duplica comissões nem os 0,5% do VGV.
+// Aceleração é opcional (15 dias, 1 mês ou até 3 meses) e não duplica taxas de fechamento nem os 0,5% do VGV.
 // Pagamento online (PIX, cartão, boleto, TED) entra na Fase 2, após o CNPJ: por ora nada é cobrado.
 // =====================================================
 (function (raiz) {
@@ -44,13 +44,13 @@
     // empreendedor: a "faixa" é a modalidade; entrada a partir de R$ 3.000 + mensalidade conforme o porte (curadoria)
     empreendedor: [
       P('cri', L('CRI — ativo existente', 'CRI — existing asset', 'CRI — activo existente', 'CRI — أصل قائم'), 0, null, null,
-        { regra: L('Anúncio + êxito sobre o capital captado. Sem os 0,5% do VGV.', 'Listing + success fee on capital raised. No 0.5% of GDV.', 'Anuncio + éxito sobre el capital captado. Sin el 0,5% del VGV.', 'إعلان + عمولة نجاح على رأس المال المجموع. دون 0.5% من إجمالي المبيعات.') }),
+        { regra: L('Anúncio + êxito sobre o capital captado. Sem os 0,5% do VGV.', 'Listing + success fee on capital raised. No 0.5% of GDV.', 'Anuncio + éxito sobre el capital captado. Sin el 0,5% del VGV.', 'إعلان + رسوم نجاح على رأس المال المجموع. دون 0.5% من إجمالي المبيعات.') }),
       P('projeto_unico', L('Projeto inicial', 'Initial project', 'Proyecto inicial', 'مشروع أولي'), 0, null, null,
-        { regra: L('Anúncio + êxito de 1% a 5% sobre o capital captado + 0,5% do VGV.', 'Listing + success fee of 1% to 5% on capital raised + 0.5% of GDV.', 'Anuncio + éxito de 1% a 5% sobre el capital captado + 0,5% del VGV.', 'إعلان + عمولة نجاح من 1% إلى 5% على رأس المال + 0.5% من إجمالي المبيعات.') }),
+        { regra: L('Anúncio + êxito de 1% a 5% sobre o capital captado + 0,5% do VGV.', 'Listing + success fee of 1% to 5% on capital raised + 0.5% of GDV.', 'Anuncio + éxito de 1% a 5% sobre el capital captado + 0,5% del VGV.', 'إعلان + رسوم نجاح من 1% إلى 5% على رأس المال + 0.5% من إجمالي المبيعات.') }),
       P('cotas', L('Sociedade / venda de cotas', 'Partnership / share sale', 'Sociedad / venta de cuotas', 'شراكة / بيع حصص'), 0, null, null,
         { regra: L('Anúncio + % sobre a cota vendida + 0,5% do VGV.', 'Listing + % of the share sold + 0.5% of GDV.', 'Anuncio + % sobre la cuota vendida + 0,5% del VGV.', 'إعلان + نسبة من الحصة المباعة + 0.5% من إجمالي المبيعات.') }),
       P('unidades', L('Comercialização de unidades', 'Unit sales', 'Comercialización de unidades', 'بيع الوحدات'), 0, null, null,
-        { regra: L('Comissão acordada na comercialização do projeto, sem cobrança em duplicidade.', 'Fee agreed for the project’s sales, never charged twice.', 'Comisión acordada en la comercialización del proyecto, sin cobro duplicado.', 'عمولة متفق عليها لبيع المشروع، دون ازدواج.') })
+        { regra: L('Taxa de Plataforma & Tecnologia acordada na comercialização do projeto, sem cobrança em duplicidade.', 'Platform & Technology Fee agreed for the project’s sales, never charged twice.', 'Tasa de Plataforma & Tecnología acordada en la comercialización del proyecto, sin cobro duplicado.', 'رسوم المنصة والتكنولوجيا المتفق عليها لبيع المشروع، دون ازدواج.') })
     ]
   };
   const ENTRADA_EMPREENDEDOR = 3000;
@@ -87,7 +87,7 @@
     proprietario: L('Destaque visual e campanha direcionada para o seu imóvel.', 'Visual highlight and a targeted campaign for your property.', 'Destaque visual y campaña dirigida a su inmueble.', 'إبراز بصري وحملة موجهة لعقارك.'),
     corretor: L('Impulso direcionado para os imóveis que você escolher da carteira.', 'Targeted boost for the properties you choose from your portfolio.', 'Impulso dirigido a los inmuebles que elija de su cartera.', 'دفعة موجهة للعقارات التي تختارها من محفظتك.'),
     imobiliaria: L('Campanha de lote, região ou polo, sem sobrecarregar o plano base.', 'Campaign for a batch, region or hub, without loading the base plan.', 'Campaña por lote, región o polo, sin recargar el plan base.', 'حملة لدفعة أو منطقة أو مركز دون تحميل الخطة الأساسية.'),
-    empreendedor: L('Exposição direcionada a investidores, sócios ou compradores de unidades. Não duplica êxito nem VGV.', 'Exposure aimed at investors, partners or unit buyers. Does not duplicate success fee or GDV.', 'Exposición dirigida a inversores, socios o compradores de unidades. No duplica éxito ni VGV.', 'عرض موجه للمستثمرين أو الشركاء أو مشتري الوحدات. لا يكرر عمولة النجاح أو إجمالي المبيعات.')
+    empreendedor: L('Exposição direcionada a investidores, sócios ou compradores de unidades. Não duplica êxito nem VGV.', 'Exposure aimed at investors, partners or unit buyers. Does not duplicate success fee or GDV.', 'Exposición dirigida a inversores, socios o compradores de unidades. No duplica éxito ni VGV.', 'عرض موجه للمستثمرين أو الشركاء أو مشتري الوحدات. لا يكرر رسوم النجاح أو إجمالي المبيعات.')
   };
 
   // formas de pagamento (Etapa 3). TED só para pacotes corporativos e empreendimentos.

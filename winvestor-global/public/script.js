@@ -1024,10 +1024,20 @@
     return `<ol class="j-marcos">${[['esc1', 10], ['esc2', 60], ['esc3', 30]].map(([k, pc], i) => `
       <li class="${lib[i] ? 'lib' : ''}"><span class="j-pc">${pc}%</span><span class="j-mt">${t(k)}</span><b>${usd(v * pc / 100)}</b><em>${t(lib[i] ? 'escLib' : 'escProt')}</em></li>`).join('')}</ol>`;
   }
+  // Resumo financeiro com linhas separadas (diretoria 22/12): comissão do corretor local × Taxa de Plataforma & Due Diligence da Winvestor.Global
+  function resumoTaxas() {
+    const v = Number(J.deal.acordo) || 0; if (!v) return '';
+    const br = /^(brasil|brazil)$/i.test(String((J.im && J.im.pais) || '').trim()), pct = br ? 1 : 0.5;
+    return `<div class="j-taxas"><h4>${t('rfxT')}</h4><dl>
+      <div><dt>${t('rfxCom')}</dt><dd>${t('rfxComV')}</dd></div>
+      <div class="dest"><dt>${t('rfxTaxa')} · ${String(pct).replace('.', idioma === 'en' || idioma === 'ar' ? '.' : ',')}%</dt><dd>${usd(v * pct / 100)}</dd></div>
+      <div><dt>${t('rfxImp')}</dt><dd>${t('rfxImpV')}</dd></div></dl><small>${t('rfxNota')}</small></div>`;
+  }
   function corpoEscrow() {
     return `<h3>${t('escT')}</h3><p class="j-txt">${t('escX')}</p>
       <p class="j-pedido"><span>${t('cartValor')}</span><b>${usd(J.deal.acordo)}</b></p>
       ${resumoFin()}
+      ${resumoTaxas()}
       ${J.escrow ? '' : `<button type="button" class="j-acao" id="jEscrow">${t('escBtn')}</button>`}
       ${J.escrow ? marcos() + `<p class="j-split">${OK_SVG}<span>${t('escSplit')}</span></p>` + faixaOk('escOk') : ''}`;
   }

@@ -138,7 +138,7 @@
     h += `<h4 class="ao-h">1. Receita (valor líquido em USD)</h4><div class="ir-cards">
       <div class="ir-card"><small>Receita total</small><b>${usd(R.total_liquido_usd)}</b></div>
       <div class="ir-card"><small>Receita de Anúncios (SaaS)</small><b>${usd(lin.ANUNCIO)}</b><i>${ql.ANUNCIO || 0} registro(s)</i></div>
-      <div class="ir-card"><small>Comissões &amp; Originação</small><b>${usd(lin.COMISSAO)}</b><i>${ql.COMISSAO || 0} registro(s)</i></div>
+      <div class="ir-card"><small>Taxas de Plataforma &amp; Originação</small><b>${usd(lin.COMISSAO)}</b><i>${ql.COMISSAO || 0} registro(s)</i></div>
       <div class="ir-card"><small>Registros no livro</small><b>${R.registros}</b><i>${D.total} no total (inclui incompletos)</i></div></div>`;
     const totalSeg = SEGMENTOS.map(([n, ids]) => [n, ids.reduce((s, id) => s + ((R.por_perfil || {})[id] || 0), 0)]);
     const max = Math.max(1, ...totalSeg.map(x => x[1]));
