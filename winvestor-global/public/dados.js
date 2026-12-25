@@ -766,3 +766,9 @@ Object.assign(TEXTOS.pt, { cartCompS: 'com Match Inteligente', cartAnunS: 'com R
 Object.assign(TEXTOS.en, { cartCompS: 'with Smart Match', cartAnunS: 'with Global Demand Radar' });
 Object.assign(TEXTOS.es, { cartCompS: 'con Match Inteligente', cartAnunS: 'con Radar de Demanda Global' });
 Object.assign(TEXTOS.ar, { cartCompS: 'مع المطابقة الذكية', cartAnunS: 'مع رادار الطلب العالمي' });
+
+// Botão de concluir do painel Comprar / Investir (en/es/ar para revisão humana)
+Object.assign(TEXTOS.pt, { verAtivos: 'Ver ativos com Match' });
+Object.assign(TEXTOS.en, { verAtivos: 'View matching assets' });
+Object.assign(TEXTOS.es, { verAtivos: 'Ver activos con Match' });
+Object.assign(TEXTOS.ar, { verAtivos: 'عرض الأصول المطابقة' });
