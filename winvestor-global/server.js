@@ -21,7 +21,7 @@ app.use(cors({ origin: process.env.CORS_ORIGEM ? process.env.CORS_ORIGEM.split('
 app.use(express.json({ limit: '4mb' }));
 app.use(require('./src/auth').lerUsuario);
 
-app.get('/api/saude', (_req, res) => res.json({ ok: true, versao: require('./package.json').version, modo: 'mvp', armazenamento: armazenamento.tipo, camadas: prov.situacao() }));
+app.get('/api/saude', async (req, res) => { const r = { ok: true, versao: require('./package.json').version, modo: 'mvp', armazenamento: armazenamento.tipo, camadas: prov.situacao() }; if (req.query.db) { r.diagnostico = await armazenamento.diagnostico(); if (r.diagnostico.banco === 'falhou') r.ok = false; } res.json(r); });
 app.get('/api/cotacoes', async (_req, res, next) => { try { res.json(await prov.cambio.cotacoes()); } catch (e) { next(e); } });
 // Lista de Tipos de Imóveis: frentes, 5 categorias (grupos → subtipos), estágio de obra, mobiliário, selos e moedas
 app.get('/api/taxonomia', (_req, res) => {

@@ -79,7 +79,8 @@ function backendArquivo() {
       req.store.db = c.db; req.store.imoveis = c.imoveis;
       next();
     },
-    async fechar() {}
+    async fechar() {},
+    async diagnostico() { return { banco: 'arquivo' }; }
   };
 }
 
@@ -127,9 +128,14 @@ function backendPostgres() {
         next(e);
       }
     },
-    async fechar() { await pool.end(); }
+    async fechar() { await pool.end(); },
+    // teste ativo do banco (usado em /api/saude?db=1): devolve só a mensagem, sem endereço nem senha
+    async diagnostico() {
+      try { await preparar(); const r = await pool.query('SELECT count(*)::int AS n FROM winvestor_estado'); return { banco: 'ok', linhas: r.rows[0].n }; }
+      catch (e) { return { banco: 'falhou', codigo: e.code || null, motivo: String(e.message || e).replace(/[a-z]+:\/\/\S+/gi, '[url]').slice(0, 300) }; }
+    }
   };
 }
 
 const backend = URL_BANCO ? backendPostgres() : backendArquivo();
-module.exports = { middleware: (req, res, next) => backend.middleware(req, res, next), tipo: backend.tipo, fechar: () => backend.fechar() };
+module.exports = { middleware: (req, res, next) => backend.middleware(req, res, next), tipo: backend.tipo, fechar: () => backend.fechar(), diagnostico: () => backend.diagnostico() };
