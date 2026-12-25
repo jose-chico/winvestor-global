@@ -126,7 +126,7 @@
   function legado(modo, eua, id) { const it = achar(modo, eua, id); return it ? it.legado : ''; }
 
   // placeholders e textos do cabeçalho do modal (copy sem redundância)
-  const TIT = L('Explorar Oportunidades · IA Preditiva', 'Explore Opportunities · Predictive AI', 'Explorar Oportunidades · IA Predictiva', 'استكشف الفرص · الذكاء الاصطناعي التنبؤي');
+  const TIT = L('Explorar Oportunidades · Match Inteligente', 'Explore Opportunities · Smart Match', 'Explorar Oportunidades · Match Inteligente', 'استكشف الفرص · المطابقة الذكية');
   const PH = L('Ex.: Galpão logístico em Curitiba, resort no Nordeste, yield > 10%...', 'E.g. Logistics warehouse in Curitiba, resort in the Northeast, yield > 10%...', 'Ej.: Nave logística en Curitiba, resort en el Nordeste, yield > 10%...', 'مثال: مستودع لوجستي في كوريتيبا، منتجع في الشمال الشرقي، عائد > 10%...');
   const COPY = {
     comprar: { titulo: TIT, ph: PH, aba: L('Comprar Ativo', 'Buy Asset', 'Comprar Activo', 'شراء أصل'),

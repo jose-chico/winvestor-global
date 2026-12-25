@@ -141,21 +141,15 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span id="tituloDestino">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência preditiva</em><em class="sub-web" data-i18n="titulo2w">com Segurança Institucional &amp; Inteligência Preditiva</em></h1>
+        <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span id="tituloDestino">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência de mercado.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência de mercado</em><em class="sub-web" data-i18n="titulo2w">com Segurança Institucional &amp; Inteligência de Mercado</em></h1>
         <!-- só no mobile (layout da diretoria): Comprar / Investir logo abaixo do título -->
         <div class="modos-hero" role="group" aria-label="Modo">
-          <button type="button" class="modo mh-ia" data-rota-b="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
-          <span class="seta-fluxo" aria-hidden="true">→</span>
-          <button type="button" class="modo mh-ir" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
+          <button type="button" class="cartao-acao ca-azul modo" data-modo="comprar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" class="ca-ic"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span class="ca-txt"><b class="ca-t"><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></b><small class="ca-s" data-i18n="cartCompS">com Match Inteligente</small></span><span class="ca-seta" aria-hidden="true">→</span></button>
         </div>
         <!-- só na web (layout da diretoria): ações em grade 2×2 e a faixa de validados -->
         <div class="acoes-web">
-          <button type="button" class="modo aw-caixa aw-comprar aw-iabox" data-rota-b="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
-          <span class="seta-fluxo" aria-hidden="true">→</span>
-          <button type="button" class="modo aw-texto aw-ir" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
-          <button type="button" class="aw-caixa aw-anunciar aw-mapbox" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
-          <span class="seta-fluxo" aria-hidden="true">→</span>
-          <button type="button" class="aw-texto aw-ir" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
+          <button type="button" class="cartao-acao ca-azul modo" data-modo="comprar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" class="ca-ic"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span class="ca-txt"><b class="ca-t"><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></b><small class="ca-s" data-i18n="cartCompS">com Match Inteligente</small></span><span class="ca-seta" aria-hidden="true">→</span></button>
+          <button type="button" class="cartao-acao ca-ouro" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true" class="ca-ic ca-ic-l"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span class="ca-txt"><b class="ca-t"><span data-i18n="anunciar">Anunciar</span></b><small class="ca-s" data-i18n="cartAnunS">com Radar de Demanda Global</small></span><span class="ca-seta" aria-hidden="true">→</span></button>
         </div>
         <div class="validados-web">
           <div class="vw-cab"><i></i><span data-i18n="validadosT">Validados</span></div>
@@ -184,9 +178,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
         </div>
         <!-- só no mobile: gatilhos de anunciantes logo abaixo do número em destaque -->
         <div class="ctas-hero">
-          <button type="button" class="ch-mapbox" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
-          <span class="seta-fluxo" aria-hidden="true">→</span>
-          <button type="button" class="ch-ir" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
+          <button type="button" class="cartao-acao ca-ouro" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true" class="ca-ic ca-ic-l"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span class="ca-txt"><b class="ca-t"><span data-i18n="anunciar">Anunciar</span></b><small class="ca-s" data-i18n="cartAnunS">com Radar de Demanda Global</small></span><span class="ca-seta" aria-hidden="true">→</span></button>
         </div>
         <!-- só no mobile: faixa de validados logo abaixo de Anunciar / Mapear Demanda -->
         <div class="validados-mob">
@@ -212,7 +204,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
           <button type="button" class="preditiva" id="btnVerTodos" aria-pressed="false"><span data-i18n="verTodos">Ver todos</span></button>
           <button type="button" class="preditiva" id="btnPreditiva" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg>
-            <span data-i18n="preditiva">Leitura preditiva</span>
+            <span data-i18n="preditiva">Ordenar por Match</span>
           </button>
           <button type="button" class="vf-perfil" id="vfPerfil">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
@@ -419,7 +411,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             </button>
           </div>
         </form>
-        <div class="ia-linha"><p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p><button type="button" class="ia-editar" id="iaEditar" data-perfil-match data-i18n="afinEditar">Perfil de Afinidade · Editar</button></div>
+        <div class="ia-linha"><p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ Match Inteligente ativo: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p><button type="button" class="ia-editar" id="iaEditar" data-perfil-match data-i18n="afinEditar">Perfil de Afinidade · Editar</button></div>
         <div class="sugestoes">
           <span data-i18n="sugestoes">Experimente:</span>
           <button type="button" class="sug sug-rent" data-sug="sug1">Moeda forte com rentabilidade &gt; 8%</button>
@@ -567,6 +559,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     <div class="j-corpo an-corpo" id="mdCorpo" aria-live="polite"></div>
     <footer class="j-rodape">
       <button type="button" class="j-nav" id="mdFecharRod">Fechar</button>
+      <button type="button" class="j-link md-pular" id="mdPular" hidden></button>
       <button type="button" class="j-nav principal" id="mdAcao"></button>
     </footer>
   </div>
@@ -658,5 +651,6 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="musica-site.js"></script>
 <script src="licencas-pais.js"></script>
 <script src="insights.js"></script>
+<script src="quiz-match.js"></script>
 </body>
 </html>

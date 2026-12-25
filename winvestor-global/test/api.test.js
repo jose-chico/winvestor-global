@@ -750,7 +750,7 @@ test('MODAL Comprar/Investir (PDF final): taxonomia hierárquica, cabeçalho, p�
   assert.deepEqual(inv.slice(1).map(g => g.itens.length - 1), [4, 3, 3]);
   assert.equal(inv[0].itens[0].nome, 'Todas as oportunidades');
   ['pt', 'en', 'es', 'ar'].forEach(l => { assert.equal(G.copy('comprar', 'titulo', l), G.copy('investir', 'titulo', l)); G.estrutura('comprar', false, l).concat(G.estrutura('investir', false, l), G.estrutura('comprar', true, l), G.estrutura('investir', true, l)).forEach(g => { assert.ok(g.titulo); g.itens.forEach(i => assert.ok(i.nome)); }); });
-  assert.equal(G.copy('comprar', 'titulo', 'pt'), 'Explorar Oportunidades · IA Preditiva');
+  assert.equal(G.copy('comprar', 'titulo', 'pt'), 'Explorar Oportunidades · Match Inteligente');  // PDF 25/12
   assert.equal(G.copy('comprar', 'aba', 'pt'), 'Comprar Ativo'); assert.equal(G.copy('investir', 'aba', 'pt'), 'Investir em Empreendimentos');
   assert.match(G.copy('investir', 'ph', 'pt'), /Galpão logístico em Curitiba, resort no Nordeste, yield > 10%/);
   // subtipos novos existem na taxonomia e no formulário
@@ -839,7 +839,8 @@ test('PDF Especificação Unificada: topo com Entrar/Cadastrar, Rota B e textos 
   const html = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'index.html'), 'utf8');
   assert.ok(!/Investidor Demo/.test(html), 'rótulo provisório removido do topo');
   assert.ok(html.includes('data-conta') && html.includes('conta-topo.js'));
-  assert.equal((html.match(/data-rota-b="1"/g) || []).length, 2, 'IA PREDITIVA · MATCH (web e mobile) abre o Perfil de Afinidade');
+  // PDF 25/12: a Home tem 2 cartões (Comprar/Investir com Match Inteligente · Anunciar com Radar de Demanda Global); o Perfil de Afinidade abre pelo painel e pelo quiz
+  assert.equal((html.match(/class="cartao-acao ca-azul/g) || []).length, 2, 'cartão azul Comprar/Investir (web e mobile)');
   assert.ok(html.includes('id="iaEditar"') && html.includes('Perfil rápido (5 critérios)'));
   const dados = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'dados.js'), 'utf8');
   ['Perfil de Afinidade Ativo ✓', 'Affinity Profile Active ✓', 'Sign In / Register', 'Entrar / Cadastrar'].forEach(t => assert.ok(dados.includes(t), t));

@@ -3268,3 +3268,63 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
   .modos-hero .mh-ir:hover, .ctas-hero .ch-ir:hover { border-color: #fff !important; background: rgba(255,255,255,.06) !important; }
   .hero-copy > .modos-hero, .ctas-hero { max-width: 440px; width: 100%; margin-inline: auto; }
 }
+
+/* Radar de Demanda: link discreto "Pular e escolher pacote" ao lado do botão principal */
+.md-pular { background: none; border: 0; color: var(--ouro-claro); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; margin-inline-start: auto; margin-inline-end: 12px; padding: 6px 4px; opacity: .85; }
+.md-pular:hover { opacity: 1; }
+.md-pular[hidden] { display: none; }
+@media (max-width: 560px) { .md-pular { font-size: 12px; margin-inline-end: 6px; } }
+
+/* Perfil de investimento em 3 blocos (PDF 25/12) */
+.mt-bloco-t { font-family: var(--f-marca); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--ouro-claro); margin: 18px 0 6px; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.mt-bloco-t:first-child { margin-top: 4px; }
+.mt-ctx { margin-top: 18px; }
+
+/* ===== PDF 25/12 "Fluxos de Comprar/Investir & Anunciar": 2 cartões limpos na Home ===== */
+.cartao-acao { --cor: #38bdf8; display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; color: #fff; cursor: pointer; font-family: var(--f-marca);
+  background: linear-gradient(180deg, rgba(26,36,56,.78), rgba(15,22,38,.78)); border: 1px solid rgba(255,255,255,.11); border-bottom: 3px solid var(--cor); border-radius: 14px; padding: 13px 16px; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.cartao-acao.ca-ouro { --cor: #f2c230; }
+.cartao-acao:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.28); border-bottom-color: var(--cor); box-shadow: 0 8px 26px rgba(0,0,0,.35), 0 0 18px color-mix(in srgb, var(--cor) 22%, transparent); }
+.cartao-acao:focus-visible { outline: 2px solid var(--cor); outline-offset: 3px; }
+.cartao-acao .ca-ic { width: 20px; height: 20px; flex: none; color: var(--cor); align-self: flex-start; margin-top: 2px; }
+.cartao-acao .ca-ic-l { fill: none; stroke: currentColor; stroke-width: 1.7; }
+.cartao-acao .ca-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.cartao-acao .ca-t { font-size: 15px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; line-height: 1.15; }
+.cartao-acao .ca-s { font-size: 12.5px; font-weight: 500; color: #aebbd0; letter-spacing: .01em; line-height: 1.25; }
+.cartao-acao .ca-seta { font-size: 24px; line-height: 1; color: #fff; flex: none; font-weight: 300; transition: transform .2s; }
+.cartao-acao:hover .ca-seta { transform: translateX(4px); }
+[dir="rtl"] .cartao-acao .ca-seta { transform: scaleX(-1); }
+[dir="rtl"] .cartao-acao:hover .ca-seta { transform: scaleX(-1) translateX(4px); }
+@media (min-width: 1021px) {
+  .acoes-web { display: flex !important; flex-wrap: nowrap; gap: 18px; align-items: stretch; max-width: 640px; }
+  .acoes-web .cartao-acao { flex: 1 1 0; min-width: 0; }
+}
+@media (max-width: 1020px) {
+  .modos-hero, .ctas-hero { display: block !important; grid-template-columns: none !important; max-width: 440px; width: 100%; margin-inline: auto; }
+  .modos-hero .cartao-acao, .ctas-hero .cartao-acao { padding: 11px 14px; border-radius: 12px; }
+  .cartao-acao .ca-t { font-size: clamp(12.5px, 3.6vw, 14.5px); }
+  .cartao-acao .ca-s { font-size: clamp(11px, 3.1vw, 12px); }
+  .ctas-hero { margin-top: 14px; }
+}
+.acoes-web .cartao-acao .ca-s, .cartao-acao .ca-s { text-transform: none; font-weight: 500; letter-spacing: .01em; font-size: 12.5px; }
+.acoes-web .cartao-acao .ca-t { font-size: 15px; letter-spacing: .05em; }
+@media (max-width: 1020px) { .cartao-acao .ca-s { font-size: clamp(11px, 3.1vw, 12px); } }
+
+/* Quiz rápido do Match Inteligente (3 cliques) */
+.qz { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2,4,9,.72); backdrop-filter: blur(6px); }
+.qz[hidden] { display: none; }
+.qz-caixa { position: relative; width: min(520px, 100%); background: #0b1220; border: 1px solid rgba(217,174,98,.35); border-radius: 18px; padding: 26px 24px 20px; box-shadow: 0 24px 70px rgba(0,0,0,.6); color: #fff; }
+.qz-x { position: absolute; top: 10px; inset-inline-end: 12px; width: 34px; height: 34px; border-radius: 50%; background: none; border: 1px solid rgba(255,255,255,.18); color: #cdd6e4; font-size: 20px; line-height: 1; cursor: pointer; }
+.qz-eyebrow { margin: 0 0 4px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ouro-claro); }
+.qz-caixa h2 { margin: 0 0 4px; font-size: 20px; font-family: var(--f-marca); }
+.qz-sub { margin: 0 0 16px; font-size: 13px; color: #9fb0c8; }
+.qz-q { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.qz-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.qz-chips button { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; color: #fff; font: inherit; font-size: 14px; padding: 9px 16px; cursor: pointer; transition: border-color .15s, background .15s; }
+.qz-chips button:hover, .qz-chips button:focus-visible { border-color: #38bdf8; background: rgba(56,189,248,.12); outline: none; }
+.qz-chips .qz-qq { color: #aebbd0; border-style: dashed; }
+.qz-pont { display: flex; gap: 6px; margin: 18px 0 8px; }
+.qz-pont i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.14); }
+.qz-pont i.on { background: #38bdf8; }
+.qz-pular { background: none; border: 0; color: var(--ouro-claro); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 0; }
+body.qz-aberto { overflow: hidden; }

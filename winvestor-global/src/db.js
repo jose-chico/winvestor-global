@@ -96,20 +96,34 @@ function backendPostgres() {
       [JSON.stringify(VAZIO()), JSON.stringify(SEMENTE_IMOVEIS)]);
   })().catch(e => { pronto = null; throw e; }));
 
+  // Economia de transferência (a Neon cobra/limita o tráfego de saída): visitantes anônimos que só LEEM
+  // reaproveitam uma cópia do estado guardada em memória por poucos segundos, em vez de baixar o banco inteiro
+  // (fotos incluídas) a cada clique. Qualquer gravação nesta instância descarta a cópia; quem está logado sempre lê o banco.
+  const TTL_LEITURA = Number(process.env.CACHE_LEITURA_MS || 15000);
+  let memo = null;
   return {
     tipo: 'postgres',
     async middleware(req, res, next) {
       let cliente;
       try {
+        const grava = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+        const anonimo = !grava && !req.headers.authorization;
+        if (anonimo && TTL_LEITURA > 0 && memo && Date.now() - memo.t < TTL_LEITURA) {
+          const e = structuredClone(memo.estado);
+          req.store = criarStore(e, async () => { throw new Error('Gravação em requisição de leitura'); });
+          return next();
+        }
         await preparar();
         cliente = await pool.connect();
-        const grava = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
+        if (grava) memo = null;
         let emTransacao = false;
         if (grava) { await cliente.query('BEGIN'); emTransacao = true; }
         const r = await cliente.query(`SELECT chave, valor FROM winvestor_estado WHERE chave IN ('db', 'imoveis')${grava ? ' FOR UPDATE' : ''}`);
         const estado = Object.fromEntries(r.rows.map(x => [x.chave, x.valor]));
+        if (anonimo && TTL_LEITURA > 0) memo = { t: Date.now(), estado: structuredClone(estado) };
         req.store = criarStore(estado, async s => {
           if (!emTransacao) throw new Error('Gravação fora de transação');
+          memo = null;
           await cliente.query(`UPDATE winvestor_estado SET valor = $2, atualizado_em = now() WHERE chave = $1`, ['db', JSON.stringify(s.db)]);
           await cliente.query(`UPDATE winvestor_estado SET valor = $2, atualizado_em = now() WHERE chave = $1`, ['imoveis', JSON.stringify(s.imoveis)]);
           await cliente.query('COMMIT'); emTransacao = false;

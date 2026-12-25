@@ -13,7 +13,7 @@
   const CHAVE = 'winv_demandas_demo';
 
   const UI = {
-    pt: { area: 'Mapear Demanda · Inteligência para anunciantes', titulo: 'Onde está o comprador ideal', abaPainel: 'Painel de demanda', abaRegistrar: 'Registrar demanda',
+    pt: { pular: 'Pular e escolher pacote', area: 'Radar de Demanda · Inteligência para anunciantes', titulo: 'Onde está o comprador ideal', abaPainel: 'Painel de demanda', abaRegistrar: 'Registrar demanda',
       sandbox: 'Sandbox · Dados simulados', sbNota: 'Amostra de {s} demandas simuladas + {r} registradas na plataforma. A captação global real (scraping de mercado e IA comportamental) entra na Fase 2.',
       tipologia: 'Tipologia', destino: 'Destino', todas: 'Todas', todos: 'Todos', corredoresF: 'Corredores em expansão',
       kInv: 'Investidores mapeados', kCap: 'Capital potencial', kTicket: 'Ticket médio', kCorr: 'Corredores em expansão', paises: 'países',
@@ -27,7 +27,7 @@
       okT: 'Demanda registrada', okTxt: 'Ela já entrou no Mapear Demanda. Você será avisado quando surgir um ativo compatível.',
       okCorr: '{p} é um Corredor em Expansão: ainda não há ativos auditados lá. Avisaremos quando o corredor abrir. Enquanto isso, veja oportunidades auditadas equivalentes no Brasil.',
       verBrasil: 'Ver oportunidades no Brasil', verComp: 'Ver oportunidades compatíveis', outra: 'Registrar outra', carregando: 'Carregando…' },
-    en: { area: 'Map Demand · Intelligence for advertisers', titulo: 'Where the ideal buyer is', abaPainel: 'Demand panel', abaRegistrar: 'Register demand',
+    en: { pular: 'Skip and choose a package', area: 'Demand Radar · Intelligence for advertisers', titulo: 'Where the ideal buyer is', abaPainel: 'Demand panel', abaRegistrar: 'Register demand',
       sandbox: 'Sandbox · Simulated data', sbNota: 'Sample of {s} simulated demands + {r} registered on the platform. Real global capture (market scraping and behavioral AI) comes in Phase 2.',
       tipologia: 'Type', destino: 'Destination', todas: 'All', todos: 'All', corredoresF: 'Expansion corridors',
       kInv: 'Investors mapped', kCap: 'Potential capital', kTicket: 'Average ticket', kCorr: 'Expansion corridors', paises: 'countries',
@@ -41,7 +41,7 @@
       okT: 'Demand registered', okTxt: "It's now in Map Demand. You'll be notified when a matching asset appears.",
       okCorr: "{p} is an Expansion Corridor: there are no audited assets there yet. We'll let you know when it opens. Meanwhile, see equivalent audited opportunities in Brazil.",
       verBrasil: 'See opportunities in Brazil', verComp: 'See matching opportunities', outra: 'Register another', carregando: 'Loading…' },
-    es: { area: 'Mapear Demanda · Inteligencia para anunciantes', titulo: 'Dónde está el comprador ideal', abaPainel: 'Panel de demanda', abaRegistrar: 'Registrar demanda',
+    es: { pular: 'Omitir y elegir paquete', area: 'Radar de Demanda · Inteligencia para anunciantes', titulo: 'Dónde está el comprador ideal', abaPainel: 'Panel de demanda', abaRegistrar: 'Registrar demanda',
       sandbox: 'Sandbox · Datos simulados', sbNota: 'Muestra de {s} demandas simuladas + {r} registradas en la plataforma. La captación global real (scraping de mercado e IA conductual) llega en la Fase 2.',
       tipologia: 'Tipología', destino: 'Destino', todas: 'Todas', todos: 'Todos', corredoresF: 'Corredores en expansión',
       kInv: 'Inversores mapeados', kCap: 'Capital potencial', kTicket: 'Ticket medio', kCorr: 'Corredores en expansión', paises: 'países',
@@ -55,7 +55,7 @@
       okT: 'Demanda registrada', okTxt: 'Ya está en Mapear Demanda. Le avisaremos cuando aparezca un activo compatible.',
       okCorr: '{p} es un Corredor en Expansión: aún no hay activos auditados allí. Le avisaremos cuando se abra. Mientras tanto, vea oportunidades auditadas equivalentes en Brasil.',
       verBrasil: 'Ver oportunidades en Brasil', verComp: 'Ver oportunidades compatibles', outra: 'Registrar otra', carregando: 'Cargando…' },
-    ar: { area: 'تحليل الطلب · ذكاء للمعلنين', titulo: 'أين يوجد المشتري المثالي', abaPainel: 'لوحة الطلب', abaRegistrar: 'سجّل طلبك',
+    ar: { pular: 'تخطَّ واختر الباقة', area: 'رادار الطلب · ذكاء للمعلنين', titulo: 'أين يوجد المشتري المثالي', abaPainel: 'لوحة الطلب', abaRegistrar: 'سجّل طلبك',
       sandbox: 'بيئة تجريبية · بيانات محاكاة', sbNota: 'عينة من {s} طلبًا محاكى + {r} مسجلة على المنصة. الاستقطاب العالمي الحقيقي يأتي في المرحلة الثانية.',
       tipologia: 'النوع', destino: 'الوجهة', todas: 'الكل', todos: 'الكل', corredoresF: 'ممرات قيد التوسع',
       kInv: 'مستثمرون مرصودون', kCap: 'رأس المال المحتمل', kTicket: 'متوسط الاستثمار', kCorr: 'ممرات قيد التوسع', paises: 'دول',
@@ -144,7 +144,7 @@
     const R = S.resumo, F = S.filtro;
     const chip = (campo, v, rot) => `<button type="button" class="${F[campo] === v ? 'ativo' : ''}" aria-pressed="${F[campo] === v}" data-mdf="${campo}:${v}">${esc(rot)}</button>`;
     let h = `<p class="selo-sb"><i></i>${esc(u('sandbox'))}</p>`;
-    h += `<div class="md-filtros"><div class="an-campo"><span>${esc(u('tipologia'))}</span><div class="an-chips">${chip('tipo', '', u('todas'))}${D.TIPOS.map(v => chip('tipo', v, nomeTipo(v))).join('')}</div></div>
+    h += `<div class="md-filtros"><div class="an-campo"><span>${esc(u('tipologia'))}</span><div class="an-chips">${chip('tipo', '', u('todas'))}${D.TIPOS.filter(v => v !== 'empreendimentos').map(v => chip('tipo', v, nomeTipo(v))).join('')}</div></div>
       <div class="an-campo"><span>${esc(u('destino'))}</span><div class="an-chips">${chip('destino', '', u('todos'))}${['brasil', 'eua', 'europa', 'golfo', 'india', 'japao'].map(r => chip('destino', r, r === 'india' ? nomePais('Índia') : (W().t ? W().t(r) : r))).join('')}${chip('destino', 'corredor', u('corredoresF'))}</div></div></div>`;
     if (!R) return h + `<p class="j-txt">${esc(u('carregando'))}</p>`;
     h += `<p class="md-nota">${esc(fmt(u('sbNota'), { s: R.nSandbox, r: R.nReal }))}</p>`;
@@ -182,7 +182,7 @@
         <label><span>${esc(u('origem'))}</span><select id="mdOrigem"><option value="">${esc(u('escolha'))}</option>${opcoes(todos)}</select></label>
         <label><span>${esc(u('destinoF'))}</span><select id="mdDestino"><option value="">${esc(u('escolha'))}</option>
           <optgroup label="${esc(u('habilitadosG'))}">${opcoes(destHab)}</optgroup><optgroup label="${esc(u('corredoresG'))}">${opcoes(destCorr)}</optgroup></select></label>
-        <div class="an-campo larga"><span>${esc(u('tipologia'))}</span><div class="an-chips">${D.TIPOS.map(v => chip('tipo', v, nomeTipo(v))).join('')}</div></div>
+        <div class="an-campo larga"><span>${esc(u('tipologia'))}</span><div class="an-chips">${D.TIPOS.filter(v => v !== 'empreendimentos').map(v => chip('tipo', v, nomeTipo(v))).join('')}</div></div>
         <div class="an-campo larga"><span>${esc(u('moeda'))} · ${esc(u('faixa'))}</span><div class="an-chips">${D.MOEDAS.map(m => chip('moeda', m, m)).join('')}<i class="md-sep"></i>${D.FAIXAS.map(x => chip('faixa', x, simb + ' ' + u('fx_' + x))).join('')}</div></div>
         <div class="an-campo larga"><span>${esc(u('objetivo'))}</span><div class="an-chips">${D.OBJETIVOS.map(o => chip('objetivo', o, u('ob_' + o))).join('')}</div></div>
         <label><span>${esc(u('nome'))}</span><input id="mdNome" autocomplete="name" value="${esc(f.nome)}"></label>
@@ -204,6 +204,7 @@
     ac.hidden = S.aba === 'registrar' && !!S.ok;
     ac.textContent = S.aba === 'painel' ? u('anunciar') : u('registrar');
     ac.disabled = S.ocupado;
+    const pu = $('mdPular'); if (pu) { pu.hidden = S.aba !== 'painel'; pu.textContent = u('pular'); }
   }
   function lerForm() {
     if (!$('mdForm')) return;
@@ -227,6 +228,8 @@
     $('mdFecharRod').addEventListener('click', fechar);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('mdOverlay').hidden) fechar(); });
     $('mdAcao').addEventListener('click', acao);
+    // PDF 25/12: quem já quer anunciar pula o radar e vai direto ao pacote
+    $('mdPular').addEventListener('click', () => { fechar(); if (window.Anunciar) setTimeout(() => Anunciar.abrir(), 300); });
     $('mdAbas').addEventListener('click', e => {
       const b = e.target.closest('[data-mdaba]'); if (!b) return;
       lerForm(); S.aba = b.dataset.mdaba; S.erro = ''; render();
