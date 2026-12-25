@@ -656,7 +656,9 @@
     // veio de "Anunciar para esta demanda": já leva tipologia e destino escolhidos no radar
     if (pre && typeof pre === 'object') {
       if (pre.categoria && TX.categoria(pre.categoria)) S.d.categoria = pre.categoria;
-      if (pre.pais && pre.pais !== 'Todos') S.d.pais = pre.pais;
+      // destino do Radar (chave do filtro) → nome do país do anúncio; Europa, Golfo e corredores não são um país só
+      const PAIS_DESTINO = { brasil: 'Brasil', eua: 'Estados Unidos', india: 'Índia', japao: 'Japão' };
+      if (pre.pais && pre.pais !== 'Todos') { const pn = PAIS_DESTINO[pre.pais]; if (pn) S.d.pais = pn; else if (!['europa', 'golfo', 'corredor'].includes(pre.pais)) S.d.pais = pre.pais; }
     }
     const us = B().usuario();
     S.modo = 'wizard';
@@ -669,6 +671,10 @@
     // Etapa 1 (diretoria): perfil, pacote, prazo, Aceleração e regras, com OK antes do cadastro completo
     if (perfilInicial && PL && PL.grupoDoPerfil(perfilInicial)) S.modo = 'wizard';   // veio do rodapé: vai direto ao pacote daquele perfil
     if (S.modo === 'wizard' && PL) { S.modo = 'pacote'; iniciarPk(perfilInicial || undefined); }
+    // PDF 25/12: Brasil ou EUA escolhidos no Radar já chegam marcados no passo 1b (Brasil · BRL / Estados Unidos · USD)
+    if (S.modo === 'pacote' && S.pk && pre && typeof pre === 'object' && (pre.pais === 'eua' || pre.pais === 'brasil')) {
+      S.pk.mercado = pre.pais === 'eua' ? 'us' : 'br'; if (pre.pais === 'eua') S.pk.cambio = cambioTopo();
+    }
     const ov = $('anOverlay'); ov.hidden = false;
     requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden';
