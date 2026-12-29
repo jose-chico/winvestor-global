@@ -21,25 +21,25 @@
       demandas: 'Demandas', corredor: 'Corredor em expansão', mora: 'mora em', fx_ate1: 'até 1 mi', fx_1a5: '1 a 5 mi', fx_5a20: '5 a 20 mi', fx_20mais: 'acima de 20 mi', ob_renda: 'Objetivo: renda', ob_valorizacao: 'Objetivo: valorização', ob_moradia: 'Objetivo: moradia', fila: 'Fila de auditoria', ajustes: 'Em ajuste', publicados: 'Publicados', propostas: 'Propostas (LOI)', ndas: 'NDAs', vazio: 'Nada por aqui.', abrir: 'Auditar', voltar: '← Voltar à fila',
       enviado: 'Enviado em', anunciante: 'Anunciante', imovel: 'Imóvel', carac: 'Características', fin: 'Financeiro', lastro: 'Lastro documental', marcado: 'Informado pelo anunciante', naoMarcado: 'Não informado',
       checklist: 'Checklist do comitê', nota: 'Parecer / orientação ao anunciante', aprovar: 'Aprovar e publicar', ajuste: 'Solicitar ajuste', precisaTudo: 'Para aprovar, confira todos os itens do checklist.',
-      precisaNota: 'Escreva o que o anunciante precisa ajustar.', aprovado: 'Anúncio aprovado e publicado na vitrine como Validado.', ajustado: 'Ajuste solicitado ao anunciante.', semKyc: 'Anunciante sem Nível 2 — não pode ser aprovado.',
+      precisaNota: 'Escreva o que o anunciante precisa ajustar.', aprovado: 'Anúncio aprovado: apto para ativação. Será publicado como Validado quando o anunciante ativar o plano.', ajustado: 'Ajuste solicitado ao anunciante.', semKyc: 'Anunciante sem Nível 2 — não pode ser aprovado.',
       nivel: 'Nível', investidor: 'Investidor', valor: 'Valor', condicao: 'Condição', status: 'Status', aceiteEm: 'Aceite', parecerAnterior: 'Parecer anterior', faltam: 'Campos obrigatórios em aberto',
-      st_rascunho: 'Rascunho', st_em_auditoria: 'Em auditoria', st_ajuste_solicitado: 'Ajuste solicitado', st_publicado: 'Publicado', st_concluido: 'Concluído', loi_enviada: 'Enviada', loi_aceita: 'Aceita', loi_recusada: 'Recusada' },
+      st_rascunho: 'Rascunho', st_em_auditoria: 'Em auditoria', st_ajuste_solicitado: 'Ajuste documental necessário', st_apto_ativacao: 'Apto para ativação', st_publicado: 'Publicado', st_concluido: 'Concluído', loi_enviada: 'Enviada', loi_aceita: 'Aceita', loi_recusada: 'Recusada' },
     en: { ...SOL.en, area: 'Governance Panel', titulo: 'Audit committee', loginT: 'Committee-only access', loginTxt: 'Sign in with the audit committee account.', email: 'E-mail', senha: 'Password', entrar: 'Sign in',
       demoBtn: 'Enter as committee (demo)', demoTxt: 'In the demo, the committee audits listings created in this browser.', sair: 'Leave committee', fechar: 'Close',
       demandas: 'Demands', corredor: 'Expansion corridor', mora: 'lives in', fx_ate1: 'up to 1M', fx_1a5: '1 to 5M', fx_5a20: '5 to 20M', fx_20mais: 'over 20M', ob_renda: 'Goal: income', ob_valorizacao: 'Goal: appreciation', ob_moradia: 'Goal: home', fila: 'Audit queue', ajustes: 'Changes requested', publicados: 'Published', propostas: 'Offers (LOI)', ndas: 'NDAs', vazio: 'Nothing here.', abrir: 'Audit', voltar: '← Back to queue',
       enviado: 'Submitted on', anunciante: 'Advertiser', imovel: 'Property', carac: 'Features', fin: 'Financials', lastro: 'Title documents', marcado: 'Provided by advertiser', naoMarcado: 'Not provided',
       checklist: 'Committee checklist', nota: 'Opinion / guidance to the advertiser', aprovar: 'Approve and publish', ajuste: 'Request changes', precisaTudo: 'To approve, check every checklist item.',
-      precisaNota: 'Write what the advertiser needs to fix.', aprovado: 'Listing approved and published as Validated.', ajustado: 'Changes requested from the advertiser.', semKyc: 'Advertiser without Level 2 — cannot be approved.',
+      precisaNota: 'Write what the advertiser needs to fix.', aprovado: 'Listing approved: ready to activate. It will be published as Validated once the advertiser activates the plan.', ajustado: 'Changes requested from the advertiser.', semKyc: 'Advertiser without Level 2 — cannot be approved.',
       nivel: 'Level', investidor: 'Investor', valor: 'Amount', condicao: 'Terms', status: 'Status', aceiteEm: 'Accepted', parecerAnterior: 'Previous opinion', faltam: 'Required fields missing',
-      st_rascunho: 'Draft', st_em_auditoria: 'In audit', st_ajuste_solicitado: 'Changes requested', st_publicado: 'Published', st_concluido: 'Closed', loi_enviada: 'Sent', loi_aceita: 'Accepted', loi_recusada: 'Declined' },
+      st_rascunho: 'Draft', st_em_auditoria: 'In audit', st_ajuste_solicitado: 'Document adjustment required', st_apto_ativacao: 'Ready to activate', st_publicado: 'Published', st_concluido: 'Closed', loi_enviada: 'Sent', loi_aceita: 'Accepted', loi_recusada: 'Declined' },
     es: { ...SOL.es, area: 'Panel de Gobernanza', titulo: 'Comité de auditoría', loginT: 'Acceso exclusivo del comité', loginTxt: 'Entre con la cuenta del comité de auditoría.', email: 'Correo', senha: 'Contraseña', entrar: 'Entrar',
       demoBtn: 'Entrar como comité (demostración)', demoTxt: 'En la demostración, el comité audita los anuncios creados en este navegador.', sair: 'Salir del comité', fechar: 'Cerrar',
       demandas: 'Demandas', corredor: 'Corredor en expansión', mora: 'vive en', fx_ate1: 'hasta 1 M', fx_1a5: '1 a 5 M', fx_5a20: '5 a 20 M', fx_20mais: 'más de 20 M', ob_renda: 'Objetivo: renta', ob_valorizacao: 'Objetivo: valorización', ob_moradia: 'Objetivo: vivienda', fila: 'Cola de auditoría', ajustes: 'En ajuste', publicados: 'Publicados', propostas: 'Propuestas (LOI)', ndas: 'NDAs', vazio: 'Nada por aquí.', abrir: 'Auditar', voltar: '← Volver a la cola',
       enviado: 'Enviado el', anunciante: 'Anunciante', imovel: 'Inmueble', carac: 'Características', fin: 'Financiero', lastro: 'Respaldo documental', marcado: 'Informado por el anunciante', naoMarcado: 'No informado',
       checklist: 'Checklist del comité', nota: 'Dictamen / orientación al anunciante', aprovar: 'Aprobar y publicar', ajuste: 'Solicitar ajuste', precisaTudo: 'Para aprobar, verifique todos los ítems.',
-      precisaNota: 'Escriba lo que el anunciante debe ajustar.', aprovado: 'Anuncio aprobado y publicado como Validado.', ajustado: 'Ajuste solicitado al anunciante.', semKyc: 'Anunciante sin Nivel 2 — no puede aprobarse.',
+      precisaNota: 'Escriba lo que el anunciante debe ajustar.', aprovado: 'Anuncio aprobado: apto para activación. Se publicará como Validado cuando el anunciante active el plan.', ajustado: 'Ajuste solicitado al anunciante.', semKyc: 'Anunciante sin Nivel 2 — no puede aprobarse.',
       nivel: 'Nivel', investidor: 'Inversor', valor: 'Valor', condicao: 'Condición', status: 'Estado', aceiteEm: 'Aceptado', parecerAnterior: 'Dictamen anterior', faltam: 'Campos obligatorios pendientes',
-      st_rascunho: 'Borrador', st_em_auditoria: 'En auditoría', st_ajuste_solicitado: 'Ajuste solicitado', st_publicado: 'Publicado', st_concluido: 'Concluido', loi_enviada: 'Enviada', loi_aceita: 'Aceptada', loi_recusada: 'Rechazada' },
+      st_rascunho: 'Borrador', st_em_auditoria: 'En auditoría', st_ajuste_solicitado: 'Ajuste documental necesario', st_apto_ativacao: 'Apto para activación', st_publicado: 'Publicado', st_concluido: 'Concluido', loi_enviada: 'Enviada', loi_aceita: 'Aceptada', loi_recusada: 'Rechazada' },
     ar: { ...SOL.ar, area: 'لوحة الحوكمة', titulo: 'لجنة التدقيق', loginT: 'وصول مخصص للجنة', loginTxt: 'ادخل بحساب لجنة التدقيق.', email: 'البريد الإلكتروني', senha: 'كلمة المرور', entrar: 'دخول',
       demoBtn: 'الدخول كلجنة (عرض تجريبي)', demoTxt: 'في العرض التجريبي، تدقق اللجنة الإعلانات المنشأة في هذا المتصفح.', sair: 'الخروج من اللجنة', fechar: 'إغلاق',
       demandas: 'الطلبات', corredor: 'ممر قيد التوسع', mora: 'يقيم في', fx_ate1: 'حتى مليون', fx_1a5: '1 إلى 5 ملايين', fx_5a20: '5 إلى 20 مليونًا', fx_20mais: 'أكثر من 20 مليونًا', ob_renda: 'الهدف: دخل', ob_valorizacao: 'الهدف: ارتفاع القيمة', ob_moradia: 'الهدف: سكن', fila: 'قائمة التدقيق', ajustes: 'قيد التعديل', publicados: 'منشورة', propostas: 'العروض (LOI)', ndas: 'اتفاقيات السرية', vazio: 'لا يوجد شيء هنا.', abrir: 'تدقيق', voltar: '→ العودة إلى القائمة',
@@ -47,7 +47,7 @@
       checklist: 'قائمة تحقق اللجنة', nota: 'الرأي / توجيه المعلن', aprovar: 'موافقة ونشر', ajuste: 'طلب تعديل', precisaTudo: 'للموافقة، تحقق من جميع البنود.',
       precisaNota: 'اكتب ما يجب على المعلن تعديله.', aprovado: 'تمت الموافقة على الإعلان ونشره كـ "موثّق".', ajustado: 'تم طلب التعديل من المعلن.', semKyc: 'المعلن بلا المستوى 2 — لا يمكن الموافقة.',
       nivel: 'المستوى', investidor: 'المستثمر', valor: 'القيمة', condicao: 'الشرط', status: 'الحالة', aceiteEm: 'القبول', parecerAnterior: 'الرأي السابق', faltam: 'حقول إلزامية ناقصة',
-      st_rascunho: 'مسودة', st_em_auditoria: 'قيد التدقيق', st_ajuste_solicitado: 'تعديل مطلوب', st_publicado: 'منشور', st_concluido: 'مكتمل', loi_enviada: 'مُرسل', loi_aceita: 'مقبول', loi_recusada: 'مرفوض' }
+      st_rascunho: 'مسودة', st_em_auditoria: 'قيد التدقيق', st_ajuste_solicitado: 'مطلوب تعديل المستندات', st_apto_ativacao: 'جاهز للتفعيل', st_publicado: 'منشور', st_concluido: 'مكتمل', loi_enviada: 'مُرسل', loi_aceita: 'مقبول', loi_recusada: 'مرفوض' }
   };
   const INT_ABA = {"pt": "Interesse", "en": "Interest", "es": "Interés", "ar": "الاهتمام"};
   Object.keys(INT_ABA).forEach(l => { if (UI[l]) UI[l].interesse = INT_ABA[l]; });
@@ -55,7 +55,7 @@
   Object.keys(PARC_ABA).forEach(l => { if (UI[l]) UI[l].parceiros = PARC_ABA[l]; });
   const u = k => (UI[idi()] || UI.pt)[k] || UI.pt[k] || k;
   const nomeTx = o => (TX && o ? TX.nome(o, idi()) : '');
-  const ABAS = [['fila', 'em_auditoria'], ['ajustes', 'ajuste_solicitado'], ['publicados', 'publicado,concluido'], ['propostas'], ['ndas'], ['demandas'], ['solic'], ['interesse'], ['parceiros']];
+  const ABAS = [['fila', 'em_auditoria'], ['ajustes', 'ajuste_solicitado'], ['publicados', 'apto_ativacao,publicado,concluido'], ['propostas'], ['ndas'], ['demandas'], ['solic'], ['interesse'], ['parceiros']];
 
   const S = { aba: 'fila', lista: [], resumo: null, dossie: null, check: {}, nota: '', erro: '', ocupado: false, login: {} };
   const G = () => C().backend().comite;
@@ -95,7 +95,7 @@
     abas.hidden = !logado || !!S.dossie;
     if (logado) {
       const r = S.resumo || { anuncios: {} }, n = r.anuncios || {};
-      const cont = { fila: n.em_auditoria || 0, ajustes: n.ajuste_solicitado || 0, publicados: (n.publicado || 0) + (n.concluido || 0), propostas: r.lois || 0, ndas: r.ndas || 0, demandas: r.demandas || 0, solic: r.solicitacoes || 0, interesse: window.Interesse ? Interesse.total() : 0, parceiros: r.parceiros || 0 };
+      const cont = { fila: n.em_auditoria || 0, ajustes: n.ajuste_solicitado || 0, publicados: (n.apto_ativacao || 0) + (n.publicado || 0) + (n.concluido || 0), propostas: r.lois || 0, ndas: r.ndas || 0, demandas: r.demandas || 0, solic: r.solicitacoes || 0, interesse: window.Interesse ? Interesse.total() : 0, parceiros: r.parceiros || 0 };
       abas.innerHTML = ABAS.map(([k]) => `<button type="button" role="tab" data-aba="${k}" class="${S.aba === k ? 'ativo' : ''}" aria-selected="${S.aba === k}">${esc(u(k))} <i>${cont[k]}</i></button>`).join('');
     }
     const corpo = $('govCorpo');

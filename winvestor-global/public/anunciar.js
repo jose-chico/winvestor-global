@@ -236,7 +236,7 @@
   Object.assign(UI.pt, {
     passos: ['Conta', 'KYC', 'Tipo', 'Dados', 'Detalhes', 'Lastro e mídia', 'Resumo'],
     etapas: ['Pacote', 'Dados e KYC', 'Pagamento'], etapaDe: 'Etapa {a} de 3',
-    pkT: 'Escolha sua modalidade', pkTese: 'Todo anúncio já conta com Match Inteligente e inteligência comportamental e busca ativa de compradores, investidores e parceiros no Brasil e nos polos internacionais. Não existe taxa básica para ligar o motor da plataforma.',
+    pkT: 'Escolha sua modalidade', pkTese: 'Todo anúncio já conta com inteligência preditiva e comportamental e busca ativa de compradores, investidores e parceiros no Brasil e nos polos internacionais. Não existe taxa básica para ligar o motor da plataforma.',
     pkPerfil: 'Seu perfil', pkSouImob: 'Você é', pkFaixa: 'Pacote / faixa', pkModal: 'Modalidades', pkPrazo: 'Prazo do contrato', pkAcel: 'Aceleração (opcional)', pkSemAcel: 'Sem aceleração',
     pkAcelTxt: 'Mais visibilidade e pressão de campanha por uma janela de tempo. Cobrada à parte, sem duplicar taxas de fechamento nem os 0,5% do VGV.',
     pkPorAnuncio: '/imóvel · mês', pkTotalPacote: 'Total do pacote (média): {v}/mês', pkValorAnuncio: 'Valor por anúncio', pkMes: '/mês', pkMes1: '1 mês', pkMeses: '{n} meses', pkMensal: 'Mensal', pkTrimestral: 'Trimestral', pkLongo: 'longo prazo', pkPorImovel: '≈ {v} por imóvel', pkXml: 'Integração XML / feed', pkAPartir: 'a partir de',
@@ -254,7 +254,7 @@
   Object.assign(UI.en, {
     passos: ['Account', 'KYC', 'Type', 'Details', 'Features', 'Documents & media', 'Summary'],
     etapas: ['Package', 'Details & KYC', 'Payment'], etapaDe: 'Stage {a} of 3',
-    pkT: 'Choose your model', pkTese: 'Every listing already includes Smart Match and behavioural intelligence and active search for buyers, investors and partners in Brazil and the international hubs. There is no basic fee to switch the platform engine on.',
+    pkT: 'Choose your model', pkTese: 'Every listing already includes predictive and behavioural intelligence and active search for buyers, investors and partners in Brazil and the international hubs. There is no basic fee to switch the platform engine on.',
     pkPerfil: 'Your profile', pkSouImob: 'You are', pkFaixa: 'Package / tier', pkModal: 'Models', pkPrazo: 'Contract term', pkAcel: 'Acceleration (optional)', pkSemAcel: 'No acceleration',
     pkAcelTxt: 'More visibility and campaign pressure for a time window. Charged separately, without duplicating closing fees or the 0.5% of GDV.',
     pkPorAnuncio: '/property · month', pkTotalPacote: 'Package total (average): {v}/month', pkValorAnuncio: 'Price per listing', pkMes: '/month', pkMes1: '1 month', pkMeses: '{n} months', pkMensal: 'Monthly', pkTrimestral: 'Quarterly', pkLongo: 'long term', pkPorImovel: '≈ {v} per property', pkXml: 'XML / feed integration', pkAPartir: 'from',
@@ -272,7 +272,7 @@
   Object.assign(UI.es, {
     passos: ['Cuenta', 'KYC', 'Tipo', 'Datos', 'Detalles', 'Documentos y medios', 'Resumen'],
     etapas: ['Paquete', 'Datos y KYC', 'Pago'], etapaDe: 'Etapa {a} de 3',
-    pkT: 'Elija su modalidad', pkTese: 'Todo anuncio ya cuenta con Match Inteligente e inteligencia conductual y búsqueda activa de compradores, inversores y socios en Brasil y en los polos internacionales. No existe una tarifa básica para encender el motor de la plataforma.',
+    pkT: 'Elija su modalidad', pkTese: 'Todo anuncio ya cuenta con inteligencia predictiva y conductual y búsqueda activa de compradores, inversores y socios en Brasil y en los polos internacionales. No existe una tarifa básica para encender el motor de la plataforma.',
     pkPerfil: 'Su perfil', pkSouImob: 'Usted es', pkFaixa: 'Paquete / rango', pkModal: 'Modalidades', pkPrazo: 'Plazo del contrato', pkAcel: 'Aceleración (opcional)', pkSemAcel: 'Sin aceleración',
     pkAcelTxt: 'Más visibilidad y presión de campaña durante una ventana de tiempo. Se cobra aparte, sin duplicar tasas de cierre ni el 0,5% del VGV.',
     pkPorAnuncio: '/inmueble · mes', pkTotalPacote: 'Total del paquete (promedio): {v}/mes', pkValorAnuncio: 'Valor por anuncio', pkMes: '/mes', pkMes1: '1 mes', pkMeses: '{n} meses', pkMensal: 'Mensual', pkTrimestral: 'Trimestral', pkLongo: 'largo plazo', pkPorImovel: '≈ {v} por inmueble', pkXml: 'Integración XML / feed', pkAPartir: 'desde',
@@ -290,7 +290,7 @@
   Object.assign(UI.ar, {
     passos: ['الحساب', 'اعرف عميلك', 'النوع', 'البيانات', 'التفاصيل', 'المستندات والوسائط', 'الملخص'],
     etapas: ['الباقة', 'البيانات والتحقق', 'الدفع'], etapaDe: 'المرحلة {a} من 3',
-    pkT: 'اختر نموذجك', pkTese: 'كل إعلان يتضمن مسبقاً المطابقة الذكية والذكاء السلوكي والبحث النشط عن المشترين والمستثمرين والشركاء في البرازيل والمراكز الدولية. لا توجد رسوم أساسية لتشغيل محرك المنصة.',
+    pkT: 'اختر نموذجك', pkTese: 'كل إعلان يتضمن مسبقاً الذكاء التنبؤي والسلوكي والبحث النشط عن المشترين والمستثمرين والشركاء في البرازيل والمراكز الدولية. لا توجد رسوم أساسية لتشغيل محرك المنصة.',
     pkPerfil: 'ملفك', pkSouImob: 'أنت', pkFaixa: 'الباقة / الشريحة', pkModal: 'النماذج', pkPrazo: 'مدة العقد', pkAcel: 'التسريع (اختياري)', pkSemAcel: 'بدون تسريع',
     pkAcelTxt: 'ظهور أكبر وضغط حملة لفترة زمنية. يُحتسب منفصلاً، دون تكرار عمولات الإغلاق أو نسبة 0.5% من إجمالي المبيعات.',
     pkPorAnuncio: '/عقار · شهر', pkTotalPacote: 'إجمالي الباقة (متوسط): {v}/شهر', pkValorAnuncio: 'السعر لكل إعلان', pkMes: '/شهر', pkMes1: 'شهر واحد', pkMeses: '{n} أشهر', pkMensal: 'شهري', pkTrimestral: 'ربع سنوي', pkLongo: 'طويل الأجل', pkPorImovel: '≈ {v} لكل عقار', pkXml: 'تكامل XML / تغذية', pkAPartir: 'ابتداءً من',
@@ -327,21 +327,21 @@
   Object.assign(UI.ar, { pdfExtras: 'في العرض التجريبي حدّدنا أيضًا: الباقة ونوع العقار والمستندات وموقع الخريطة. يبقى سعر العقار عليك وحده.', pdfFotos: 'الصور الموجودة في الملف: {n}. ستجدها في «المستندات والوسائط» — راجعها واستبدلها إن رغبت.', pdfT: 'التعبئة من ملف PDF', pdfOpc: 'اختياري', pdfTxt: 'أرفق كتيبًا أو بطاقة بيانات أو شهادة العقار بصيغة PDF وسنملأ الحقول التي نجدها. ثم تراجع وتصحح كل شيء قبل المتابعة. يبقى سعر العقار عليك.', pdfBtn: 'اختيار ملف PDF', pdfExemplo: 'تنزيل شهادة تجريبية كمثال', pdfLendo: 'جارٍ قراءة الملف…', pdfOk: 'الحقول المعبأة: {n}. يرجى المراجعة قبل المتابعة.', pdfMant: 'تم الإبقاء على {n} حقل/حقول كنت قد عبأتها.', pdfNada: 'لم نجد بيانات للتعبئة في هذا الملف. عبّئ يدويًا.', pdfDemo: 'شهادة تجريبية (Sandbox): بيانات للعرض.', pdfBreve: 'ستتوفر القراءة التلقائية لملفات PDF الحقيقية قريبًا. حاليًا عبّئ يدويًا أو استخدم الشهادة التجريبية.', pdfLimite: 'تم بلوغ حد القراءات اليومي. عبّئ يدويًا أو جرّب غدًا.', pdfGrande: 'الملف كبير جدًا (الحد الأقصى 2.5 ميغابايت).', pdfInval: 'الملف لا يبدو بصيغة PDF.', pdfErro: 'تعذّرت قراءة هذا الملف. يمكنك التعبئة يدويًا.', pdfLoc: 'إذا عُبّئ العنوان فاستخدم «تحديد الموقع» على الخريطة.', });
   Object.assign(UI.pt, { excluir: 'Excluir anúncio', excluirConf: 'Excluir este anúncio? Esta ação não pode ser desfeita.', excluido: 'Anúncio excluído.' });
   Object.assign(UI.en, { excluir: 'Delete listing', excluirConf: 'Delete this listing? This cannot be undone.', excluido: 'Listing deleted.' });
+  // Etapa 5 (29/12): cobrança só após a aprovação documental
+  Object.assign(UI.pt, {"st_apto_ativacao": "Apto para ativação", "st_ajuste_solicitado": "Ajuste documental necessário", "ativarPlano": "Ativar Plano de Anúncio", "aptoTxt": "Aprovado na análise documental. Ative o plano (etapas 01–04) para publicar o seu anúncio. Só agora a cobrança é liberada.", "ajusteListaT": "O que corrigir antes da nova auditoria (nenhuma cobrança foi feita):", "plAtivado": "Plano ativado. Anúncio publicado.", "pgTxt": "Nada é cobrado agora. A cobrança do plano (etapas 01–04) só é liberada depois da aprovação documental: quando o anúncio ficar \"Apto para ativação\", use \"Ativar Plano de Anúncio\". Se houver pendência, o status será \"Ajuste documental necessário\", sem cobrança.", "pgHonor": "Etapa 05 (fechamento): Honorários de Intermediação / Success Fee, devidos apenas no êxito, conforme o contrato — fora do checkout do anúncio."});
+  Object.assign(UI.en, {"st_apto_ativacao": "Ready to activate", "st_ajuste_solicitado": "Document adjustment required", "ativarPlano": "Activate Listing Plan", "aptoTxt": "Approved in the document review. Activate the plan (steps 01–04) to publish your listing. Billing is released only now.", "ajusteListaT": "What to fix before the new audit (nothing has been charged):", "plAtivado": "Plan activated. Listing published.", "pgTxt": "Nothing is charged now. Plan billing (steps 01–04) is released only after document approval: when the listing becomes \"Ready to activate\", use \"Activate Listing Plan\". If something is pending, the status will be \"Document adjustment required\", with no charge.", "pgHonor": "Step 05 (closing): Intermediation Fees / Success Fee, due only on success under the contract — outside the listing checkout."});
+  Object.assign(UI.es, {"st_apto_ativacao": "Apto para activación", "st_ajuste_solicitado": "Ajuste documental necesario", "ativarPlano": "Activar Plan de Anuncio", "aptoTxt": "Aprobado en el análisis documental. Active el plan (etapas 01–04) para publicar su anuncio. Solo ahora se libera el cobro.", "ajusteListaT": "Qué corregir antes de la nueva auditoría (no se cobró nada):", "plAtivado": "Plan activado. Anuncio publicado.", "pgTxt": "No se cobra nada ahora. El cobro del plan (etapas 01–04) solo se libera tras la aprobación documental: cuando el anuncio quede \"Apto para activación\", use \"Activar Plan de Anuncio\". Si hay pendencias, el estado será \"Ajuste documental necesario\", sin cobro.", "pgHonor": "Etapa 05 (cierre): Honorarios de Intermediación / Success Fee, solo en caso de éxito, según el contrato — fuera del checkout del anuncio."});
+  Object.assign(UI.ar, {"st_apto_ativacao": "جاهز للتفعيل", "st_ajuste_solicitado": "مطلوب تعديل المستندات", "ativarPlano": "تفعيل باقة الإعلان", "aptoTxt": "تمت الموافقة على المراجعة المستندية. فعّل الباقة (الخطوات 01–04) لنشر إعلانك. يُفتح الدفع الآن فقط.", "ajusteListaT": "ما يجب تصحيحه قبل التدقيق الجديد (لم يتم خصم أي مبلغ):", "plAtivado": "تم تفعيل الباقة ونُشر الإعلان.", "pgTxt": "لا يُخصم أي مبلغ الآن. لا يُفتح دفع الباقة (الخطوات 01–04) إلا بعد الموافقة المستندية: عندما يصبح الإعلان «جاهزًا للتفعيل» استخدم «تفعيل باقة الإعلان». عند وجود نواقص تكون الحالة «مطلوب تعديل المستندات» دون أي خصم.", "pgHonor": "الخطوة 05 (الإغلاق): أتعاب الوساطة / Success Fee، مستحقة عند النجاح فقط وفق العقد — خارج دفع الإعلان."});
   Object.assign(UI.es, { excluir: 'Eliminar anuncio', excluirConf: '¿Eliminar este anuncio? Esta acción no se puede deshacer.', excluido: 'Anuncio eliminado.' });
   Object.assign(UI.ar, { excluir: 'حذف الإعلان', excluirConf: 'هل تريد حذف هذا الإعلان؟ لا يمكن التراجع عن هذا الإجراء.', excluido: 'تم حذف الإعلان.' });
   Object.assign(UI.pt, { pkAcelBenef: 'Destaque na página inicial: com a aceleração, o seu imóvel aparece logo na tela inicial, na faixa dos “Validados” (os 6 imóveis em evidência), em vez de ficar perdido no meio de centenas ou milhares de anúncios ou depender só da rotação normal.' });
   Object.assign(UI.en, { pkAcelBenef: 'Homepage highlight: with acceleration, your property shows up right on the home screen, in the “Validated” strip (the 6 featured properties), instead of getting lost among hundreds or thousands of listings or depending only on the normal rotation.' });
   Object.assign(UI.es, { pkAcelBenef: 'Destaque en la página de inicio: con la aceleración, su inmueble aparece en la pantalla inicial, en la franja de “Validados” (los 6 inmuebles destacados), en lugar de perderse entre cientos o miles de anuncios o depender solo de la rotación normal.' });
   Object.assign(UI.ar, { pkAcelBenef: 'إبراز في الصفحة الرئيسية: مع التسريع يظهر عقارك مباشرة في الشاشة الرئيسية ضمن شريط «المعتمدة» (العقارات الستة المميزة)، بدلاً من أن يضيع بين مئات أو آلاف الإعلانات أو أن يعتمد على التناوب العادي فقط.' });
-  Object.assign(UI.pt, { saibaMais: 'Saiba mais', pkTeseC: 'Todo anúncio já inclui Match Inteligente e busca ativa de compradores. Sem taxa básica para ligar o motor.', pkAcelBenefC: 'Com a aceleração, seu imóvel aparece na tela inicial, na faixa dos “Validados”.', pdfTxtC: 'Anexe um PDF do imóvel e preenchemos os campos que encontrarmos. Você confere tudo.', pdfExtrasC: 'Na demonstração também marcamos pacote, tipo, documentos e mapa.', pdfAbrir: 'Já tem um PDF do imóvel? Preencha mais rápido' });
-  Object.assign(UI.en, { saibaMais: 'Learn more', pkTeseC: 'Every listing already includes Smart Match and active buyer search. No basic fee to switch the engine on.', pkAcelBenefC: 'With acceleration, your property shows on the home screen, in the “Validated” strip.', pdfTxtC: 'Attach a property PDF and we fill in the fields we find. You review everything.', pdfExtrasC: 'In the demo we also set package, type, documents and map.', pdfAbrir: 'Have a property PDF? Fill in faster' });
-  Object.assign(UI.es, { saibaMais: 'Saber más', pkTeseC: 'Todo anuncio ya incluye Match Inteligente y búsqueda activa de compradores. Sin tarifa básica para encender el motor.', pkAcelBenefC: 'Con la aceleración, su inmueble aparece en la pantalla inicial, en la franja de “Validados”.', pdfTxtC: 'Adjunte un PDF del inmueble y completamos los campos que encontremos. Usted revisa todo.', pdfExtrasC: 'En la demostración también marcamos paquete, tipo, documentos y mapa.', pdfAbrir: '¿Tiene un PDF del inmueble? Complete más rápido' });
-  Object.assign(UI.ar, { saibaMais: 'اعرف المزيد', pkTeseC: 'كل إعلان يتضمن المطابقة الذكية والبحث النشط عن المشترين. بلا رسوم أساسية لتشغيل المحرك.', pkAcelBenefC: 'مع التسريع يظهر عقارك في الشاشة الرئيسية ضمن شريط «المعتمدة».', pdfTxtC: 'أرفق ملف PDF للعقار وسنملأ الحقول التي نجدها. وأنت تراجع كل شيء.', pdfExtrasC: 'في العرض التجريبي حدّدنا أيضًا الباقة والنوع والمستندات والخريطة.', pdfAbrir: 'لديك ملف PDF للعقار؟ عبّئ أسرع' });
-  // PDF 25/12: plural do total do contrato e taxa dinâmica por país (Aceleração)
-  Object.assign(UI.pt, { pkContrato1: 'Total do contrato (1 mês)', pkAcelTxtT: 'Mais visibilidade e pressão de campanha por uma janela de tempo. Cobrada à parte, sem duplicar taxas de fechamento nem a Taxa de Plataforma ({t}).' });
-  Object.assign(UI.en, { pkContrato1: 'Contract total (1 month)', pkAcelTxtT: 'More visibility and campaign pressure for a time window. Charged separately, without duplicating closing fees or the Platform Fee ({t}).' });
-  Object.assign(UI.es, { pkContrato1: 'Total del contrato (1 mes)', pkAcelTxtT: 'Más visibilidad y presión de campaña durante una ventana de tiempo. Se cobra aparte, sin duplicar tasas de cierre ni la Tasa de Plataforma ({t}).' });
-  Object.assign(UI.ar, { pkContrato1: 'إجمالي العقد (شهر واحد)', pkAcelTxtT: 'ظهور أكبر وضغط حملة لفترة زمنية. يُحتسب منفصلاً، دون تكرار رسوم الإغلاق أو رسوم المنصة ({t}).' });
+  Object.assign(UI.pt, { saibaMais: 'Saiba mais', pkTeseC: 'Todo anúncio já inclui inteligência preditiva e busca ativa de compradores. Sem taxa básica para ligar o motor.', pkAcelBenefC: 'Com a aceleração, seu imóvel aparece na tela inicial, na faixa dos “Validados”.', pdfTxtC: 'Anexe um PDF do imóvel e preenchemos os campos que encontrarmos. Você confere tudo.', pdfExtrasC: 'Na demonstração também marcamos pacote, tipo, documentos e mapa.', pdfAbrir: 'Já tem um PDF do imóvel? Preencha mais rápido' });
+  Object.assign(UI.en, { saibaMais: 'Learn more', pkTeseC: 'Every listing already includes predictive intelligence and active buyer search. No basic fee to switch the engine on.', pkAcelBenefC: 'With acceleration, your property shows on the home screen, in the “Validated” strip.', pdfTxtC: 'Attach a property PDF and we fill in the fields we find. You review everything.', pdfExtrasC: 'In the demo we also set package, type, documents and map.', pdfAbrir: 'Have a property PDF? Fill in faster' });
+  Object.assign(UI.es, { saibaMais: 'Saber más', pkTeseC: 'Todo anuncio ya incluye inteligencia predictiva y búsqueda activa de compradores. Sin tarifa básica para encender el motor.', pkAcelBenefC: 'Con la aceleración, su inmueble aparece en la pantalla inicial, en la franja de “Validados”.', pdfTxtC: 'Adjunte un PDF del inmueble y completamos los campos que encontremos. Usted revisa todo.', pdfExtrasC: 'En la demostración también marcamos paquete, tipo, documentos y mapa.', pdfAbrir: '¿Tiene un PDF del inmueble? Complete más rápido' });
+  Object.assign(UI.ar, { saibaMais: 'اعرف المزيد', pkTeseC: 'كل إعلان يتضمن الذكاء التنبؤي والبحث النشط عن المشترين. بلا رسوم أساسية لتشغيل المحرك.', pkAcelBenefC: 'مع التسريع يظهر عقارك في الشاشة الرئيسية ضمن شريط «المعتمدة».', pdfTxtC: 'أرفق ملف PDF للعقار وسنملأ الحقول التي نجدها. وأنت تراجع كل شيء.', pdfExtrasC: 'في العرض التجريبي حدّدنا أيضًا الباقة والنوع والمستندات والخريطة.', pdfAbrir: 'لديك ملف PDF للعقار؟ عبّئ أسرع' });
   const saiba = (curto, longo) => `<span class="an-curto">${esc(curto)}</span><details class="an-saiba"><summary>${esc(u('saibaMais'))}</summary><p>${esc(longo)}</p></details>`;
   const u = k => { const d = UI[idi()] || UI.pt; return d[k] !== undefined ? d[k] : (UI.pt[k] !== undefined ? UI.pt[k] : k); };
   const meses = n => Number(n) === 1 ? u('pkMes1') : u('pkMeses').replace('{n}', n);   // "1 mês", não "1 meses"
@@ -378,7 +378,7 @@
   const brokerageDe = (d, dono) => { if (!F.ehUS(d) || !['corretor', 'imobiliaria', 'incorporadora'].includes(d.perfilAnuncio)) return null; const q = dono.qualificacao || {}; const nome = q.brokerageNome || q.razaoSocial || dono.nome; return nome ? { nome, licenca: q.licencaEUA || q.registroIncorporacao || '', estado: q.licencaUF || '' } : null; };
   const resumo = a => ({ id: a.id, codigo: a.codigo, status: a.status, titulo: a.dados.titulo || '', frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
       cidade: a.dados.cidade || '', pais: a.dados.pais || '', moeda: a.dados.moeda, valor: a.dados.valor, completude: F.completude(a.dados).pct, nota: a.nota || null,
-      fotos: (a.dados.fotos || []).length, criadoEm: a.criadoEm, atualizadoEm: a.atualizadoEm, historico: a.historico || [], contrato: a.contrato || null });
+      cobranca: a.cobranca || { estado: ['publicado', 'concluido'].includes(a.status) ? 'pago' : 'nao_cobrado' }, pendencias: a.status === 'ajuste_solicitado' ? F.checklistPara(a.dados).filter(i => !(a.auditoria && a.auditoria.checklist && a.auditoria.checklist[i.id] === true)).map(i => i.rotulo) : [], fotos: (a.dados.fotos || []).length, criadoEm: a.criadoEm, atualizadoEm: a.atualizadoEm, historico: a.historico || [], contrato: a.contrato || null });
     const vitrine = a => ({ id: a.id, ...F.paraVitrine(a.dados, W().cotacoes ? W().cotacoes() : {}), frente: a.dados.frente, categoria: a.dados.categoria, subcategoria: a.dados.subcategoria,
       situacao: a.dados.situacao || 'pronto', cidade: a.dados.cidade, pais: a.dados.pais, uf: a.dados.uf || null, status: 'publicado', selo: 'auditado', anuncianteId: 'demo',
       brokerage: brokerageDe(a.dados, (st.usuarios.find(x => x.email === a.dono) || {})),
@@ -429,6 +429,11 @@
         if (window.PLANOS && !PLANOS.completo(a.dados.plano)) erro(u('pkPendente'), { erro: 'plano_pendente' });
         if (!contratoValido(a.contrato, a.dados)) erro(u('ctPend'), { erro: 'contrato_pendente' });
         a.status = 'em_auditoria'; a.nota = null; a.enviadoEm = agora(); hist(a, 'em_auditoria'); gravar(); return resumo(a);
+      },
+      async ativar(id) {
+        const a = meu(id); if (a.status !== 'apto_ativacao') erro('O plano só pode ser ativado depois da aprovação documental (status "Apto para ativação").');
+        a.status = 'publicado'; a.cobranca = { estado: 'pago', em: agora(), simulado: true }; hist(a, 'plano_ativado'); hist(a, 'publicado'); gravar();
+        W().publicar && W().publicar(vitrine(a)); return resumo(a);
       },
       async contrato(id) {
         const a = meu(id), x = eu(), d = a.dados; if ((x.nivel || 1) < 2) erro(u('ctKyc'));
@@ -503,8 +508,8 @@
           const a = st.anuncios.find(x => x.id === id); if (!a || a.status !== 'em_auditoria') erro('O anúncio não está em auditoria.');
           if (!F.checklistCompleto(checklist, a.dados)) erro('Para aprovar, todos os itens do checklist do comitê precisam estar conferidos.');
           const d = st.usuarios.find(x => x.email === a.dono) || {}; if ((d.nivel || 1) < 2) erro('O anunciante ainda não concluiu a qualificação Nível 2.');
-          a.status = 'publicado'; a.nota = null; a.auditoria = { checklist, nota: nota || '', por: 'Comitê de Auditoria', em: agora() }; hist(a, 'publicado'); gravar();
-          W().publicar && W().publicar(vitrine(a)); return resumo(a);
+          a.status = 'apto_ativacao'; a.nota = null; a.auditoria = { checklist, nota: nota || '', por: 'Comitê de Auditoria', em: agora() }; hist(a, 'apto_ativacao'); gravar();
+          return resumo(a);
         },
         async ajuste(id, nota, checklist) {
           const a = st.anuncios.find(x => x.id === id); if (!a || a.status !== 'em_auditoria') erro('O anúncio não está em auditoria.');
@@ -572,6 +577,7 @@
     async salvar(id, d) { return (await WinAPI.req('PUT', '/api/anuncios/' + id, d)).anuncio; },
     async descartar(id) { await WinAPI.req('DELETE', '/api/anuncios/' + id); },
     async enviar(id) { return (await WinAPI.req('POST', `/api/anuncios/${id}/enviar`)).anuncio; },
+    async ativar(id) { return (await WinAPI.req('POST', `/api/anuncios/${id}/ativar-plano`)).anuncio; },
     async contrato(id) { const d = S.d; return (await WinAPI.req('POST', `/api/anuncios/${id}/contrato`, { aceite: true, versao: CT().VERSOES[CT().tipoDoPerfil(d.perfilAnuncio)] })).anuncio; },
     async loisDe(id) { return (await WinAPI.req('GET', `/api/anuncios/${id}/lois`)).lois; },
     async responder(id, loiId, decisao) { return (await WinAPI.req('POST', `/api/anuncios/${id}/lois/${loiId}/responder`, { decisao })).loi; },
@@ -656,9 +662,7 @@
     // veio de "Anunciar para esta demanda": já leva tipologia e destino escolhidos no radar
     if (pre && typeof pre === 'object') {
       if (pre.categoria && TX.categoria(pre.categoria)) S.d.categoria = pre.categoria;
-      // destino do Radar (chave do filtro) → nome do país do anúncio; Europa, Golfo e corredores não são um país só
-      const PAIS_DESTINO = { brasil: 'Brasil', eua: 'Estados Unidos', india: 'Índia', japao: 'Japão' };
-      if (pre.pais && pre.pais !== 'Todos') { const pn = PAIS_DESTINO[pre.pais]; if (pn) S.d.pais = pn; else if (!['europa', 'golfo', 'corredor'].includes(pre.pais)) S.d.pais = pre.pais; }
+      if (pre.pais && pre.pais !== 'Todos') S.d.pais = pre.pais;
     }
     const us = B().usuario();
     S.modo = 'wizard';
@@ -671,10 +675,6 @@
     // Etapa 1 (diretoria): perfil, pacote, prazo, Aceleração e regras, com OK antes do cadastro completo
     if (perfilInicial && PL && PL.grupoDoPerfil(perfilInicial)) S.modo = 'wizard';   // veio do rodapé: vai direto ao pacote daquele perfil
     if (S.modo === 'wizard' && PL) { S.modo = 'pacote'; iniciarPk(perfilInicial || undefined); }
-    // PDF 25/12: Brasil ou EUA escolhidos no Radar já chegam marcados no passo 1b (Brasil · BRL / Estados Unidos · USD)
-    if (S.modo === 'pacote' && S.pk && pre && typeof pre === 'object' && (pre.pais === 'eua' || pre.pais === 'brasil')) {
-      S.pk.mercado = pre.pais === 'eua' ? 'us' : 'br'; if (pre.pais === 'eua') S.pk.cambio = cambioTopo();
-    }
     const ov = $('anOverlay'); ov.hidden = false;
     requestAnimationFrame(() => ov.classList.add('aberto'));
     document.body.style.overflow = 'hidden';
@@ -1275,7 +1275,7 @@
     h += `<p class="an-sub"><i class="pk-n">3</i>${esc(u('pkPrazo'))}</p><div class="an-chips" role="group">${PL.PRAZOS[g].map(m => `<button type="button" data-pkpr="${m}" class="${Number(k.prazo) === m ? 'ativo' : ''}" aria-pressed="${Number(k.prazo) === m}">${esc(g === 'proprietario' ? (m === 1 ? u('pkMensal') : u('pkTrimestral')) : meses(m))}${m === PL.LONGO_PRAZO ? ` <i>${esc(u('pkLongo'))}</i>` : ''}</button>`).join('')}</div>`;
     // 4. aceleração
     const ac = PL.ACELERACAO[g];
-    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(emp || (g === 'imobiliaria' && k.perfil === 'incorporador') ? u('pkAcelTxt') : u('pkAcelTxtT').replace('{t}', usm ? (['en', 'ar'].includes(idi()) ? '0.5%' : '0,5%') : '1%'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><div class="pk-acel-benef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>${saiba(u('pkAcelBenefC'), u('pkAcelBenef'))}</span></div><div class="pk-acel" role="radiogroup">`;
+    h += `<p class="an-sub"><i class="pk-n">4</i>${esc(u('pkAcel'))}</p><p class="an-dica">${esc(usm && !emp ? tu('acel') : u('pkAcelTxt'))} ${esc(plNome(PL.ESCOPO_ACEL[g]))}</p><div class="pk-acel-benef"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span>${saiba(u('pkAcelBenefC'), u('pkAcelBenef'))}</span></div><div class="pk-acel" role="radiogroup">`;
     h += `<button type="button" role="radio" data-pkac="" class="${!k.acel ? 'ativo' : ''}" aria-checked="${!k.acel}"><b>${esc(u('pkSemAcel'))}</b><em>—</em></button>`;
     h += PL.JANELAS.map(j => `<button type="button" role="radio" data-pkac="${j.id}" class="${k.acel === j.id ? 'ativo' : ''}" aria-checked="${k.acel === j.id}"><b>${esc(plNome(j.nome))}</b><em>+ ${esc(brl(PL.paraMoeda(ac[j.id], k)))}</em></button>`).join('') + '</div>';
     // regras do perfil (fechamento e documentos)
@@ -1298,7 +1298,7 @@
     linhas.push([u('pkMensalidade'), c.mensal ? (c.aPartirDe && pl.grupo !== 'empreendedor' ? u('pkAPartir') + ' ' : '') + brl(c.mensal) + u('pkMes') : c.mensalAConfirmar ? u('pkMensalCur') : '—']);
     if (c.prazo) linhas.push([u('pkPrazo'), meses(c.prazo)]);
     if (c.acel) linhas.push([u('pkAcelV') + ' · ' + plNome((PL.JANELAS.find(j => j.id === pl.acel) || {}).nome), '+ ' + brl(c.acel)]);
-    if (c.contrato) linhas.push([Number(c.prazo) === 1 ? u('pkContrato1') : u('pkContrato').replace('{n}', c.prazo), (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.contrato)]);
+    if (c.contrato) linhas.push([u('pkContrato').replace('{n}', c.prazo), (c.aPartirDe ? u('pkAPartir') + ' ' : '') + brl(c.contrato)]);
     return `<div class="pk-demo"><h4>${esc(u('pkValor'))}</h4><dl>${linhas.map(([a, b, cl]) => `<div${cl ? ` class="${cl}"` : ''}><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}<div class="pk-total"><dt>${esc(u('pkAgora'))}</dt><dd>${c.agora ? (c.aPartirDe || c.mensalAConfirmar ? esc(u('pkAPartir')) + ' ' : '') + esc(brl(c.agora)) : '—'}</dd></div></dl><p class="an-dica">${esc(u('pkRef'))}</p>${c.mercado === 'us' ? `<p class="an-nota pk-us-txt">${esc(tu('nota'))}</p><p class="an-nota pk-us-txt">${esc(plNome(PL.TEXTO_US))}</p>${c.convertido ? `<p class="an-dica">${esc(tu('conv').replace('{c}', 'R$ ' + String(c.cambio).replace('.', ',')))}</p>` : ''}` : ''}</div>`;
   }
   // resumo do pacote confirmado (Etapa 2 e 3)
@@ -1352,7 +1352,7 @@
     const opcoes = PL.pagamentosDe(pl.grupo), sel = S.pg && opcoes.some(o => o.id === S.pg) ? S.pg : opcoes[0].id;
     h += `<div class="pg-opcoes" role="radiogroup">${opcoes.map(o => `<button type="button" role="radio" data-pg="${o.id}" class="${sel === o.id ? 'ativo' : ''}" aria-checked="${sel === o.id}" ${nivel2() ? '' : 'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true">${ICO_PG[o.id]}</svg><b>${esc(plNome(o.nome))}</b><small>${esc(u('pg_' + o.id))}</small></button>`).join('')}</div>`;
     if (sel === 'pix' && nivel2()) h += `<div class="pg-pix"><div class="pg-qr" aria-hidden="true"><span>${esc(u('pgBreve'))}</span></div><p>${esc(u('pgQr'))}</p></div>`;
-    h += `<p class="pg-aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>${esc(u('pgTxt'))}</span></p>`;
+    h += `<p class="pg-aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg><span>${esc(u('pgTxt'))}<br><small>${esc(u('pgHonor'))}</small></span></p>`;
     return h + '</div>';
   }
   // resultado da varredura KYC (depois da qualificação Nível 2)
@@ -1384,6 +1384,7 @@
         rascunho: [['editar', u('editar')], ['descartar', u('descartar')]],
         ajuste_solicitado: [['editar', u('corrigir')], ['descartar', u('excluir')]],
         em_auditoria: [['descartar', u('excluir')]],
+        apto_ativacao: [['ativar', u('ativarPlano')], ['descartar', u('excluir')]],
         publicado: [['ver', u('verVitrine')], ['lois', u('propostas') + (a.lois ? ` (${a.lois})` : '')], ...(a.solicAberta ? [] : [['solic', u('solicBtn')]])],
         concluido: []
       }[a.status] || [];
@@ -1393,6 +1394,8 @@
         <span class="an-item-s">${cam ? esc(nomeTx(cam.subcategoria)) : ''}${a.cidade ? ' · ' + esc(a.cidade) : ''}${Number(a.valor) ? ' · ' + esc(W().moeda(Number(a.valor), a.moeda || 'BRL')) : ''}</span>
         <div class="an-barra"><span>${esc(u('completude'))}</span><i><b style="width:${a.completude}%"></b></i><em>${a.completude}%</em></div>
         ${a.nota && a.status === 'ajuste_solicitado' ? `<p class="an-nota">${esc(a.nota)}</p>` : ''}
+        ${a.status === 'ajuste_solicitado' && (a.pendencias || []).length ? `<p class="an-dica">${esc(u('ajusteListaT'))}</p><ul class="an-pend">${a.pendencias.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${a.status === 'apto_ativacao' ? `<p class="an-dica an-aguarda">${esc(u('aptoTxt'))}</p>` : ''}
         <ol class="an-hist">${(a.historico || []).map(h => `<li class="st-${h.status}">${esc(u('st_' + h.status))}<time>${new Date(h.em).toLocaleDateString({ pt: 'pt-BR', en: 'en-US', es: 'es-ES', ar: 'ar-AE' }[idi()] || 'pt-BR')}</time></li>`).join('')}</ol>
         ${acoes.length ? `<div class="an-item-acoes">${acoes.map(([k, t]) => `<button type="button" class="j-nav ${k === 'editar' || k === 'ver' ? 'principal' : ''}" data-item="${k}" data-id="${a.id}">${esc(t)}</button>`).join('')}</div>` : ''}
         ${a.status === 'em_auditoria' ? `<p class="an-dica an-aguarda">${esc(u('aguardando'))}</p>` : ''}
@@ -1740,6 +1743,7 @@
         S.lois[id] = await B().loisDe(id); return render();
       }
       if (nome === 'solic') { S.sol = S.sol && S.sol.id === id ? null : { id, tipo: 'alterar', msg: '', erro: '' }; return render(); }
+      if (nome === 'ativar') { await B().ativar(id); toast(u('plAtivado')); }
       if (nome === 'concluir') { await B().concluir(id); toast(u('concluidoOk')); }
       if (nome === 'ver') { await fechar(); setTimeout(() => W().abrirImovel && W().abrirImovel(id), 320); return; }
       await mostrarPainel();

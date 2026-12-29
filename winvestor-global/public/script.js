@@ -147,7 +147,7 @@
     renderizarFiltroPolo();
     atualizarCotacoesNaTela();
     renderizarCarrossel(listaAtual);
-    if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
+    if (imAberto && !$('explorador').hidden) repintarPainel();
     if (J) renderizarJornada();
     if (window.GloboWG && GloboWG.definirRotulos) GloboWG.definirRotulos(rotulosAnel());
     escreverTitulo(); renderizarPanorama(); renderizarPolosAnel(); renderizarSubEuropa(); renderizarRodapePolos();
@@ -231,6 +231,10 @@
       if (r2.ok) { const d2 = await r2.json(); for (const par of ['GBPBRL', 'JPYBRL', 'INRBRL']) if (d2[par] && parseFloat(d2[par].bid) > 0) cotacoes[par] = { valor: parseFloat(d2[par].bid), variacao: parseFloat(d2[par].pctChange) }; }
     } catch (_) { /* mantém a referência */ }
     cotacoes.SARBRL = { valor: cotacoes.USDBRL.valor / 3.75, variacao: cotacoes.USDBRL.variacao };
+    try {   // só para a barra de rolagem (referência, diretoria 29/12): mais moedas; se a chamada falhar, simplesmente não aparecem
+      const r3 = await fetch('https://economia.awesomeapi.com.br/json/last/AED-BRL,CHF-BRL,CAD-BRL,CNY-BRL,AUD-BRL');
+      if (r3.ok) { const d3 = await r3.json(); cotacoes.extra = {}; for (const par of ['AEDBRL', 'CHFBRL', 'CADBRL', 'CNYBRL', 'AUDBRL']) if (d3[par] && parseFloat(d3[par].bid) > 0) cotacoes.extra[par] = { valor: parseFloat(d3[par].bid), variacao: parseFloat(d3[par].pctChange) }; }
+    } catch (_) { /* barra segue só com as moedas já carregadas */ }
     atualizarCotacoesNaTela();
   }
 
@@ -268,12 +272,16 @@
 
     // diretriz de moedas e câmbio: a plataforma opera exclusivamente em Real, Dólar e Euro
     const pares = [['US', 'USD', 'BR', 'BRL', USDBRL], ['EU', 'EUR', 'BR', 'BRL', EURBRL], ['EU', 'EUR', 'US', 'USD', EURUSD]];
+    // barra de rolagem: demais moedas em Real (as do anúncio sempre; as extras só quando a cotação veio)
+    [['GB', 'GBP', cotacoes.GBPBRL], ['JP', 'JPY', cotacoes.JPYBRL], ['IN', 'INR', cotacoes.INRBRL], ['SA', 'SAR', cotacoes.SARBRL]].forEach(([pa, a, c]) => { if (c && c.valor > 0) pares.push([pa, a, 'BR', 'BRL', c]); });
+    const EXTRA = [['AE', 'AED'], ['CH', 'CHF'], ['CA', 'CAD'], ['CN', 'CNY'], ['AU', 'AUD']];
+    EXTRA.forEach(([pa, a]) => { const c = cotacoes.extra && cotacoes.extra[a + 'BRL']; if (c) pares.push([pa, a, 'BR', 'BRL', c]); });
     const itens = pares.map(([pa, a, pb, b, c]) => {
       const seta = c.variacao > 0 ? '▲' : c.variacao < 0 ? '▼' : '•';
       return `<li><b><i>${pa}</i>${a} / <i>${pb}</i>${b}</b><span>${num(c.valor, 4)}</span><em class="${classeVar(c.variacao)}">${seta} ${sinal(c.variacao)}</em></li>`;
     }).join('');
     // duas cópias para a rolagem ser contínua
-    const bloco = itens.repeat(4);   // só 3 pares: repete para preencher telas largas
+    const bloco = itens.repeat(Math.max(1, Math.ceil(12 / pares.length)));   // repete para preencher telas largas
     $('tickerTrilho').innerHTML = `<ul>${bloco}</ul><ul aria-hidden="true">${bloco}</ul>`;
     $('tickerHora').textContent = cotacoesAoVivo && cotacoes.hora
       ? `${t('atualizado')} ${cotacoes.hora.toLocaleTimeString(LOCALE[idioma], { hour: '2-digit', minute: '2-digit' })}`
@@ -474,7 +482,7 @@
           <small>${t('rotaNota')}</small></div>
       </div>`;
     $('modalConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
-    ligarRota($('modalConteudo'));
+    ligarRota($('modalConteudo'), im);
     $('modalConteudo').querySelectorAll('[data-simfin]').forEach(b => b.addEventListener('click', () => abrirSimulador(im)));
     $('modalConteudo').querySelectorAll('[data-dataroom]').forEach(b => b.addEventListener('click', () => { fecharDetalhes(); window.DataRoom && DataRoom.abrir(im); }));
     focoAntes = document.activeElement;
@@ -493,6 +501,18 @@
   const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   const telaEstreita = () => window.matchMedia('(max-width: 760px)').matches;
 
+  // sigilo pré-NDA (diretoria 29/12): o mapa mostra uma ÁREA aproximada, nunca o ponto exato. O centro exibido é deslocado de forma fixa por imóvel.
+  const RAIO_APROX = 1500;   // metros
+  const posCache = {};
+  function posAprox(im) {
+    if (posCache[im.id]) return posCache[im.id];
+    let h = 2166136261; String(im.id).split('').forEach(c => { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); });
+    const ang = ((h >>> 0) % 3600) / 3600 * 2 * Math.PI, dist = RAIO_APROX * (0.25 + (((h >>> 8) >>> 0) % 100) / 100 * 0.35);
+    const dLat = dist * Math.cos(ang) / 111320, dLng = dist * Math.sin(ang) / (111320 * Math.max(0.2, Math.cos(im.lat * Math.PI / 180)));
+    return (posCache[im.id] = [im.lat + dLat, im.lng + dLng]);
+  }
+  let circuloAprox = null, modoMapa = 'detalhe', veioDaLista = false;
+  const iconeRotulo = (im, ativo) => L.divIcon({ className: 'mp-pino mp-pino-rot' + (ativo ? ' ativo' : ''), html: `<span class="mp-rot"><b>${im.match}%</b> ${compacto(im.precoBRL / cotacoes.USDBRL.valor, 'USD')}</span>`, iconSize: [112, 26], iconAnchor: [56, 13] });
   const iconePino = ativo => L.divIcon({ className: 'mp-pino' + (ativo ? ' ativo' : ''), html: '<span class="mp-ponto"></span><span class="mp-onda"></span>', iconSize: [26, 26], iconAnchor: [13, 13] });
   function garantirMapa() {
     if (mapa || !window.L) return !!mapa;
@@ -517,7 +537,7 @@
     });
     camadaSat.addTo(mapa); camadaRotulos.addTo(mapa);
     IMOVEIS.forEach(im => {
-      const m = L.marker([im.lat, im.lng], {
+      const m = L.marker(posAprox(im), {
         icon: iconePino(false),
         keyboard: true, title: `${tituloDe(im)} · ${im.cidade}`
       }).addTo(mapa);
@@ -536,7 +556,8 @@
 
   // centro deslocado para o imóvel não ficar escondido atrás do painel
   function centroLivre(im, zoom) {
-    const p = mapa.project([im.lat, im.lng], zoom), painel = $('mapaPainel').getBoundingClientRect();
+    const p = mapa.project(posAprox(im), zoom), painel = $('mapaPainel').getBoundingClientRect();
+    if (dividido()) return mapa.unproject(p, zoom);
     if (telaEstreita()) p.y += Math.min(painel.height, window.innerHeight * 0.55) / 2;
     else p.x += (document.documentElement.dir === 'rtl' ? -1 : 1) * (painel.width + 24) / 2;
     return mapa.unproject(p, zoom);
@@ -599,9 +620,18 @@
     const x = c.querySelector('[data-simx]'); if (x) x.focus({ preventScroll: true });
   }
   function fecharSimulador() { if (simOv) { simOv.hidden = true; document.body.classList.remove('sim-aberto'); } }
-  function ligarRota(raiz) {
+  function ligarRota(raiz, im) {
     const b = raiz.querySelector('[data-rota]'), m = raiz.querySelector('[data-rota-menu]');
     if (b && m) b.addEventListener('click', () => { m.hidden = !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); if (!m.hidden) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    // sigilo pré-NDA (diretoria 29/12): "Como chegar" e Street View usam a coordenada exata, então só aparecem depois que o NDA do imóvel foi aceito
+    if (!im || !m) return;
+    const sv = raiz.querySelector('.sv-btn'), bloq = [b, sv, m].filter(Boolean);
+    bloq.forEach(e => e.classList.add('rota-bloq'));
+    const nota = document.createElement('p'); nota.className = 'mp-nda-nota'; nota.textContent = '🔒 ' + t('rotaNda');
+    m.insertAdjacentElement('beforebegin', nota);
+    if (window.WinAPI && WinAPI.online) WinAPI.req('GET', '/api/dataroom/' + im.id).then(r => {
+      if (r && r.acesso && r.acesso.nda) { bloq.forEach(e => e.classList.remove('rota-bloq')); nota.remove(); }
+    }).catch(() => { /* sem login ou sem NDA: continua bloqueado */ });
   }
   async function carregarGaleria(im) {
     let fotos = Array.isArray(im.fotos) ? im.fotos : [];
@@ -634,6 +664,7 @@
     const vizinhos = IMOVEIS.filter(o => o.regiao === im.regiao && o.id !== im.id);
     const fin = im.finalidade === 'ambos' ? `${t('comprar')} · ${t('investir')}` : t(im.finalidade);
     $('mapaPainelConteudo').innerHTML = `
+      ${veioDaLista ? `<button type="button" class="mp-lista-volta" data-voltar-lista>← ${t('voltarLista')}</button>` : ''}
       <div class="mp-img">
         ${arte(im, 'mp' + im.id)}
         <span class="card-topo"><span class="card-selo"><i></i>${t('validado')}</span><span class="card-match ${corMatch}">MATCH <b>${im.match}%</b></span></span>
@@ -645,7 +676,7 @@
         <h2 id="mpTitulo">${esc(tituloDe(im))}</h2>
         <p class="mp-local">${PIN}${esc(im.cidade)}, ${esc(im.pais)}</p>
         ${htmlSelos(im)}
-        <p class="mp-coord">${Math.abs(im.lat).toFixed(4)}° ${im.lat < 0 ? 'S' : 'N'} · ${Math.abs(im.lng).toFixed(4)}° ${im.lng < 0 ? 'W' : 'E'}</p>
+        <p class="mp-coord">~ ${Math.abs(im.lat).toFixed(2)}° ${im.lat < 0 ? 'S' : 'N'} · ${Math.abs(im.lng).toFixed(2)}° ${im.lng < 0 ? 'W' : 'E'} · ${t('areaAprox')}</p>
         <div class="mp-preco">
           <b>US$ ${num(usd, 0)}</b>
           <span>${moeda(im.precoBRL, 'BRL')} · ${moeda(eur, 'EUR')}</span>
@@ -685,7 +716,7 @@
     $('mapaPainelConteudo').querySelectorAll('[data-acao]').forEach(b => b.addEventListener('click', () => avisoDemo(b.textContent.replace('♡', '').trim())));
     const bSalvar = $('mapaPainelConteudo').querySelector('[data-salvar]');
     if (bSalvar) bSalvar.addEventListener('click', () => alternarFavorito(im));
-    ligarRota($('mapaPainelConteudo'));
+    ligarRota($('mapaPainelConteudo'), im);
     // dono do anúncio logado: bloco "Solicitar alteração ou remoção" (investidores e visitantes não veem)
     if (window.Anunciar && Anunciar.meuAnuncio) Anunciar.meuAnuncio(im.id).then(d => {
       const raiz = $('mapaPainelConteudo'), ref = raiz && raiz.querySelector('[data-rota-menu]');
@@ -739,17 +770,20 @@
     if (window.Interesse) { Interesse.sinal('tipologia', im.tipo); Interesse.sinal('regiao', im.regiao); }
     Object.entries(marcadores).forEach(([k, m]) => { const a = Number(k) === id; m.setIcon(iconePino(a)); m.setZIndexOffset(a ? 1000 : 0); });
     renderizarPainelMapa(im);
+    desenharCirculo(im);
     if (mapa && voar) aproximar(im, ZOOM_CHEGADA);
   }
 
   function mostrarExplorador(im, veioDoGlobo) {
     const ex = $('explorador');
+    modoMapa = 'detalhe'; veioDaLista = false; ex.classList.remove('mapa-expandido'); restaurarPinos();
     ex.hidden = false;
     document.body.classList.add('com-explorador');
     document.body.classList.remove('mergulhando');
     requestAnimationFrame(() => ex.classList.add('aberto'));
     const temMapa = garantirMapa();
     selecionarNoMapa(im.id, false);
+    ajustarModo();
     if (temMapa) {
       mapa.invalidateSize();
       aproximar(im, ZOOM_CHEGADA);
@@ -792,11 +826,88 @@
     }
   }
 
+  // ---------- Split View (diretoria 29/12): busca 55% mapa / 45% painel de ativos; detalhe 65% dossiê / 35% mapa ----------
+  const dividido = () => window.matchMedia('(min-width: 1024px)').matches;
+  function desenharCirculo(im) {
+    if (!mapa) return;
+    if (circuloAprox) { mapa.removeLayer(circuloAprox); circuloAprox = null; }
+    if (!im || modoMapa === 'lista') return;
+    circuloAprox = L.circle(posAprox(im), { radius: RAIO_APROX, color: '#e2c474', weight: 2, dashArray: '6 6', fillColor: '#e2c474', fillOpacity: .12, interactive: false }).addTo(mapa);
+    circuloAprox.bindTooltip(t('areaAprox'), { permanent: true, direction: 'center', className: 'mp-aprox' });
+  }
+  function repintarPainel() { if (modoMapa === 'lista') renderizarListaMapa(); else renderizarPainelMapa(imAberto); }
+  function ajustarModo() {
+    const ex = $('explorador');
+    ex.classList.toggle('modo-lista', modoMapa === 'lista'); ex.classList.toggle('modo-detalhe', modoMapa !== 'lista');
+    const exp = ex.classList.contains('mapa-expandido');
+    const b = $('mapaExpandir'); if (b) { b.setAttribute('aria-pressed', exp); b.querySelector('span').textContent = t(exp ? 'recolherMapa' : 'expandirMapa'); }
+    if (mapa) { setTimeout(() => mapa.invalidateSize(), 80); setTimeout(() => mapa.invalidateSize(), 400); }
+  }
+  function alternarExpandir() { $('explorador').classList.toggle('mapa-expandido'); ajustarModo(); }
+  function renderizarListaMapa() {
+    const lista = listaAtual;
+    $('mapaPainelConteudo').innerHTML = `
+      <div class="bl-cab"><h2 id="mpTitulo">${t('vitrineTitulo')}</h2><span>${lista.length} ${t('ativosN')}</span></div>
+      <ul class="bl-lista">${lista.map(o => `
+        <li class="bl-card" data-bl="${o.id}">
+          <span class="bl-arte">${arte(o, 'bl' + o.id)}</span>
+          <span class="bl-txt">
+            <span class="bl-topo"><span class="mp-viz-sel"><i></i>${t('validado')}</span><span class="mp-viz-m ${MT.nivel(o.match)}">${t('matchScore')} <b>${o.match}%</b></span></span>
+            <b>${esc(tituloDe(o))}</b>
+            <small>${esc(o.cidade)}, ${esc(o.pais)}${o.rentabilidade ? ' · Yield ' + num(o.rentabilidade, 1) + '% ' + t('aa') : ''}</small>
+            <span class="bl-preco">US$ ${num(o.precoBRL / cotacoes.USDBRL.valor, 0)}</span>
+            <button type="button" class="bl-ver" data-ver-dossie="${o.id}">${t('verDossie')} →</button>
+          </span>
+        </li>`).join('')}</ul>`;
+    const raiz = $('mapaPainelConteudo');
+    raiz.querySelectorAll('[data-ver-dossie]').forEach(b => b.addEventListener('click', () => irParaDossie(Number(b.dataset.verDossie))));
+    raiz.querySelectorAll('[data-bl]').forEach(li => li.addEventListener('mouseenter', () => pinosLista(Number(li.dataset.bl))));
+    pinosLista(null);
+  }
+  function pinosLista(idAtivo) {
+    if (!mapa) return;
+    const ids = new Set(listaAtual.map(i => i.id));
+    IMOVEIS.forEach(im => {
+      const m = marcadores[im.id]; if (!m) return;
+      if (ids.has(im.id)) { if (!mapa.hasLayer(m)) m.addTo(mapa); m.setIcon(iconeRotulo(im, im.id === idAtivo)); m.setZIndexOffset(im.id === idAtivo ? 1000 : 0); }
+      else if (mapa.hasLayer(m)) mapa.removeLayer(m);
+    });
+  }
+  function restaurarPinos() {
+    if (!mapa) return;
+    IMOVEIS.forEach(im => { const m = marcadores[im.id]; if (m) { if (!mapa.hasLayer(m)) m.addTo(mapa); m.setIcon(iconePino(false)); } });
+  }
+  function irParaDossie(id) {
+    veioDaLista = true; modoMapa = 'detalhe'; restaurarPinos();
+    $('explorador').classList.remove('mapa-expandido');
+    selecionarNoMapa(id, true); ajustarModo();
+    const p = $('mapaPainel'); if (p) p.scrollTop = 0;
+  }
+  function voltarParaLista() {
+    veioDaLista = false; modoMapa = 'lista'; desenharCirculo(null);
+    renderizarListaMapa(); ajustarModo();
+    if (mapa && listaAtual.length) { const pts = listaAtual.map(posAprox); try { mapa.fitBounds(L.latLngBounds(pts).pad(0.25), { animate: false, maxZoom: 12 }); } catch (_) {} }
+  }
+  function abrirBuscaNoMapa() {
+    if (!listaAtual.length) return;
+    focoExplorador = document.activeElement;
+    modoMapa = 'lista'; veioDaLista = false; imAberto = null;
+    const ex = $('explorador'); ex.hidden = false; ex.classList.remove('mapa-expandido');
+    document.body.classList.add('com-explorador');
+    requestAnimationFrame(() => ex.classList.add('aberto'));
+    const temMapa = garantirMapa();
+    if (!temMapa) { $('mapaFalha').hidden = false; }
+    desenharCirculo(null); renderizarListaMapa(); ajustarModo();
+    if (temMapa) { mapa.invalidateSize(); const pts = listaAtual.map(posAprox); try { mapa.fitBounds(L.latLngBounds(pts).pad(0.25), { animate: false, maxZoom: 12 }); } catch (_) {} setTimeout(() => { mapa.invalidateSize(); }, 150); }
+    $('mapaVoltar').focus({ preventScroll: true });
+  }
+
   function fecharExplorador() {
     const ex = $('explorador');
     if (ex.hidden) return;
-    ex.classList.remove('aberto');
+    ex.classList.remove('aberto', 'mapa-expandido');
     document.body.classList.remove('com-explorador');
+    modoMapa = 'detalhe'; veioDaLista = false; desenharCirculo(null); restaurarPinos();
     if (window.GloboWG && GloboWG.emergir) GloboWG.emergir();
     setTimeout(() => { ex.hidden = true; }, 450);
     if (focoExplorador && focoExplorador.focus) focoExplorador.focus({ preventScroll: true });
@@ -1394,10 +1505,8 @@
     const sug = p.paisResid ? MT.PAISES[p.paisResid][1] : p.paisOrigem ? MT.PAISES[p.paisOrigem][1] : '';
     const dica = sug && p.moeda !== sug ? `<p class="mt-sug">${esc(t(p.paisResid ? 'sugMoeda' : 'sugMoedaOrig').replace('{m}', sug))} <button type="button" class="j-link" data-mt="moeda:${sug}">${esc(t('sugUsar').replace('{m}', sug))}</button></p>` : '';
     // corredor de capital (de onde vem o capital → onde quer investir) e coerência com a moeda: só leitura do perfil, não muda a pontuação
-    // PDF 25/12: [país onde reside agora] → [destino = regiões de interesse]; sem destino marcado, a linha não aparece
-    const alvo = p.regioes.length ? p.regioes.map(r => t(r)).join(', ') : '';
-    const dePais = p.paisResid || p.paisOrigem;
-    const corr = dePais && alvo ? `<p class="mt-corr"><b>${esc(t('corrT'))}:</b> ${esc(nomePais(dePais))} → ${esc(alvo)}</p>` : '';
+    const alvo = p.regioes.length ? p.regioes.map(r => t(r)).join(', ') : (p.paisResid ? nomePais(p.paisResid) : '');
+    const corr = p.paisOrigem && alvo ? `<p class="mt-corr"><b>${esc(t('corrT'))}:</b> ${esc(nomePais(p.paisOrigem))} → ${esc(alvo)}</p>` : '';
     const moOrig = p.paisOrigem ? MT.PAISES[p.paisOrigem][1] : '';
     const aviso = moOrig && p.moeda && p.moeda !== moOrig ? `<p class="mt-sug mt-aviso">${esc(t('corrAviso').replace('{o}', nomePais(p.paisOrigem)).replace('{a}', moOrig).replace('{b}', p.moeda))}</p>` : '';
     // precisão do perfil: quanto do Match já é personalizado (critérios declarados por bloco; completude vem do anúncio)
@@ -1406,17 +1515,14 @@
     const feitos = Object.values(tem).filter(Boolean).length, total = Object.keys(tem).length;
     const linhas = G.map(([k, pts, cs]) => { const f = cs.filter(c => tem[c]).length / cs.length; return [t(k), pts, f, `${cs.filter(c => tem[c]).length}/${cs.length}`]; }).concat([[t('mtC'), 20, 1, t('precAuto')]]);
     const pct = Math.round(linhas.reduce((s, l) => s + l[1] * l[2], 0));
-    // PDF 25/12: 3 blocos — Essencial (pré-preenchido pelo quiz), Estratégia & Capital e Seu contexto (opcional)
-    $('mtCorpo').innerHTML = `<h3 class="mt-bloco-t">${esc(t('blEss'))}</h3>
+    $('mtCorpo').innerHTML = `<div class="mt-ctx"><h4>${t('ctxT')}</h4><div class="mt-ctx-l">${sel('paisResid', t('paisResid'))}${sel('paisOrigem', t('paisOrigem'))}</div>${dica}${corr}${aviso}</div>
       ${grupo(t('mtMoeda'), MT.MOEDAS.map(m => chip('moeda', m, m, p.moeda === m)).join(''))}
       ${grupo(t('mtTicket'), MT.FAIXAS.map(f => chip('faixa', f.id, simb + ' ' + t('fx_' + f.id), p.faixa === f.id)).join(''))}
       ${grupo(t('mtTipos'), MT.TIPOS.map(v => chip('tipos', v, t(v), p.tipos.includes(v))).join(''))}
       ${grupo(t('mtRegioes'), MT.REGIOES.map(v => chip('regioes', v, t(v), p.regioes.includes(v))).join(''))}
-      <h3 class="mt-bloco-t">${esc(t('blEstr'))}</h3>
       ${grupo(t('mtObjetivo'), MT.OBJETIVOS.map(v => chip('objetivo', v, t('ob_' + v), p.objetivo === v)).join(''))}
       ${grupo(t('horizT'), MT.HORIZONTES.map(v => chip('horizonte', v, t('h_' + v), p.horizonte === v)).join(''))}
       ${grupo(t('liqT'), MT.LIQUIDEZ.map(v => chip('liquidez', v, t('l_' + v), p.liquidez === v)).join(''))}
-      <div class="mt-ctx"><h4>${t('ctxT')}</h4><div class="mt-ctx-l">${sel('paisResid', t('paisResid'))}${sel('paisOrigem', t('paisOrigem'))}</div>${dica}${corr}${aviso}</div>
       <div class="mt-prec" role="group" aria-label="${esc(t('precT'))}"><div class="mt-prec-topo"><b>${esc(t('precT'))}</b><span>${pct}% · ${esc(t('precDe').replace('{n}', feitos).replace('{t}', total))}</span></div>
         <div class="mt-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
         <ul class="mt-prec-l">${linhas.map(l => `<li><span>${esc(l[0])}</span><em>${l[1]} pts</em><div class="mt-barra mini"><i style="width:${Math.round(l[2] * 100)}%"></i></div><small>${esc(l[3])}</small></li>`).join('')}</ul>
@@ -1474,7 +1580,7 @@
     perfilMatch = MT.limparPerfil(m);
     try { localStorage.setItem(CHAVE_PERFIL, JSON.stringify(perfilMatch)); } catch (_) {}
     atualizarVfInfo(); buscar();
-    if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
+    if (imAberto && !$('explorador').hidden) repintarPainel();
     renderizarMq();
     const ativo = document.querySelector('#mqCorpo [data-mq].ativo'); if (ativo) ativo.focus();
   }
@@ -1492,7 +1598,7 @@
     fecharPerfilMatch();
     toast(t(MT.perfilVazio(perfilMatch) ? 'mtLimpo' : 'mtSalvo'));
     atualizarVfInfo(); buscar();
-    if (imAberto && !$('explorador').hidden) renderizarPainelMapa(imAberto);
+    if (imAberto && !$('explorador').hidden) repintarPainel();
     if (irVitrine && !MT.perfilVazio(perfilMatch)) irParaVitrinePorMatch();
   }
   function irParaVitrinePorMatch() {
@@ -1732,7 +1838,8 @@
     el.innerHTML = ['Brasil', 'EUA', 'Arábia Saudita', 'Índia', 'Europa', 'Japão'].map(id => {
       const x = PW.destino(id); if (!x) return '';
       const nome = id === 'EUA' && idioma === 'pt' ? 'Estados Unidos' : nomeDest(id);
-      return `<button type="button" data-anel="${esc(id)}" class="${id === atual ? 'ativo' : ''}" aria-pressed="${id === atual}"><svg viewBox="0 0 28 20" aria-hidden="true">${PW.BANDEIRAS[x.band]}</svg>${esc(nome)}</button>`;
+      const curto = ({ 'EUA': { pt: 'EUA', en: 'USA', es: 'EEUU' }, 'Arábia Saudita': { pt: 'Arábia', en: 'Saudi', es: 'Arabia' } }[id] || {})[idioma] || nome;
+      return `<button type="button" data-anel="${esc(id)}" data-curto="${esc(curto)}" aria-label="${esc(nome)}" class="${id === atual ? 'ativo' : ''}" aria-pressed="${id === atual}"><svg viewBox="0 0 28 20" aria-hidden="true">${PW.BANDEIRAS[x.band]}</svg>${esc(nome)}</button>`;
     }).join('');
     el.querySelectorAll('[data-anel]').forEach(b => b.addEventListener('click', () => selecionarDestinoClique(b.dataset.anel)));
   }
@@ -1823,7 +1930,7 @@
   }
 
   // ---------- Micro-tags macroeconômicas (embaixo dos polos, trocando suavemente) ----------
-  let tagIdx = 0, tagTimer = null;
+  let tagIdx = 0, tagTimer = null, tagRetoma = null;
   function escreverMicrotag() {
     const el = $('microtag'); if (!el) return;
     const lista = tagsDoDestino(), fonte = el.querySelector('.mt-fonte'), grupo = el.querySelector('.mt-grupo');
@@ -2123,6 +2230,10 @@
       else { fecharJornada(); toast(t('cartOk')); }
     });
     $('mapaVoltar').addEventListener('click', fecharExplorador);
+    if ($('mapaExpandir')) $('mapaExpandir').addEventListener('click', alternarExpandir);
+    if ($('btnVerMapa')) $('btnVerMapa').addEventListener('click', abrirBuscaNoMapa);
+    $('mapaPainel').addEventListener('click', e => { if (e.target.closest('[data-voltar-lista]')) voltarParaLista(); });
+    window.addEventListener('resize', () => { if (mapa && !$('explorador').hidden) setTimeout(() => mapa.invalidateSize(), 120); });
     document.querySelectorAll('[data-camada]').forEach(b => b.addEventListener('click', () => trocarCamada(b.dataset.camada)));
     $('camadas').addEventListener('click', e => { const b = e.target.closest('[data-camada-i]'); if (b) alternarCamada(Number(b.dataset.camadaI)); });
     $('btnSom').addEventListener('click', alternarSom);
@@ -2157,6 +2268,8 @@
     selecionarDestino: id => selecionarDestino(id),
     // "Voltar" das seções: volta à tela inicial do Brasil (filtros limpos, destino padrão, topo da página) — igual a abrir o site
     voltarInicio() { try { if (document.body.classList.contains('com-explorador')) fecharExplorador(); limparFiltros(); selecionarDestino(null); mostrarTitulo(); } catch (e) { /* segue para o topo */ } window.scrollTo(0, 0); },
+    // mobile: qualquer toque em país/globo/microfone pausa o giro automático das microtags e retoma depois
+    pausarLoop(ms) { clearInterval(tagTimer); clearTimeout(tagRetoma); tagRetoma = setTimeout(proximaMicrotag, ms || 20000); },
     tocarDestino: id => selecionarDestinoClique(id),   // mesmo caminho do toque no anel / país (testes)   // destino do globo (anel/país) — também usado nos testes
     // testes: abre a jornada de um imóvel já num passo (ex.: 2 = Deal Room)
     _jornadaTeste(filtro, passo) { const im = IMOVEIS.find(filtro); abrirJornada(im, 'comprar'); J.api = false; for (let i = 0; i < passo; i++) J.feito[i] = true; J.passo = passo; renderizarJornada(); return im.pais; },
@@ -2165,7 +2278,7 @@
       const i = IMOVEIS.findIndex(x => x.id === im.id);
       if (i >= 0) IMOVEIS.splice(i, 1, im); else IMOVEIS.unshift(im);
       if (mapa && !marcadores[im.id]) {
-        const m = L.marker([im.lat, im.lng], { icon: iconePino(false), keyboard: true, title: `${tituloDe(im)} · ${im.cidade}` }).addTo(mapa);
+        const m = L.marker(posAprox(im), { icon: iconePino(false), keyboard: true, title: `${tituloDe(im)} · ${im.cidade}` }).addTo(mapa);
         m.on('click', () => selecionarNoMapa(im.id, true)); marcadores[im.id] = m;
       }
       preencherFiltros(); buscar();

@@ -144,11 +144,8 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   const ct = (await chamar('POST', `/api/anuncios/${a.id}/contrato`, { aceite: true, versao: 'CA-WG-1.1-2026-12' }, ta)).json.anuncio.contrato;
   assert.equal(ct.tipo, 'anunciantes'); assert.equal(ct.perfil, 'proprietario'); assert.match(ct.hash, /^[0-9a-f]{64}$/);
   assert.equal((await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta)).json.anuncio.status, 'em_auditoria');
-  // IR Desk · Fase 1: a cobrança do pacote ficou gravada com os 4 metadados obrigatórios
-  const rec = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')).receitas || [];
-  assert.equal(rec.length, 1);
-  assert.ok(rec[0].pais_origem); assert.equal(rec[0].perfil_cliente, 'proprietario'); assert.equal(rec[0].linha_receita, 'ANUNCIO');
-  assert.ok(rec[0].valor_liquido_usd > 0); assert.equal(rec[0].incompleto, false); assert.equal(rec[0].simulado, true); assert.equal(rec[0].ref, 'anuncio:' + a.id);
+  // etapas 01–02: nenhuma cobrança do plano até a aprovação documental
+  assert.equal((JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')).receitas || []).length, 0);
   assert.equal((await chamar('PUT', `/api/anuncios/${a.id}`, { titulo: 'x' }, ta)).status, 409);
   // decisão do comitê (Painel de Governança)
   assert.equal((await chamar('POST', '/api/auth/login', { email: 'comite@winvestor.global', senha: 'errada' })).status, 401);
@@ -167,13 +164,21 @@ test('ANUNCIAR: rascunho → auditoria → ajuste → publicado (Validado) → c
   await chamar('POST', `/api/anuncios/${a.id}/enviar`, null, ta);
   const ck = { kyc: true, titularidade: true, onus: true, valores: true, localizacao: true, midia: true };
   assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: { ...ck, onus: false } }, tc)).json.erro, 'checklist_incompleto');
-  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: ck }, tc)).json.anuncio.status, 'publicado');
+  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: ck }, tc)).json.anuncio.status, 'apto_ativacao');
+  assert.equal((await chamar('GET', '/api/imoveis/' + a.id)).status, 404, 'antes de ativar o plano o anúncio não está na vitrine');
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/ativar-plano`, null, ta)).json.anuncio.status, 'publicado');
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/ativar-plano`, null, ta)).json.erro, 'nao_apto');
+  // IR Desk · Fase 1: ao ativar o plano a cobrança do pacote fica gravada com os 4 metadados obrigatórios
+  const rec = JSON.parse(fs.readFileSync(path.join(tmp, 'db.json'), 'utf8')).receitas || [];
+  assert.equal(rec.length, 1);
+  assert.ok(rec[0].pais_origem); assert.equal(rec[0].perfil_cliente, 'proprietario'); assert.equal(rec[0].linha_receita, 'ANUNCIO');
+  assert.ok(rec[0].valor_liquido_usd > 0); assert.equal(rec[0].incompleto, false); assert.equal(rec[0].simulado, true); assert.equal(rec[0].ref, 'anuncio:' + a.id);
   idPublicado = a.id; tokenAnunciante = ta;
   const pub = (await chamar('GET', `/api/imoveis/${a.id}`)).json.imovel;
   assert.equal(pub.selo, 'auditado'); assert.equal(pub.regiao, 'europa'); assert.equal(pub.tipo, 'Apartamento'); assert.equal(pub.lat, 38.71);
   assert.ok(pub.precoBRL > 850000); assert.equal(pub.dados, undefined); assert.equal(pub.contrato, undefined); assert.deepEqual(pub.selos, ['docs', 'matricula']); assert.equal(pub.historico, undefined); assert.equal(pub.ficha.esp.quartos, 3);
   const lista = (await chamar('GET', '/api/anuncios', null, ta)).json.anuncios;
-  assert.deepEqual(lista[0].historico.map(h => h.status), ['rascunho', 'em_auditoria', 'ajuste_solicitado', 'em_auditoria', 'publicado']);
+  assert.deepEqual(lista[0].historico.map(h => h.status), ['rascunho', 'em_auditoria', 'ajuste_solicitado', 'em_auditoria', 'apto_ativacao', 'plano_ativado', 'publicado']);
   assert.equal((await chamar('DELETE', `/api/anuncios/${a.id}`, null, ta)).status, 409);   // publicado não se exclui
   // rascunho descartável
   const b = (await chamar('POST', '/api/anuncios', { frente: 'investimento', categoria: 'comercial', subcategoria: 'resort' }, ta)).json.anuncio;
@@ -399,7 +404,8 @@ test('Contratos separados: perfil do anúncio, mandato escrito do proprietário 
   assert.deepEqual(dz.checklist.map(i => i.id), ['kyc', 'titularidade', 'onus', 'valores', 'localizacao', 'midia', 'mandato', 'creci']);
   const ck = { kyc: true, titularidade: true, onus: true, valores: true, localizacao: true, midia: true };
   assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: ck }, tc)).json.erro, 'checklist_incompleto');
-  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: { ...ck, mandato: true, creci: true } }, tc)).json.anuncio.status, 'publicado');
+  assert.equal((await chamar('POST', `/api/governanca/anuncios/${a.id}/aprovar`, { checklist: { ...ck, mandato: true, creci: true } }, tc)).json.anuncio.status, 'apto_ativacao');
+  assert.equal((await chamar('POST', `/api/anuncios/${a.id}/ativar-plano`, null, tk)).json.anuncio.status, 'publicado');
   const pub = (await chamar('GET', `/api/imoveis/${a.id}`)).json.imovel;
   assert.deepEqual(pub.selos, ['docs', 'matricula', 'mandato', 'creci']); assert.equal(pub.creci, '12345-F/SP'); assert.equal(pub.contrato, undefined);
   // o mandato é sigiloso: nunca aparece na lista de documentos do Data Room
@@ -750,7 +756,7 @@ test('MODAL Comprar/Investir (PDF final): taxonomia hierárquica, cabeçalho, p�
   assert.deepEqual(inv.slice(1).map(g => g.itens.length - 1), [4, 3, 3]);
   assert.equal(inv[0].itens[0].nome, 'Todas as oportunidades');
   ['pt', 'en', 'es', 'ar'].forEach(l => { assert.equal(G.copy('comprar', 'titulo', l), G.copy('investir', 'titulo', l)); G.estrutura('comprar', false, l).concat(G.estrutura('investir', false, l), G.estrutura('comprar', true, l), G.estrutura('investir', true, l)).forEach(g => { assert.ok(g.titulo); g.itens.forEach(i => assert.ok(i.nome)); }); });
-  assert.equal(G.copy('comprar', 'titulo', 'pt'), 'Explorar Oportunidades · Match Inteligente');  // PDF 25/12
+  assert.equal(G.copy('comprar', 'titulo', 'pt'), 'Explorar Oportunidades · IA Preditiva');
   assert.equal(G.copy('comprar', 'aba', 'pt'), 'Comprar Ativo'); assert.equal(G.copy('investir', 'aba', 'pt'), 'Investir em Empreendimentos');
   assert.match(G.copy('investir', 'ph', 'pt'), /Galpão logístico em Curitiba, resort no Nordeste, yield > 10%/);
   // subtipos novos existem na taxonomia e no formulário
@@ -839,8 +845,7 @@ test('PDF Especificação Unificada: topo com Entrar/Cadastrar, Rota B e textos 
   const html = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'index.html'), 'utf8');
   assert.ok(!/Investidor Demo/.test(html), 'rótulo provisório removido do topo');
   assert.ok(html.includes('data-conta') && html.includes('conta-topo.js'));
-  // PDF 25/12: a Home tem 2 cartões (Comprar/Investir com Match Inteligente · Anunciar com Radar de Demanda Global); o Perfil de Afinidade abre pelo painel e pelo quiz
-  assert.equal((html.match(/class="cartao-acao ca-azul/g) || []).length, 2, 'cartão azul Comprar/Investir (web e mobile)');
+  assert.equal((html.match(/data-rota-b="1"/g) || []).length, 3, 'IA PREDITIVA · MATCH (web, mobile antigo e subtítulo do cartão mobile) abre o Perfil de Afinidade');
   assert.ok(html.includes('id="iaEditar"') && html.includes('Perfil rápido (5 critérios)'));
   const dados = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'dados.js'), 'utf8');
   ['Perfil de Afinidade Ativo ✓', 'Affinity Profile Active ✓', 'Sign In / Register', 'Entrar / Cadastrar'].forEach(t => assert.ok(dados.includes(t), t));

@@ -46,7 +46,10 @@ r.post('/anuncios/:id/aprovar', rota(async (req, res) => {
   const checklist = lerChecklist(req.body, im.dados);
   if (!F.checklistCompleto(checklist, im.dados)) return erro(res, 400, 'checklist_incompleto', 'Para aprovar, todos os itens do checklist do comitê precisam estar conferidos.');
   if ((anunciante(dono(req, im)) || {}).nivel < 2) return erro(res, 409, 'anunciante_sem_kyc', 'O anunciante ainda não concluiu a qualificação Nível 2.');
-  await publicar(req, im, { checklist, nota: String((req.body || {}).nota || ''), por: 'Comitê de Auditoria', em: agora() });
+  // aprovado em compliance: fica "Apto para ativação" (sem cobrança até o anunciante ativar o plano); a publicação acontece na ativação
+  im.status = 'apto_ativacao'; im.nota = null; im.aprovadoEm = agora();
+  im.auditoria = { checklist, nota: String((req.body || {}).nota || ''), por: 'Comitê de Auditoria', em: agora() };
+  historico(im, 'apto_ativacao');
   await req.store.salvar();
   res.json({ anuncio: resumo(im) });
 }));

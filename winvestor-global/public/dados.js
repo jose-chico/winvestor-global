@@ -112,12 +112,12 @@ const MANCHETES = [
 // Textos da tela em cada idioma.
 const TEXTOS = {
   pt: {
-    painelSubI: "Escolha a localização e o tipo de ativo. O resultado vem ordenado pelo Match.",
+    painelSubI: "Escolha a localização e o tipo de ativo. O resultado vem ordenado pela leitura preditiva.",
     painelSubC: "Escolha a localização e o tipo de imóvel.",
     painelInvestir: "Investir",
     painelComprar: "Comprar imóvel",
     anunciarTitulo: "Para anunciantes",
-    preditiva: "Ordenar por Match",
+    preditiva: "Leitura preditiva",
     oportunidades: "Oportunidades",
     sandbox: "Sandbox · Dados simulados",
     ativosN: "ativos",
@@ -130,7 +130,7 @@ const TEXTOS = {
     usuario: "Investidor Demo", som: "Som", somLigar: "Ativar trilha sonora", somDesligar: "Desativar trilha sonora",
     eyebrow: "Brasil · EUA · Europa · Arábia Saudita / Dubai · Japão",
     titulo1: "Invista no Brasil",
-    titulo2: "com segurança institucional & inteligência de mercado.",
+    titulo2: "Com Segurança Institucional e Inteligência de Mercado",
     comprar: "Comprar", investir: "Investir", investirTag: "IA preditiva",
     tipoAtivo: "Tipo de ativo", localizacao: "Localização", todos: "Todos",
     Casa: "Casa", Apartamento: "Apartamento", Comercial: "Comercial", Terreno: "Terreno", Resort: "Resort",
@@ -172,12 +172,12 @@ const TEXTOS = {
     legenda4: "Infraestrutura institucional conectando capital global, expatriados e ativos reais no Brasil"
   },
   en: {
-    painelSubI: "Choose the location and asset type. Results are ranked by Match.",
+    painelSubI: "Choose the location and asset type. Results are ranked by the predictive reading.",
     painelSubC: "Choose the location and property type.",
     painelInvestir: "Invest",
     painelComprar: "Buy a property",
     anunciarTitulo: "For advertisers",
-    preditiva: "Sort by Match",
+    preditiva: "Predictive reading",
     oportunidades: "Opportunities",
     sandbox: "Sandbox · Simulated data",
     ativosN: "assets",
@@ -190,7 +190,7 @@ const TEXTOS = {
     usuario: "Demo Investor", som: "Sound", somLigar: "Turn soundtrack on", somDesligar: "Turn soundtrack off",
     eyebrow: "Brazil · USA · Europe · Saudi Arabia / Dubai · Japan",
     titulo1: "Invest in Brazil",
-    titulo2: "with institutional security & market intelligence.",
+    titulo2: "With Institutional Security and Market Intelligence",
     comprar: "Buy", investir: "Invest", investirTag: "Predictive AI",
     tipoAtivo: "Asset type", localizacao: "Location", todos: "All",
     Casa: "House", Apartamento: "Apartment", Comercial: "Commercial", Terreno: "Land", Resort: "Resort",
@@ -232,12 +232,12 @@ const TEXTOS = {
     legenda4: "Institutional infrastructure connecting global capital, expatriates and real assets in Brazil"
   },
   es: {
-    painelSubI: "Elija la ubicación y el tipo de activo. El resultado se ordena por Match.",
+    painelSubI: "Elija la ubicación y el tipo de activo. El resultado se ordena por la lectura predictiva.",
     painelSubC: "Elija la ubicación y el tipo de inmueble.",
     painelInvestir: "Invertir",
     painelComprar: "Comprar inmueble",
     anunciarTitulo: "Para anunciantes",
-    preditiva: "Ordenar por Match",
+    preditiva: "Lectura predictiva",
     oportunidades: "Oportunidades",
     sandbox: "Sandbox · Datos simulados",
     ativosN: "activos",
@@ -250,7 +250,7 @@ const TEXTOS = {
     usuario: "Inversor Demo", som: "Sonido", somLigar: "Activar banda sonora", somDesligar: "Desactivar banda sonora",
     eyebrow: "Brasil · EE. UU. · Europa · Arabia Saudita / Dubái · Japón",
     titulo1: "Invierta en Brasil",
-    titulo2: "con seguridad institucional & inteligencia de mercado.",
+    titulo2: "Con Seguridad Institucional e Inteligencia de Mercado",
     comprar: "Comprar", investir: "Invertir", investirTag: "IA predictiva",
     tipoAtivo: "Tipo de activo", localizacao: "Ubicación", todos: "Todos",
     Casa: "Casa", Apartamento: "Apartamento", Comercial: "Comercial", Terreno: "Terreno", Resort: "Resort",
@@ -292,12 +292,12 @@ const TEXTOS = {
     legenda4: "Infraestructura institucional que conecta capital global, expatriados y activos reales en Brasil"
   },
   ar: {
-    painelSubI: "اختر الموقع ونوع الأصل. تُرتَّب النتائج حسب المطابقة.",
+    painelSubI: "اختر الموقع ونوع الأصل. تُرتَّب النتائج حسب القراءة التنبؤية.",
     painelSubC: "اختر الموقع ونوع العقار.",
     painelInvestir: "استثمار",
     painelComprar: "شراء عقار",
     anunciarTitulo: "للمعلنين",
-    preditiva: "الترتيب حسب المطابقة",
+    preditiva: "القراءة التنبؤية",
     oportunidades: "الفرص",
     sandbox: "بيئة تجريبية · بيانات محاكاة",
     ativosN: "أصول",
@@ -310,7 +310,7 @@ const TEXTOS = {
     usuario: "مستثمر تجريبي", som: "الصوت", somLigar: "تشغيل الموسيقى", somDesligar: "إيقاف الموسيقى",
     eyebrow: "البرازيل · الولايات المتحدة · أوروبا · السعودية / دبي · اليابان",
     titulo1: "استثمر في البرازيل",
-    titulo2: "بأمان مؤسسي وذكاء السوق.",
+    titulo2: "بأمان مؤسسي وذكاء السوق",
     comprar: "شراء", investir: "استثمار", investirTag: "ذكاء تنبؤي",
     tipoAtivo: "نوع الأصل", localizacao: "الموقع", todos: "الكل",
     Casa: "منزل", Apartamento: "شقة", Comercial: "تجاري", Terreno: "أرض", Resort: "منتجع",
@@ -512,16 +512,16 @@ Object.assign(TEXTOS.ar, {
 });
 
 // subtítulo curto (mobile, em uma linha só)
-Object.assign(TEXTOS.pt, { titulo2c: "com segurança institucional & inteligência de mercado" });
-Object.assign(TEXTOS.en, { titulo2c: "with institutional security & market intelligence" });
-Object.assign(TEXTOS.es, { titulo2c: "con seguridad institucional e inteligencia de mercado" });
+Object.assign(TEXTOS.pt, { titulo2c: "Com Segurança Institucional e Inteligência de Mercado" });
+Object.assign(TEXTOS.en, { titulo2c: "With Institutional Security and Market Intelligence" });
+Object.assign(TEXTOS.es, { titulo2c: "Con Seguridad Institucional e Inteligencia de Mercado" });
 Object.assign(TEXTOS.ar, { titulo2c: "بأمان مؤسسي وذكاء السوق" });
 
 // layout web da diretoria
-Object.assign(TEXTOS.pt, { titulo2w: "com Segurança Institucional & Inteligência de Mercado", validadosT: "Validados", anunciantesP: "Anunciantes", auditado: "Auditado" });
-Object.assign(TEXTOS.en, { titulo2w: "with Institutional Security & Market Intelligence", validadosT: "Validated", anunciantesP: "Advertisers", auditado: "Audited" });
-Object.assign(TEXTOS.es, { titulo2w: "con Seguridad Institucional e Inteligencia de Mercado", validadosT: "Validados", anunciantesP: "Anunciantes", auditado: "Auditado" });
-Object.assign(TEXTOS.ar, { titulo2w: "بأمان مؤسسي وذكاء السوق", validadosT: "موثّقة", anunciantesP: "المعلنون", auditado: "مُدقَّق" });
+Object.assign(TEXTOS.pt, { titulo2w: "com Segurança Institucional & Inteligência Preditiva", validadosT: "Validados", anunciantesP: "Anunciantes", auditado: "Auditado" });
+Object.assign(TEXTOS.en, { titulo2w: "with Institutional Security & Predictive Intelligence", validadosT: "Validated", anunciantesP: "Advertisers", auditado: "Audited" });
+Object.assign(TEXTOS.es, { titulo2w: "con Seguridad Institucional e Inteligencia Predictiva", validadosT: "Validados", anunciantesP: "Anunciantes", auditado: "Auditado" });
+Object.assign(TEXTOS.ar, { titulo2w: "بأمان مؤسسي وذكاء تنبؤي", validadosT: "موثّقة", anunciantesP: "المعلنون", auditado: "مُدقَّق" });
 
 // taxonomia (rótulos da ficha)
 Object.assign(TEXTOS.pt, { txFrente: "Frente", txCategoria: "Categoria", txSub: "Subtipo", txSituacao: "Estágio de obra", txMob: "Mobiliário", vfCat: "Categoria", vfSub: "Subtipo", vfMob: "Mobiliário", vfEst: "Estágio", catTodas: "Todas as categorias" });
@@ -715,10 +715,10 @@ Object.assign(TEXTOS.pt, {apParcT: 'PARCERIAS', apParcS: 'cadastro para o mercad
 Object.assign(TEXTOS.en, {apParcT: 'PARTNERSHIPS', apParcS: 'market sign-up', apAdmT: 'ADMIN', apAdmS: 'AI Origination · administrator password'});
 Object.assign(TEXTOS.es, {apParcT: 'ALIANZAS', apParcS: 'registro para el mercado', apAdmT: 'ADMIN', apAdmS: 'Originación IA · contraseña de administrador'});
 Object.assign(TEXTOS.ar, {apParcT: 'الشراكات', apParcS: 'تسجيل للسوق', apAdmT: 'الإدارة', apAdmS: 'الاستقطاب بالذكاء الاصطناعي · كلمة مرور المسؤول'});
-Object.assign(TEXTOS.pt, {iaStatus: '✦ Match Inteligente ativo: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.'});
-Object.assign(TEXTOS.en, {iaStatus: '✦ Smart Match active: matching your Investment Profile against 100% of the validated assets in the selected hub.'});
-Object.assign(TEXTOS.es, {iaStatus: '✦ Match Inteligente activo: cruzando su Perfil de Inversión con el 100% de los activos validados en el polo seleccionado.'});
-Object.assign(TEXTOS.ar, {iaStatus: '✦ المطابقة الذكية نشطة: مطابقة ملفك الاستثماري مع 100% من الأصول الموثّقة في القطب المحدد.'});
+Object.assign(TEXTOS.pt, {iaStatus: '✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.'});
+Object.assign(TEXTOS.en, {iaStatus: '✦ Predictive AI active: matching your Investment Profile against 100% of the validated assets in the selected hub.'});
+Object.assign(TEXTOS.es, {iaStatus: '✦ IA Predictiva activa: cruzando su Perfil de Inversión con el 100% de los activos validados en el polo seleccionado.'});
+Object.assign(TEXTOS.ar, {iaStatus: '✦ الذكاء الاصطناعي التنبؤي نشط: مطابقة ملفك الاستثماري مع 100% من الأصول الموثّقة في القطب المحدد.'});
 Object.assign(TEXTOS.pt, {pnComprar: 'Comprar Ativo', pnInvestir: 'Investir em Empreendimentos'});
 Object.assign(TEXTOS.en, {pnComprar: 'Buy Asset', pnInvestir: 'Invest in Developments'});
 Object.assign(TEXTOS.es, {pnComprar: 'Comprar Activo', pnInvestir: 'Invertir en Emprendimientos'});
@@ -750,25 +750,24 @@ Object.assign(TEXTOS.en, {insRotulo: 'INSIGHTS'});
 Object.assign(TEXTOS.es, {insRotulo: 'INSIGHTS'});
 Object.assign(TEXTOS.ar, {insRotulo: 'INSIGHTS'});
 
-Object.assign(TEXTOS.pt, {rfxT: 'Resumo financeiro da operação', rfxCom: 'Comissão de Intermediação Local (paga ao corretor/imobiliária habilitada)', rfxComV: 'conforme o mandato', rfxTaxa: 'Taxa de Plataforma & Tecnologia (Winvestor.Global)', rfxImp: 'Impostos locais (VAT/GST/ISS/ITBI)', rfxImpV: 'somados por fora; confirmados no fechamento', rfxNota: 'Simulação. A Taxa de Plataforma & Tecnologia é de 1% no Brasil e 0,5% nos demais países e não é comissão de corretagem.'});
-Object.assign(TEXTOS.en, {rfxT: 'Transaction financial summary', rfxCom: 'Local Brokerage Commission (paid to the licensed broker/agency)', rfxComV: 'per the mandate', rfxTaxa: 'Platform & Technology Fee (Winvestor.Global)', rfxImp: 'Local taxes (VAT/GST/ISS/transfer tax)', rfxImpV: 'added on top; confirmed at closing', rfxNota: 'Simulation. The Platform & Technology Fee is 1% in Brazil and 0.5% in other countries and is not a brokerage commission.'});
-Object.assign(TEXTOS.es, {rfxT: 'Resumen financiero de la operación', rfxCom: 'Comisión de Intermediación Local (paga al corredor/inmobiliaria habilitada)', rfxComV: 'según el mandato', rfxTaxa: 'Tasa de Plataforma & Tecnología (Winvestor.Global)', rfxImp: 'Impuestos locales (VAT/GST/ISS/ITBI)', rfxImpV: 'se suman aparte; confirmados en el cierre', rfxNota: 'Simulación. La Tasa de Plataforma & Tecnología es del 1% en Brasil y del 0,5% en los demás países y no es comisión de corretaje.'});
-Object.assign(TEXTOS.ar, {rfxT: 'الملخص المالي للصفقة', rfxCom: 'عمولة الوساطة المحلية (تُدفع للوسيط/الوكالة المرخصة)', rfxComV: 'بحسب التفويض', rfxTaxa: 'رسوم المنصة والتكنولوجيا (Winvestor.Global)', rfxImp: 'الضرائب المحلية (VAT/GST/ISS)', rfxImpV: 'تُضاف خارجياً؛ تُؤكَّد عند الإغلاق', rfxNota: 'محاكاة. رسوم المنصة والتكنولوجيا 1% في البرازيل و0.5% في سائر الدول وليست عمولة وساطة.'});
+Object.assign(TEXTOS.pt, {rfxT: 'Resumo financeiro da operação', rfxCom: 'Comissão de Intermediação Local (paga ao corretor/imobiliária habilitada)', rfxComV: 'conforme o mandato', rfxTaxa: 'Taxa de Plataforma & Due Diligence (Winvestor.Global)', rfxImp: 'Impostos locais (VAT/GST/ISS/ITBI)', rfxImpV: 'somados por fora; confirmados no fechamento', rfxNota: 'Simulação. A Taxa de Plataforma & Tecnologia é de 1% no Brasil e 0,5% nos demais países e não é comissão de corretagem.'});
+Object.assign(TEXTOS.en, {rfxT: 'Transaction financial summary', rfxCom: 'Local Brokerage Commission (paid to the licensed broker/agency)', rfxComV: 'per the mandate', rfxTaxa: 'Platform & Due Diligence Fee (Winvestor.Global)', rfxImp: 'Local taxes (VAT/GST/ISS/transfer tax)', rfxImpV: 'added on top; confirmed at closing', rfxNota: 'Simulation. The Platform & Technology Fee is 1% in Brazil and 0.5% in other countries and is not a brokerage commission.'});
+Object.assign(TEXTOS.es, {rfxT: 'Resumen financiero de la operación', rfxCom: 'Comisión de Intermediación Local (paga al corredor/inmobiliaria habilitada)', rfxComV: 'según el mandato', rfxTaxa: 'Tasa de Plataforma & Due Diligence (Winvestor.Global)', rfxImp: 'Impuestos locales (VAT/GST/ISS/ITBI)', rfxImpV: 'se suman aparte; confirmados en el cierre', rfxNota: 'Simulación. La Tasa de Plataforma & Tecnología es del 1% en Brasil y del 0,5% en los demás países y no es comisión de corretaje.'});
+Object.assign(TEXTOS.ar, {rfxT: 'الملخص المالي للصفقة', rfxCom: 'عمولة الوساطة المحلية (تُدفع للوسيط/الوكالة المرخصة)', rfxComV: 'بحسب التفويض', rfxTaxa: 'رسوم المنصة والعناية الواجبة (Winvestor.Global)', rfxImp: 'الضرائب المحلية (VAT/GST/ISS)', rfxImpV: 'تُضاف خارجياً؛ تُؤكَّد عند الإغلاق', rfxNota: 'محاكاة. رسوم المنصة والتكنولوجيا 1% في البرازيل و0.5% في سائر الدول وليست عمولة وساطة.'});
 
-// PDF 25/12: blocos do Perfil de investimento (en/es/ar para revisão humana)
-Object.assign(TEXTOS.pt, { blEss: 'Essencial', blEstr: 'Estratégia & Capital' });
-Object.assign(TEXTOS.en, { blEss: 'Essentials', blEstr: 'Strategy & Capital' });
-Object.assign(TEXTOS.es, { blEss: 'Esencial', blEstr: 'Estrategia y Capital' });
-Object.assign(TEXTOS.ar, { blEss: 'الأساسيات', blEstr: 'الاستراتيجية ورأس المال' });
+/* ===== Mobile (diretoria 29/12): cartões, comando de voz por país, pílulas ===== */
+Object.assign(TEXTOS.pt, { cmSubAzul: 'com Match Inteligente', cmSubOuro: 'com Demanda Global', ecossistema360: 'Ecossistema 360°', vozPaisPh: 'Fale um país (ex.: “Estados Unidos”)', vozPaisAria: 'Falar o nome de um país', vozOuvindo: 'Ouvindo…', vozNaoAchei: 'Não encontrei esse país. Tente: Brasil, Estados Unidos, Arábia Saudita, Índia, Europa ou Japão.', vozSemSuporte: 'Seu navegador não tem comando de voz. Digite o país no campo.', setaAnt: 'Anterior', setaProx: 'Próximo' });
+Object.assign(TEXTOS.en, { cmSubAzul: 'with Smart Match', cmSubOuro: 'with Global Demand', ecossistema360: 'Ecosystem 360°', vozPaisPh: 'Say a country (e.g. “United States”)', vozPaisAria: 'Say the name of a country', vozOuvindo: 'Listening…', vozNaoAchei: 'Country not found. Try: Brazil, United States, Saudi Arabia, India, Europe or Japan.', vozSemSuporte: 'Your browser has no voice command. Type the country in the field.', setaAnt: 'Previous', setaProx: 'Next' });
+Object.assign(TEXTOS.es, { cmSubAzul: 'con Match Inteligente', cmSubOuro: 'con Demanda Global', ecossistema360: 'Ecosistema 360°', vozPaisPh: 'Diga un país (ej.: “Estados Unidos”)', vozPaisAria: 'Decir el nombre de un país', vozOuvindo: 'Escuchando…', vozNaoAchei: 'No encontré ese país. Pruebe: Brasil, Estados Unidos, Arabia Saudita, India, Europa o Japón.', vozSemSuporte: 'Su navegador no tiene comando de voz. Escriba el país en el campo.', setaAnt: 'Anterior', setaProx: 'Siguiente' });
+Object.assign(TEXTOS.ar, { cmSubAzul: 'مع المطابقة الذكية', cmSubOuro: 'مع الطلب العالمي', ecossistema360: 'المنظومة 360°', vozPaisPh: 'قل اسم دولة (مثال: «الولايات المتحدة»)', vozPaisAria: 'انطق اسم دولة', vozOuvindo: 'أستمع…', vozNaoAchei: 'لم أجد هذه الدولة. جرّب: البرازيل، الولايات المتحدة، السعودية، الهند، أوروبا أو اليابان.', vozSemSuporte: 'متصفحك لا يدعم الأوامر الصوتية. اكتب اسم الدولة في الحقل.', setaAnt: 'السابق', setaProx: 'التالي' });
 
-// PDF 25/12: cartões da Home (en/es/ar para revisão humana)
-Object.assign(TEXTOS.pt, { cartCompS: 'com Match Inteligente', cartAnunS: 'com Radar de Demanda Global' });
-Object.assign(TEXTOS.en, { cartCompS: 'with Smart Match', cartAnunS: 'with Global Demand Radar' });
-Object.assign(TEXTOS.es, { cartCompS: 'con Match Inteligente', cartAnunS: 'con Radar de Demanda Global' });
-Object.assign(TEXTOS.ar, { cartCompS: 'مع المطابقة الذكية', cartAnunS: 'مع رادار الطلب العالمي' });
+/* ===== Split View (diretoria 29/12) ===== */
+Object.assign(TEXTOS.pt, { expandirMapa: 'Expandir mapa', recolherMapa: 'Recolher mapa', verNoMapa: 'Ver no mapa', voltarLista: 'Voltar à lista de ativos', areaAprox: 'Área aproximada (pré-NDA)', verDossie: 'Ver dossiê completo' });
+Object.assign(TEXTOS.en, { expandirMapa: 'Expand map', recolherMapa: 'Collapse map', verNoMapa: 'View on map', voltarLista: 'Back to asset list', areaAprox: 'Approximate area (pre-NDA)', verDossie: 'View full dossier' });
+Object.assign(TEXTOS.es, { expandirMapa: 'Expandir mapa', recolherMapa: 'Contraer mapa', verNoMapa: 'Ver en el mapa', voltarLista: 'Volver a la lista de activos', areaAprox: 'Área aproximada (pre-NDA)', verDossie: 'Ver dossier completo' });
+Object.assign(TEXTOS.ar, { expandirMapa: 'توسيع الخريطة', recolherMapa: 'طيّ الخريطة', verNoMapa: 'عرض على الخريطة', voltarLista: 'العودة إلى قائمة الأصول', areaAprox: 'منطقة تقريبية (قبل NDA)', verDossie: 'عرض الملف الكامل' });
 
-// Botão de concluir do painel Comprar / Investir (en/es/ar para revisão humana)
-Object.assign(TEXTOS.pt, { verAtivos: 'Ver ativos com Match' });
-Object.assign(TEXTOS.en, { verAtivos: 'View matching assets' });
-Object.assign(TEXTOS.es, { verAtivos: 'Ver activos con Match' });
-Object.assign(TEXTOS.ar, { verAtivos: 'عرض الأصول المطابقة' });
+Object.assign(TEXTOS.pt, { rotaNda: 'Como chegar e Street View ficam disponíveis após o NDA do imóvel (Data Room).' });
+Object.assign(TEXTOS.en, { rotaNda: 'Directions and Street View become available after you accept the property NDA (Data Room).' });
+Object.assign(TEXTOS.es, { rotaNda: 'Cómo llegar y Street View estarán disponibles tras aceptar el NDA del inmueble (Data Room).' });
+Object.assign(TEXTOS.ar, { rotaNda: 'تتوفر الاتجاهات وStreet View بعد قبول اتفاقية السرية (NDA) الخاصة بالعقار (غرفة البيانات).' });

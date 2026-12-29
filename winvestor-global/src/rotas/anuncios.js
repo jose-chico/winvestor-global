@@ -1,5 +1,6 @@
 // Área do anunciante — esteira de governança:
-// Rascunho → Em Auditoria → (Ajuste Solicitado ↺) → Publicado (Validado) → Concluído
+// Rascunho → Em Auditoria → (Ajuste documental necessário ↺) → Apto para ativação → [Ativar Plano de Anúncio] → Publicado (Validado) → Concluído
+// Cobrança do plano (etapas 01–04): só depois da aprovação documental (entre as etapas 02 e 03). A etapa 05 fica fora do checkout (Honorários de Intermediação / Success Fee, por contrato).
 const r = require('express').Router();
 const { exigirLogin } = require('../auth');
 const { erro, agora, rota } = require('../util');
@@ -40,7 +41,10 @@ function limpar(b) {
 // resumo leve para listas (sem as fotos em base64)
 const resumo = im => ({ id: im.id, codigo: im.codigo, status: im.status, titulo: im.dados.titulo || '', frente: im.dados.frente, categoria: im.dados.categoria,
   subcategoria: im.dados.subcategoria, cidade: im.dados.cidade || '', pais: im.dados.pais || '', moeda: im.dados.moeda, valor: im.dados.valor,
-  completude: F.completude(im.dados).pct, nota: im.nota || null, contrato: im.contrato ? { tipo: im.contrato.tipo, versao: im.contrato.versao, perfil: im.contrato.perfil, modalidade: im.contrato.modalidade || null, em: im.contrato.em, hash: im.contrato.hash } : null, fotos: (im.dados.fotos || []).length, criadoEm: im.criadoEm, atualizadoEm: im.atualizadoEm, historico: im.historico || [] });
+  completude: F.completude(im.dados).pct, nota: im.nota || null, cobranca: im.cobranca || { estado: im.status === 'publicado' || im.status === 'concluido' ? 'pago' : 'nao_cobrado' }, pendencias: im.status === 'ajuste_solicitado' ? pendencias(im) : [], contrato: im.contrato ? { tipo: im.contrato.tipo, versao: im.contrato.versao, perfil: im.contrato.perfil, modalidade: im.contrato.modalidade || null, em: im.contrato.em, hash: im.contrato.hash } : null, fotos: (im.dados.fotos || []).length, criadoEm: im.criadoEm, atualizadoEm: im.atualizadoEm, historico: im.historico || [] });
+
+// itens do checklist do comitê que ainda não foram conferidos ("Ajuste documental necessário": o anunciante vê o que corrigir antes da nova auditoria)
+const pendencias = im => F.checklistPara(im.dados).filter(i => !(im.auditoria && im.auditoria.checklist && im.auditoria.checklist[i.id] === true)).map(i => i.rotulo);
 
 // o aceite vale enquanto a versão do contrato, o perfil e a modalidade forem os mesmos
 const contratoValido = im => { const c = im.contrato, d = im.dados || {}; return !!c && c.versao === CT.VERSOES[CT.tipoDoPerfil(d.perfilAnuncio)] && c.perfil === d.perfilAnuncio && (d.perfilAnuncio !== 'empreendedor' || c.modalidade === d.modalidade); };
@@ -100,7 +104,7 @@ r.put('/:id', exigirLogin('anunciante'), rota(async (req, res) => {
 // DELETE /api/anuncios/:id → descarta um rascunho
 r.delete('/:id', exigirLogin('anunciante'), rota(async (req, res) => {
   const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
-  if (!['rascunho', 'ajuste_solicitado', 'em_auditoria'].includes(im.status)) return erro(res, 409, 'nao_removivel', 'Anúncios publicados saem pela solicitação de remoção; só rascunhos, anúncios em auditoria ou com ajuste pedido podem ser excluídos.');
+  if (!['rascunho', 'ajuste_solicitado', 'em_auditoria', 'apto_ativacao'].includes(im.status)) return erro(res, 409, 'nao_removivel', 'Anúncios publicados saem pela solicitação de remoção; só rascunhos, anúncios em auditoria ou com ajuste pedido podem ser excluídos.');
   req.store.imoveis.splice(req.store.imoveis.indexOf(im), 1); await req.store.salvar();
   res.json({ ok: true });
 }));
@@ -130,7 +134,20 @@ r.post('/:id/enviar', exigirLogin('anunciante'), rota(async (req, res) => {
   if (!PL.completo(im.dados.plano)) return erro(res, 400, 'plano_pendente', 'Escolha e confirme o pacote (Etapa 1) antes de enviar o anúncio.');
   if (!contratoValido(im)) return erro(res, 400, 'contrato_pendente', 'Leia e aceite o contrato do seu perfil antes de enviar para a chancela.');
   im.status = 'em_auditoria'; im.nota = null; im.enviadoEm = agora(); historico(im, 'em_auditoria');
+  im.cobranca = { estado: 'nao_cobrado' };   // etapas 01–02: sem cobrança do plano; o checkout só abre depois da aprovação documental
+  await req.store.salvar();
+  res.json({ anuncio: resumo(im) });
+}));
+
+// POST /api/anuncios/:id/ativar-plano → só com status "Apto para ativação" (aprovado em compliance): registra a cobrança do plano (etapas 01–04) e publica
+r.post('/:id/ativar-plano', exigirLogin('anunciante'), rota(async (req, res) => {
+  const im = meu(req); if (!im) return erro(res, 404, 'anuncio_nao_encontrado', 'Anúncio não encontrado.');
+  if (im.status !== 'apto_ativacao') return erro(res, 409, 'nao_apto', 'O plano só pode ser ativado depois da aprovação documental (status "Apto para ativação").');
+  if (!contratoValido(im)) return erro(res, 400, 'contrato_pendente', 'Leia e aceite o contrato do seu perfil antes de ativar o plano.');
   await registrarReceitaAnuncio(req, im);
+  im.cobranca = { estado: 'pago', em: agora(), simulado: true };
+  historico(im, 'plano_ativado');
+  await publicar(req, im, im.auditoria || { checklist: {}, nota: '', por: 'Comitê de Auditoria', em: agora() });
   await req.store.salvar();
   res.json({ anuncio: resumo(im) });
 }));

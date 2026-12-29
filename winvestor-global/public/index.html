@@ -27,6 +27,10 @@
 #abertura.saiu .ab-nome{transform:scaleX(.03) scaleY(.12);opacity:0;filter:blur(2px)}
 #abertura .ab-logo,#abertura .ab-tag,#abertura .ab-sub{transition:opacity 1.2s ease}
 #abertura.saiu .ab-logo,#abertura.saiu .ab-tag,#abertura.saiu .ab-sub{opacity:0}
+/* abertura (diretoria 29/12): uma única linha verde sob o nome; as linhas antigas ficam no código, ocultas */
+#abertura .ab-tag,#abertura .ab-sub{display:none}
+#abertura .ab-nova{margin-top:clamp(24px,5vh,56px);font:400 clamp(13px,1.85vw,27px)/1.35 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.13em;color:#3df06a;max-width:92vw;animation:aberturaEntra 1s .45s cubic-bezier(.2,.7,.2,1) both;transition:opacity 1.2s ease}
+#abertura.saiu .ab-nova{opacity:0}
 #abertura-conector{position:fixed;inset:0;width:100%;height:100%;z-index:100000;pointer-events:none}
 #abertura-conector .ac-trilha{fill:none;stroke:#7fe3ff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(127,227,255,.9))}
 #abertura-conector .ac-cabeca{fill:#fff;filter:drop-shadow(0 0 8px #7fe3ff) drop-shadow(0 0 16px rgba(127,227,255,.8))}
@@ -44,9 +48,9 @@
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="script" href="three.min.js">
 
-<div id="abertura" role="status" aria-label="Carregando Winvestor.Global"><img class="ab-logo" src="assets/logo-winvestor.png" alt=""><div class="ab-nome">WINVESTOR<i>.</i>GLOBAL</div><div class="ab-tag" id="abTag">Somos o que faltava para você</div><div class="ab-sub" id="abSub">Segurança Jurídica e Inteligência Imobiliária</div></div>
+<div id="abertura" role="status" aria-label="Carregando Winvestor.Global"><img class="ab-logo" src="assets/logo-winvestor.png" alt=""><div class="ab-nome">WINVESTOR<i>.</i>GLOBAL</div><div class="ab-tag" id="abTag">Somos o que faltava para você</div><div class="ab-sub" id="abSub">Segurança Jurídica e Inteligência Imobiliária</div><div class="ab-nova" id="abNova">Segurança Jurídica e Inteligência Imobiliária Global</div></div>
 <script src="musica-abertura.js"></script>
-<script>(function(){try{var l=localStorage.getItem('wg-idioma')||'pt',T={en:['We are what was missing for you','Legal Security and Real Estate Intelligence'],es:['Somos lo que te faltaba','Seguridad Jurídica e Inteligencia Inmobiliaria'],ar:['نحن ما كان ينقصك','الأمان القانوني والذكاء العقاري']}[l];if(T){document.getElementById('abTag').textContent=T[0];document.getElementById('abSub').textContent=T[1];if(l==='ar')document.getElementById('abertura').dir='rtl'}}catch(e){}})();</script>
+<script>(function(){try{var l=localStorage.getItem('wg-idioma')||'pt',T={en:['We are what was missing for you','Legal Security and Real Estate Intelligence'],es:['Somos lo que te faltaba','Seguridad Jurídica e Inteligencia Inmobiliaria'],ar:['نحن ما كان ينقصك','الأمان القانوني والذكاء العقاري']}[l];if(T){document.getElementById('abTag').textContent=T[0];document.getElementById('abSub').textContent=T[1];document.getElementById('abNova').textContent={en:'Legal Security and Global Real Estate Intelligence',es:'Seguridad Jurídica e Inteligencia Inmobiliaria Global',ar:'الأمان القانوني والذكاء العقاري العالمي'}[l];if(l==='ar')document.getElementById('abertura').dir='rtl'}}catch(e){}})();</script>
 <script>
 // sai quando a página terminou de carregar e o globo ficou pronto (mínimo ~3,5 s, some suave em 3,2 s; máximo 8 s)
 (function(){var t0=Date.now(),el=document.getElementById('abertura');function conector(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var n=el.querySelector('.ab-nome').getBoundingClientRect(),x0=n.left+n.width/2,y0=n.top+n.height/2,W=innerWidth,H=innerHeight;
@@ -141,15 +145,19 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
   <section class="hero">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span id="tituloDestino">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência de mercado.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência de mercado</em><em class="sub-web" data-i18n="titulo2w">com Segurança Institucional &amp; Inteligência de Mercado</em></h1>
+        <h1><span class="titulo-linha"><svg class="bandeira" viewBox="0 0 28 20" role="img" aria-label="Brasil"><rect width="28" height="20" fill="#009c3b"/><path d="M14 1.7 26.3 10 14 18.3 1.7 10z" fill="#ffdf00"/><circle cx="14" cy="10" r="5" fill="#002776"/><path d="M9.1 9.1c3.3-1.1 7-0.7 9.9 1.1l-0.2 0.9c-2.8-1.7-6.3-2-9.5-1z" fill="#fff"/><g fill="#fff"><circle cx="11.6" cy="12.2" r=".35"/><circle cx="13.2" cy="13.4" r=".35"/><circle cx="15" cy="12.6" r=".35"/><circle cx="16.6" cy="13.6" r=".3"/><circle cx="14.2" cy="14.4" r=".3"/><circle cx="12.4" cy="11.3" r=".25"/><circle cx="16" cy="11.6" r=".25"/></g></svg><span id="tituloDestino">Invista no Brasil</span></span> <em data-i18n="titulo2">com segurança institucional &amp; inteligência preditiva.</em><em class="sub-curto" data-i18n="titulo2c">com segurança institucional &amp; inteligência preditiva</em><em class="sub-web" data-i18n="titulo2w">com Segurança Institucional &amp; Inteligência Preditiva</em></h1>
         <!-- só no mobile (layout da diretoria): Comprar / Investir logo abaixo do título -->
         <div class="modos-hero" role="group" aria-label="Modo">
-          <button type="button" class="cartao-acao ca-azul modo" data-modo="comprar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" class="ca-ic"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span class="ca-txt"><b class="ca-t"><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></b><small class="ca-s" data-i18n="cartCompS">com Match Inteligente</small></span><span class="ca-seta" aria-hidden="true">→</span></button>
+          <button type="button" class="modo mh-comprar mh-unico" data-modo="comprar" aria-haspopup="dialog">
+            <span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
+          <button type="button" class="modo mh-link" data-rota-b="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
         </div>
         <!-- só na web (layout da diretoria): ações em grade 2×2 e a faixa de validados -->
         <div class="acoes-web">
-          <button type="button" class="cartao-acao ca-azul modo" data-modo="comprar" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" class="ca-ic"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span class="ca-txt"><b class="ca-t"><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></b><small class="ca-s" data-i18n="cartCompS">com Match Inteligente</small></span><span class="ca-seta" aria-hidden="true">→</span></button>
-          <button type="button" class="cartao-acao ca-ouro" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true" class="ca-ic ca-ic-l"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span class="ca-txt"><b class="ca-t"><span data-i18n="anunciar">Anunciar</span></b><small class="ca-s" data-i18n="cartAnunS">com Radar de Demanda Global</small></span><span class="ca-seta" aria-hidden="true">→</span></button>
+          <button type="button" class="modo aw-caixa aw-comprar aw-unico" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
+          <button type="button" class="modo aw-texto aw-ia" data-rota-b="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9z" fill="currentColor" stroke="none"/></svg><span data-i18n="iaMatch">IA preditiva · Match</span></button>
+          <button type="button" class="aw-caixa aw-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
+          <button type="button" class="aw-texto aw-map" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
         </div>
         <div class="validados-web">
           <div class="vw-cab"><i></i><span data-i18n="validadosT">Validados</span></div>
@@ -169,16 +177,42 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
           <div class="globo-tip" id="globoTip" hidden></div>
         </div>
         <div class="globo-base">
-          <div class="sub-europa polos-anel" id="polosAnel"></div>
+          <!-- só no mobile: comando de voz por país + 2 cartões (Comprar/Investir e Anunciar) -->
+          <div class="voz-pais" data-sem-mic>
+            <input id="vozPaisTxt" type="text" data-sem-mic autocomplete="off" enterkeyhint="go" data-i18n-placeholder="vozPaisPh" data-i18n-aria="vozPaisAria" placeholder="Fale um país (ex.: “Estados Unidos”)" aria-label="Fale um país">
+            <button type="button" id="vozPaisBtn" class="vp-mic" data-i18n-aria="vozPaisAria" aria-label="Fale um país"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+          </div>
+          <div class="cartoes-mob" role="group" aria-label="Modo">
+            <div class="cm cm-azul">
+              <button type="button" class="modo cm-main" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
+              <button type="button" class="modo cm-sub" data-rota-b="1" aria-haspopup="dialog" data-i18n="cmSubAzul">com Match Inteligente</button>
+            </div>
+            <div class="cm cm-ouro">
+              <button type="button" class="cm-main" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
+              <button type="button" class="cm-sub" data-demo="mapear" data-i18n="cmSubOuro">com Demanda Global</button>
+            </div>
+          </div>
+          <div class="polos-wrap">
+            <button type="button" class="pa-seta pa-esq" aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <div class="sub-europa polos-anel" id="polosAnel"></div>
+            <button type="button" class="pa-seta pa-dir" aria-label="Próximo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+          <!-- só no mobile: atalhos institucionais acima da barra FX & MERCADO -->
+          <div class="pilulas-mob" role="group" aria-label="Institucional">
+            <a class="pm" href="#ecossistema"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/><path d="M12 3.5v5.5M12 15v5.5M3.5 12H9M15 12h5.5"/></svg><span data-i18n="ecossistema360">Ecossistema 360°</span></a>
+            <button type="button" class="pm" data-governanca><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.8v5.6c0 4.2-2.8 7.6-7 9.6-4.2-2-7-5.4-7-9.6V5.8z"/><path d="M9.2 12.2l2 2 3.6-4"/></svg><span data-i18n="governanca">Governança</span></button>
+          </div>
           <p class="polo-rotulo" id="poloRotulo">Panorama do Polo — Brasil</p>
           <div class="sub-europa" id="subEuropa" hidden></div>
           <p class="microtag" id="microtag" aria-live="polite"><small class="mt-grupo"></small><b></b> <span></span><small class="mt-fonte"></small></p>
           <p class="polo-tese" id="poloTese"></p>
           <p class="globo-dica2" id="globoDica"></p>
+
         </div>
         <!-- só no mobile: gatilhos de anunciantes logo abaixo do número em destaque -->
         <div class="ctas-hero">
-          <button type="button" class="cartao-acao ca-ouro" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true" class="ca-ic ca-ic-l"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span class="ca-txt"><b class="ca-t"><span data-i18n="anunciar">Anunciar</span></b><small class="ca-s" data-i18n="cartAnunS">com Radar de Demanda Global</small></span><span class="ca-seta" aria-hidden="true">→</span></button>
+          <button type="button" class="ch-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
+          <button type="button" class="ch-mapear" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
         </div>
         <!-- só no mobile: faixa de validados logo abaixo de Anunciar / Mapear Demanda -->
         <div class="validados-mob">
@@ -201,10 +235,11 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
           <span class="filtro-ativo" id="filtroPolo" hidden></span>
           <span class="contagem" id="resultadoInfo" aria-live="polite"></span>
           <span class="selo-sb" id="vitrineSb" hidden><i></i><span data-i18n="sandbox">Sandbox · Dados simulados</span></span>
+          <button type="button" class="preditiva" id="btnVerMapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span data-i18n="verNoMapa">Ver no mapa</span></button>
           <button type="button" class="preditiva" id="btnVerTodos" aria-pressed="false"><span data-i18n="verTodos">Ver todos</span></button>
           <button type="button" class="preditiva" id="btnPreditiva" aria-pressed="false">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5.5-5.5 4 4L21 7"/><path d="M15 7h6v6"/></svg>
-            <span data-i18n="preditiva">Ordenar por Match</span>
+            <span data-i18n="preditiva">Leitura preditiva</span>
           </button>
           <button type="button" class="vf-perfil" id="vfPerfil">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>
@@ -261,6 +296,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
   <section class="ecossistema" id="ecossistema">
     <div class="secao-inner">
       <h2 data-i18n="ecoTitulo">Ecossistema 360°</h2>
+      <div class="lt" id="linhaTempo"></div>
       <ol class="camadas" id="camadas"></ol>
     </div>
   </section>
@@ -411,7 +447,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             </button>
           </div>
         </form>
-        <div class="ia-linha"><p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ Match Inteligente ativo: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p><button type="button" class="ia-editar" id="iaEditar" data-perfil-match data-i18n="afinEditar">Perfil de Afinidade · Editar</button></div>
+        <div class="ia-linha"><p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p><button type="button" class="ia-editar" id="iaEditar" data-perfil-match data-i18n="afinEditar">Perfil de Afinidade · Editar</button></div>
         <div class="sugestoes">
           <span data-i18n="sugestoes">Experimente:</span>
           <button type="button" class="sug sug-rent" data-sug="sug1">Moeda forte com rentabilidade &gt; 8%</button>
@@ -421,7 +457,6 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
           <button type="button" class="sug sug-5" data-sug="sug5">Aceita permuta / parcelamento</button>
           <button type="button" class="sug sug-limpar" id="sugLimpar" data-i18n="limpar">Limpar filtros</button>
         </div>
-        <button type="submit" form="formBusca" class="ver-ativos" id="btnVerAtivos"><span data-i18n="verAtivos">Ver ativos com Match</span><span class="va-seta" aria-hidden="true">→</span></button>
 
   </div>
 </div>
@@ -445,6 +480,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>
       <span data-i18n="voltarGlobo">Voltar ao globo</span>
     </button>
+    <button type="button" class="mapa-expandir" id="mapaExpandir" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span data-i18n="expandirMapa">Expandir mapa</span></button>
     <div class="mapa-camadas" role="group" data-i18n-aria="camadasMapa" aria-label="Camadas do mapa">
       <button type="button" class="ativo" data-camada="satelite" data-i18n="satelite">Satélite</button>
       <button type="button" data-camada="ruas" data-i18n="ruas">Ruas</button>
@@ -560,7 +596,6 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     <div class="j-corpo an-corpo" id="mdCorpo" aria-live="polite"></div>
     <footer class="j-rodape">
       <button type="button" class="j-nav" id="mdFecharRod">Fechar</button>
-      <button type="button" class="j-link md-pular" id="mdPular" hidden></button>
       <button type="button" class="j-nav principal" id="mdAcao"></button>
     </footer>
   </div>
@@ -645,6 +680,8 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="mapear.js"></script>
 <script src="voltar.js"></script>
 <script src="microfone.js"></script>
+<script src="voz-pais.js"></script>
+<script src="linha-tempo.js"></script>
 <script src="admin-origem.js"></script>
 <script src="irdesk.js"></script>
   <script src="juridico-tr.js" defer></script>
@@ -652,6 +689,5 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="musica-site.js"></script>
 <script src="licencas-pais.js"></script>
 <script src="insights.js"></script>
-<script src="quiz-match.js"></script>
 </body>
 </html>
