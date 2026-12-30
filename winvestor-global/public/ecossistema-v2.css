@@ -1,0 +1,134 @@
+/* ===== Ecossistema 360°, Governança Institucional e rodapé · novo visual — só cor, letra, tamanho, espaço e posição =====
+   Nenhuma palavra, etapa, link ou botão foi mudado. Sem fundo verde (o verde só aparece no logo). ===== */
+
+/* títulos com Voltar redondo ao lado */
+html body :is(#ecossistema, #governanca) .secao-inner { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: center; }
+html body :is(#ecossistema, #governanca) .secao-inner > * { grid-column: 1 / -1; min-width: 0; }
+html body :is(#ecossistema, #governanca) .secao-inner > .vt-voltar { grid-column: 1; grid-row: 1; box-sizing: border-box; width: 44px !important; height: 44px !important; min-width: 44px !important; margin: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 1px solid rgba(148,163,184,.35) !important; background: transparent !important; color: #f8fafc; }
+html body :is(#ecossistema, #governanca) .secao-inner > .vt-voltar:hover { border-color: #d9ae62 !important; }
+html body :is(#ecossistema, #governanca) .secao-inner > .vt-voltar svg { width: 20px; height: 20px; stroke-width: 2; }
+html body :is(#ecossistema, #governanca) .secao-inner > h2 { grid-column: 2; grid-row: 1; margin: 0; font: 700 36px/44px Montserrat, system-ui, sans-serif; letter-spacing: 0; color: #f8fafc; }
+html body :is(#ecossistema, #governanca) .secao-inner > :nth-child(n+3) { margin-top: 32px; }
+html body :is(#ecossistema, #governanca) :is(button, a, summary):focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; }
+
+/* quadro que muda de cor com a aba */
+html body #linhaTempo { box-sizing: border-box; margin: 0; padding: 40px 48px 32px; border-radius: 24px; border: 1px solid rgba(124,200,255,.24); background: #091325; transition: background-color .25s, border-color .25s; }
+html body #linhaTempo:has(.lt-aba[data-lt="v"].ativa) { background: #17120a; border-color: rgba(217,174,98,.28); }
+@media (prefers-reduced-motion: reduce) { html body #linhaTempo { transition: none; } }
+
+/* abas */
+html body #linhaTempo .lt-abas { box-sizing: border-box; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(560px, 100%); margin: 0 auto; padding: 6px; border-radius: 16px; border: 1px solid rgba(148,163,184,.24); background: rgba(4,6,12,.6); }
+html body #linhaTempo .lt-aba { box-sizing: border-box; min-height: 52px; padding: 0 16px; border-radius: 12px; border: 1px solid transparent; background: transparent; color: #f8fafc; font: 500 17px/1.25 Inter, system-ui, sans-serif; text-align: center; cursor: pointer; }
+html body #linhaTempo .lt-aba:hover { border-color: rgba(217,174,98,.5); }
+html body #linhaTempo .lt-aba.ativa { border-color: #d9ae62; background: rgba(217,174,98,.16); color: #f2cd84; }
+html body #linhaTempo .lt-aba:focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; }
+
+/* cabeçalho do quadro */
+html body #linhaTempo .lt-cab { margin: 40px 0 36px; text-align: center; }
+html body #linhaTempo .lt-sel { font: 500 16px/24px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #d9ae62; }
+html body #linhaTempo .lt-cab h3 { margin: 8px 0 10px; font: 700 40px/48px Montserrat, system-ui, sans-serif; color: #f8fafc; }
+html body #linhaTempo .lt-cab p { font: 400 20px/30px Inter, system-ui, sans-serif; color: #cbd5e1; }
+
+/* 5 etapas */
+html body #linhaTempo .lt-etapas { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; list-style: none; margin: 0; padding: 0; }
+html body #linhaTempo .lt-etapas::before { content: none; }
+html body #linhaTempo .lt-etapa { position: relative; display: flex; flex-direction: column; text-align: start; }
+html body #linhaTempo .lt-num { box-sizing: border-box; display: grid; place-items: center; width: 40px; height: 40px; margin: 0 0 16px; border-radius: 50%; border: 1.5px solid #d9ae62; background: transparent; color: #f2cd84; font: 600 15px/1 Montserrat, system-ui, sans-serif; position: relative; z-index: 1; }
+html body #linhaTempo .lt-etapa:not(:last-child)::after { content: ''; position: absolute; top: 20px; inset-inline-start: 40px; width: calc(100% - 40px + 24px); height: 1px; background: rgba(217,174,98,.55); }
+html body #linhaTempo .lt-cartao { box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; flex: 1; min-height: 0; padding: 24px; border-radius: 18px; border: 1px solid rgba(148,163,184,.24); background: rgba(4,6,12,.55); text-align: start; }
+html body #linhaTempo .lt-cartao h4 { margin: 0 0 10px; font: 600 18px/26px Montserrat, system-ui, sans-serif; color: #f8fafc; }
+html body #linhaTempo .lt-cartao p { flex: 1; margin: 0 0 20px; font: 400 15px/23px Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #linhaTempo .lt-selo { display: inline-block; padding: 6px 14px; border-radius: 8px; border: 0; background: rgba(217,174,98,.10); color: #f2cd84; font: 500 14px/20px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+html body #linhaTempo .lt-nota { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 32px 0 0; font: 400 16px/24px Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #linhaTempo .lt-nota i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #d9ae62; }
+
+/* lista de 4 itens */
+html body #camadas { gap: 16px; margin: 32px 0 0; }
+html body .camada { border-radius: 16px; border: 1px solid rgba(148,163,184,.24); background: #0b1019; }
+html body .camada.aberta { border-color: rgba(217,174,98,.5); }
+html body .camada-cab { box-sizing: border-box; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 24px; width: 100%; min-height: 68px; padding: 0 32px; }
+html body .camada-num { font: 600 16px Montserrat, system-ui, sans-serif; color: #d9ae62; }
+html body .camada-titulo { font: 500 22px/30px Inter, system-ui, sans-serif; color: #f8fafc; letter-spacing: 0; }
+html body .camada-prev { justify-self: end; font: 400 16px/24px Inter, system-ui, sans-serif; color: #94a3b8; }
+html body .camada.aberta .camada-prev { opacity: 1; }
+html body .camada-seta { width: 22px; height: 22px; stroke: #d9ae62; }
+html body .camada-corpo .camada-itens { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; padding: 4px 32px 32px; }
+html body .camada-corpo .item { padding: 22px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: rgba(4,6,12,.55); gap: 10px; }
+html body .camada-corpo .item b { font: 600 18px/26px Inter, system-ui, sans-serif; color: #f8fafc; }
+html body .camada-corpo .item p { margin: 0; font: 400 16px/24px Inter, system-ui, sans-serif; color: #cbd5e1; }
+
+/* governança */
+html body #governanca .pilares-grade { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 32px; }
+html body #governanca .pilar { box-sizing: border-box; padding: 32px; border-radius: 20px; border: 1px solid rgba(148,163,184,.24); background: #0b1019; transform: none; transition: border-color .2s; }
+html body #governanca .pilar::before { display: none; }
+html body #governanca .pilar:hover { border-color: rgba(217,174,98,.5); transform: none; }
+html body #governanca .pilar svg { box-sizing: border-box; display: block; width: 48px; height: 48px; padding: 11px; border-radius: 12px; background: rgba(217,174,98,.10); color: #d9ae62; stroke: #d9ae62; stroke-width: 1.7; fill: none; }
+html body #governanca .pilar h3 { margin: 24px 0 10px; font: 600 19px/26px Montserrat, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f8fafc; }
+html body #governanca .pilar p { margin: 0; font: 400 15px/24px Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #governanca .painel-comite { box-sizing: border-box; height: 52px; margin: 32px auto 0; padding: 0 28px; border-radius: 14px; border: 1px solid #d9ae62; background: transparent; color: #f2cd84; font: 600 16px Inter, system-ui, sans-serif; }
+html body #governanca .painel-comite:hover { background: rgba(217,174,98,.12); }
+html body #governanca .painel-comite svg { width: 20px; height: 20px; }
+
+/* rodapé */
+html body .rodape { border-top: 1px solid rgba(148,163,184,.2); padding-block: 48px 40px; }
+html body .rodape-marca { gap: 20px; }
+html body .rodape-marca img { width: 76px; height: auto; }
+html body .rodape-marca strong { font: 700 28px/36px Montserrat, system-ui, sans-serif; letter-spacing: .08em; }
+html body .rodape-marca p { margin: 4px 0 0; font: 400 17px/26px Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body .rodape-topo { padding-bottom: 32px; border-bottom: 1px solid rgba(148,163,184,.2); }
+html body .rodape-colunas { gap: 32px 40px; padding-block: 40px; }
+html body .rodape-col > b, html body .rodape-juridico b { margin: 0 0 14px; font: 600 15px/22px Montserrat, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f2cd84; }
+html body .rodape-col a, html body .rodape-col button, html body .rodape-polos button, html body .rodape-juridico button { min-height: 36px; padding: 0; font: 400 15px/22px Inter, system-ui, sans-serif; color: #cbd5e1; text-decoration: none; }
+html body .rodape-col a:hover, html body .rodape-col button:hover, html body .rodape-polos button:hover, html body .rodape-juridico button:hover { color: #ffffff; }
+html body .rodape :is(a, button):focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; }
+html body .rodape-redes { gap: 12px 20px; padding: 28px 0; border-top: 1px solid rgba(148,163,184,.2); }
+html body .rodape-redes > b { font: 600 17px/24px Montserrat, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f2cd84; }
+html body .rodape-redes ul { gap: 12px; }
+html body .rodape-redes li { margin: 0; }
+html body .rodape-redes li > :is(span, a) { box-sizing: border-box; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: transparent; font: 400 16px Inter, system-ui, sans-serif; color: #cbd5e1; text-decoration: none; }
+html body .rodape-redes li > span { cursor: default; }
+html body .rodape-redes li > a { cursor: pointer; }
+html body .rodape-redes li > a:hover { border-color: #d9ae62; color: #ffffff; }
+html body .rodape-base { padding-top: 24px; font: 400 14px/22px Inter, system-ui, sans-serif; color: #94a3b8; border-top: 0; }
+
+/* telas médias: etapas na vertical */
+@media (max-width: 1100px) {
+  html body #linhaTempo { padding: 32px 28px 28px; }
+  html body #linhaTempo .lt-etapas { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  html body #linhaTempo .lt-etapa { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 20px; }
+  html body #linhaTempo .lt-num { margin: 0; }
+  html body #linhaTempo .lt-etapa:not(:last-child)::after { top: 40px; inset-inline-start: 19.5px; width: 1px; height: calc(100% - 40px + 20px); }
+  html body #linhaTempo .lt-cartao { min-height: 0; }
+  html body #governanca .pilares-grade { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+/* celular */
+@media (max-width: 760px) {
+  html body :is(#ecossistema, #governanca) .secao-inner > h2 { font-size: 24px; line-height: 32px; }
+  html body #linhaTempo { padding: 20px 16px 24px; border-radius: 20px; }
+  html body #linhaTempo .lt-aba { min-height: 56px; padding: 0 8px; font-size: 15px; }
+  html body #linhaTempo .lt-cab { margin: 28px 0 24px; }
+  html body #linhaTempo .lt-cab h3 { font-size: 26px; line-height: 34px; }
+  html body #linhaTempo .lt-cab p { font-size: 17px; line-height: 26px; }
+  html body #linhaTempo .lt-cartao { padding: 18px; }
+  html body .camada-cab { grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; padding: 0 18px; min-height: 68px; }
+  html body .camada-titulo { font-size: 18px; line-height: 26px; }
+  html body .camada-cab { padding-block: 14px; }
+  html body .camada-prev { display: block; grid-column: 2; grid-row: 2; justify-self: start; white-space: normal; font-size: 14px; line-height: 20px; }
+  html body .camada.aberta .camada-prev { display: none; }
+  html body .camada-cab .camada-seta { grid-column: 3; grid-row: 1 / span 2; align-self: center; }
+  html body .camada-corpo .camada-itens { grid-template-columns: minmax(0, 1fr); padding: 4px 16px 20px; }
+  html body #governanca .pilar { display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 16px; align-items: start; padding: 22px 18px; }
+  html body #governanca .pilar svg { grid-row: 1 / span 2; }
+  html body #governanca .pilar h3 { margin: 0 0 6px; }
+  html body #governanca .painel-comite { width: 100%; }
+  html body .rodape-marca img { width: 64px; }
+  html body .rodape-marca { gap: 14px; min-width: 0; }
+  html body .rodape-marca > div { min-width: 0; }
+  html body .rodape-marca strong { font-size: 20px; line-height: 28px; letter-spacing: .04em; overflow-wrap: anywhere; }
+  html body .rodape-marca p { font-size: 15px; line-height: 22px; }
+  html body .rodape-colunas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  html body .rodape-col a, html body .rodape-col button, html body .rodape-polos button, html body .rodape-juridico button { min-height: 44px; }
+}
+
+@media (max-width: 360px) { html body .rodape-marca strong { font-size: 17px; } html body #linhaTempo .lt-aba { font-size: 14px; } }
