@@ -261,36 +261,43 @@ html body .ticker-trilho li em.desce { color: #e5675f; }
   html body .pa-seta { background: #04060c; }
 }
 
-/* computadores mais estreitos: topo compacto, sem estourar a largura */
+/* computadores mais estreitos (aprovado pelo designer): primeiro encolhe o espaço entre itens (28px → 16px), só depois a letra (mínimo 14px) */
 @media (min-width: 1021px) and (max-width: 1320px) {
-  html body .topo-inner { column-gap: 14px; width: calc(100% - 40px); }
-  html body .nav, html body .acesso-ap { gap: 14px; }
-  html body .acesso-ap { margin-left: 14px; }
-  html body .nav a, html body .acesso-ap .ap-btn { font-size: 14px; gap: 6px; }
-  html body .marca { gap: 10px; }
-  html body .marca-texto { font-size: 16px; }
-  html body .marca img { width: 52px; }
-  html body .topo .usuario { padding: 0 12px; gap: 8px; }
-  html body .topo .usuario .usuario-nome { font-size: 14px; }
+  html body .topo-inner { column-gap: 16px; width: calc(100% - 40px); }
+  html body .nav, html body .acesso-ap { gap: clamp(16px, calc((100vw - 1120px) / 16 + 16px), 28px); }
+  html body .acesso-ap { margin-left: 16px; }
+  html body .marca { gap: 12px; }
+  html body .marca-texto { font-size: 17px; }
+  html body .topo .usuario { padding: 0 14px; gap: 8px; }
   html body .hero-inner { width: calc(100% - 40px); }
 }
-@media (min-width: 1021px) and (max-width: 1120px) {
-  html body .nav, html body .acesso-ap { gap: 10px; }
-  html body .acesso-ap { margin-left: 10px; }
-  html body .nav a, html body .acesso-ap .ap-btn { font-size: 13px; gap: 4px; }
-  html body .nav a svg, html body .nav .cadeado, html body .acesso-ap .ap-btn svg { width: 14px; height: 14px; }
-  html body .topo .usuario .usuario-nome { font-size: 13px; }
+@media (min-width: 1021px) and (max-width: 1259px) {
+  html body .topo-inner { column-gap: 0; }
+  html body .nav { margin-left: 16px; }
+  html body .acesso-ap { margin-left: 16px; }
+  html body .topo .usuario { margin-left: 16px; padding: 0 12px; }
+  html body .marca { gap: 10px; }
   html body .marca-texto { font-size: 15px; }
+  html body .marca img { width: 48px; }
+  html body .topo .usuario { padding: 0 10px; gap: 6px; }
+  html body .marca-sub { white-space: normal; max-width: 12.5em; line-height: 14px; text-wrap: balance; }
+  html body .nav, html body .acesso-ap { gap: 16px; }
+  html body .nav a, html body .acesso-ap .ap-btn { font-size: 14px; gap: 6px; }
+  html body .topo .usuario .usuario-nome { font-size: 14px; }
+}
+/* polos em duas linhas (3 em cima, 3 embaixo), centralizados, letra de 13px */
+@media (min-width: 1021px) and (max-width: 1240px) {
+  html body .polos-wrap #polosAnel { display: grid !important; grid-template-columns: repeat(3, auto); justify-content: center; gap: 8px 6px; overflow: visible; }
 }
 
-/* celulares estreitos: topo cabe sem cortar nada */
-@media (max-width: 400px) {
-  html body .topo-inner { padding: 0 16px; gap: 8px; }
-  html body .marca { flex: 1 1 auto; gap: 8px; }
-  html body .marca img { width: 40px; }
-  html body .marca-texto { font-size: 15px; }
-  html body .marca-sub { font-size: 10.5px; }
+/* celular abaixo de 400px (aprovado pelo designer): "Negócios Imobiliários / Internacionais" em 11px e 2 linhas; se ainda apertar, logo de 38px */
+@media (max-width: 399px) {
+  html body .topo-inner { gap: 8px; }
+  html body .marca { flex: 1 1 auto; min-width: 0; gap: 8px; }
+  html body .marca-sub { font-size: 11px; line-height: 13px; white-space: normal; max-width: 12.5em; text-wrap: balance; }
   html body .topo-acoes { gap: 0; flex: none; }
   html body .idioma-mob .im-atual svg { display: none; }
 }
-@media (max-width: 370px) { html body .marca-sub { font-size: 9.5px; } html body .marca-texto { font-size: 14px; } }
+@media (max-width: 379px) { html body .marca img { width: 38px; } }
+@media (max-width: 359px) { html body .topo-inner { padding: 0 16px; } html body .marca-texto { font-size: 14px; } }
+@media (max-width: 339px) { html body .marca img { width: 38px; } html body .marca { gap: 6px; } }
