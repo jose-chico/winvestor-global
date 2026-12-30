@@ -24,12 +24,12 @@ html body .vitrine h2 { font: 700 32px/40px Montserrat, system-ui, sans-serif; l
 html body .vitrine .vt-voltar, html body .vitrine .seta { box-sizing: border-box; width: 44px !important; height: 44px !important; min-width: 44px !important; min-height: 44px !important; margin: 0; padding: 0 !important; border-radius: 50% !important; border: 1px solid rgba(148,163,184,.3) !important; background: transparent !important; color: #f8fafc !important; display: grid !important; place-items: center; position: static; backdrop-filter: none; cursor: pointer; transition: border-color .2s, background .2s; }
 html body .vitrine .seta { border-color: rgba(148,163,184,.35) !important; }
 html body .vitrine .vt-voltar svg, html body .vitrine .seta svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-html body .vitrine .vt-voltar:hover, html body .vitrine .seta:hover { border-color: #d9ae62 !important; background: rgba(217,174,98,.08) !important; }
+html body .vitrine .vt-voltar:hover, html body .vitrine .seta:hover { border-color: #d9ae62 !important; background: var(--sel) !important; }
 
 /* linha de ações */
 html body .vitrine-meta .contagem { order: 1; margin-inline-end: 8px; padding: 0; border: 0; background: none; border-radius: 0; font: 500 15px/24px Inter, system-ui, sans-serif; color: #cbd5e1; white-space: nowrap; }
 html body .vitrine-meta .filtro-ativo { order: 2; margin-inline-end: 8px; box-sizing: border-box; height: 32px; padding: 0 4px 0 12px; border-radius: 8px; border: 1px solid rgba(217,174,98,.6); background: transparent; color: #f2cd84; font: 500 14px/1 Inter, system-ui, sans-serif; gap: 6px; }
-html body .vitrine-meta .filtro-ativo button { width: 24px; height: 24px; background: rgba(217,174,98,.14); color: #f2cd84; font-size: 16px; display: grid; place-items: center; padding: 0; cursor: pointer; }
+html body .vitrine-meta .filtro-ativo button { width: 24px; height: 24px; background: var(--sel); color: #f2cd84; font-size: 16px; display: grid; place-items: center; padding: 0; cursor: pointer; }
 html body .vitrine-meta .selo-sb { order: 3; box-sizing: border-box; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px dashed rgba(217,174,98,.7); background: transparent; color: #f2cd84; font: 500 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; gap: 8px; }
 html body .vitrine-meta .selo-sb i { width: 6px; height: 6px; background: #d9ae62; box-shadow: none; }
 html body #btnVerMapa { order: 4; margin-inline-start: auto; }
@@ -42,10 +42,10 @@ html body .vitrine-meta .preditiva, html body .vitrine-meta .vf-perfil, html bod
 html body .vitrine .preditiva svg, html body .vitrine .vf-perfil svg, html body .vitrine .vf-abrir svg { display: block; width: 20px; height: 20px; flex: none; stroke: #d9ae62; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 html body .vitrine .preditiva:hover, html body .vitrine .vf-perfil:hover, html body .vitrine .vf-abrir:hover { border-color: #d9ae62; background: transparent; color: #f8fafc; }
 html body .vitrine .vf-perfil { border-color: rgba(217,174,98,.6); color: #f2cd84; }
-html body .vitrine .vf-perfil:hover { color: #f2cd84; background: rgba(217,174,98,.08); }
-html body .vitrine .preditiva[aria-pressed="true"], html body .vitrine .preditiva.ativo, html body .vitrine .vf-abrir[aria-expanded="true"], html body .vitrine .vf-perfil.ativo { border-color: #d9ae62; background: rgba(217,174,98,.14); color: #f8fafc; }
+html body .vitrine .vf-perfil:hover { color: #f2cd84; background: var(--sel); }
+html body .vitrine .preditiva[aria-pressed="true"], html body .vitrine .preditiva.ativo, html body .vitrine .vf-abrir[aria-expanded="true"], html body .vitrine .vf-perfil.ativo { border-color: #d9ae62; background: var(--sel); color: #f8fafc; }
 html body .vitrine .vf-perfil.ativo { color: #f2cd84; }
-html body .vitrine .vf-perfil em { font: 500 13px/20px Inter, system-ui, sans-serif; color: #f2cd84; background: rgba(217,174,98,.14); padding: 0 8px; border-radius: 999px; }
+html body .vitrine .vf-perfil em { font: 500 13px/20px Inter, system-ui, sans-serif; color: #f2cd84; background: var(--sel); padding: 0 8px; border-radius: 999px; }
 html body .vitrine .vf-abrir i { font: 600 13px/20px Inter, system-ui, sans-serif; min-width: 20px; height: 20px; line-height: 20px; background: #d9ae62; color: #1a1306; }
 
 /* convite do Match */

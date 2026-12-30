@@ -31,7 +31,7 @@ html body .cm-main::after { content: ""; flex: none; width: 20px; height: 20px; 
 html body .cm-azul .cm-main { background: #d9ae62; color: #1a1306; border: 0; }
 html body .cm-azul .cm-main:hover { background: #f2cd84; }
 html body .cm-ouro .cm-main { background: transparent; color: #f8fafc; border: 1px solid rgba(217,174,98,.6); }
-html body .cm-ouro .cm-main:hover { border-color: #f2cd84; background: rgba(217,174,98,.08); }
+html body .cm-ouro .cm-main:hover { border-color: #f2cd84; background: var(--sel); }
 html body .cm-sub, html body .cartoes-web .cm-sub, html body .cartoes-mob .cm-sub, html body .cm-ouro .cm-sub, html body .cartoes-web .cm-ouro .cm-sub { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; padding: 0 4px; text-align: center; background: none; border: 0; border-radius: 12px; font: 500 15px/1.2 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #cbd5e1; cursor: pointer; }
 html body .cm-sub:hover, html body .cartoes-web .cm-sub:hover, html body .cartoes-mob .cm-sub:hover { color: #f2cd84; }
 
@@ -73,7 +73,7 @@ html body .vp-mic { flex: none; width: 40px; height: 40px; display: grid; place-
 html body .vp-mic:hover { color: #f2cd84; }
 html body .vp-mic svg { width: 22px; height: 22px; }
 html body .voz-pais.ouvindo { border-color: #d9ae62; box-shadow: none; }
-html body .voz-pais.ouvindo .vp-mic { background: rgba(217,174,98,.18); color: #f2cd84; animation: none; }
+html body .voz-pais.ouvindo .vp-mic { background: var(--sel); color: #f2cd84; animation: none; }
 
 /* ---------- polos ---------- */
 html body .polos-wrap #polosAnel { display: flex !important; flex-wrap: nowrap !important; align-items: center; gap: 6px; margin: 0; padding: 2px 0; box-shadow: none; border-radius: 0; scrollbar-width: none; }
@@ -81,7 +81,7 @@ html body .polos-wrap #polosAnel::-webkit-scrollbar { display: none; }
 html body .polos-wrap #polosAnel button { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; padding: 0 12px !important; border-radius: 999px !important; background: #0b1019 !important; border: 1px solid rgba(148,163,184,.3) !important; box-shadow: none !important; color: #f8fafc; font: 400 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; position: relative; white-space: nowrap; transition: border-color .2s, background .2s; }
 html body .polos-wrap #polosAnel button svg { width: 18px; height: 12px; flex: none; border-radius: 2px; }
 html body .polos-wrap #polosAnel button:hover { border-color: rgba(217,174,98,.6) !important; }
-html body .polos-wrap #polosAnel button.ativo { border-color: #d9ae62 !important; background: rgba(217,174,98,.14) !important; color: #f8fafc; }
+html body .polos-wrap #polosAnel button.ativo { border-color: #d9ae62 !important; background: var(--sel) !important; color: #f8fafc; }
 html body .pa-seta { width: 44px; height: 44px; border-radius: 50%; background: transparent; border: 1px solid rgba(148,163,184,.4); color: #cbd5e1; }
 
 /* ---------- panorama do polo ---------- */

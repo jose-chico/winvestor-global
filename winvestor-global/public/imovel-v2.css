@@ -11,7 +11,7 @@ html body .explorador .mapa-voltar svg, html body .explorador .mapa-expandir svg
 html body .explorador .mapa-voltar:hover, html body .explorador .mapa-expandir:hover { border-color: #d9ae62; color: #f8fafc; }
 html body .explorador .mapa-camadas { display: inline-flex; align-items: center; gap: 2px; padding: 3px; }
 html body .explorador .mapa-camadas button { min-width: 44px; height: 36px; padding: 0 14px; border-radius: 9px; border: 0; background: transparent; color: #cbd5e1; font: 500 14px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
-html body .explorador .mapa-camadas button.ativo { background: rgba(217,174,98,.18); color: #f2cd84; }
+html body .explorador .mapa-camadas button.ativo { background: var(--sel); color: #f2cd84; }
 html body .explorador :is(.mapa-voltar, .mapa-expandir, .mapa-camadas button, .mapa-painel button, .mapa-painel a):focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; }
 html body .explorador .mapa-falha { border-radius: 12px; border: 1px solid rgba(148,163,184,.35); background: rgba(7,11,18,.92); color: #cbd5e1; font: 400 15px/22px Inter, system-ui, sans-serif; }
 
@@ -65,7 +65,7 @@ html body #mapaPainel .mp-botoes > *:hover { border-color: #d9ae62 !important; }
 html body #mapaPainel .mp-botoes > .primario, html body #mapaPainel .mp-botoes > .verde { grid-column: span 3; height: 52px; min-height: 52px; font: 700 16px/1 Montserrat, system-ui, sans-serif; }
 html body #mapaPainel .mp-botoes > .primario { background: #d9ae62; border-color: #d9ae62 !important; color: #1a1306 !important; }
 html body #mapaPainel .mp-botoes > .primario:hover { background: #e4bc76; }
-html body #mapaPainel .mp-botoes > .verde { background: rgba(217,174,98,.12); border-color: #d9ae62 !important; color: #f2cd84 !important; }
+html body #mapaPainel .mp-botoes > .verde { background: var(--sel); border-color: #d9ae62 !important; color: #f2cd84 !important; }
 html body #mapaPainel .mp-botoes > .verde:hover { background: rgba(217,174,98,.2); }
 html body #mapaPainel .mp-botoes > .salvo { border-color: #d9ae62 !important; color: #f2cd84 !important; }
 html body #mapaPainel .mp-botoes > .dr-btn { grid-column: span 2; display: inline-flex !important; }
@@ -117,7 +117,7 @@ html body #mapaPainel .mt-como li b { font: 600 16px/22px Inter, system-ui, sans
 html body #mapaPainel .mt-como li b small { font: 400 14px/20px Inter, system-ui, sans-serif; color: #94a3b8; }
 html body #mapaPainel .mt-neutro { grid-column: 1; margin: 20px 0 0; font: 400 14px/22px Inter, system-ui, sans-serif; color: #94a3b8; }
 html body #mapaPainel .mt-personalizar { grid-column: 2; justify-self: end; margin: 20px 0 0; min-height: 44px; padding: 0 20px; border-radius: 12px; border: 1px solid rgba(217,174,98,.6); background: transparent; color: #f2cd84; font: 500 14px/1 Inter, system-ui, sans-serif; cursor: pointer; }
-html body #mapaPainel .mt-personalizar:hover { background: rgba(217,174,98,.1); }
+html body #mapaPainel .mt-personalizar:hover { background: var(--sel); }
 
 /* empreendimento */
 html body #mapaPainel .mp-corpo > .mp-emp { grid-column: 1 / -1; grid-row: 13; margin: 20px 0 0; padding: 20px 24px; border-radius: 16px; border: 1px solid rgba(148,163,184,.2); background: #0b1019; font-family: Inter, system-ui, sans-serif; }

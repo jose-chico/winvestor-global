@@ -4,7 +4,7 @@
    do Anunciar, a negociação e o login continuam exatamente como estavam. */
 
 /* ---------- janela ---------- */
-html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .jornada-caixa { box-sizing: border-box; width: min(1020px, 100%); max-height: min(920px, calc(100dvh - 40px)); background: #070b12; border: 1px solid rgba(148,163,184,.24); border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.6); font-family: Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .jornada-caixa { box-sizing: border-box; width: min(1020px, 100%); max-height: min(920px, calc(100dvh - 40px)); background: var(--w-fundo); border: 1px solid var(--w-borda); border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.6); font-family: Inter, system-ui, sans-serif; color: #cbd5e1; }
 
 /* cabeçalho */
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-topo { padding: 32px 32px 0; gap: 16px; align-items: flex-start; }
@@ -33,9 +33,9 @@ html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li b
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.atual button { border-top-color: #d9ae62; background: transparent; }
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.atual span { background: #d9ae62; border-color: #d9ae62; color: #1a1306; }
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.atual b { color: #f8fafc; }
-html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.feito button { border-top-color: #2fbf71; }
-html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.feito span { background: transparent; border: 1.5px solid #2fbf71; }
-html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.feito span svg { stroke: #5fd896; }
+html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.feito button { border-top-color: var(--w-ok); }
+html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.feito span { background: transparent; border: 1.5px solid var(--w-ok); }
+html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.feito span svg { stroke: var(--w-ok); }
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.feito b { color: #f8fafc; }
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.pendente button { border-top-style: dashed; border-top-color: #d9ae62; }
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.pendente span { border: 1.5px solid rgba(148,163,184,.55); background: transparent; color: #cbd5e1; }
@@ -43,10 +43,10 @@ html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .an-etapas li.p
 
 /* corpo (rola) e rodapé (fixo) */
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-corpo { padding: 24px 32px 32px; }
-html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-rodape { padding: 16px 32px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(148,163,184,.2); background: #070b12; }
+html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-rodape { padding: 16px 32px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(148,163,184,.2); background: var(--w-quadro); }
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-contador { font: 400 14px Inter, system-ui, sans-serif; color: #94a3b8; }
-html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-nav.principal { box-sizing: border-box; height: 48px; padding: 0 28px; border-radius: 12px; border: 1px solid #d9ae62; background: #d9ae62; color: #1a1306; font: 700 15px/1 Montserrat, system-ui, sans-serif; cursor: pointer; }
-html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-nav.principal:hover:not(:disabled) { background: #f2cd84; border-color: #f2cd84; }
+html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-nav.principal { box-sizing: border-box; height: 48px; padding: 0 28px; border-radius: 12px; border: 1px solid transparent; background: var(--w-btn); color: var(--w-btn-texto); font: 700 15px/1 Montserrat, system-ui, sans-serif; cursor: pointer; }
+html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-nav.principal:hover:not(:disabled) { background: var(--w-btn-hover); border-color: transparent; }
 html body #anOverlay:is(.an-v2-dados, .an-v2-fim, :has(.pk-esq)) .j-nav.principal:disabled { opacity: .6; }
 
 /* ---------- duas colunas ---------- */
@@ -55,40 +55,40 @@ html body #anOverlay .pk-esq { min-width: 0; display: flex; flex-direction: colu
 html body #anOverlay .pk-dir { min-width: 0; position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 16px; }
 
 /* avisos ("Todo anúncio já inclui..." / "Com a aceleração...") */
-html body #anOverlay .pk-tese, html body #anOverlay .pk-acel-benef { box-sizing: border-box; display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: #0b1019; font: 400 15px/22px Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #anOverlay .pk-tese, html body #anOverlay .pk-acel-benef { box-sizing: border-box; display: flex; gap: 14px; align-items: flex-start; margin: 0; padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: var(--w-cartao); font: 400 15px/22px Inter, system-ui, sans-serif; color: #cbd5e1; }
 html body #anOverlay .pk-tese svg, html body #anOverlay .pk-acel-benef svg { flex: none; width: 24px; height: 24px; margin-top: 0; fill: none; stroke-width: 1.6; }
-html body #anOverlay .pk-tese svg { stroke: #5fd896; }
+html body #anOverlay .pk-tese svg { stroke: var(--w-ok); }
 html body #anOverlay .pk-acel-benef svg { stroke: #d9ae62; }
 html body #anOverlay .pk-tese > span, html body #anOverlay .pk-acel-benef > span { flex: 1; min-width: 0; display: block; }
 html body #anOverlay .pk .an-saiba { display: block; margin: 4px 0 0; }
 html body #anOverlay .pk .an-saiba summary { display: inline-flex; align-items: center; min-height: 32px; color: #f2cd84; font: 500 15px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; }
 html body #anOverlay .pk .an-saiba[open] summary { display: inline-flex; margin: 0; }
-html body #anOverlay .pk .an-saiba p { margin: 8px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,.24); background: #070b12; font: 400 14px/22px Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #anOverlay .pk .an-saiba p { margin: 8px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,.24); background: var(--w-quadro); font: 400 14px/22px Inter, system-ui, sans-serif; color: #cbd5e1; }
 
 /* títulos dos blocos */
 html body #anOverlay .pk-esq > .an-sub { display: flex; align-items: center; gap: 12px; margin: 28px 0 14px; font: 600 17px/24px Montserrat, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f8fafc; }
-html body #anOverlay .pk-n { flex: none; width: 26px; height: 26px; font: 600 13px Inter, system-ui, sans-serif; background: rgba(217,174,98,.16); color: #f2cd84; }
+html body #anOverlay .pk-n { flex: none; width: 26px; height: 26px; font: 600 13px Inter, system-ui, sans-serif; background: var(--w-sel); color: #f2cd84; }
 html body #anOverlay .pk-esq .an-dica, html body #anOverlay .pk-esq .an-nota { margin: 14px 0 0; padding: 0; border: 0; background: transparent; font: 400 15px/24px Inter, system-ui, sans-serif; color: #cbd5e1; }
 html body #anOverlay .pk-esq > .an-sub + .an-dica { margin-top: -2px; margin-bottom: 14px; font-size: 16px; }
 html body #anOverlay .pk-esq .pk-acel-benef + .pk-acel { margin-top: 14px; }
 
 /* cartões de escolha */
 html body #anOverlay .pk :is(.pk-perfis, .pk-pacotes, .pk-portes, .pk-acel) { margin: 0; gap: 14px; }
-html body #anOverlay .pk :is(.pk-perfis, .pk-pacotes, .pk-portes, .pk-acel) button { box-sizing: border-box; min-height: 44px; padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(148,163,184,.35); background: #0b1019; color: #f8fafc; font-family: Inter, system-ui, sans-serif; box-shadow: none; cursor: pointer; transition: border-color .15s, background .15s; }
+html body #anOverlay .pk :is(.pk-perfis, .pk-pacotes, .pk-portes, .pk-acel) button { box-sizing: border-box; min-height: 44px; padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(148,163,184,.35); background: var(--w-cartao); color: #f8fafc; font-family: Inter, system-ui, sans-serif; box-shadow: none; cursor: pointer; transition: border-color .15s, background .15s; }
 html body #anOverlay .pk :is(.pk-perfis, .pk-pacotes, .pk-portes, .pk-acel) button:hover { border-color: rgba(217,174,98,.6); }
-html body #anOverlay .pk :is(.pk-perfis, .pk-pacotes, .pk-portes, .pk-acel) button.ativo { border-color: #d9ae62; background: rgba(217,174,98,.12); box-shadow: none; }
+html body #anOverlay .pk :is(.pk-perfis, .pk-pacotes, .pk-portes, .pk-acel) button.ativo { border-color: #d9ae62; background: var(--w-sel); box-shadow: none; }
 html body #anOverlay .pk-perfis { grid-template-columns: repeat(2, minmax(0,1fr)); }
 html body #anOverlay .pk-perfis b { font: 600 15px/22px Inter, system-ui, sans-serif; color: #f8fafc; }
 html body #anOverlay .pk-perfis small { font: 400 14px/20px Inter, system-ui, sans-serif; color: #94a3b8; }
 
-html body #anOverlay .pk-imob { margin: 14px 0 0; padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: #0b1019; gap: 12px; }
+html body #anOverlay .pk-imob { margin: 14px 0 0; padding: 16px 20px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: var(--w-cartao); gap: 12px; }
 html body #anOverlay .pk-imob > span { font: 600 15px/22px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f2cd84; }
 
 /* pílulas (país, prazo, você é) */
 html body #anOverlay .pk .an-chips { gap: 12px; }
 html body #anOverlay .pk .an-chips button { box-sizing: border-box; min-height: 44px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: transparent; color: #f8fafc; font: 500 16px/1 Inter, system-ui, sans-serif; cursor: pointer; }
 html body #anOverlay .pk .an-chips button:hover { border-color: rgba(217,174,98,.6); color: #f8fafc; }
-html body #anOverlay .pk .an-chips button.ativo { border-color: #d9ae62; background: rgba(217,174,98,.12); color: #f2cd84; }
+html body #anOverlay .pk .an-chips button.ativo { border-color: #d9ae62; background: var(--w-sel); color: #f2cd84; }
 html body #anOverlay .pk .an-chips button i { font: 500 13px Inter, system-ui, sans-serif; color: #94a3b8; margin-inline-start: 8px; }
 
 /* pacote / faixa / modalidades */
@@ -104,7 +104,7 @@ html body #anOverlay .pk-pacotes em small { font: 400 14px/20px Inter, system-ui
 html body #anOverlay .pk-pacotes em > small:first-child:not(:last-child) { display: block; }
 html body #anOverlay .pk-pacotes .pk-tot { font: 400 15px/22px Inter, system-ui, sans-serif; color: #cbd5e1; opacity: 1; }
 html body #anOverlay .pk-pacotes span { font: 400 14px/22px Inter, system-ui, sans-serif; color: #94a3b8; }
-html body #anOverlay .pk-pacotes .pk-xml { color: #5fd896; font-size: 15px; }
+html body #anOverlay .pk-pacotes .pk-xml { color: var(--w-ok); font-size: 15px; }
 
 /* faixa de porte (Empreendedor) */
 html body #anOverlay .pk-portes { grid-template-columns: repeat(2, minmax(0,1fr)); }
@@ -121,7 +121,7 @@ html body #anOverlay .pk-acel b { font: 500 15px/20px Inter, system-ui, sans-ser
 html body #anOverlay .pk-acel em { font: 700 16px/22px Montserrat, system-ui, sans-serif; color: #f8fafc; }
 
 /* regras e documentos */
-html body #anOverlay .pk-regras.rg-card { box-sizing: border-box; margin: 28px 0 0; padding: 24px 28px; gap: 12px 32px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: #0b1019; }
+html body #anOverlay .pk-regras.rg-card { box-sizing: border-box; margin: 28px 0 0; padding: 24px 28px; gap: 12px 32px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: var(--w-cartao); }
 html body #anOverlay .pk-regras h4 { margin: 0 0 12px; font: 600 16px/24px Montserrat, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f2cd84; }
 html body #anOverlay .pk-regras ul { gap: 8px; font: 400 15px/22px Inter, system-ui, sans-serif; color: #cbd5e1; }
 html body #anOverlay .pk-regras li::marker { color: #94a3b8; }
@@ -142,7 +142,7 @@ html body #anOverlay .pk-esq .an-pdf-acoes .j-nav:hover { border-color: #d9ae62;
 html body #anOverlay .pk-esq .an-pdf-st, html body #anOverlay .pk-esq .an-pdf-ok { font: 400 15px/22px Inter, system-ui, sans-serif; color: #cbd5e1; }
 
 /* demonstrativo (coluna fixa da direita) */
-html body #anOverlay .pk-demo { box-sizing: border-box; margin: 0; padding: 24px; border-radius: 16px; border: 1px solid rgba(217,174,98,.45); background: #0b1019; }
+html body #anOverlay .pk-demo { box-sizing: border-box; margin: 0; padding: 24px; border-radius: 16px; border: 1px solid rgba(217,174,98,.45); background: var(--w-cartao); }
 html body #anOverlay .pk-demo h4 { margin: 0 0 16px; font: 600 20px/28px Montserrat, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f8fafc; }
 html body #anOverlay .pk-demo dl { gap: 12px; }
 html body #anOverlay .pk-demo dl div { gap: 16px; font: 400 15px/22px Inter, system-ui, sans-serif; }
@@ -159,7 +159,7 @@ html body #anOverlay .pk-demo .an-nota { margin: 12px 0 0; padding: 0; border: 0
 
 /* confirmação das regras */
 html body #anOverlay .pk-dir .pk-ok { box-sizing: border-box; margin: 0; padding: 0; gap: 14px !important; align-items: flex-start; font: 400 16px/24px Inter, system-ui, sans-serif; color: #f8fafc; cursor: pointer; }
-html body #anOverlay .pk-dir .pk-ok input { appearance: none; -webkit-appearance: none; flex: none; width: 24px !important; height: 24px !important; margin: 0 !important; border: 2px solid #94a3b8; border-radius: 6px; background: #0b1019; display: grid; place-content: center; cursor: pointer; }
+html body #anOverlay .pk-dir .pk-ok input { appearance: none; -webkit-appearance: none; flex: none; width: 24px !important; height: 24px !important; margin: 0 !important; border: 2px solid #94a3b8; border-radius: 6px; background: var(--w-cartao); display: grid; place-content: center; cursor: pointer; }
 html body #anOverlay .pk-dir .pk-ok input:checked { background: #d9ae62; border-color: #d9ae62; }
 html body #anOverlay .pk-dir .pk-ok input:checked::after { content: ''; width: 6px; height: 12px; margin-top: -2px; border: solid #1a1306; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 html body #anOverlay .pk-dir .pk-ok span { font: 400 16px/24px Inter, system-ui, sans-serif !important; color: #f8fafc !important; }

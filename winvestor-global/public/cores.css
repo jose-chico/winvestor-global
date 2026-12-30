@@ -1,0 +1,28 @@
+/* ===== Cores do sistema original (decisão final) — só variáveis. Carregado antes de todo o resto. ===== */
+:root {
+  /* janelas (tudo que abre por cima do site) */
+  --w-fundo: linear-gradient(180deg, #0c121d, #070b12);
+  --w-borda: rgba(217,174,98,.38);
+  --w-quadro: #04060c;
+  --w-cartao: #111722;
+  --w-destaque: #111827;
+  --w-btn: linear-gradient(180deg, #326eec, #2563eb);
+  --w-btn-hover: linear-gradient(180deg, #4a82f0, #2f6af0);
+  --w-btn-texto: #ffffff;
+  --w-sel: rgba(255,255,255,.07);
+  --w-ok: #93c5fd;
+  /* resto do site */
+  --sel: rgba(255,255,255,.07);
+  --destaque: #111827;
+  /* janela de busca */
+  --busca-comprar: #091325;
+  --busca-investir: #111827;
+  /* Ecossistema 360° */
+  --eco-quadro: #0b0d12;
+  --eco-borda: rgba(226,196,116,.18);
+  --eco-ouro: #e2c474;
+  --eco-cartao: #111622;
+  --eco-lista: #111722;
+  --eco-tag-fundo: rgba(147,197,253,.12);
+  --eco-tag-letra: #93c5fd;
+}

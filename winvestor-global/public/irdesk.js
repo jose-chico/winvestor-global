@@ -47,7 +47,7 @@
     catch (e) { P.erro = (e && e.mensagem) || T('erro'); }
     renderSocio();
   }
-  const COR = ['#d4af37', '#4ea1ff', '#34c38f', '#c97ad9'];
+  const COR = ['#d9ae62', '#7ea3c9', '#f2dcae', '#94a3b8'];
   function renderSocio() {
     const c = $('irSocioCorpo'); if (!c) return;
     const d = P.dados; const tt = $('irSocioOvT'); if (tt) tt.textContent = T('t');
