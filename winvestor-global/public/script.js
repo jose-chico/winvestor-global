@@ -401,7 +401,7 @@
 
   // ---------- Faixa "Validados" do topo (só na web) ----------
   function renderizarValidados(lista) {
-    const ord = [...lista].sort((a, b) => b.match - a.match);
+    const ord = [...lista].sort((a, b) => b.match - a.match).slice(0, 3);   // faixa Validados: no máximo 3 por país (os de maior Match), mesmo com mais cadastros
     const mostrar = m => { const el = $('vwMatch'); if (el) el.textContent = m + '%'; };
     [['vwTrilho', 'vw'], ['vwTrilhoM', 'vwm']].forEach(([id, pre]) => {
       const tr = $(id); if (!tr) return;

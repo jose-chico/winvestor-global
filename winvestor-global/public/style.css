@@ -3588,3 +3588,7 @@ body.qz-aberto { overflow: hidden; }
   .cartoes-web .cm-ouro .cm-sub { color: #cdb98a; }
 }
 @media (max-width: 1020px) { .voz-pais { margin-bottom: 8px; } .polo-rotulo { margin-top: 8px; } }
+
+/* microfone com folga da borda do campo */
+@media (min-width: 1021px) { .voz-pais { padding: 2px 8px 2px 16px; } .vp-mic { width: 26px; height: 26px; margin-inline-start: 4px; } }
+@media (max-width: 1020px) { .voz-pais { padding-right: 9px; } }
