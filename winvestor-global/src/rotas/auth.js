@@ -30,7 +30,7 @@ r.post('/cadastro', rota(async (req, res) => {
   let perfis = Array.isArray(b.perfis) ? [...new Set(b.perfis)] : [b.perfil === 'anunciante' ? 'proprietario' : (b.perfil || 'investidor')];
   if (!nome || !String(nome).trim()) return erro(res, 400, 'nome_obrigatorio', 'Informe o nome.');
   if (!V.email(email)) return erro(res, 400, 'email_invalido', 'Informe um e-mail válido.');
-  const minSenha = 8;   // mínimo de 8 caracteres em qualquer origem (decisão da diretoria); vale só ao criar/trocar a senha
+  const minSenha = b.origem === 'topo' ? 8 : 6;   // cadastro rápido do topo (PDF): mínimo de 8 caracteres
   if (!senha || String(senha).length < minSenha) return erro(res, 400, 'senha_curta', `A senha precisa ter pelo menos ${minSenha} caracteres.`);
   if (b.perfil && !['investidor', 'anunciante'].includes(b.perfil)) return erro(res, 400, 'perfil_invalido', 'Perfil deve ser investidor ou anunciante.');
   if (!perfis.length || perfis.some(p => !PERFIS.includes(p))) return erro(res, 400, 'perfil_invalido', 'Perfis válidos: ' + PERFIS.join(', '));
@@ -168,7 +168,7 @@ r.post('/esqueci', rota(async (req, res) => {
 // POST /api/auth/redefinir  { token, senha }
 r.post('/redefinir', rota(async (req, res) => {
   const { token, senha } = req.body || {};
-  if (!senha || String(senha).length < 8) return erro(res, 400, 'senha_curta', 'A senha precisa ter pelo menos 8 caracteres.');
+  if (!senha || String(senha).length < 6) return erro(res, 400, 'senha_curta', 'A senha precisa ter pelo menos 6 caracteres.');
   const { db } = req.store;
   const lista = db.redefinicoes || [];
   const h = sha256(String(token || ''));

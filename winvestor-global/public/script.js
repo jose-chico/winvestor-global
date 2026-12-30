@@ -1202,7 +1202,7 @@
       const u = API && WinAPI.usuario;
       const nome = (d.nome || (u && u.nome) || '').trim(), email = (d.email || (u && u.email) || '').trim(), pais = (d.pais || (u && u.pais) || '').trim();
       const login = API && !u && J.modoLogin;
-      const valido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (login || (nome && pais)) && (!API || u || (login ? (d.senha || '').length >= 1 : (d.senha || '').length >= 8));
+      const valido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && (login || (nome && pais)) && (!API || u || (d.senha || '').length >= 6);
       if (!valido) { J.erroKyc = t(API && !u ? 'kycErroConta' : 'kycErro'); renderizarJornada(); return; }
       J.erroKyc = null;
       if (!API) {
