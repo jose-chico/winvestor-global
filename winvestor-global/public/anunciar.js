@@ -47,7 +47,7 @@
       docPergunta: 'Você compraria um imóvel à distância sem documentação?', docAlerta: 'Investidores no Brasil e no exterior só compram com segurança jurídica. Sem os documentos obrigatórios (*), o anúncio não recebe chancela. Os arquivos ficam no cofre: a matrícula só é liberada no Data Room, sob NDA, e o mandato nunca é exibido.',
       mandatoT: 'Mandato do proprietário', mandatoTxt: 'Obrigatório e por escrito para corretores e imobiliárias. Autorização verbal não é aceita. Confira se o nome de quem assina o mandato é o mesmo proprietário da matrícula.',
       donoMat: 'Proprietário que consta na matrícula *', donoMand: 'Quem assina o mandato *', confere: 'Nomes conferem: mandato compatível com a matrícula.', naoConfere: 'Os nomes não conferem. O mandato precisa ser assinado pelo proprietário da matrícula (ou procurador com poderes, enviado junto).', fase2: 'Na Fase 2, a IA lê o mandato e a matrícula e faz esta conferência automaticamente.',
-      ddi: 'País / DDI', telInvalido: 'Confira o telefone: escolha o país e digite o número com DDD.', nasc: 'Data de nascimento', nDia: 'Dia', nMes: 'Mês', nAno: 'Ano', nome: 'Nome completo', razao: 'Razão social', email: 'E-mail', tel: 'Telefone com DDI', pais: 'País', senha: 'Senha (mín. 6)',
+      ddi: 'País / DDI', telInvalido: 'Confira o telefone: escolha o país e digite o número com DDD.', nasc: 'Data de nascimento', nDia: 'Dia', nMes: 'Mês', nAno: 'Ano', nome: 'Nome completo', razao: 'Razão social', email: 'E-mail', tel: 'Telefone com DDI', pais: 'País', senha: 'Senha (mín. 8)',
       criarBtn: 'Criar conta e continuar', entrarBtn: 'Entrar', conectado: 'Conectado como', sair: 'Sair', trocar: 'Usar outra conta',
       soInvestidor: 'Sua conta é só de investidor. Escolha um perfil de anunciante para continuar:', addPerfil: 'Adicionar perfil',
       precisaAnunciante: 'Para anunciar, marque ao menos um perfil de anunciante.',
@@ -101,7 +101,7 @@
       docPergunta: 'Would you buy a property from abroad without its documents?', docAlerta: 'Investors in Brazil and abroad only buy with legal certainty. Without the required documents (*), the listing gets no seal. Files stay in the vault: the deed is released only in the Data Room under NDA, and the mandate is never shown.',
       mandatoT: 'Owner’s mandate', mandatoTxt: 'Required, in writing, for brokers and agencies. Verbal authorization is not accepted. Check that the person signing the mandate is the owner on the title deed.',
       donoMat: 'Owner named on the title deed *', donoMand: 'Person signing the mandate *', confere: 'Names match: mandate consistent with the title deed.', naoConfere: 'Names do not match. The mandate must be signed by the owner on the deed (or an attorney-in-fact, with the power of attorney attached).', fase2: 'In Phase 2, AI reads the mandate and the deed and runs this check automatically.',
-      ddi: 'Country / code', telInvalido: 'Check the phone: choose the country and type the number with area code.', nasc: 'Date of birth', nDia: 'Day', nMes: 'Month', nAno: 'Year', nome: 'Full name', razao: 'Company name', email: 'E-mail', tel: 'Phone with country code', pais: 'Country', senha: 'Password (min. 6)',
+      ddi: 'Country / code', telInvalido: 'Check the phone: choose the country and type the number with area code.', nasc: 'Date of birth', nDia: 'Day', nMes: 'Month', nAno: 'Year', nome: 'Full name', razao: 'Company name', email: 'E-mail', tel: 'Phone with country code', pais: 'Country', senha: 'Password (min. 8)',
       criarBtn: 'Create account and continue', entrarBtn: 'Sign in', conectado: 'Signed in as', sair: 'Sign out', trocar: 'Use another account',
       soInvestidor: 'Your account is investor-only. Choose an advertiser profile to continue:', addPerfil: 'Add profile',
       precisaAnunciante: 'To advertise, select at least one advertiser profile.',
@@ -155,7 +155,7 @@
       docPergunta: '¿Compraría un inmueble a distancia sin documentación?', docAlerta: 'Los inversores en Brasil y en el exterior solo compran con seguridad jurídica. Sin los documentos obligatorios (*), el anuncio no recibe el sello. Los archivos quedan en la bóveda: la matrícula solo se libera en el Data Room, bajo NDA, y el mandato nunca se muestra.',
       mandatoT: 'Mandato del propietario', mandatoTxt: 'Obligatorio y por escrito para corredores e inmobiliarias. La autorización verbal no se acepta. Verifique que quien firma el mandato sea el propietario de la matrícula.',
       donoMat: 'Propietario que figura en la matrícula *', donoMand: 'Quién firma el mandato *', confere: 'Los nombres coinciden: mandato compatible con la matrícula.', naoConfere: 'Los nombres no coinciden. El mandato debe firmarlo el propietario de la matrícula (o un apoderado, con el poder adjunto).', fase2: 'En la Fase 2, la IA lee el mandato y la matrícula y hace esta verificación automáticamente.',
-      ddi: 'País / prefijo', telInvalido: 'Revise el teléfono: elija el país y escriba el número con código de área.', nasc: 'Fecha de nacimiento', nDia: 'Día', nMes: 'Mes', nAno: 'Año', nome: 'Nombre completo', razao: 'Razón social', email: 'Correo', tel: 'Teléfono con prefijo', pais: 'País', senha: 'Contraseña (mín. 6)',
+      ddi: 'País / prefijo', telInvalido: 'Revise el teléfono: elija el país y escriba el número con código de área.', nasc: 'Fecha de nacimiento', nDia: 'Día', nMes: 'Mes', nAno: 'Año', nome: 'Nombre completo', razao: 'Razón social', email: 'Correo', tel: 'Teléfono con prefijo', pais: 'País', senha: 'Contraseña (mín. 8)',
       criarBtn: 'Crear cuenta y continuar', entrarBtn: 'Entrar', conectado: 'Conectado como', sair: 'Salir', trocar: 'Usar otra cuenta',
       soInvestidor: 'Su cuenta es solo de inversor. Elija un perfil de anunciante para continuar:', addPerfil: 'Añadir perfil',
       precisaAnunciante: 'Para anunciar, elija al menos un perfil de anunciante.',
@@ -209,7 +209,7 @@
       docPergunta: 'هل تشتري عقارًا عن بُعد دون مستندات؟', docAlerta: 'المستثمرون في البرازيل وخارجها لا يشترون إلا مع أمان قانوني. دون المستندات الإلزامية (*) لا يحصل الإعلان على الختم. تبقى الملفات في الخزنة: يُتاح السند فقط في غرفة البيانات بموجب اتفاقية سرية، ولا يُعرض التفويض أبدًا.',
       mandatoT: 'تفويض المالك', mandatoTxt: 'إلزامي ومكتوب للوسطاء والوكالات. الإذن الشفهي غير مقبول. تأكد أن من يوقّع التفويض هو المالك المذكور في السند.',
       donoMat: 'المالك المذكور في السند *', donoMand: 'من يوقّع التفويض *', confere: 'الأسماء متطابقة: التفويض متوافق مع السند.', naoConfere: 'الأسماء غير متطابقة. يجب أن يوقّع التفويض مالك السند (أو وكيل مع إرفاق الوكالة).', fase2: 'في المرحلة 2، يقرأ الذكاء الاصطناعي التفويض والسند ويجري هذا التحقق تلقائيًا.',
-      ddi: 'الدولة / الرمز', telInvalido: 'تحقق من الهاتف: اختر الدولة واكتب الرقم مع رمز المنطقة.', nasc: 'تاريخ الميلاد', nDia: 'اليوم', nMes: 'الشهر', nAno: 'السنة', nome: 'الاسم الكامل', razao: 'اسم الشركة', email: 'البريد الإلكتروني', tel: 'الهاتف مع رمز الدولة', pais: 'الدولة', senha: 'كلمة المرور (6 على الأقل)',
+      ddi: 'الدولة / الرمز', telInvalido: 'تحقق من الهاتف: اختر الدولة واكتب الرقم مع رمز المنطقة.', nasc: 'تاريخ الميلاد', nDia: 'اليوم', nMes: 'الشهر', nAno: 'السنة', nome: 'الاسم الكامل', razao: 'اسم الشركة', email: 'البريد الإلكتروني', tel: 'الهاتف مع رمز الدولة', pais: 'الدولة', senha: 'كلمة المرور (8 على الأقل)',
       criarBtn: 'إنشاء الحساب والمتابعة', entrarBtn: 'دخول', conectado: 'متصل باسم', sair: 'خروج', trocar: 'استخدام حساب آخر',
       soInvestidor: 'حسابك للمستثمر فقط. اختر ملف معلن للمتابعة:', addPerfil: 'إضافة ملف',
       precisaAnunciante: 'للإعلان، اختر ملف معلن واحدًا على الأقل.',
@@ -699,6 +699,8 @@
   // =====================================================
   function render() {
     const us = B().usuario();
+    $('anOverlay').classList.toggle('an-v2-dados', S.modo === 'wizard' && !S.acesso && S.passo < 6);   // só estilo: passos 1 a 6 do Anunciar
+    $('anOverlay').classList.toggle('an-v2-fim', !S.acesso && ((S.modo === 'wizard' && S.passo >= 6) || S.modo === 'painel' || S.modo === 'regras'));   // só estilo: Resumo/Pagamento, Meus anúncios e Regras
     $('anArea').textContent = u('area') + (S.codigo && S.modo === 'wizard' ? ' · ' + S.codigo : '');
     $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : S.modo === 'regras' ? RG().titulo : S.modo === 'pacote' ? (S.pk && S.pk.grupo === 'empreendedor' ? empTx('pkT') : u('pkT')) : u('titulo');
     if (S.acesso) $('anArea').textContent = 'Data Room';
@@ -722,6 +724,7 @@
     corpo.innerHTML = (online() ? '' : `<p class="an-demo">${esc(u('demo'))}</p>`) + (S.modo === 'painel' ? htmlPainel() : S.modo === 'regras' ? htmlRegras() : S.modo === 'pacote' ? htmlPacote() : [htmlConta, htmlQual, htmlTipo, htmlDados, htmlDetalhes, htmlLastro, htmlRevisao][S.passo]());
     corpo.scrollTop = rolagem;
     ligar();
+    corpo.querySelectorAll('.pk-total dd').forEach(d => d.classList.toggle('pk-longo', d.textContent.length > 12));   // só estilo: valor longo usa letra menor
     rodape();
     if (S.modo === 'wizard' && S.passo === 3) criarMapa();
     if (S.pdf && S.pdf.ids) S.pdf.ids.forEach(k => { const el = document.getElementById('an-' + k); const w = el && (el.closest('label') || el.closest('.an-campo')); if (w) w.classList.add('an-pdf-campo'); });
@@ -1253,7 +1256,7 @@
   }
   function htmlPacote() {
     const k = S.pk, r = RG(), g = k.grupo, pacotes = PL.PACOTES[g], emp = g === 'empreendedor', usm = PL.ehUS(k); MOE = usm ? 'USD' : 'BRL';
-    let h = `<div class="pk"><div class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${saiba(u('pkTeseC'), u('pkTese'))}</span></div>`;
+    let h = `<div class="pk"><div class="pk-esq"><div class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${saiba(u('pkTeseC'), u('pkTese'))}</span></div>`;
     // 1. perfil
     h += `<p class="an-sub"><i class="pk-n">1</i>${esc(u('pkPerfil'))}</p><div class="pk-perfis" role="radiogroup">${PL.GRUPOS.map(x => `<button type="button" role="radio" data-pkg="${x.id}" class="${g === x.id ? 'ativo' : ''}" aria-checked="${g === x.id}"><b>${esc(plNome(x.nome))}</b><small>${esc(plNome(usm && x.resumoUS ? x.resumoUS : x.resumo))}</small></button>`).join('')}</div>`;
     if (g === 'imobiliaria') h += `<div class="an-campo pk-imob"><span>${esc(u('pkSouImob'))}</span><div class="an-chips" role="group">${['imobiliaria', 'incorporador'].map(p => `<button type="button" data-pkp="${p}" class="${k.perfil === p ? 'ativo' : ''}" aria-pressed="${k.perfil === p}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;
@@ -1286,10 +1289,11 @@
     const rp = usm && !emp ? { rem: [tu('rem')], docs: tu(g === 'proprietario' ? 'd_prop' : g === 'corretor' ? 'd_corr' : 'd_imob'), nota: '', us: true } : r && r.perfis[k.perfil];
     if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(rp.us ? tu('regrasT') : u('pkRegras'))}</h4><ul>${rp.rem.map((x, i) => `<li${emp && k.pacote && pacotes.findIndex(pc => pc.id === k.pacote) === i ? ' class="rg-ativa" aria-current="true"' : ''}>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(rp.us ? tu('docsT') : u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
     h += htmlPdf(true);
+    h += '</div><div class="pk-dir">';   // só posição: coluna da direita (demonstrativo, confirmação, regras de negócio)
     // demonstrativo + OK
     h += htmlDemonstrativo(k);
     h += `<label class="an-aceite pk-ok"><input type="checkbox" id="pkOk" ${k.marcado ? 'checked' : ''}><span>${esc(emp ? empTx('chk') : u('pkOkChk'))}</span></label>`;
-    return h + erroHtml() + `<p class="an-acoes-l">${linkRegras()}</p></div>`;
+    return h + erroHtml() + `<p class="an-acoes-l">${linkRegras()}</p></div></div>`;
   }
   function htmlDemonstrativo(pl) {
     const c = PL.calcular(pl), linhas = []; MOE = c.moeda;
@@ -1596,7 +1600,8 @@
         }
         lerConta(); const c = S.conta;
         if (!V.email(c.email)) { S.erro = 'Informe um e-mail válido.'; return render(); }
-        if (!c.senha || c.senha.length < 6) { S.erro = 'A senha precisa ter pelo menos 6 caracteres.'; return render(); }
+        if (!c.senha) { S.erro = 'Informe a senha.'; return render(); }
+        if (c.criar && c.senha.length < 8) { S.erro = 'A senha precisa ter pelo menos 8 caracteres.'; return render(); }   // login: o servidor confere (contas antigas com 6 ou 7 continuam entrando)
         ocupar(true);
         if (!c.criar) {
           await B().entrar(c.email, c.senha);

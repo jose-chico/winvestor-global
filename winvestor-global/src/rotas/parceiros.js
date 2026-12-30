@@ -46,7 +46,7 @@ r.post('/', rota(async (req, res) => {
 // POST /api/parceiros/ativar { token, senha } — o parceiro convidado cria a senha
 r.post('/ativar', rota(async (req, res) => {
   const { token, senha } = req.body || {};
-  if (!senha || String(senha).length < 6) return erro(res, 400, 'senha_curta', 'A senha precisa ter pelo menos 6 caracteres.');
+  if (!senha || String(senha).length < 8) return erro(res, 400, 'senha_curta', 'A senha precisa ter pelo menos 8 caracteres.');
   const h = sha256(String(token || ''));
   const p = lista(req).find(x => x.convite && x.convite.hash === h && new Date(x.convite.expira).getTime() > Date.now());
   if (!p) return erro(res, 400, 'link_invalido', 'Este convite venceu ou já foi usado. Peça um novo ao comitê.');

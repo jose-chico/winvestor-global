@@ -12,7 +12,7 @@
       nome: 'Nome completo', email: 'E-mail corporativo', tel: 'Telefone / WhatsApp com DDI (opcional)', emp: 'Escritório ou empresa', cargo: 'Cargo', pais: 'País onde atua', lgpd: 'Autorizo a Winvestor.Global a entrar em contato por e-mail, telefone ou WhatsApp sobre o programa de parceiros e a tratar meus dados para esse fim, conforme a ', lgpdL: 'Política de Privacidade', lgpd2: '. Posso retirar a autorização a qualquer momento.',
       enviar: 'Enviar cadastro', env: 'Enviando…', ok: 'Cadastro recebido', okTxt: 'Obrigado! Nossa equipe vai entrar em contato pelo e-mail informado.', fechar: 'Fechar', sb: 'Sandbox · Dados simulados', sbNota: 'Na demonstração o cadastro fica só neste navegador.', rede: 'Não foi possível enviar agora. Tente de novo.',
       entrar: 'Já sou parceiro? Entrar', loginT: 'Entrar no painel do parceiro', loginTxt: 'Use o e-mail e a senha criados ao ativar seu convite.', senha: 'Senha', entrarB: 'Entrar', entrando: 'Entrando…', demoBtn: 'Ver painel de demonstração', demoTxt: 'Sem servidor, o painel funciona em modo demonstração, só neste navegador.', voltar: 'Voltar ao cadastro',
-      ativT: 'Ative seu acesso de parceiro', ativTxt: 'Seu cadastro foi aprovado. Crie uma senha para entrar no painel (mínimo de 6 caracteres).', conf: 'Repita a senha', ativB: 'Ativar acesso', curta: 'A senha precisa ter pelo menos 6 caracteres.', dif: 'As senhas não conferem.', venceu: 'Este convite venceu ou já foi usado. Peça um novo ao comitê.',
+      ativT: 'Ative seu acesso de parceiro', ativTxt: 'Seu cadastro foi aprovado. Crie uma senha para entrar no painel (mínimo de 8 caracteres).', conf: 'Repita a senha', ativB: 'Ativar acesso', curta: 'A senha precisa ter pelo menos 8 caracteres.', dif: 'As senhas não conferem.', venceu: 'Este convite venceu ou já foi usado. Peça um novo ao comitê.',
       painelT: 'Painel do parceiro', ola: 'Olá', sigilo: 'Sigilo profissional: registre apenas uma referência interna do cliente (ex.: Cliente A). Não informe nome nem contato do cliente final.', dmT: 'Registrar demanda de cliente', dest: 'País de interesse', tipo: 'Tipo de imóvel', faixa: 'Faixa de ticket', moeda: 'Moeda', obj: 'Objetivo (opcional)', mora: 'País onde o cliente mora (opcional)', refc: 'Referência interna do cliente (opcional)', escolha: 'Escolha…', registrar: 'Registrar demanda', regOk: 'Demanda registrada. Ela alimenta o Mapear Demanda e o comitê dá o retorno a você.',
       minhas: 'Minhas demandas', nenhuma: 'Você ainda não registrou demandas.', corr: 'Corredor em expansão', indT: 'Seu link de indicação', indTxt: 'Convide outros advogados, contadores e gestores de patrimônio. O cadastro feito por este link fica atrelado a você.', copiar: 'Copiar link', copiado: 'Link copiado', indN: 'indicados', comis: 'Participação (fee de originação): condições definidas em contrato pela Winvestor.Global.', sair: 'Sair',
       fx: { ate1: 'até US$ 1 mi', '1a5': 'US$ 1 a 5 mi', '5a20': 'US$ 5 a 20 mi', '20mais': 'acima de US$ 20 mi' }, ob: { renda: 'Renda', valorizacao: 'Valorização', moradia: 'Moradia' } },
@@ -20,7 +20,7 @@
       nome: 'Full name', email: 'Corporate e-mail', tel: 'Phone / WhatsApp with country code (optional)', emp: 'Firm or company', cargo: 'Job title', pais: 'Country where you operate', lgpd: 'I authorize Winvestor.Global to contact me by e-mail, phone or WhatsApp about the partner program and to process my data for this purpose, in accordance with the ', lgpdL: 'Privacy Policy', lgpd2: '. I can withdraw this authorization at any time.',
       enviar: 'Submit', env: 'Sending…', ok: 'Registration received', okTxt: 'Thank you! Our team will contact you at the e-mail provided.', fechar: 'Close', sb: 'Sandbox · Simulated data', sbNota: 'In the demo the registration stays in this browser only.', rede: 'Could not send right now. Please try again.',
       entrar: 'Already a partner? Sign in', loginT: 'Sign in to the partner dashboard', loginTxt: 'Use the e-mail and password you created when you activated your invitation.', senha: 'Password', entrarB: 'Sign in', entrando: 'Signing in…', demoBtn: 'View demo dashboard', demoTxt: 'Without a server, the dashboard runs in demo mode, in this browser only.', voltar: 'Back to registration',
-      ativT: 'Activate your partner access', ativTxt: 'Your registration was approved. Create a password to enter the dashboard (at least 6 characters).', conf: 'Repeat the password', ativB: 'Activate access', curta: 'The password must have at least 6 characters.', dif: 'The passwords do not match.', venceu: 'This invitation expired or was already used. Ask the committee for a new one.',
+      ativT: 'Activate your partner access', ativTxt: 'Your registration was approved. Create a password to enter the dashboard (at least 8 characters).', conf: 'Repeat the password', ativB: 'Activate access', curta: 'The password must have at least 8 characters.', dif: 'The passwords do not match.', venceu: 'This invitation expired or was already used. Ask the committee for a new one.',
       painelT: 'Partner dashboard', ola: 'Hello', sigilo: 'Professional confidentiality: register only an internal reference for the client (e.g. Client A). Do not enter the end client’s name or contact.', dmT: 'Register a client demand', dest: 'Country of interest', tipo: 'Property type', faixa: 'Ticket range', moeda: 'Currency', obj: 'Goal (optional)', mora: 'Country where the client lives (optional)', refc: 'Client internal reference (optional)', escolha: 'Choose…', registrar: 'Register demand', regOk: 'Demand registered. It feeds Demand Mapping and the committee will get back to you.',
       minhas: 'My demands', nenhuma: 'You have not registered any demands yet.', corr: 'Expansion corridor', indT: 'Your referral link', indTxt: 'Invite other lawyers, accountants and wealth advisors. Registrations made through this link are tied to you.', copiar: 'Copy link', copiado: 'Link copied', indN: 'referred', comis: 'Participation (origination fee): terms set by contract with Winvestor.Global.', sair: 'Sign out',
       fx: { ate1: 'up to US$ 1M', '1a5': 'US$ 1 to 5M', '5a20': 'US$ 5 to 20M', '20mais': 'over US$ 20M' }, ob: { renda: 'Income', valorizacao: 'Appreciation', moradia: 'Home' } },
@@ -28,7 +28,7 @@
       nome: 'Nombre completo', email: 'Correo corporativo', tel: 'Teléfono / WhatsApp con código de país (opcional)', emp: 'Despacho o empresa', cargo: 'Cargo', pais: 'País donde opera', lgpd: 'Autorizo a Winvestor.Global a contactarme por correo, teléfono o WhatsApp sobre el programa de socios y a tratar mis datos para ese fin, conforme a la ', lgpdL: 'Política de Privacidad', lgpd2: '. Puedo retirar la autorización en cualquier momento.',
       enviar: 'Enviar registro', env: 'Enviando…', ok: 'Registro recibido', okTxt: '¡Gracias! Nuestro equipo se pondrá en contacto por el correo informado.', fechar: 'Cerrar', sb: 'Sandbox · Datos simulados', sbNota: 'En la demostración el registro queda solo en este navegador.', rede: 'No fue posible enviar ahora. Inténtelo de nuevo.',
       entrar: '¿Ya es socio? Ingresar', loginT: 'Ingresar al panel del socio', loginTxt: 'Use el correo y la contraseña creados al activar su invitación.', senha: 'Contraseña', entrarB: 'Ingresar', entrando: 'Ingresando…', demoBtn: 'Ver panel de demostración', demoTxt: 'Sin servidor, el panel funciona en modo demostración, solo en este navegador.', voltar: 'Volver al registro',
-      ativT: 'Active su acceso de socio', ativTxt: 'Su registro fue aprobado. Cree una contraseña para entrar al panel (mínimo 6 caracteres).', conf: 'Repita la contraseña', ativB: 'Activar acceso', curta: 'La contraseña debe tener al menos 6 caracteres.', dif: 'Las contraseñas no coinciden.', venceu: 'Esta invitación venció o ya fue usada. Pida una nueva al comité.',
+      ativT: 'Active su acceso de socio', ativTxt: 'Su registro fue aprobado. Cree una contraseña para entrar al panel (mínimo 8 caracteres).', conf: 'Repita la contraseña', ativB: 'Activar acceso', curta: 'La contraseña debe tener al menos 8 caracteres.', dif: 'Las contraseñas no coinciden.', venceu: 'Esta invitación venció o ya fue usada. Pida una nueva al comité.',
       painelT: 'Panel del socio', ola: 'Hola', sigilo: 'Secreto profesional: registre solo una referencia interna del cliente (ej.: Cliente A). No informe nombre ni contacto del cliente final.', dmT: 'Registrar demanda de cliente', dest: 'País de interés', tipo: 'Tipo de inmueble', faixa: 'Rango de ticket', moeda: 'Moneda', obj: 'Objetivo (opcional)', mora: 'País donde vive el cliente (opcional)', refc: 'Referencia interna del cliente (opcional)', escolha: 'Elija…', registrar: 'Registrar demanda', regOk: 'Demanda registrada. Alimenta el Mapear Demanda y el comité le responderá.',
       minhas: 'Mis demandas', nenhuma: 'Aún no registró demandas.', corr: 'Corredor en expansión', indT: 'Su enlace de referido', indTxt: 'Invite a otros abogados, contadores y gestores de patrimonio. Los registros hechos por este enlace quedan vinculados a usted.', copiar: 'Copiar enlace', copiado: 'Enlace copiado', indN: 'referidos', comis: 'Participación (fee de originación): condiciones definidas por contrato con Winvestor.Global.', sair: 'Salir',
       fx: { ate1: 'hasta US$ 1 M', '1a5': 'US$ 1 a 5 M', '5a20': 'US$ 5 a 20 M', '20mais': 'más de US$ 20 M' }, ob: { renda: 'Renta', valorizacao: 'Valorización', moradia: 'Vivienda' } },
@@ -36,7 +36,7 @@
       nome: 'الاسم الكامل', email: 'البريد الإلكتروني للعمل', tel: 'الهاتف / واتساب مع رمز الدولة (اختياري)', emp: 'المكتب أو الشركة', cargo: 'المسمى الوظيفي', pais: 'بلد العمل', lgpd: 'أفوّض Winvestor.Global بالتواصل معي عبر البريد الإلكتروني أو الهاتف أو واتساب بشأن برنامج الشركاء ومعالجة بياناتي لهذا الغرض، وفقًا لـ', lgpdL: 'سياسة الخصوصية', lgpd2: '. ويمكنني سحب هذا التفويض في أي وقت.',
       enviar: 'إرسال', env: 'جارٍ الإرسال…', ok: 'تم استلام التسجيل', okTxt: 'شكرًا لك! سيتواصل معك فريقنا عبر البريد المُدخل.', fechar: 'إغلاق', sb: 'بيئة تجريبية · بيانات محاكاة', sbNota: 'في العرض التجريبي يبقى التسجيل في هذا المتصفح فقط.', rede: 'تعذّر الإرسال الآن. حاول مرة أخرى.',
       entrar: 'هل أنت شريك؟ تسجيل الدخول', loginT: 'تسجيل الدخول إلى لوحة الشريك', loginTxt: 'استخدم البريد وكلمة المرور اللذين أنشأتهما عند تفعيل دعوتك.', senha: 'كلمة المرور', entrarB: 'دخول', entrando: 'جارٍ الدخول…', demoBtn: 'عرض لوحة تجريبية', demoTxt: 'بدون خادم تعمل اللوحة في وضع العرض التجريبي، في هذا المتصفح فقط.', voltar: 'العودة إلى التسجيل',
-      ativT: 'فعّل وصولك كشريك', ativTxt: 'تمت الموافقة على تسجيلك. أنشئ كلمة مرور للدخول إلى اللوحة (6 أحرف على الأقل).', conf: 'أعد كتابة كلمة المرور', ativB: 'تفعيل الوصول', curta: 'يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.', dif: 'كلمتا المرور غير متطابقتين.', venceu: 'انتهت صلاحية هذه الدعوة أو استُخدمت من قبل. اطلب دعوة جديدة من اللجنة.',
+      ativT: 'فعّل وصولك كشريك', ativTxt: 'تمت الموافقة على تسجيلك. أنشئ كلمة مرور للدخول إلى اللوحة (8 أحرف على الأقل).', conf: 'أعد كتابة كلمة المرور', ativB: 'تفعيل الوصول', curta: 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.', dif: 'كلمتا المرور غير متطابقتين.', venceu: 'انتهت صلاحية هذه الدعوة أو استُخدمت من قبل. اطلب دعوة جديدة من اللجنة.',
       painelT: 'لوحة الشريك', ola: 'مرحبًا', sigilo: 'السرية المهنية: سجّل مرجعًا داخليًا للعميل فقط (مثل: العميل أ). لا تُدخل اسم العميل النهائي ولا بيانات اتصاله.', dmT: 'تسجيل طلب عميل', dest: 'بلد الاهتمام', tipo: 'نوع العقار', faixa: 'شريحة التذكرة', moeda: 'العملة', obj: 'الهدف (اختياري)', mora: 'بلد إقامة العميل (اختياري)', refc: 'المرجع الداخلي للعميل (اختياري)', escolha: 'اختر…', registrar: 'تسجيل الطلب', regOk: 'تم تسجيل الطلب. يغذّي خريطة الطلب وستتواصل معك اللجنة.',
       minhas: 'طلباتي', nenhuma: 'لم تسجّل أي طلبات بعد.', corr: 'ممر قيد التوسع', indT: 'رابط الإحالة الخاص بك', indTxt: 'ادعُ محامين ومحاسبين ومستشاري ثروات آخرين. التسجيلات عبر هذا الرابط تُنسب إليك.', copiar: 'نسخ الرابط', copiado: 'تم نسخ الرابط', indN: 'محالون', comis: 'المشاركة (رسوم التوليد): الشروط تُحدَّد بعقد مع Winvestor.Global.', sair: 'خروج',
       fx: { ate1: 'حتى مليون دولار', '1a5': '1 إلى 5 ملايين دولار', '5a20': '5 إلى 20 مليون دولار', '20mais': 'أكثر من 20 مليون دولار' }, ob: { renda: 'دخل', valorizacao: 'ارتفاع القيمة', moradia: 'سكن' } }
@@ -90,6 +90,11 @@
     document.body.style.overflow = 'hidden';
     setTimeout(() => { const i = ov.querySelector('input'); if (i) i.focus(); }, 80);
   }
+  // abre direto o formulário de uma trilha (mesmo com parceiro logado)
+  async function abrirTrilha(id) {
+    await abrir('form');
+    if (P.trilhaDe(id)) { S.trilha = id; S.geral = false; S.campos = {}; S.erro = ''; desenhar(); }
+  }
   function fechar() {
     const ov = document.getElementById('pcOverlay'); if (!ov) return;
     ov.classList.remove('aberto'); setTimeout(() => { if (!ov.classList.contains('aberto')) ov.hidden = true; }, 280);
@@ -124,7 +129,7 @@
     }
     if (m === 'ativar') {
       c.innerHTML = `<p class="j-txt">${esc(T('ativTxt'))}</p><form class="j-form an-form" id="pcForm" novalidate>
-        ${campo('senha', 'senha', 'password', 'autocomplete="new-password" minlength="6"')}${campo('conf', 'conf', 'password', 'autocomplete="new-password" minlength="6"')}
+        ${campo('senha', 'senha', 'password', 'autocomplete="new-password" minlength="8"')}${campo('conf', 'conf', 'password', 'autocomplete="new-password" minlength="8"')}
         ${erro}<button type="submit" class="j-acao" ${S.ocupado ? 'disabled' : ''}>${esc(T('ativB'))}</button></form>`;
       document.getElementById('pcForm').onsubmit = e => { e.preventDefault(); ler(); ativar(); }; return;
     }
@@ -158,10 +163,10 @@
 
   // ---------- trilhas de parceria (diretoria 07/12) ----------
   const TRU = {
-    pt: { passo: 'Passo 1 · Escolha a trilha de parceria', passo2: 'Passo 2 · Dados da trilha', geral: 'Advogados, contadores, wealth advisors e family offices (cadastro geral)', trocar: 'Trocar trilha', moeda: 'Moeda', conv: 'Equivale a', cta: 'Os dados são estruturados e exportáveis para planilha/CRM. Não coletamos nada por varredura de sites.', sel: 'Selecione', exp: 'Exportar CSV (planilha / CRM)', trilha: 'Trilha', campos: 'Dados da trilha', nenhum: 'Nada para exportar.' },
-    en: { passo: 'Step 1 · Choose your partnership track', passo2: 'Step 2 · Track details', geral: 'Lawyers, accountants, wealth advisors and family offices (general registration)', trocar: 'Change track', moeda: 'Currency', conv: 'Equivalent to', cta: 'Data is structured and exportable to spreadsheet/CRM. Nothing is collected by scraping websites.', sel: 'Select', exp: 'Export CSV (spreadsheet / CRM)', trilha: 'Track', campos: 'Track details', nenhum: 'Nothing to export.' },
-    es: { passo: 'Paso 1 · Elija la vía de alianza', passo2: 'Paso 2 · Datos de la vía', geral: 'Abogados, contadores, wealth advisors y family offices (registro general)', trocar: 'Cambiar vía', moeda: 'Moneda', conv: 'Equivale a', cta: 'Los datos son estructurados y exportables a hoja de cálculo/CRM. No se recopila nada por rastreo de sitios.', sel: 'Seleccione', exp: 'Exportar CSV (hoja / CRM)', trilha: 'Vía', campos: 'Datos de la vía', nenhum: 'Nada para exportar.' },
-    ar: { passo: 'الخطوة 1 · اختر مسار الشراكة', passo2: 'الخطوة 2 · بيانات المسار', geral: 'المحامون والمحاسبون ومستشارو الثروات والمكاتب العائلية (تسجيل عام)', trocar: 'تغيير المسار', moeda: 'العملة', conv: 'ما يعادل', cta: 'البيانات منظمة وقابلة للتصدير إلى جدول/CRM. لا يتم جمع أي شيء عبر كشط المواقع.', sel: 'اختر', exp: 'تصدير CSV (جدول / CRM)', trilha: 'المسار', campos: 'بيانات المسار', nenhum: 'لا يوجد ما يُصدَّر.' }
+    pt: { passo: 'Passo 1 · Escolha a trilha de parceria', passo2: 'Passo 2 · Dados da trilha', geral: 'Advogados, contadores, wealth advisors e family offices (cadastro geral)', trocar: 'Trocar trilha', moeda: 'Moeda', conv: 'Equivale a', cta: 'Usamos seus dados para analisar sua proposta de parceria e entrar em contato com você.', sel: 'Selecione', exp: 'Exportar CSV (planilha / CRM)', trilha: 'Trilha', campos: 'Dados da trilha', nenhum: 'Nada para exportar.' },
+    en: { passo: 'Step 1 · Choose your partnership track', passo2: 'Step 2 · Track details', geral: 'Lawyers, accountants, wealth advisors and family offices (general registration)', trocar: 'Change track', moeda: 'Currency', conv: 'Equivalent to', cta: 'We use your data to review your partnership proposal and contact you.', sel: 'Select', exp: 'Export CSV (spreadsheet / CRM)', trilha: 'Track', campos: 'Track details', nenhum: 'Nothing to export.' },
+    es: { passo: 'Paso 1 · Elija la vía de alianza', passo2: 'Paso 2 · Datos de la vía', geral: 'Abogados, contadores, wealth advisors y family offices (registro general)', trocar: 'Cambiar vía', moeda: 'Moneda', conv: 'Equivale a', cta: 'Usamos sus datos para analizar su propuesta de alianza y ponernos en contacto con usted.', sel: 'Seleccione', exp: 'Exportar CSV (hoja / CRM)', trilha: 'Vía', campos: 'Datos de la vía', nenhum: 'Nada para exportar.' },
+    ar: { passo: 'الخطوة 1 · اختر مسار الشراكة', passo2: 'الخطوة 2 · بيانات المسار', geral: 'المحامون والمحاسبون ومستشارو الثروات والمكاتب العائلية (تسجيل عام)', trocar: 'تغيير المسار', moeda: 'العملة', conv: 'ما يعادل', cta: 'نستخدم بياناتك لدراسة طلب الشراكة الخاص بك والتواصل معك.', sel: 'اختر', exp: 'تصدير CSV (جدول / CRM)', trilha: 'المسار', campos: 'بيانات المسار', nenhum: 'لا يوجد ما يُصدَّر.' }
   };
   const U = k => (TRU[idioma()] || TRU.pt)[k];
   const lg = o => (o && (o[idioma()] || o.pt)) || '';
@@ -259,7 +264,7 @@
     S.ocupado = false; desenhar();
   }
   async function ativar() {
-    if ((S.f.senha || '').length < 6) { S.erro = T('curta'); return desenhar(); }
+    if ((S.f.senha || '').length < 8) { S.erro = T('curta'); return desenhar(); }
     if (S.f.senha !== S.f.conf) { S.erro = T('dif'); return desenhar(); }
     S.ocupado = true; S.erro = ''; desenhar();
     try {
@@ -272,13 +277,20 @@
   function demoPainel() {
     S.p = { nome: 'Parceiro Demo', empresa: 'Escritório Demo', refCode: 'DEMO1234', indicados: 0 }; S.dm = demoLer().slice().reverse(); S.modo = 'painel'; S.erro = ''; desenhar();
   }
+  // rótulo da faixa de ticket com o símbolo da moeda escolhida (R$, US$ ou €); o cálculo (demanda.js) não muda
+  const SIMB = { BRL: 'R$', USD: 'US$', EUR: '€' };
+  function fxTxt(f, moeda) {
+    const x = T('fx')[f] || '', s = SIMB[moeda] || 'US$';
+    if (s === 'US$') return x;
+    return idioma() === 'ar' ? s + ' ' + x.replace(/\s*دولار/, '') : x.replace('US$', s);
+  }
   const dmData = d => { try { return new Date(d).toLocaleDateString(idioma() === 'pt' ? 'pt-BR' : idioma()); } catch (_) { return ''; } };
   function htmlPainel(sb, erro) {
     const D = window.DEMANDA, p = S.p || {};
     const paises = D.PAISES.map(x => [x.id, nomePais(x.id)]);
-    const fx = D.FAIXAS.map(f => [f, T('fx')[f]]), ob = D.OBJETIVOS.map(o => [o, T('ob')[o]]), tp = D.TIPOS.map(v => [v, nomeTipo(v)]), mo = D.MOEDAS.map(m => [m, m]);
+    const fx = D.FAIXAS.map(f => [f, fxTxt(f, 'BRL')]), ob = D.OBJETIVOS.map(o => [o, T('ob')[o]]), tp = D.TIPOS.map(v => [v, nomeTipo(v)]), mo = D.MOEDAS.map(m => [m, m]);
     const dm = S.dm.length ? `<ul class="an-lista">${S.dm.map(d => `<li class="an-item"><div class="an-item-topo"><span class="an-cod">${esc(dmData(d.criadoEm))}</span>${d.corredor ? `<em class="an-st md-corr">${esc(T('corr'))}</em>` : ''}</div>
-        <b class="an-item-t">${esc(nomePais(d.destino))} · ${esc(nomeTipo(d.tipo))} · ${esc(d.moeda)} ${esc(T('fx')[d.faixa] || '')}</b>
+        <b class="an-item-t">${esc(nomePais(d.destino))} · ${esc(nomeTipo(d.tipo))} · ${esc(fxTxt(d.faixa, d.moeda))}</b>
         <span class="an-item-s">${[d.referencia, d.objetivo && T('ob')[d.objetivo], d.origem && nomePais(d.origem)].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul>` : `<p class="j-txt">${esc(T('nenhuma'))}</p>`;
     const ind = linkInd();
     return `${sb}<div class="pc-topo"><span>${esc(T('ola'))}, <b>${esc(p.nome || '')}</b>${p.empresa ? ' · ' + esc(p.empresa) : ''}</span><button type="button" class="j-link" data-pcp="sair">${esc(T('sair'))}</button></div>
@@ -298,6 +310,8 @@
   function ligarPainel(c) {
     c.querySelector('[data-pcp="sair"]').onclick = () => { guardarTk(''); S.modo = 'login'; S.p = null; S.erro = ''; S.aviso = ''; desenhar(); };
     c.querySelector('[data-pcp="copiar"]').onclick = async e => { try { await navigator.clipboard.writeText(linkInd()); e.target.textContent = T('copiado'); } catch (_) { /* sem permissão */ } };
+    const mo = document.getElementById('pc_moeda');
+    if (mo) mo.onchange = () => { const fa = document.getElementById('pc_faixa'); if (fa) [...fa.options].forEach(o => { if (o.value) o.textContent = fxTxt(o.value, mo.value); }); };
     document.getElementById('pcDm').onsubmit = ev => { ev.preventDefault(); registrarDemanda(); };
   }
   async function registrarDemanda() {
@@ -421,6 +435,6 @@
     if (/^[a-f0-9]{64}$/.test(tk)) setTimeout(() => abrir('ativar', tk), 700);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-parceiro],[data-isca]'); if (b) { e.preventDefault(); abrir(b.hasAttribute('data-isca') ? 'isca' : undefined); } });
-  window.Parceiros = { abrir, fechar, registrar, lista, total: () => lista().length };
+  window.Parceiros = { abrir, abrirTrilha, fechar, registrar, lista, total: () => lista().length };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();

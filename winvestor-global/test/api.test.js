@@ -1204,3 +1204,32 @@ test('MOEDAS do anúncio: GBP, JPY, SAR e INR convertem para BRL; compras e LOI 
   // no servidor, moeda desconhecida é descartada e a LOI continua só com BRL/USD/EUR
   const tf = null; assert.ok(!TX.MOEDAS.includes('JPY'));
 });
+
+test('senha: mínimo de 8 só ao criar ou trocar; contas antigas continuam entrando', async () => {
+  // cadastro: 7 recusa, 8 aceita, em qualquer origem
+  for (const origem of [undefined, 'topo', 'anunciar', 'negociacao']) {
+    const r7 = await chamar('POST', '/api/auth/cadastro', { nome: 'Sete', email: `sete-${origem}@t.com`, senha: 'abcdef7', origem });
+    assert.equal(r7.status, 400); assert.equal(r7.json.erro, 'senha_curta');
+  }
+  assert.equal((await chamar('POST', '/api/auth/cadastro', { nome: 'Oito', email: 'oito@t.com', senha: 'abcdefg8', origem: 'anunciar' })).status, 201);
+  // conta antiga com senha de 6 caracteres continua entrando
+  const { hashSenha } = require('../src/auth');
+  const req = {}; await new Promise(ok => require('../src/db').middleware(req, {}, ok));
+  const u = req.store.db.usuarios.find(x => x.email === 'oito@t.com');
+  u.senhaHash = await hashSenha('abc123'); await req.store.salvar();
+  assert.equal((await chamar('POST', '/api/auth/login', { email: 'oito@t.com', senha: 'abc123' })).status, 200);
+  assert.equal((await chamar('POST', '/api/auth/login', { email: 'oito@t.com', senha: 'errada1' })).status, 401);
+});
+
+test('recuperar senha: 7 recusa e 8 aceita', async () => {
+  process.env.EMAIL_TESTE = '1';
+  const E = require('../src/email');
+  await chamar('POST', '/api/auth/cadastro', { nome: 'Lia Teste', email: 'lia@teste.com', senha: 'antiga123', pais: 'Brasil' });
+  E.caixaDeTeste.length = 0;
+  await chamar('POST', '/api/auth/esqueci', { email: 'lia@teste.com' });
+  const token = (E.caixaDeTeste[0].texto.match(/redefinir=([a-f0-9]{64})/) || [])[1];
+  assert.ok(token);
+  assert.equal((await chamar('POST', '/api/auth/redefinir', { token, senha: 'abcdef7' })).json.erro, 'senha_curta');
+  assert.equal((await chamar('POST', '/api/auth/redefinir', { token, senha: 'abcdefg8' })).status, 200);
+  delete process.env.EMAIL_TESTE;
+});
