@@ -216,3 +216,7 @@ html body #painelBusca .painel-caixa:has(.pn-modo.ativo) .pn-modo.ativo { backgr
   html body #painelBusca .painel-caixa, html body #painelBusca .painel-caixa :is(.busca-campo, .busca input, .ia-linha, .pn-modos, .sug) { transition: none; }
 }
 @media (max-width: 760px) { html body #painelBusca .ia-linha .ia-status { flex: 0 0 auto; } }
+
+/* um único contorno ao clicar nos campos da busca (Categoria e Localização) */
+html body #painelBusca .busca-campo :is(select, .loc-botao):focus, html body #painelBusca .busca-campo :is(select, .loc-botao):focus-visible { outline: none; box-shadow: none; }
+html body #painelBusca .busca-campo:focus-within { border-color: #f2cd84; box-shadow: 0 0 0 1px #f2cd84; outline: none; }
