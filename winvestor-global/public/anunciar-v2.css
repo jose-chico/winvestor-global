@@ -4,45 +4,48 @@
    do Anunciar, a negociação e o login continuam exatamente como estavam. */
 
 /* ---------- janela ---------- */
-html body #anOverlay:has(.pk-esq) .jornada-caixa { box-sizing: border-box; width: min(1020px, 100%); max-height: min(920px, calc(100dvh - 40px)); background: #070b12; border: 1px solid rgba(148,163,184,.24); border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.6); font-family: Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .jornada-caixa { box-sizing: border-box; width: min(1020px, 100%); max-height: min(920px, calc(100dvh - 40px)); background: #070b12; border: 1px solid rgba(148,163,184,.24); border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.6); font-family: Inter, system-ui, sans-serif; color: #cbd5e1; }
 
 /* cabeçalho */
-html body #anOverlay:has(.pk-esq) .j-topo { padding: 32px 32px 0; gap: 16px; align-items: flex-start; }
-html body #anOverlay:has(.pk-esq) .j-topo > div:first-child { flex: 1; min-width: 0; display: grid; grid-template-columns: 44px minmax(0,1fr); column-gap: 16px; align-items: center; }
-html body #anOverlay:has(.pk-esq) .vt-voltar { grid-column: 1; grid-row: 1 / 3; box-sizing: border-box; width: 44px !important; height: 44px !important; min-width: 44px !important; margin: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 1px solid rgba(148,163,184,.35) !important; background: transparent !important; color: #f8fafc !important; display: grid !important; place-items: center; }
-html body #anOverlay:has(.pk-esq) .vt-voltar:hover { border-color: #d9ae62 !important; }
-html body #anOverlay:has(.pk-esq) .vt-voltar svg { width: 20px; height: 20px; stroke-width: 2; }
-html body #anOverlay:has(.pk-esq) .j-imovel { grid-column: 2; grid-row: 1; margin: 0; font: 500 14px/20px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #d9ae62; align-self: end; }
-html body #anOverlay:has(.pk-esq) .j-topo h2 { grid-column: 2; grid-row: 2; margin: 2px 0 0; font: 700 26px/34px Montserrat, system-ui, sans-serif; letter-spacing: 0; color: #f8fafc; align-self: start; }
-html body #anOverlay:has(.pk-esq) .an-topo-acoes { gap: 16px; }
-html body #anOverlay:has(.pk-esq) .an-meus, html body #anOverlay:has(.pk-esq) .an-sair { min-height: 44px; font: 500 14px Inter, system-ui, sans-serif; color: #f2cd84; }
-html body #anOverlay:has(.pk-esq) .j-fechar { box-sizing: border-box; width: 44px; height: 44px; border: 1px solid rgba(148,163,184,.35); background: transparent; }
-html body #anOverlay:has(.pk-esq) .j-fechar svg { width: 20px; height: 20px; stroke: #f8fafc; }
-html body #anOverlay:has(.pk-esq) .j-fechar:hover { border-color: #d9ae62; }
-html body #anOverlay:has(.pk-esq) :is(button, a, summary, input):focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; }
-html body #anOverlay:has(.pk-esq) .vt-voltar:focus:not(:focus-visible), html body #anOverlay:has(.pk-esq) .j-fechar:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-topo { padding: 32px 32px 0; gap: 16px; align-items: flex-start; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-topo > div:first-child { flex: 1; min-width: 0; display: grid; grid-template-columns: 44px minmax(0,1fr); column-gap: 16px; align-items: center; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .vt-voltar { grid-column: 1; grid-row: 1 / 3; box-sizing: border-box; width: 44px !important; height: 44px !important; min-width: 44px !important; margin: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 1px solid rgba(148,163,184,.35) !important; background: transparent !important; color: #f8fafc !important; display: grid !important; place-items: center; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .vt-voltar:hover { border-color: #d9ae62 !important; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .vt-voltar svg { width: 20px; height: 20px; stroke-width: 2; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-imovel { grid-column: 2; grid-row: 1; margin: 0; font: 500 14px/20px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #d9ae62; align-self: end; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-topo h2 { grid-column: 2; grid-row: 2; margin: 2px 0 0; font: 700 26px/34px Montserrat, system-ui, sans-serif; letter-spacing: 0; color: #f8fafc; align-self: start; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-topo-acoes { gap: 16px; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-meus, html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-sair { min-height: 44px; font: 500 15px Inter, system-ui, sans-serif; color: #f8fafc; text-decoration: none; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-meus:hover, html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-sair:hover { color: #f2cd84; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-fechar { box-sizing: border-box; width: 44px; height: 44px; border: 1px solid rgba(148,163,184,.35); background: transparent; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-fechar svg { width: 20px; height: 20px; stroke: #f8fafc; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-fechar:hover { border-color: #d9ae62; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) :is(button, a, summary, input):focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .vt-voltar:focus:not(:focus-visible), html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-fechar:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 
 /* etapas */
-html body #anOverlay:has(.pk-esq) .an-etapas-wrap { padding: 20px 32px 0; }
-html body #anOverlay:has(.pk-esq) .an-etapas { gap: 12px; }
-html body #anOverlay:has(.pk-esq) .an-etapas li button { box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 14px 0 0; border: 0; border-top: 3px solid rgba(148,163,184,.3); border-radius: 0; background: transparent; cursor: pointer; opacity: 1; }
-html body #anOverlay:has(.pk-esq) .an-etapas li button:disabled { opacity: 1; cursor: default; }
-html body #anOverlay:has(.pk-esq) .an-etapas li span { width: 26px; height: 26px; border: 1px solid rgba(148,163,184,.5); background: transparent; color: #94a3b8; font: 600 14px Inter, system-ui, sans-serif; }
-html body #anOverlay:has(.pk-esq) .an-etapas li b { font: 600 16px/1.2 Inter, system-ui, sans-serif; color: #94a3b8; }
-html body #anOverlay:has(.pk-esq) .an-etapas li.atual button { border-top-color: #d9ae62; background: transparent; }
-html body #anOverlay:has(.pk-esq) .an-etapas li.atual span { background: #d9ae62; border-color: #d9ae62; color: #1a1306; }
-html body #anOverlay:has(.pk-esq) .an-etapas li.atual b { color: #f8fafc; }
-html body #anOverlay:has(.pk-esq) .an-etapas li.feito span { background: #d9ae62; border-color: #d9ae62; }
-html body #anOverlay:has(.pk-esq) .an-etapas li.feito span svg { stroke: #1a1306; }
-html body #anOverlay:has(.pk-esq) .an-etapas li.feito b { color: #f8fafc; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas-wrap { padding: 20px 32px 0; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas { gap: 12px; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li button { box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 14px 0 0; border: 0; border-top: 3px solid rgba(148,163,184,.3); border-radius: 0; background: transparent; cursor: pointer; opacity: 1; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li button:disabled { opacity: 1; cursor: default; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li span { width: 26px; height: 26px; border: 1px solid rgba(148,163,184,.5); background: transparent; color: #94a3b8; font: 600 14px Inter, system-ui, sans-serif; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li b { font: 600 16px/1.2 Inter, system-ui, sans-serif; color: #94a3b8; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li.atual button { border-top-color: #d9ae62; background: transparent; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li.atual span { background: #d9ae62; border-color: #d9ae62; color: #1a1306; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li.atual b { color: #f8fafc; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li.feito button { border-top-color: #2fbf71; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li.feito span { background: transparent; border: 1.5px solid #2fbf71; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li.feito span svg { stroke: #5fd896; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li.feito b { color: #f8fafc; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li.pendente span { border-color: #d9ae62; color: #f2cd84; }
 
 /* corpo (rola) e rodapé (fixo) */
-html body #anOverlay:has(.pk-esq) .j-corpo { padding: 24px 32px 32px; }
-html body #anOverlay:has(.pk-esq) .j-rodape { padding: 16px 32px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(148,163,184,.2); background: #070b12; }
-html body #anOverlay:has(.pk-esq) .j-contador { font: 400 14px Inter, system-ui, sans-serif; color: #94a3b8; }
-html body #anOverlay:has(.pk-esq) .j-nav.principal { box-sizing: border-box; height: 48px; padding: 0 28px; border-radius: 12px; border: 1px solid #d9ae62; background: #d9ae62; color: #1a1306; font: 700 15px/1 Montserrat, system-ui, sans-serif; cursor: pointer; }
-html body #anOverlay:has(.pk-esq) .j-nav.principal:hover:not(:disabled) { background: #f2cd84; border-color: #f2cd84; }
-html body #anOverlay:has(.pk-esq) .j-nav.principal:disabled { opacity: .6; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-corpo { padding: 24px 32px 32px; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-rodape { padding: 16px 32px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(148,163,184,.2); background: #070b12; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-contador { font: 400 14px Inter, system-ui, sans-serif; color: #94a3b8; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-nav.principal { box-sizing: border-box; height: 48px; padding: 0 28px; border-radius: 12px; border: 1px solid #d9ae62; background: #d9ae62; color: #1a1306; font: 700 15px/1 Montserrat, system-ui, sans-serif; cursor: pointer; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-nav.principal:hover:not(:disabled) { background: #f2cd84; border-color: #f2cd84; }
+html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-nav.principal:disabled { opacity: .6; }
 
 /* ---------- duas colunas ---------- */
 html body #anOverlay .pk { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 32px; align-items: start; }
@@ -169,22 +172,22 @@ html body #anOverlay .pk-dir .an-erro, html body #anOverlay .pk .an-erro { margi
   html body #anOverlay .pk-acel { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
 @media (max-width: 760px) {
-  html body #anOverlay:has(.pk-esq) .jornada-caixa { width: 100%; max-height: 96dvh; border-radius: 20px 20px 0 0; border-bottom: 0; }
-  html body #anOverlay:has(.pk-esq) .j-topo { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 12px 0; padding: 20px 20px 0; }
-  html body #anOverlay:has(.pk-esq) .j-topo > div:first-child { display: contents; }
-  html body #anOverlay:has(.pk-esq) .vt-voltar { grid-column: 1; grid-row: 1; }
-  html body #anOverlay:has(.pk-esq) .an-topo-acoes { grid-column: 3; grid-row: 1; justify-self: end; }
-  html body #anOverlay:has(.pk-esq) .j-imovel { grid-column: 1 / -1; grid-row: 2; font-size: 14px; }
-  html body #anOverlay:has(.pk-esq) .j-topo h2 { grid-column: 1 / -1; grid-row: 3; margin: 0; font-size: 24px; line-height: 32px; }
-  html body #anOverlay:has(.pk-esq) .an-etapas-wrap { padding: 16px 20px 0; }
-  html body #anOverlay:has(.pk-esq) .an-etapas { gap: 8px; }
-  html body #anOverlay:has(.pk-esq) .an-etapas li button { flex-direction: column; align-items: center; gap: 6px; padding: 10px 0 0; text-align: center; }
-  html body #anOverlay:has(.pk-esq) .an-etapas li b { font-size: 13px; }
-  html body #anOverlay:has(.pk-esq) .an-etapas li span { width: 26px; height: 26px; }
-  html body #anOverlay:has(.pk-esq) .j-corpo { padding: 20px; }
-  html body #anOverlay:has(.pk-esq) .j-rodape { flex-wrap: nowrap; flex-direction: column-reverse; align-items: stretch; gap: 12px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); }
-  html body #anOverlay:has(.pk-esq) .j-contador { display: block; flex: none; order: 0; text-align: center; font-size: 14px; }
-  html body #anOverlay:has(.pk-esq) .j-nav.principal { width: 100%; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .jornada-caixa { width: 100%; max-height: 96dvh; border-radius: 20px 20px 0 0; border-bottom: 0; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-topo { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 12px 0; padding: 20px 20px 0; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-topo > div:first-child { display: contents; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .vt-voltar { grid-column: 1; grid-row: 1; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-topo-acoes { grid-column: 3; grid-row: 1; justify-self: end; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-imovel { grid-column: 1 / -1; grid-row: 2; font-size: 14px; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-topo h2 { grid-column: 1 / -1; grid-row: 3; margin: 0; font-size: 24px; line-height: 32px; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas-wrap { padding: 16px 20px 0; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas { gap: 8px; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li button { flex-direction: column; align-items: center; gap: 6px; padding: 10px 0 0; text-align: center; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li b { font-size: 13px; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas li span { width: 26px; height: 26px; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-corpo { padding: 20px; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-rodape { flex-wrap: wrap; flex-direction: row; align-items: center; gap: 12px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-contador { display: block; flex: 1 1 100%; order: -1; text-align: center; font-size: 14px; white-space: normal; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-nav.principal { flex: 1 1 0; width: auto; }
   html body #anOverlay .pk-pacotes, html body #anOverlay .pk-pacotes.pk-modal, html body #anOverlay .pk-portes { grid-template-columns: minmax(0,1fr); }
   html body #anOverlay .pk-regras.rg-card { grid-template-columns: minmax(0,1fr); padding: 20px; }
   html body #anOverlay .pk-esq > .an-sub { margin-top: 24px; }
@@ -193,9 +196,9 @@ html body #anOverlay .pk-dir .an-erro, html body #anOverlay .pk .an-erro { margi
   html body #anOverlay .pk .an-chips button { padding: 0 18px; }
 }
 @media (max-width: 359px) {
-  html body #anOverlay:has(.pk-esq) .j-topo { padding: 16px 16px 0; }
-  html body #anOverlay:has(.pk-esq) .j-corpo, html body #anOverlay:has(.pk-esq) .j-rodape, html body #anOverlay:has(.pk-esq) .an-etapas-wrap { padding-inline: 16px; }
-  html body #anOverlay:has(.pk-esq) .j-topo h2 { font-size: 22px; line-height: 30px; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-topo { padding: 16px 16px 0; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-corpo, html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-rodape, html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .an-etapas-wrap { padding-inline: 16px; }
+  html body #anOverlay:is(.an-v2-dados, :has(.pk-esq)) .j-topo h2 { font-size: 22px; line-height: 30px; }
   html body #anOverlay .pk-perfis button b { font-size: 14px; }
 }
 
@@ -208,4 +211,3 @@ html body #anOverlay .pk-acel { grid-template-columns: minmax(0,1.3fr) repeat(3,
 html body #anOverlay .pk-pacotes em, html body #anOverlay .pk-portes button em { display: block; }
 html body #anOverlay .pk-esq details.an-pdf-det > summary { display: block; padding: 16px 20px; min-height: 56px; box-sizing: border-box; }
 html body #anOverlay .pk-esq details.an-pdf-det > summary::before { vertical-align: -1px; }
-@media (max-width: 760px) { html body #anOverlay:has(.pk-esq) .j-rodape { flex-direction: column; } }

@@ -699,6 +699,7 @@
   // =====================================================
   function render() {
     const us = B().usuario();
+    $('anOverlay').classList.toggle('an-v2-dados', S.modo === 'wizard' && !S.acesso && S.passo < 6);   // só estilo: passos 1 a 6 do Anunciar
     $('anArea').textContent = u('area') + (S.codigo && S.modo === 'wizard' ? ' · ' + S.codigo : '');
     $('anTitulo').textContent = S.acesso ? u('acessoT') : S.modo === 'painel' ? u('meus') : S.modo === 'regras' ? RG().titulo : S.modo === 'pacote' ? (S.pk && S.pk.grupo === 'empreendedor' ? empTx('pkT') : u('pkT')) : u('titulo');
     if (S.acesso) $('anArea').textContent = 'Data Room';
