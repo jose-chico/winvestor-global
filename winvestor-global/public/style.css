@@ -3592,3 +3592,12 @@ body.qz-aberto { overflow: hidden; }
 /* microfone com folga da borda do campo */
 @media (min-width: 1021px) { .voz-pais { padding: 2px 8px 2px 16px; } .vp-mic { width: 26px; height: 26px; margin-inline-start: 4px; } }
 @media (max-width: 1020px) { .voz-pais { padding-right: 9px; } }
+
+/* Validados (web): 3 fotos grandes ocupando a faixa, setas coladas nas pontas e sem "buraco" (29/12) */
+@media (min-width: 1021px) {
+  .vw-trilho { justify-content: center; gap: 14px; overflow: hidden; padding: 2px; }
+  .vw-trilho .vw-item { flex: 0 0 calc((100% - 28px) / 3); width: calc((100% - 28px) / 3); height: auto; aspect-ratio: 16 / 11; }
+  .vw-linha.poucos .vw-seta { visibility: hidden; }
+  .vw-match { margin-left: 44px; }
+  .validados-web { margin-top: clamp(34px, 6vh, 64px); }
+}
