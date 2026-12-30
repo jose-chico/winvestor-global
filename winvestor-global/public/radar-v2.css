@@ -1,0 +1,155 @@
+/* ===== Radar de Demanda (#mdOverlay) · novo visual — só cor, letra, tamanho, espaço e posição =====
+   Nenhuma palavra, número, filtro ou botão foi mudado. As regras de janela, cabeçalho, rodapé, campos, pílulas e caixa de
+   autorização repetem o padrão das telas do Anunciar, escopadas em #mdOverlay. ===== */
+
+html body #mdOverlay .jornada-caixa { box-sizing: border-box; width: min(1020px, 100%); max-height: min(920px, calc(100dvh - 40px)); background: #070b12; border: 1px solid rgba(148,163,184,.24); border-radius: 20px; box-shadow: 0 24px 80px rgba(0,0,0,.6); font-family: Inter, system-ui, sans-serif; color: #cbd5e1; }
+
+/* cabeçalho */
+html body #mdOverlay .j-topo { padding: 32px 32px 0; gap: 16px; align-items: flex-start; }
+html body #mdOverlay .j-topo > div:first-child { flex: 1; min-width: 0; display: grid; grid-template-columns: 44px minmax(0,1fr); column-gap: 16px; align-items: center; }
+html body #mdOverlay .vt-voltar { grid-column: 1; grid-row: 1 / 3; box-sizing: border-box; width: 44px !important; height: 44px !important; min-width: 44px !important; margin: 0 !important; padding: 0 !important; border-radius: 50% !important; border: 1px solid rgba(148,163,184,.35) !important; background: transparent !important; color: #f8fafc !important; display: grid !important; place-items: center; }
+html body #mdOverlay .vt-voltar:hover { border-color: #d9ae62 !important; }
+html body #mdOverlay .vt-voltar svg { width: 20px; height: 20px; stroke-width: 2; }
+html body #mdOverlay .j-imovel { grid-column: 2; grid-row: 1; margin: 0; font: 500 14px/20px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #d9ae62; align-self: end; }
+html body #mdOverlay .j-topo h2 { grid-column: 2; grid-row: 2; margin: 2px 0 0; font: 700 26px/34px Montserrat, system-ui, sans-serif; letter-spacing: 0; color: #f8fafc; align-self: start; }
+html body #mdOverlay .j-fechar { box-sizing: border-box; width: 44px; height: 44px; border: 1px solid rgba(148,163,184,.35); background: transparent; }
+html body #mdOverlay .j-fechar svg { width: 20px; height: 20px; stroke: #f8fafc; }
+html body #mdOverlay .j-fechar:hover { border-color: #d9ae62; }
+html body #mdOverlay :is(button, a, summary, input):focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; }
+html body #mdOverlay .vt-voltar:focus:not(:focus-visible), html body #mdOverlay .j-fechar:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+
+/* etapas */
+html body #mdOverlay .j-corpo { padding: 24px 32px 32px; }
+html body #mdOverlay .j-rodape { padding: 16px 32px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(148,163,184,.2); background: #070b12; }
+html body #mdOverlay .j-contador { font: 400 14px Inter, system-ui, sans-serif; color: #94a3b8; }
+html body #mdOverlay .j-nav.principal { box-sizing: border-box; height: 48px; padding: 0 28px; border-radius: 12px; border: 1px solid #d9ae62; background: #d9ae62; color: #1a1306; font: 700 15px/1 Montserrat, system-ui, sans-serif; cursor: pointer; }
+html body #mdOverlay .j-nav.principal:hover:not(:disabled) { background: #f2cd84; border-color: #f2cd84; }
+html body #mdOverlay .j-nav.principal:disabled { opacity: .6; }
+
+html body #mdOverlay .j-txt { max-width: none; margin: 0 0 20px; font: 400 15px/24px Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #mdOverlay .an-dica { font: 400 14px/22px Inter, system-ui, sans-serif; color: #94a3b8; }
+html body #mdOverlay .j-erro, html body #mdOverlay .an-erro { margin: 12px 0 0; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(229,103,95,.5); background: rgba(229,103,95,.10); font: 400 15px/22px Inter, system-ui, sans-serif; color: #ffc2bd; }
+html body #mdOverlay .an-form { margin-top: 20px; gap: 20px 16px; }
+html body #mdOverlay .an-form > .an-sub { margin-top: 12px; }
+html body #mdOverlay .an-form label { display: grid; gap: 8px; align-content: start; }
+html body #mdOverlay :is(.an-form label > span, .an-campo > span, .j-cond legend, .an-arq > span) { font: 500 14px/20px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #cbd5e1; }
+html body #mdOverlay .an-form :is(input:not([type=checkbox]):not([type=file]):not([type=hidden]), select, textarea) { box-sizing: border-box; width: 100%; min-width: 0; height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(148,163,184,.35); background-color: #0b1019; color: #f8fafc; font: 400 16px/1.3 Inter, system-ui, sans-serif; color-scheme: dark; box-shadow: none; }
+html body #mdOverlay .an-form textarea { height: auto; min-height: 112px; padding: 12px 16px; resize: vertical; line-height: 1.5; }
+html body #mdOverlay .an-form :is(input, select, textarea)::placeholder { color: #94a3b8; opacity: 1; }
+html body #mdOverlay .an-form :is(input, select, textarea):hover { border-color: rgba(217,174,98,.6); }
+html body #mdOverlay .an-form :is(input:not([type=checkbox]):not([type=file]), select, textarea):focus, html body #mdOverlay .an-form :is(input, select, textarea):focus-visible { outline: none; border-color: #f2cd84; box-shadow: 0 0 0 1px #f2cd84; }
+html body #mdOverlay .an-form :is(input, select, textarea):disabled { opacity: .6; }
+html body #mdOverlay .an-form select { appearance: none; -webkit-appearance: none; padding-inline-end: 44px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d9ae62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 20px 20px; background-position: right 14px center; }
+html[dir="rtl"] body #mdOverlay .an-form select { padding-inline: 16px 44px; background-position: left 14px center; }
+html body #mdOverlay .an-form select option { background: #0b1019; color: #f8fafc; }
+html body #mdOverlay .an-form input[type="date"] { color-scheme: dark; }
+html body #mdOverlay .an-aceite { align-items: flex-start; gap: 14px !important; font: 400 16px/24px Inter, system-ui, sans-serif; color: #f8fafc; }
+html body #mdOverlay .an-aceite span { font: 400 16px/24px Inter, system-ui, sans-serif !important; color: #f8fafc !important; }
+html body #mdOverlay :is(.an-aceite input[type=checkbox], .an-ck input[type=checkbox]) { appearance: none; -webkit-appearance: none; flex: none; box-sizing: border-box; width: 24px !important; height: 24px !important; margin: 0 !important; padding: 0; border: 2px solid #94a3b8; border-radius: 6px; background: #0b1019; display: grid; place-content: center; cursor: pointer; }
+html body #mdOverlay :is(.an-aceite input[type=checkbox], .an-ck input[type=checkbox]):checked { background: #d9ae62; border-color: #d9ae62; }
+html body #mdOverlay :is(.an-aceite input[type=checkbox], .an-ck input[type=checkbox]):checked::after { content: ''; width: 6px; height: 12px; margin-top: -2px; border: solid #1a1306; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+html body #mdOverlay :is(.an-aceite input[type=checkbox], .an-ck input[type=checkbox]):focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; box-shadow: none; }
+html body #mdOverlay .an-chips { gap: 12px; }
+html body #mdOverlay :is(.an-chips button, .j-cond button) { box-sizing: border-box; min-height: 44px; height: auto; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(148,163,184,.35); background: transparent; color: #f8fafc; font: 500 16px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+html body #mdOverlay :is(.an-chips button, .j-cond button):hover { border-color: rgba(217,174,98,.6); color: #f8fafc; }
+html body #mdOverlay :is(.an-chips button, .j-cond button).ativo { border-color: #d9ae62; background: rgba(217,174,98,.12); color: #f2cd84; }
+html body #mdOverlay :is(.an-chips button, .j-cond button):focus-visible { outline: 2px solid #f2cd84; outline-offset: 3px; }
+
+/* ---------- Radar: especificidades ---------- */
+html body #mdOverlay .jornada-caixa { width: min(1020px, 100%); }
+html body #mdOverlay .j-topo { padding-bottom: 0; }
+html body #mdOverlay .md-abas { display: none; }
+html body #mdOverlay .j-corpo { padding: 20px 32px 32px; }
+html body #mdOverlay .j-rodape { gap: 16px; align-items: center; }
+
+/* rodapé: Fechar com borda, Pular sublinhado dourado no meio, principal dourado à direita */
+html body #mdOverlay .j-nav:not(.principal) { box-sizing: border-box; height: 48px; padding: 0 22px; border-radius: 12px; border: 1px solid rgba(148,163,184,.35); background: transparent; color: #f8fafc; font: 500 16px Inter, system-ui, sans-serif; cursor: pointer; }
+html body #mdOverlay .j-nav:not(.principal):hover { border-color: #d9ae62; }
+html body #mdOverlay #mdPular { min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #f2cd84; font: 500 16px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; margin-inline: auto; }
+html body #mdOverlay #mdPular[hidden] { display: none; }
+html body #mdOverlay #mdAcao { margin-inline-start: auto; }
+html body #mdOverlay #mdPular:not([hidden]) ~ #mdAcao { margin-inline-start: 0; }
+html body #mdOverlay #mdAcao[hidden] { display: none; }
+
+/* sandbox */
+html body #mdOverlay .selo-sb { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 20px; padding: 6px 12px; border-radius: 8px; border: 1px dashed rgba(217,174,98,.6); background: transparent; font: 500 13px/18px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #f2cd84; }
+html body #mdOverlay .selo-sb i { width: 6px; height: 6px; background: #d9ae62; box-shadow: none; }
+
+/* filtros */
+html body #mdOverlay .md-filtros { display: grid; gap: 16px; margin: 0 0 8px; }
+html body #mdOverlay .md-filtros .an-campo { display: grid; gap: 10px; }
+html body #mdOverlay .md-filtros .an-chips { flex-wrap: wrap; overflow: visible; }
+html body #mdOverlay .md-nota { margin: 12px 0 20px; font: 400 14px/22px Inter, system-ui, sans-serif; color: #94a3b8; }
+
+/* quatro números: um cartão só */
+html body #mdOverlay .md-kpis { box-sizing: border-box; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 0 16px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: #0b1019; overflow: hidden; }
+html body #mdOverlay .md-kpis > div { box-sizing: border-box; padding: 18px 20px; border: 0; border-radius: 0; background: transparent; border-inline-start: 1px solid rgba(148,163,184,.2); min-width: 0; }
+html body #mdOverlay .md-kpis > div:first-child { border-inline-start: 0; }
+html body #mdOverlay .md-kpis small { font: 400 13px/18px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #94a3b8; }
+html body #mdOverlay .md-kpis b { margin-top: 6px; font: 700 26px/32px Montserrat, system-ui, sans-serif; color: #f2cd84; white-space: nowrap; overflow: visible; text-overflow: clip; }
+html body #mdOverlay .md-kpis b em { font: 400 15px Inter, system-ui, sans-serif; color: #94a3b8; margin-inline-start: 4px; }
+
+/* listas com barras: cartões em 2 colunas */
+html body #mdOverlay .md-grade { gap: 16px; }
+html body #mdOverlay .md-grade section { box-sizing: border-box; padding: 24px; border-radius: 14px; border: 1px solid rgba(148,163,184,.24); background: #0b1019; }
+html body #mdOverlay .md-grade h3 { margin: 0 0 16px; font: 600 17px/24px Montserrat, system-ui, sans-serif; color: #f8fafc; }
+html body #mdOverlay .md-grade .md-h2 { margin-top: 28px; }
+html body #mdOverlay .md-barras { gap: 14px; }
+html body #mdOverlay .md-barras li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "rot qtd" "barra barra" "val val"; align-items: center; gap: 6px 12px; font: 400 15px/22px Inter, system-ui, sans-serif; color: #f8fafc; }
+html body #mdOverlay .md-rot { grid-area: rot; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; overflow: visible; text-overflow: clip; white-space: normal; }
+html body #mdOverlay .md-barras li > b { grid-area: qtd; font: 600 16px Inter, system-ui, sans-serif; color: #f8fafc; text-align: end; }
+html body #mdOverlay .md-barra { grid-area: barra; height: 6px; border-radius: 999px; background: rgba(148,163,184,.18); }
+html body #mdOverlay .md-barra i { background: #d9ae62; }
+html body #mdOverlay .md-val { grid-area: val; margin: 0; font: 400 13px/18px Inter, system-ui, sans-serif; color: #94a3b8; text-align: start; }
+html body #mdOverlay .md-corr { display: inline-block; padding: 1px 10px; border-radius: 8px; border: 1px solid rgba(148,163,184,.45); background: transparent; font: 400 12px/18px Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #cbd5e1; white-space: nowrap; overflow: visible; text-overflow: clip; }
+
+/* frase final */
+html body #mdOverlay .md-cta { box-sizing: border-box; margin: 16px 0 0; padding: 18px 24px; border-radius: 14px; background: rgba(217,174,98,.10); border: 1px solid rgba(217,174,98,.5); }
+html body #mdOverlay .md-cta p { font: 400 16px/24px Inter, system-ui, sans-serif; color: #f8fafc; }
+
+/* sem dados / carregando */
+html body #mdOverlay .j-txt { margin: 0 0 20px; font: 400 15px/24px Inter, system-ui, sans-serif; color: #cbd5e1; }
+html body #mdOverlay .md-filtros ~ .j-txt { box-sizing: border-box; margin: 20px 0 0; padding: 18px 20px; border-radius: 14px; border: 1px solid rgba(217,174,98,.45); background: #0b1019; color: #f8fafc; }
+
+/* registrar */
+html body #mdOverlay .md-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; margin-top: 0; }
+html body #mdOverlay .md-form .larga { grid-column: 1 / -1; }
+html body #mdOverlay .md-form .md-sep { width: 1px; align-self: stretch; margin: 4px 4px; background: rgba(148,163,184,.3); }
+html body #mdOverlay .md-form .an-campo { display: grid; gap: 10px; }
+html body #mdOverlay .md-form .an-chips { flex-wrap: wrap; }
+html body #mdOverlay .an-aceite { display: flex; align-items: flex-start; }
+html body #mdOverlay .md-ok { padding: 8px 0; }
+html body #mdOverlay .md-ok-t { margin: 0 0 8px; font: 700 20px/28px Montserrat, system-ui, sans-serif; color: #5fd896; }
+html body #mdOverlay .md-ok-acoes { gap: 12px; margin-top: 16px; }
+html body #mdOverlay .md-ok-acoes .j-acao { min-height: 48px; padding: 0 22px; border-radius: 12px; border: 1px solid #d9ae62; background: #d9ae62; color: #1a1306; font: 700 15px Montserrat, system-ui, sans-serif; cursor: pointer; }
+html body #mdOverlay .md-ok-acoes .j-nav { height: 48px; }
+
+/* ---------- celular ---------- */
+@media (max-width: 920px) { html body #mdOverlay .md-grade { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  html body #mdOverlay .j-topo { padding: 20px 20px 0; }
+  html body #mdOverlay .j-topo > div:first-child { grid-template-columns: 44px minmax(0,1fr); }
+  html body #mdOverlay .j-topo h2 { font-size: 22px; line-height: 30px; }
+  html body #mdOverlay .j-imovel { font-size: 13px; line-height: 18px; }
+  html body #mdOverlay .j-corpo { padding: 16px 20px 24px; }
+  html body #mdOverlay .md-kpis { grid-template-columns: 1fr 1fr; }
+  html body #mdOverlay .md-kpis > div:nth-child(3) { border-inline-start: 0; }
+  html body #mdOverlay .md-kpis > div:nth-child(n+3) { border-top: 1px solid rgba(148,163,184,.2); }
+  html body #mdOverlay .md-kpis b { font-size: 20px; line-height: 28px; }
+  html body #mdOverlay .md-grade section { padding: 20px; }
+  html body #mdOverlay .md-form { grid-template-columns: 1fr; }
+  html body #mdOverlay .j-rodape { flex-wrap: wrap; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); gap: 12px; }
+  html body #mdOverlay #mdAcao { order: -1; flex: 1 1 100%; width: 100%; margin: 0; }
+  html body #mdOverlay #mdFecharRod { order: 1; flex: 1 1 0; }
+  html body #mdOverlay #mdPular { order: 2; flex: 1 1 0; margin: 0; }
+  html body #mdOverlay #mdPular[hidden] { display: none; }
+}
+@media (max-width: 359px) {
+  html body #mdOverlay .j-topo { padding: 16px 16px 0; }
+  html body #mdOverlay .j-corpo, html body #mdOverlay .j-rodape { padding-inline: 16px; }
+  html body #mdOverlay .md-grade section { padding: 16px; }
+}
+html[dir="rtl"] body #mdOverlay .md-form .md-sep { margin-inline: 4px; }
+html body #mdOverlay .md-filtros .an-chips { gap: 10px; }
+html body #mdOverlay .md-filtros .an-chips button { padding: 0 16px; font-size: 15px; }
