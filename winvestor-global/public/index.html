@@ -31,13 +31,7 @@
 #abertura .ab-tag,#abertura .ab-sub{display:none}
 #abertura .ab-nova{margin-top:clamp(24px,5vh,56px);font:400 clamp(13px,1.85vw,27px)/1.35 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.13em;color:#74c493;max-width:92vw;animation:aberturaEntra 1s .45s cubic-bezier(.2,.7,.2,1) both;transition:opacity 1.2s ease}
 #abertura.saiu .ab-nova{opacity:0}
-#abertura .ab-rodape{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:space-between;gap:12px;padding:0 clamp(18px,6vw,96px);font:600 clamp(9.5px,.9vw,12px)/1.3 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;pointer-events:none}
-#abertura .ab-rodape i{font-style:normal;color:#74c493}
-#abertura .ab-rodape b{font-weight:600;color:#d9dee8;letter-spacing:.2em;text-transform:none}
 #abertura.saiu .ab-rodape{opacity:0}
-#abMusicaBox{bottom:max(54px,calc(env(safe-area-inset-bottom) + 42px))!important}
-#abSomDica{bottom:max(54px,calc(env(safe-area-inset-bottom) + 42px))!important}
-@media (max-width:560px){#abertura .ab-rodape{flex-direction:column;align-items:center;gap:3px;text-align:center;letter-spacing:.16em}#abMusicaBox,#abSomDica{bottom:max(76px,calc(env(safe-area-inset-bottom) + 62px))!important}}
 #abertura-conector{position:fixed;inset:0;width:100%;height:100%;z-index:100000;pointer-events:none}
 #abertura-conector .ac-trilha{fill:none;stroke:#7fe3ff;stroke-width:2.2;stroke-linecap:round;filter:drop-shadow(0 0 5px rgba(127,227,255,.9))}
 #abertura-conector .ac-cabeca{fill:#fff;filter:drop-shadow(0 0 8px #7fe3ff) drop-shadow(0 0 16px rgba(127,227,255,.8))}
@@ -48,17 +42,55 @@
 @keyframes aberturaSeguranca{to{opacity:0;visibility:hidden;pointer-events:none}}
 /* globo da logo: pulsa (zoom suave) e brilha (fluorescente) em ciclo de 6,1 s (12 batidas da música), depois de entrar (para retirar: apague estas 3 linhas) */
 #abertura .ab-logo{animation:aberturaEntra 1s cubic-bezier(.2,.7,.2,1) both,aberturaPulso 6.1s ease-in-out 1.2s infinite;will-change:transform,filter}
-@keyframes aberturaPulso{0%,100%{transform:scale(1);filter:drop-shadow(0 0 5px rgba(70,200,255,.22)) brightness(1)}50%{transform:scale(1.06);filter:drop-shadow(0 0 18px rgba(90,215,255,.68)) brightness(1.14)}}
+@keyframes aberturaPulso{0%,100%{transform:scale(1);filter:drop-shadow(0 0 5px rgba(70,200,255,.22)) brightness(1)}50%{transform:scale(1.03);filter:drop-shadow(0 0 5px rgba(70,200,255,.22)) brightness(1)}}
 @media (prefers-reduced-motion:reduce){#abertura .ab-logo,#abertura .ab-nome,#abertura .ab-tag,#abertura .ab-sub{animation:none}}
+
+/* ===== abertura · novo visual do designer (30/12) — só aparência ===== */
+#abertura{background:#04060c;padding:0 24px 72px;justify-content:center}
+#abertura::before{content:"";position:absolute;left:50%;top:-120px;width:1100px;height:900px;margin:0 0 0 -550px;right:auto;border-radius:0;filter:none;background:radial-gradient(closest-side,rgba(46,104,196,.26),rgba(46,104,196,0))}
+#abertura::after{content:"";position:absolute;left:50%;bottom:-5830px;top:auto;width:6000px;height:6000px;margin:0 0 0 -3000px;box-sizing:border-box;border-radius:50%;filter:none;background:#060a14;border-top:1px solid rgba(124,200,255,.55);box-shadow:0 -10px 70px rgba(58,124,220,.30),inset 0 26px 60px rgba(58,124,220,.16)}
+#abertura .ab-logo{width:184px;height:auto}
+#abertura .ab-nome{margin-top:40px;font:800 56px/1 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.01em;color:#f8fafc}
+#abertura .ab-nome i{color:#2fbf71}
+#abertura .ab-nova{margin-top:20px;font:400 20px/28px Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.01em;color:#cbd5e1;max-width:92vw;text-wrap:balance}
+#abMusicaBox{position:static!important;margin-top:48px;display:flex;justify-content:center;pointer-events:none;width:100%}
+#abertura .ab-rodape{position:absolute;left:0;right:0;bottom:max(32px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:0 max(40px,env(safe-area-inset-right)) 0 max(40px,env(safe-area-inset-left));font:400 14px/20px Inter,system-ui,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:#94a3b8;pointer-events:none}
+#abertura .ab-rodape i{font-style:normal;color:#94a3b8}
+#abertura .ab-rodape b{font-weight:500;color:#f8fafc;letter-spacing:0;text-transform:none}
+#abertura[dir=rtl] .ab-rodape{direction:rtl}
+@media (max-width:560px){
+ #abertura{padding:0 24px 56px}
+ #abertura::before{top:0;width:620px;height:620px;margin-left:-310px;background:radial-gradient(closest-side,rgba(46,104,196,.28),rgba(46,104,196,0))}
+ #abertura::after{bottom:-870px;width:1000px;height:1000px;margin-left:-500px;box-shadow:0 -8px 48px rgba(58,124,220,.30),inset 0 20px 44px rgba(58,124,220,.16)}
+ #abertura .ab-logo{width:144px}
+ #abertura .ab-nome{margin-top:32px;font-size:min(29px,7.4vw)}
+ #abertura .ab-nova{margin-top:16px;font-size:16px;line-height:24px;max-width:300px}
+ #abMusicaBox{margin-top:40px}
+ #abertura .ab-rodape{flex-wrap:nowrap;gap:16px;padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));font-size:13px}
+ #abertura .ab-rodape i,#abertura .ab-rodape b{display:block}
+ #abertura .ab-golive{text-align:left}
+ #abertura .ab-fund{text-align:right}
+ #abertura[dir=rtl] .ab-fund{text-align:left}
+ #abertura[dir=rtl] .ab-golive{text-align:right}
+}
+@media (max-height:700px){
+ #abertura{padding-bottom:64px}
+ #abertura .ab-logo{width:128px}
+ #abertura .ab-nome{margin-top:20px}
+ #abertura .ab-nova{margin-top:12px}
+ #abMusicaBox{margin-top:28px}
+}
+@media (max-height:700px) and (min-width:561px){#abertura .ab-nome{font-size:44px}}
+@media (max-height:560px){#abertura .ab-logo{width:96px}#abertura{padding-bottom:56px}}
 </style>
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="style.css">
 <link rel="preload" as="script" href="three.min.js">
 
-<div id="abertura" role="status" aria-label="Carregando Winvestor.Global"><img class="ab-logo" src="assets/logo-winvestor.png" alt=""><div class="ab-nome">WINVESTOR<i>.</i>GLOBAL</div><div class="ab-tag" id="abTag">Somos o que faltava para você</div><div class="ab-sub" id="abSub">Segurança Jurídica e Inteligência Imobiliária</div><div class="ab-nova" id="abNova">Segurança Jurídica e Inteligência Imobiliária Global</div><div class="ab-rodape"><span class="ab-golive"><i id="abGoLabel">GO-LIVE</i> <b id="abData"></b></span><span class="ab-fund"><i id="abFundLabel">FUNDADOR</i> <b>Sérgio Ricardo da Silva</b></span></div></div>
+<div id="abertura" role="status" aria-label="Carregando Winvestor.Global"><img class="ab-logo" src="assets/logo-winvestor.png" alt=""><div class="ab-nome">WINVESTOR<i>.</i>GLOBAL</div><div class="ab-tag" id="abTag">Somos o que faltava para você</div><div class="ab-sub" id="abSub">Segurança Jurídica e Inteligência Imobiliária</div><div class="ab-nova" id="abNova">Segurança Jurídica e Inteligência Imobiliária Global</div><div class="ab-rodape"><span class="ab-golive"><i id="abGoLabel">Go-live</i> <b id="abData"></b></span><span class="ab-fund"><i id="abFundLabel">Fundador</i> <b>Sérgio Ricardo da Silva</b></span></div></div>
 <script src="musica-abertura.js"></script>
 <script>(function(){try{var l=localStorage.getItem('wg-idioma')||'pt',T={en:['We are what was missing for you','Legal Security and Real Estate Intelligence'],es:['Somos lo que te faltaba','Seguridad Jurídica e Inteligencia Inmobiliaria'],ar:['نحن ما كان ينقصك','الأمان القانوني والذكاء العقاري']}[l];if(T){document.getElementById('abTag').textContent=T[0];document.getElementById('abSub').textContent=T[1];document.getElementById('abNova').textContent={en:'Legal Security and Global Real Estate Intelligence',es:'Seguridad Jurídica e Inteligencia Inmobiliaria Global',ar:'الأمان القانوني والذكاء العقاري العالمي'}[l];if(l==='ar')document.getElementById('abertura').dir='rtl'}}catch(e){}})();</script>
-<script>(function(){function p(n){return(n<10?'0':'')+n}function f(){var d=new Date(),e=document.getElementById('abData');if(e)e.textContent=p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+d.getFullYear();var l='pt';try{l=localStorage.getItem('wg-idioma')||'pt'}catch(_){}var t=document.getElementById('abFundLabel');if(t)t.textContent={en:'FOUNDER',es:'FUNDADOR',ar:'المؤسس'}[l]||'FUNDADOR'}f();document.addEventListener('visibilitychange',f)})();</script>
+<script>(function(){function p(n){return(n<10?'0':'')+n}function f(){var d=new Date(),e=document.getElementById('abData');if(e)e.textContent=p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear();var l='pt';try{l=localStorage.getItem('wg-idioma')||'pt'}catch(_){}var t=document.getElementById('abFundLabel');if(t)t.textContent={en:'Founder',es:'Fundador',ar:'المؤسس'}[l]||'Fundador'}f();document.addEventListener('visibilitychange',f)})();</script>
 <script>
 // sai quando a página terminou de carregar e o globo ficou pronto (mínimo ~3,5 s, some suave em 3,2 s; máximo 8 s)
 (function(){var t0=Date.now(),el=document.getElementById('abertura');function conector(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var n=el.querySelector('.ab-nome').getBoundingClientRect(),x0=n.left+n.width/2,y0=n.top+n.height/2,W=innerWidth,H=innerHeight;

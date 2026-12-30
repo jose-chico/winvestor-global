@@ -39,12 +39,18 @@
   css.id = 'musica-abertura-css';
   css.textContent =
     '#abertura.com-musica{animation:none!important}' +
-    '#abMusicaBox{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));z-index:3;display:flex;justify-content:center;pointer-events:none}' +
-    '#abEntrar{pointer-events:auto;cursor:pointer;font:700 13px/1 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#18e060;background:rgba(10,16,12,.55);border:1px solid rgba(24,224,96,.55);border-radius:999px;padding:11px 22px;min-height:40px;transition:background .2s,color .2s,box-shadow .2s;opacity:0;animation:aberturaEntra 1s 1.2s cubic-bezier(.2,.7,.2,1) forwards}' +
-    '#abEntrar:hover,#abEntrar:focus-visible{background:#18e060;color:#04110a;box-shadow:0 0 18px rgba(24,224,96,.45);outline:none}' +
-    '#abSomDica{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));z-index:3;width:40px;height:40px;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:#dcdcdc;background:rgba(10,16,12,.45);border:1px solid rgba(255,255,255,.22);border-radius:50%;opacity:.85;transition:opacity .2s,color .2s,border-color .2s}' +
-    '#abSomDica:hover,#abSomDica:focus-visible{opacity:1;color:#fff;border-color:rgba(255,255,255,.5);outline:none}' +
-    '#abSomDica.mudo{color:#18e060;border-color:rgba(24,224,96,.55)}' +
+    '#abMusicaBox{pointer-events:none}' +
+    '#abEntrar{pointer-events:auto;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:56px;min-width:208px;padding:0 32px;font:700 16px/1 Montserrat,"Segoe UI",system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#1a1306;background:#d9ae62;border:0;border-radius:12px;box-shadow:none;transition:background .2s}' +
+    '#abEntrar:hover{background:#f2cd84}' +
+    '#abEntrar:focus-visible{outline:2px solid #f2cd84;outline-offset:4px}' +
+    '#abEntrar svg{flex:none}' +
+    '#abertura[dir=rtl] #abEntrar svg{transform:scaleX(-1)}' +
+    '@media (max-width:560px){#abEntrar{width:100%;max-width:326px}}' +
+    '#abSomDica{position:absolute;top:max(32px,calc(env(safe-area-inset-top) + 16px));right:max(40px,env(safe-area-inset-right));z-index:3;width:48px;height:48px;display:grid;place-items:center;padding:0;cursor:pointer;color:#cbd5e1;background:transparent;border:1px solid rgba(148,163,184,.35);border-radius:50%;transition:border-color .2s,opacity .6s}' +
+    '#abSomDica:hover,#abSomDica:focus-visible{border-color:#d9ae62;color:#f8fafc;outline:none}' +
+    '#abSomDica:focus-visible{outline:2px solid #f2cd84;outline-offset:4px}' +
+    '#abertura[dir=rtl] #abSomDica{right:auto;left:max(40px,env(safe-area-inset-left))}' +
+    '@media (max-width:560px){#abSomDica{top:max(24px,calc(env(safe-area-inset-top) + 12px));right:max(24px,env(safe-area-inset-right))}#abertura[dir=rtl] #abSomDica{right:auto;left:max(24px,env(safe-area-inset-left))}}' +
     '#abertura.saiu #abSomDica{opacity:0}';
   document.head.appendChild(css);
   el.classList.add('com-musica');
@@ -54,7 +60,8 @@
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.id = 'abEntrar';
-  btn.textContent = t.entrar + ' ›';
+  btn.innerHTML = '<span></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+  btn.firstChild.textContent = t.entrar;
   box.appendChild(btn);
   el.appendChild(box);
   const dica = document.createElement('button');
