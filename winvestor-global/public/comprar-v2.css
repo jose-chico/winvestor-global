@@ -205,3 +205,14 @@ html body #mqOverlay .j-rodape { justify-content: flex-end; }
 /* a janela da busca rola por dentro quando a tela é baixa */
 html body .painel-caixa { max-height: min(900px, calc(100dvh - 40px)); overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 760px) { html body .painel-caixa { max-height: 94dvh; } }
+
+/* ---------- cor da janela de busca conforme o modo escolhido ---------- */
+html body #painelBusca .painel-caixa { transition: background-color .25s, border-color .25s; }
+html body #painelBusca .painel-caixa:has(.pn-modo[data-pn="comprar"].ativo) { background: #091325; border-color: rgba(124,200,255,.24); }
+html body #painelBusca .painel-caixa:has(.pn-modo[data-pn="investir"].ativo) { background: #081812; border-color: rgba(95,216,150,.24); }
+html body #painelBusca .painel-caixa:has(.pn-modo.ativo) :is(.busca-campo, .busca input, .ia-linha, .pn-modos, .sug:not(.sug-limpar)) { background: rgba(4,6,12,.55); transition: background-color .25s, border-color .25s; }
+html body #painelBusca .painel-caixa:has(.pn-modo.ativo) .pn-modo.ativo { background: rgba(217,174,98,.16); }
+@media (prefers-reduced-motion: reduce) {
+  html body #painelBusca .painel-caixa, html body #painelBusca .painel-caixa :is(.busca-campo, .busca input, .ia-linha, .pn-modos, .sug) { transition: none; }
+}
+@media (max-width: 760px) { html body #painelBusca .ia-linha .ia-status { flex: 0 0 auto; } }

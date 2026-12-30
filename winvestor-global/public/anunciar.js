@@ -722,6 +722,7 @@
     corpo.innerHTML = (online() ? '' : `<p class="an-demo">${esc(u('demo'))}</p>`) + (S.modo === 'painel' ? htmlPainel() : S.modo === 'regras' ? htmlRegras() : S.modo === 'pacote' ? htmlPacote() : [htmlConta, htmlQual, htmlTipo, htmlDados, htmlDetalhes, htmlLastro, htmlRevisao][S.passo]());
     corpo.scrollTop = rolagem;
     ligar();
+    corpo.querySelectorAll('.pk-total dd').forEach(d => d.classList.toggle('pk-longo', d.textContent.length > 12));   // só estilo: valor longo usa letra menor
     rodape();
     if (S.modo === 'wizard' && S.passo === 3) criarMapa();
     if (S.pdf && S.pdf.ids) S.pdf.ids.forEach(k => { const el = document.getElementById('an-' + k); const w = el && (el.closest('label') || el.closest('.an-campo')); if (w) w.classList.add('an-pdf-campo'); });
@@ -1253,7 +1254,7 @@
   }
   function htmlPacote() {
     const k = S.pk, r = RG(), g = k.grupo, pacotes = PL.PACOTES[g], emp = g === 'empreendedor', usm = PL.ehUS(k); MOE = usm ? 'USD' : 'BRL';
-    let h = `<div class="pk"><div class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${saiba(u('pkTeseC'), u('pkTese'))}</span></div>`;
+    let h = `<div class="pk"><div class="pk-esq"><div class="pk-tese"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span>${saiba(u('pkTeseC'), u('pkTese'))}</span></div>`;
     // 1. perfil
     h += `<p class="an-sub"><i class="pk-n">1</i>${esc(u('pkPerfil'))}</p><div class="pk-perfis" role="radiogroup">${PL.GRUPOS.map(x => `<button type="button" role="radio" data-pkg="${x.id}" class="${g === x.id ? 'ativo' : ''}" aria-checked="${g === x.id}"><b>${esc(plNome(x.nome))}</b><small>${esc(plNome(usm && x.resumoUS ? x.resumoUS : x.resumo))}</small></button>`).join('')}</div>`;
     if (g === 'imobiliaria') h += `<div class="an-campo pk-imob"><span>${esc(u('pkSouImob'))}</span><div class="an-chips" role="group">${['imobiliaria', 'incorporador'].map(p => `<button type="button" data-pkp="${p}" class="${k.perfil === p ? 'ativo' : ''}" aria-pressed="${k.perfil === p}">${esc(u('p_' + p))}</button>`).join('')}</div></div>`;
@@ -1286,10 +1287,11 @@
     const rp = usm && !emp ? { rem: [tu('rem')], docs: tu(g === 'proprietario' ? 'd_prop' : g === 'corretor' ? 'd_corr' : 'd_imob'), nota: '', us: true } : r && r.perfis[k.perfil];
     if (rp) h += `<div class="rg-card pk-regras"><div><h4>${esc(rp.us ? tu('regrasT') : u('pkRegras'))}</h4><ul>${rp.rem.map((x, i) => `<li${emp && k.pacote && pacotes.findIndex(pc => pc.id === k.pacote) === i ? ' class="rg-ativa" aria-current="true"' : ''}>${esc(x)}</li>`).join('')}</ul></div><div><h4>${esc(rp.us ? tu('docsT') : u('pkDocs'))}</h4><ul class="rg-docs">${rp.docs.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>${rp.nota ? `<p class="rg-nota">${esc(rp.nota)}</p>` : ''}</div>`;
     h += htmlPdf(true);
+    h += '</div><div class="pk-dir">';   // só posição: coluna da direita (demonstrativo, confirmação, regras de negócio)
     // demonstrativo + OK
     h += htmlDemonstrativo(k);
     h += `<label class="an-aceite pk-ok"><input type="checkbox" id="pkOk" ${k.marcado ? 'checked' : ''}><span>${esc(emp ? empTx('chk') : u('pkOkChk'))}</span></label>`;
-    return h + erroHtml() + `<p class="an-acoes-l">${linkRegras()}</p></div>`;
+    return h + erroHtml() + `<p class="an-acoes-l">${linkRegras()}</p></div></div>`;
   }
   function htmlDemonstrativo(pl) {
     const c = PL.calcular(pl), linhas = []; MOE = c.moeda;
