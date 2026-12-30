@@ -3574,3 +3574,17 @@ body.qz-aberto { overflow: hidden; }
 
 /* globo na web: volta a respirar embaixo da linha do cabeçalho (áudio 24) */
 @media (min-width: 1021px) { .hero-globo { padding-top: 22px; } }
+
+/* ajustes finos (29/12, 22h): mais espaço entre campo de voz, países e panorama; campo mais fino; azul e dourado dos cartões da web mais suaves */
+@media (min-width: 1021px) {
+  .voz-pais { padding: 1px 4px 1px 16px; margin-top: 10px; margin-bottom: 14px; }
+  .voz-pais input { font-size: 13px; padding: 3px 0; }
+  .vp-mic { width: 26px; height: 26px; }
+  .vp-mic svg { width: 14px; height: 14px; }
+  .polo-rotulo { margin-top: 14px; }
+  .cartoes-web .cm { border-bottom-color: rgba(56,189,248,.5); box-shadow: 0 6px 18px rgba(0,0,0,.32); }
+  .cartoes-web .cm-ouro { border-bottom-color: rgba(242,194,48,.5); }
+  .cartoes-web .cm-sub { color: #9cc7e0; }
+  .cartoes-web .cm-ouro .cm-sub { color: #cdb98a; }
+}
+@media (max-width: 1020px) { .voz-pais { margin-bottom: 8px; } .polo-rotulo { margin-top: 8px; } }
