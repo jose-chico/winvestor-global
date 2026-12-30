@@ -127,7 +127,7 @@
     document.body.appendChild(ov);
     ov.addEventListener('click', e => {
       if (e.target.closest('.in-voltar,.in-x')) return fechar();
-      if (e.target.closest('[data-in-cta]')) { fechar(); const b = document.querySelector('[data-parceiro]'); if (b) setTimeout(() => b.click(), 60); return; }
+      if (e.target.closest('[data-in-cta]')) { fechar(); if (window.Parceiros && Parceiros.abrirTrilha) setTimeout(() => Parceiros.abrirTrilha('investidor_capital'), 60); else { const b = document.querySelector('[data-parceiro]'); if (b) setTimeout(() => b.click(), 60); } return; }
       if (e.target.closest('[data-in-acao]')) return decidir(e.target.closest('[data-in-acao]').dataset.inAcao);
       if (e.target.closest('[data-in-novo]')) return novoBrief();
     });

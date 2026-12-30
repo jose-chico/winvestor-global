@@ -90,6 +90,11 @@
     document.body.style.overflow = 'hidden';
     setTimeout(() => { const i = ov.querySelector('input'); if (i) i.focus(); }, 80);
   }
+  // abre direto o formulário de uma trilha (mesmo com parceiro logado)
+  async function abrirTrilha(id) {
+    await abrir('form');
+    if (P.trilhaDe(id)) { S.trilha = id; S.geral = false; S.campos = {}; S.erro = ''; desenhar(); }
+  }
   function fechar() {
     const ov = document.getElementById('pcOverlay'); if (!ov) return;
     ov.classList.remove('aberto'); setTimeout(() => { if (!ov.classList.contains('aberto')) ov.hidden = true; }, 280);
@@ -158,10 +163,10 @@
 
   // ---------- trilhas de parceria (diretoria 07/12) ----------
   const TRU = {
-    pt: { passo: 'Passo 1 · Escolha a trilha de parceria', passo2: 'Passo 2 · Dados da trilha', geral: 'Advogados, contadores, wealth advisors e family offices (cadastro geral)', trocar: 'Trocar trilha', moeda: 'Moeda', conv: 'Equivale a', cta: 'Os dados são estruturados e exportáveis para planilha/CRM. Não coletamos nada por varredura de sites.', sel: 'Selecione', exp: 'Exportar CSV (planilha / CRM)', trilha: 'Trilha', campos: 'Dados da trilha', nenhum: 'Nada para exportar.' },
-    en: { passo: 'Step 1 · Choose your partnership track', passo2: 'Step 2 · Track details', geral: 'Lawyers, accountants, wealth advisors and family offices (general registration)', trocar: 'Change track', moeda: 'Currency', conv: 'Equivalent to', cta: 'Data is structured and exportable to spreadsheet/CRM. Nothing is collected by scraping websites.', sel: 'Select', exp: 'Export CSV (spreadsheet / CRM)', trilha: 'Track', campos: 'Track details', nenhum: 'Nothing to export.' },
-    es: { passo: 'Paso 1 · Elija la vía de alianza', passo2: 'Paso 2 · Datos de la vía', geral: 'Abogados, contadores, wealth advisors y family offices (registro general)', trocar: 'Cambiar vía', moeda: 'Moneda', conv: 'Equivale a', cta: 'Los datos son estructurados y exportables a hoja de cálculo/CRM. No se recopila nada por rastreo de sitios.', sel: 'Seleccione', exp: 'Exportar CSV (hoja / CRM)', trilha: 'Vía', campos: 'Datos de la vía', nenhum: 'Nada para exportar.' },
-    ar: { passo: 'الخطوة 1 · اختر مسار الشراكة', passo2: 'الخطوة 2 · بيانات المسار', geral: 'المحامون والمحاسبون ومستشارو الثروات والمكاتب العائلية (تسجيل عام)', trocar: 'تغيير المسار', moeda: 'العملة', conv: 'ما يعادل', cta: 'البيانات منظمة وقابلة للتصدير إلى جدول/CRM. لا يتم جمع أي شيء عبر كشط المواقع.', sel: 'اختر', exp: 'تصدير CSV (جدول / CRM)', trilha: 'المسار', campos: 'بيانات المسار', nenhum: 'لا يوجد ما يُصدَّر.' }
+    pt: { passo: 'Passo 1 · Escolha a trilha de parceria', passo2: 'Passo 2 · Dados da trilha', geral: 'Advogados, contadores, wealth advisors e family offices (cadastro geral)', trocar: 'Trocar trilha', moeda: 'Moeda', conv: 'Equivale a', cta: 'Usamos seus dados para analisar sua proposta de parceria e entrar em contato com você.', sel: 'Selecione', exp: 'Exportar CSV (planilha / CRM)', trilha: 'Trilha', campos: 'Dados da trilha', nenhum: 'Nada para exportar.' },
+    en: { passo: 'Step 1 · Choose your partnership track', passo2: 'Step 2 · Track details', geral: 'Lawyers, accountants, wealth advisors and family offices (general registration)', trocar: 'Change track', moeda: 'Currency', conv: 'Equivalent to', cta: 'We use your data to review your partnership proposal and contact you.', sel: 'Select', exp: 'Export CSV (spreadsheet / CRM)', trilha: 'Track', campos: 'Track details', nenhum: 'Nothing to export.' },
+    es: { passo: 'Paso 1 · Elija la vía de alianza', passo2: 'Paso 2 · Datos de la vía', geral: 'Abogados, contadores, wealth advisors y family offices (registro general)', trocar: 'Cambiar vía', moeda: 'Moneda', conv: 'Equivale a', cta: 'Usamos sus datos para analizar su propuesta de alianza y ponernos en contacto con usted.', sel: 'Seleccione', exp: 'Exportar CSV (hoja / CRM)', trilha: 'Vía', campos: 'Datos de la vía', nenhum: 'Nada para exportar.' },
+    ar: { passo: 'الخطوة 1 · اختر مسار الشراكة', passo2: 'الخطوة 2 · بيانات المسار', geral: 'المحامون والمحاسبون ومستشارو الثروات والمكاتب العائلية (تسجيل عام)', trocar: 'تغيير المسار', moeda: 'العملة', conv: 'ما يعادل', cta: 'نستخدم بياناتك لدراسة طلب الشراكة الخاص بك والتواصل معك.', sel: 'اختر', exp: 'تصدير CSV (جدول / CRM)', trilha: 'المسار', campos: 'بيانات المسار', nenhum: 'لا يوجد ما يُصدَّر.' }
   };
   const U = k => (TRU[idioma()] || TRU.pt)[k];
   const lg = o => (o && (o[idioma()] || o.pt)) || '';
@@ -272,13 +277,20 @@
   function demoPainel() {
     S.p = { nome: 'Parceiro Demo', empresa: 'Escritório Demo', refCode: 'DEMO1234', indicados: 0 }; S.dm = demoLer().slice().reverse(); S.modo = 'painel'; S.erro = ''; desenhar();
   }
+  // rótulo da faixa de ticket com o símbolo da moeda escolhida (R$, US$ ou €); o cálculo (demanda.js) não muda
+  const SIMB = { BRL: 'R$', USD: 'US$', EUR: '€' };
+  function fxTxt(f, moeda) {
+    const x = T('fx')[f] || '', s = SIMB[moeda] || 'US$';
+    if (s === 'US$') return x;
+    return idioma() === 'ar' ? s + ' ' + x.replace(/\s*دولار/, '') : x.replace('US$', s);
+  }
   const dmData = d => { try { return new Date(d).toLocaleDateString(idioma() === 'pt' ? 'pt-BR' : idioma()); } catch (_) { return ''; } };
   function htmlPainel(sb, erro) {
     const D = window.DEMANDA, p = S.p || {};
     const paises = D.PAISES.map(x => [x.id, nomePais(x.id)]);
-    const fx = D.FAIXAS.map(f => [f, T('fx')[f]]), ob = D.OBJETIVOS.map(o => [o, T('ob')[o]]), tp = D.TIPOS.map(v => [v, nomeTipo(v)]), mo = D.MOEDAS.map(m => [m, m]);
+    const fx = D.FAIXAS.map(f => [f, fxTxt(f, 'BRL')]), ob = D.OBJETIVOS.map(o => [o, T('ob')[o]]), tp = D.TIPOS.map(v => [v, nomeTipo(v)]), mo = D.MOEDAS.map(m => [m, m]);
     const dm = S.dm.length ? `<ul class="an-lista">${S.dm.map(d => `<li class="an-item"><div class="an-item-topo"><span class="an-cod">${esc(dmData(d.criadoEm))}</span>${d.corredor ? `<em class="an-st md-corr">${esc(T('corr'))}</em>` : ''}</div>
-        <b class="an-item-t">${esc(nomePais(d.destino))} · ${esc(nomeTipo(d.tipo))} · ${esc(d.moeda)} ${esc(T('fx')[d.faixa] || '')}</b>
+        <b class="an-item-t">${esc(nomePais(d.destino))} · ${esc(nomeTipo(d.tipo))} · ${esc(fxTxt(d.faixa, d.moeda))}</b>
         <span class="an-item-s">${[d.referencia, d.objetivo && T('ob')[d.objetivo], d.origem && nomePais(d.origem)].filter(Boolean).map(esc).join(' · ')}</span></li>`).join('')}</ul>` : `<p class="j-txt">${esc(T('nenhuma'))}</p>`;
     const ind = linkInd();
     return `${sb}<div class="pc-topo"><span>${esc(T('ola'))}, <b>${esc(p.nome || '')}</b>${p.empresa ? ' · ' + esc(p.empresa) : ''}</span><button type="button" class="j-link" data-pcp="sair">${esc(T('sair'))}</button></div>
@@ -298,6 +310,8 @@
   function ligarPainel(c) {
     c.querySelector('[data-pcp="sair"]').onclick = () => { guardarTk(''); S.modo = 'login'; S.p = null; S.erro = ''; S.aviso = ''; desenhar(); };
     c.querySelector('[data-pcp="copiar"]').onclick = async e => { try { await navigator.clipboard.writeText(linkInd()); e.target.textContent = T('copiado'); } catch (_) { /* sem permissão */ } };
+    const mo = document.getElementById('pc_moeda');
+    if (mo) mo.onchange = () => { const fa = document.getElementById('pc_faixa'); if (fa) [...fa.options].forEach(o => { if (o.value) o.textContent = fxTxt(o.value, mo.value); }); };
     document.getElementById('pcDm').onsubmit = ev => { ev.preventDefault(); registrarDemanda(); };
   }
   async function registrarDemanda() {
@@ -421,6 +435,6 @@
     if (/^[a-f0-9]{64}$/.test(tk)) setTimeout(() => abrir('ativar', tk), 700);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-parceiro],[data-isca]'); if (b) { e.preventDefault(); abrir(b.hasAttribute('data-isca') ? 'isca' : undefined); } });
-  window.Parceiros = { abrir, fechar, registrar, lista, total: () => lista().length };
+  window.Parceiros = { abrir, abrirTrilha, fechar, registrar, lista, total: () => lista().length };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
