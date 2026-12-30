@@ -75,6 +75,7 @@
  #abertura .ab-nova{letter-spacing:.1em}
  #abertura .ab-rodape{padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));letter-spacing:.1em}
  #abertura .ab-rodape i,#abertura .ab-rodape b{display:block}
+ #abertura .ab-golive{text-align:start}
  #abertura .ab-fund{text-align:end}
 }
 @media (max-height:480px){
@@ -92,7 +93,7 @@
 <div id="abertura" role="status" aria-label="Carregando Winvestor.Global"><img class="ab-logo" src="assets/logo-winvestor.png" alt=""><div class="ab-nome">WINVESTOR<i>.</i>GLOBAL</div><div class="ab-tag" id="abTag">Somos o que faltava para você</div><div class="ab-sub" id="abSub">Segurança Jurídica e Inteligência Imobiliária</div><div class="ab-nova" id="abNova">Segurança Jurídica e Inteligência Imobiliária Global</div><div class="ab-rodape"><span class="ab-golive"><i id="abGoLabel">Go-live</i> <b id="abData"></b></span><span class="ab-fund"><i id="abFundLabel">Fundador</i> <b>Sérgio Ricardo da Silva</b></span></div></div>
 <script src="musica-abertura.js"></script>
 <script>(function(){try{var l=localStorage.getItem('wg-idioma')||'pt',T={en:['We are what was missing for you','Legal Security and Real Estate Intelligence'],es:['Somos lo que te faltaba','Seguridad Jurídica e Inteligencia Inmobiliaria'],ar:['نحن ما كان ينقصك','الأمان القانوني والذكاء العقاري']}[l];if(T){document.getElementById('abTag').textContent=T[0];document.getElementById('abSub').textContent=T[1];document.getElementById('abNova').textContent={en:'Legal Security and Global Real Estate Intelligence',es:'Seguridad Jurídica e Inteligencia Inmobiliaria Global',ar:'الأمان القانوني والذكاء العقاري العالمي'}[l];if(l==='ar')document.getElementById('abertura').dir='rtl'}}catch(e){}})();</script>
-<script>(function(){function p(n){return(n<10?'0':'')+n}function f(){var d=new Date(),e=document.getElementById('abData');if(e)e.textContent='01-2027';var l='pt';try{l=localStorage.getItem('wg-idioma')||'pt'}catch(_){}var t=document.getElementById('abFundLabel');if(t)t.textContent={en:'Founder',es:'Fundador',ar:'المؤسس'}[l]||'Fundador'}f();document.addEventListener('visibilitychange',f)})();</script>
+<script>(function(){function p(n){return(n<10?'0':'')+n}function f(){var d=new Date(),e=document.getElementById('abData');if(e)e.textContent=p(d.getMonth()+1)+'-'+d.getFullYear();var l='pt';try{l=localStorage.getItem('wg-idioma')||'pt'}catch(_){}var t=document.getElementById('abFundLabel');if(t)t.textContent={en:'Founder',es:'Fundador',ar:'المؤسس'}[l]||'Fundador'}f();document.addEventListener('visibilitychange',f)})();</script>
 <script>
 // sai quando a página terminou de carregar e o globo ficou pronto (mínimo ~3,5 s, some suave em 3,2 s; máximo 8 s)
 (function(){var t0=Date.now(),el=document.getElementById('abertura');function conector(){try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;var n=el.querySelector('.ab-nome').getBoundingClientRect(),x0=n.left+n.width/2,y0=n.top+n.height/2,W=innerWidth,H=innerHeight;
