@@ -845,7 +845,7 @@ test('PDF Especificação Unificada: topo com Entrar/Cadastrar, Rota B e textos 
   const html = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'index.html'), 'utf8');
   assert.ok(!/Investidor Demo/.test(html), 'rótulo provisório removido do topo');
   assert.ok(html.includes('data-conta') && html.includes('conta-topo.js'));
-  assert.equal((html.match(/data-rota-b="1"/g) || []).length, 3, 'IA PREDITIVA · MATCH (web, mobile antigo e subtítulo do cartão mobile) abre o Perfil de Afinidade');
+  assert.equal((html.match(/data-rota-b="1"/g) || []).length, 4, 'IA PREDITIVA · MATCH (web, mobile antigo, subtítulo do cartão mobile e dos cartões da web) abre o Perfil de Afinidade');
   assert.ok(html.includes('id="iaEditar"') && html.includes('Perfil rápido (5 critérios)'));
   const dados = fsx.readFileSync(pth.join(__dirname, '..', 'public', 'dados.js'), 'utf8');
   ['Perfil de Afinidade Ativo ✓', 'Affinity Profile Active ✓', 'Sign In / Register', 'Entrar / Cadastrar'].forEach(t => assert.ok(dados.includes(t), t));

@@ -99,6 +99,7 @@
     arabia: [
       T({ pre: '~', n: 236.7, u: 'mil' }, L('sauditas vivendo fora da Arábia Saudita', 'Saudis living outside Saudi Arabia', 'saudíes viviendo fuera de Arabia Saudita', 'سعودي يعيشون خارج المملكة'), 'UN DESA'),
       T({ n: [13.4, 16.4], u: 'mi' }, L('de estrangeiros vivendo na Arábia Saudita', 'foreigners living in Saudi Arabia', 'de extranjeros viviendo en Arabia Saudita', 'أجنبي يعيشون في السعودية'), 'UN DESA / dados locais', EXTRA),
+      T({ n: 44.4, u: '%' }, L('da população total são estrangeiros (15,7 mi)', 'of the total population are foreigners (15.7 million)', 'de la población total son extranjeros (15,7 millones)', 'من إجمالي السكان أجانب (15.7 مليون)'), 'GASTAT (2024)', EXTRA),
       T({ n: 165.5, u: 'bi', m: 'SAR' }, L('por ano enviados para fora (mais de US$ 46 bi)', 'sent abroad per year (over US$ 46 bn)', 'enviados al exterior por año (más de US$ 46.000 M)', 'تُرسل إلى الخارج سنويًا (أكثر من 46 مليار دولار)'), 'SAMA · IOM / Banco Mundial', EXTRA)
     ],
     europa: [
@@ -125,7 +126,8 @@
       es: { mil: 'mil', mi: n !== 1 ? 'millones' : 'millón', M: 'M', tri: n !== 1 ? 'billones' : 'billón' },
       ar: { mil: 'ألف', mi: 'مليون', bi: 'مليار', tri: 'تريليون' }
     }[lang] || {};
-    const un = UN[u] || '';
+    if (u === '%') return pre + num + (lang === 'ar' ? '٪' : '%');
+    const un = UN[u] || ''; 
     if (lang === 'ar') return (pre + num + ' ' + un + (v.m ? ' ' + { USD: 'دولار', SAR: 'ريال' }[v.m] : '')).trim();
     const moeda = v.m ? { USD: 'US$ ', SAR: 'SAR ' }[v.m] : '';
     return (pre + moeda + num + (un ? ' ' + un : '')).trim();

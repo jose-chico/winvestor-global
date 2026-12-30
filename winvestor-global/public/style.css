@@ -3300,7 +3300,7 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 }
 
 /* ===== MOBILE (diretoria 29/12) — só aparência/estrutura do celular; a web (≥1021px) não muda ===== */
-.voz-pais, .cartoes-mob, .pilulas-mob, .pa-seta { display: none; }
+.voz-pais, .cartoes-mob, .cartoes-web, .pilulas-mob, .pa-seta { display: none; }
 .polos-wrap { display: contents; }
 @keyframes vpBrilho { 0%, 78%, 100% { box-shadow: 0 0 0 0 rgba(125,211,252,0); } 88% { box-shadow: 0 0 10px 2px rgba(125,211,252,.55); } }
 @media (max-width: 1020px) {
@@ -3530,3 +3530,47 @@ body.qz-aberto { overflow: hidden; }
   .vp-dica { display: block; margin: 5px 0 0 16px; font-size: 11.5px; color: rgba(207,214,228,.62); }
 }
 @media (prefers-reduced-motion: reduce) { .vp-mic { animation: none; } }
+
+/* WEB = MOBILE (diretoria 29/12): os 2 cartões (azul e dourado) também na web, no lugar das 4 caixas; mesmas telas por trás de cada botão */
+@media (min-width: 1021px) {
+  .acoes-web { display: none !important; }
+  .cartoes-mob { display: none !important; }
+  .cartoes-web { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; max-width: 620px; margin: 22px 0 0; }
+  .cm { --cor: #38bdf8; position: relative; display: flex; flex-direction: column; border-radius: 16px; background: linear-gradient(180deg, rgba(26,32,48,.92), rgba(14,18,30,.92)); border-bottom: 3px solid var(--cor); box-shadow: 0 8px 22px rgba(0,0,0,.38); }
+  .cm-ouro { --cor: #f2c230; }
+  .cm::after { content: "→"; position: absolute; top: 16px; right: 16px; font-size: 20px; color: #fff; pointer-events: none; }
+  [dir="rtl"] .cm::after { right: auto; left: 16px; content: "←"; }
+  .cm button { display: block; width: 100%; background: none; border: 0; box-shadow: none; border-radius: 0; margin: 0; color: #fff; text-align: start; cursor: pointer; font-family: var(--f-marca); }
+  .cm-main { padding: 18px 44px 4px 18px; min-height: 44px; font-weight: 800; font-size: 15px; letter-spacing: .03em; text-transform: uppercase; line-height: 1.2; color: #fff; }
+  .cm-sub { padding: 2px 18px 18px; min-height: 36px; font-weight: 700; font-size: 14px; letter-spacing: 0; text-transform: none; color: #7dd3fc; }
+  .cm-ouro .cm-sub { color: #e2c474; }
+  .cm:hover { transform: translateY(-1px); border-bottom-color: var(--cor); }
+  .cm button:focus-visible { outline: 2px solid var(--cor); outline-offset: -2px; border-radius: 12px; }
+  /* campo de voz centralizado sob o globo */
+  .voz-pais { margin-left: auto; margin-right: auto; }
+  .vp-dica { text-align: center; margin-left: 0; }
+}
+
+/* áudios 22–26 (29/12) */
+.hero h1 .titulo-linha { white-space: nowrap !important; }
+/* Validados (web): ao passar o mouse, o Match Score aparece embaixo da foto */
+.vw-item { position: relative; }
+.vw-ms { position: absolute; left: 0; right: 0; bottom: 0; display: none; align-items: baseline; justify-content: center; gap: 4px; padding: 10px 2px 3px; font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: #cfd6e4; background: linear-gradient(0deg, rgba(5,8,16,.92), rgba(5,8,16,0)); pointer-events: none; }
+.vw-ms b { font-size: 15px; letter-spacing: 0; color: #f2c230; font-weight: 700; }
+.vw-item:hover .vw-ms, .vw-item:focus-visible .vw-ms { display: flex; }
+@media (min-width: 1021px) {
+  /* campo "Fale um país": mais fino, centralizado sob o globo, sem a linha de apoio */
+  .voz-pais { max-width: 340px; padding: 3px 5px 3px 16px; margin-top: 8px; }
+  .voz-pais input { font-size: 13.5px; padding: 4px 0; }
+  .vp-mic { width: 30px; height: 30px; }
+  .vp-mic svg { width: 16px; height: 16px; }
+  /* cartões da web: sem negrito e com a linha inferior mais discreta */
+  .cartoes-web .cm { border-bottom-width: 2px; }
+  .cartoes-web .cm-main { font-weight: 600; }
+  .cartoes-web .cm-sub { font-weight: 500; }
+}
+.vp-dica { display: none !important; }
+@media (max-width: 1020px) { .voz-pais { padding-top: 3px; padding-bottom: 3px; } .vp-mic { width: 32px; height: 32px; } }
+
+/* globo na web: volta a respirar embaixo da linha do cabeçalho (áudio 24) */
+@media (min-width: 1021px) { .hero-globo { padding-top: 22px; } }

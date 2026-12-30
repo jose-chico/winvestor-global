@@ -406,7 +406,7 @@
     [['vwTrilho', 'vw'], ['vwTrilhoM', 'vwm']].forEach(([id, pre]) => {
       const tr = $(id); if (!tr) return;
       tr.innerHTML = ord.map(im => `<button type="button" class="vw-item" data-id="${im.id}" data-match="${im.match}" title="${esc(tituloDe(im))} · ${esc(im.cidade)}">
-        ${arte(im, pre + im.id)}
+        ${arte(im, pre + im.id)}${pre === 'vw' ? `<span class="vw-ms" aria-hidden="true"><b>${Number(im.match) || 0}</b>Match</span>` : ''}
       </button>`).join('');
       tr.querySelectorAll('.vw-item').forEach(b => {
         b.addEventListener('click', () => abrirExplorador(Number(b.dataset.id)));

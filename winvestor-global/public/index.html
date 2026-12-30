@@ -159,6 +159,17 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
           <button type="button" class="aw-caixa aw-anunciar" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
           <button type="button" class="aw-texto aw-map" data-demo="mapear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18M5 7.2h14M5 16.8h14"/></svg><span data-i18n="mapear">Mapear Demanda</span></button>
         </div>
+        <!-- web = mobile (diretoria 29/12): os 2 cartões também na web -->
+        <div class="cartoes-web" role="group" aria-label="Modo">
+            <div class="cm cm-azul">
+              <button type="button" class="modo cm-main" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
+              <button type="button" class="modo cm-sub" data-rota-b="1" aria-haspopup="dialog" data-i18n="cmSubAzul">com Match Inteligente</button>
+            </div>
+            <div class="cm cm-ouro">
+              <button type="button" class="cm-main" data-demo="anunciar"><span data-i18n="anunciar">Anunciar</span></button>
+              <button type="button" class="cm-sub" data-demo="mapear" data-i18n="cmSubOuro">com Demanda Global</button>
+            </div>
+          </div>
         <div class="validados-web">
           <div class="vw-cab"><i></i><span data-i18n="validadosT">Validados</span></div>
           <div class="vw-linha">
@@ -685,6 +696,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="voz-pais.js"></script>
 <script src="linha-tempo.js"></script>
 <script src="quiz-match.js"></script>
+<script src="titulo-uma-linha.js"></script>
 <script src="admin-origem.js"></script>
 <script src="irdesk.js"></script>
   <script src="juridico-tr.js" defer></script>
