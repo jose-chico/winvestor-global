@@ -3601,3 +3601,13 @@ body.qz-aberto { overflow: hidden; }
   .vw-match { margin-left: 44px; }
   .validados-web { margin-top: clamp(34px, 6vh, 64px); }
 }
+
+/* coluna esquerda da Home (web): mais espaço entre os blocos, preenchendo o vazio de baixo (29/12) */
+@media (min-width: 1021px) {
+  .hero h1 em { margin-top: clamp(12px, 1.8vh, 20px); }
+  .cartoes-web { margin-top: clamp(30px, 5vh, 52px); }
+  .validados-web { margin-top: clamp(48px, 8vh, 92px); }
+  .vw-cab { margin-bottom: clamp(16px, 2.2vh, 26px); }
+  .vw-match { margin-top: clamp(20px, 3vh, 32px); }
+  .hs-web { margin-top: clamp(22px, 3.6vh, 40px); }
+}
