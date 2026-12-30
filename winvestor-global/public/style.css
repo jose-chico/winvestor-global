@@ -3471,3 +3471,62 @@ details.an-pdf-det[open] { padding-bottom: 12px; gap: 8px; }
 .mp-nda-nota { margin: 10px 0 0; padding: 9px 12px; border-radius: 10px; background: rgba(226,196,116,.07); border: 1px dashed rgba(226,196,116,.4); color: #e2c474; font-size: 12.5px; line-height: 1.4; }
 .st-apto_ativacao { color: #86efac; border-color: rgba(134,239,172,.45); background: rgba(134,239,172,.06); }
 .an-pend { margin: 4px 0 8px; padding-inline-start: 18px; font-size: 12px; color: #ffcf8a; }
+
+/* Ajustes pós-áudios (29/12): dica didática do microfone e pílulas em dourado discreto — só mobile */
+.vp-dica { display: none; }
+@media (max-width: 1020px) {
+  .vp-dica { display: block; margin: 5px auto 0; max-width: 300px; text-align: center; font-size: 11px; line-height: 1.35; color: rgba(207,214,228,.62); }
+  .pilulas-mob .pm { border-color: rgba(226,196,116,.42); background: rgba(226,196,116,.07); color: #e2c474; }
+  .pilulas-mob .pm svg { stroke: #e2c474; }
+}
+
+/* Quiz rápido do Match Inteligente (3 perguntas) */
+.qz { position: fixed; inset: 0; z-index: 1300; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2,4,9,.72); backdrop-filter: blur(6px); }
+.qz[hidden] { display: none; }
+.qz-caixa { position: relative; width: min(520px, 100%); background: #0b1220; border: 1px solid rgba(217,174,98,.35); border-radius: 18px; padding: 26px 24px 20px; box-shadow: 0 24px 70px rgba(0,0,0,.6); color: #fff; }
+.qz-x { position: absolute; top: 10px; inset-inline-end: 12px; width: 34px; height: 34px; border-radius: 50%; background: none; border: 1px solid rgba(255,255,255,.18); color: #cdd6e4; font-size: 20px; line-height: 1; cursor: pointer; }
+.qz-eyebrow { margin: 0 0 4px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--ouro-claro); }
+.qz-caixa h2 { margin: 0 0 4px; font-size: 20px; font-family: var(--f-marca); }
+.qz-sub { margin: 0 0 16px; font-size: 13px; color: #9fb0c8; }
+.qz-q { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.qz-chips { display: flex; flex-wrap: wrap; gap: 9px; }
+.qz-chips button { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; color: #fff; font: inherit; font-size: 14px; padding: 9px 16px; cursor: pointer; transition: border-color .15s, background .15s; }
+.qz-chips button:hover, .qz-chips button:focus-visible { border-color: #38bdf8; background: rgba(56,189,248,.12); outline: none; }
+.qz-chips .qz-qq { color: #aebbd0; border-style: dashed; }
+.qz-pont { display: flex; gap: 6px; margin: 18px 0 8px; }
+.qz-pont i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.14); }
+.qz-pont i.on { background: #38bdf8; }
+.qz-pular { background: none; border: 0; color: var(--ouro-claro); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; padding: 6px 0; }
+body.qz-aberto { overflow: hidden; }
+
+/* Mobile (áudio 5, 29/12): globo um pouco menor e espaçamentos mais curtos para os polos e as pílulas Ecossistema/Governança aparecerem na 1ª tela */
+@media (max-width: 1020px) {
+  .globo-palco { max-height: min(210px, 29vh) !important; }
+  .voz-pais { margin-top: 6px; }
+  .vp-dica { margin-top: 3px; }
+  .cartoes-mob { margin-top: 10px; }
+  .polos-wrap { margin-top: 8px; }
+  .pilulas-mob { margin-top: 8px; }
+}
+@media (max-width: 1020px) and (max-height: 700px) {
+  .vp-dica { display: none; }
+  .globo-palco { max-height: min(185px, 28vh) !important; }
+}
+
+/* destaca os polos quando o comando de voz não trouxe país */
+.polos-wrap.pedir-pais #polosAnel { box-shadow: 0 0 0 1.5px rgba(226,196,116,.85), 0 0 14px rgba(226,196,116,.35); border-radius: 12px; animation: pedirPais 1.4s ease-in-out 3; }
+@keyframes pedirPais { 50% { box-shadow: 0 0 0 1.5px rgba(226,196,116,.35), 0 0 4px rgba(226,196,116,.1); } }
+@media (prefers-reduced-motion: reduce) { .polos-wrap.pedir-pais #polosAnel { animation: none; } }
+
+/* Comando de voz por país também na WEB (29/12: "tudo que tem na web tem no mobile e vice-versa") */
+@media (min-width: 1021px) {
+  .voz-pais { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 420px; margin: 14px 0 0; padding: 5px 6px 5px 16px; box-sizing: border-box; border-radius: 999px; background: rgba(14,18,30,.72); border: 1px solid rgba(125,211,252,.3); }
+  .voz-pais input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: #e8ecf5; font-size: 14px; padding: 7px 0; }
+  .voz-pais input::placeholder { color: #9aa6bd; }
+  .vp-mic { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; padding: 0; cursor: pointer; color: #bfe9ff; background: rgba(20,28,44,.85); border: 1px solid rgba(125,211,252,.5); animation: vpBrilho 4.6s ease-in-out infinite; }
+  .vp-mic svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .voz-pais.ouvindo { border-color: #7dd3fc; box-shadow: 0 0 14px rgba(125,211,252,.4); }
+  .voz-pais.ouvindo .vp-mic { animation: none; color: #fff; background: #0e4a6e; }
+  .vp-dica { display: block; margin: 5px 0 0 16px; font-size: 11.5px; color: rgba(207,214,228,.62); }
+}
+@media (prefers-reduced-motion: reduce) { .vp-mic { animation: none; } }

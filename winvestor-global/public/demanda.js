@@ -96,7 +96,7 @@
     filtro = filtro || {};
     const destRegiao = id => (habilitado(id, hab) ? (pais(id) || {}).regiao : 'corredor');
     lista = (lista || []).map(d => (TIPO_ANTIGO[d.tipo] ? { ...d, tipo: tipoNovo(d.tipo) } : d));
-    const l = lista.filter(d => (!filtro.tipo || d.tipo === filtro.tipo) && (!filtro.destino || destRegiao(d.destino) === filtro.destino));
+    const l = lista.filter(d => (!filtro.tipo || (d.tipo === 'empreendimentos' ? 'terrenos' : d.tipo) === (filtro.tipo === 'empreendimentos' ? 'terrenos' : filtro.tipo)) && (!filtro.destino || destRegiao(d.destino) === filtro.destino));
     const conta = (campo) => {
       const m = {}; l.forEach(d => { if (d[campo]) m[d[campo]] = (m[d[campo]] || 0) + 1; });
       return Object.entries(m).sort((a, b) => b[1] - a[1]);

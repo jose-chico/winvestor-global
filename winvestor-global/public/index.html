@@ -182,6 +182,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             <input id="vozPaisTxt" type="text" data-sem-mic autocomplete="off" enterkeyhint="go" data-i18n-placeholder="vozPaisPh" data-i18n-aria="vozPaisAria" placeholder="Fale um país (ex.: “Estados Unidos”)" aria-label="Fale um país">
             <button type="button" id="vozPaisBtn" class="vp-mic" data-i18n-aria="vozPaisAria" aria-label="Fale um país"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
           </div>
+          <p class="vp-dica" data-sem-mic data-i18n="vozPaisDica">Toque no microfone e diga o país: o globo gira até ele.</p>
           <div class="cartoes-mob" role="group" aria-label="Modo">
             <div class="cm cm-azul">
               <button type="button" class="modo cm-main" data-modo="comprar" aria-haspopup="dialog"><span><span data-i18n="comprar">Comprar</span> / <span data-i18n="investir">Investir</span></span></button>
@@ -447,7 +448,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
             </button>
           </div>
         </form>
-        <div class="ia-linha"><p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p><button type="button" class="ia-editar" id="iaEditar" data-perfil-match data-i18n="afinEditar">Perfil de Afinidade · Editar</button></div>
+        <div class="ia-linha"><p class="ia-status" id="iaStatus" data-i18n="iaStatus">✦ Match Inteligente ativo: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.</p><button type="button" class="ia-editar" id="iaEditar" data-perfil-match data-i18n="afinEditar">Perfil de Afinidade · Editar</button></div>
         <div class="sugestoes">
           <span data-i18n="sugestoes">Experimente:</span>
           <button type="button" class="sug sug-rent" data-sug="sug1">Moeda forte com rentabilidade &gt; 8%</button>
@@ -596,6 +597,7 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
     <div class="j-corpo an-corpo" id="mdCorpo" aria-live="polite"></div>
     <footer class="j-rodape">
       <button type="button" class="j-nav" id="mdFecharRod">Fechar</button>
+      <button type="button" class="j-link" id="mdPular" hidden></button>
       <button type="button" class="j-nav principal" id="mdAcao"></button>
     </footer>
   </div>
@@ -682,11 +684,12 @@ var loaded=document.readyState==='complete';window.addEventListener('load',funct
 <script src="microfone.js"></script>
 <script src="voz-pais.js"></script>
 <script src="linha-tempo.js"></script>
+<script src="quiz-match.js"></script>
 <script src="admin-origem.js"></script>
 <script src="irdesk.js"></script>
   <script src="juridico-tr.js" defer></script>
   <script src="juridico.js"></script>
-<script src="musica-site.js"></script>
+<!-- música do site (2ª música) removida a pedido (29/12); musica-site.js mantido no projeto, sem uso -->
 <script src="licencas-pais.js"></script>
 <script src="insights.js"></script>
 </body>

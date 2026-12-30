@@ -29,8 +29,28 @@
     }
     return null;
   }
+  // sobra do texto depois de tirar o nome do país e palavras de ligação: se sobrar algo (tipo, cidade, estado), é uma busca completa
+  const LIGA = new Set('em no na nos nas de do da dos das a o os as um uma e quero busco procuro cidade estado regiao in the at of city state for want looking look find en la el los las ciudad estado busco quiero'.split(' '));
+  function sobra(txt) {
+    let n = ' ' + norm(txt) + ' ';
+    Object.keys(ALIAS).forEach(id => ALIAS[id].forEach(a => { const x = norm(a); if (x) n = n.split(' ' + x + ' ').join('  '); }));
+    return n.split(' ').filter(w => w && !LIGA.has(w));
+  }
+  const PLURAL_PT = { Casa: 'Casas', Apartamento: 'Apartamentos', Comercial: 'Imóveis comerciais', Resort: 'Resorts e hotéis', Terreno: 'Terrenos e fazendas' };
+  function pedirPais(tipo) {
+    const v = VW(), pt = idioma() === 'pt' && tipo && PLURAL_PT[tipo];
+    if (v && v.toast) v.toast(pt ? pt + ' em qual país?' : t('vozQualPais'));
+    const w = document.querySelector('.polos-wrap'); if (w) { w.classList.add('pedir-pais'); setTimeout(() => w.classList.remove('pedir-pais'), 4500); }
+  }
   function aplicar(txt) {
     const id = achar(txt), v = VW();
+    const extra = sobra(txt).length > 0;
+    if (extra && v && v.buscarTexto) {                    // busca completa: tipo + cidade/estado (+ país)
+      if (id) v.tocarDestino(id);
+      const r = v.buscarTexto(txt, !!id); rolarBarra();
+      if (!r.ok) pedirPais(r.tipo);
+      return true;
+    }
     if (!id || !v) { if (v && v.toast) v.toast(t('vozNaoAchei')); return false; }
     v.tocarDestino(id); rolarBarra(); return true;
   }

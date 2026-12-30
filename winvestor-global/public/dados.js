@@ -139,7 +139,7 @@ const TEXTOS = {
     sugestoes: "Busca rápida:",
     sug1: "Rentabilidade > 10% a.a.", sug2: "Moeda forte (US$ / €)", sug3: "Match Score > 92%",
     anunciar: "Anunciar", anunciarSub: "Imobiliárias, incorporadoras e proprietários",
-    iaMatch: "IA preditiva · Match",
+    iaMatch: "Match Inteligente",
     mapear: "Mapear Demanda", mapearSub: "Leve o comprador ideal até o seu ativo",
     vitrineTitulo: "Oportunidades em Destaque", vitrineSub: "Selecionados pelo seu perfil e validados pelo Filtro de Confiança.",
     ilustrativo: "Dados ilustrativos do MVP",
@@ -199,7 +199,7 @@ const TEXTOS = {
     sugestoes: "Quick search:",
     sug1: "Yield > 10% p.a.", sug2: "Hard currency (US$ / €)", sug3: "Match Score > 92%",
     anunciar: "Advertise", anunciarSub: "Brokers, developers and owners",
-    iaMatch: "Predictive AI · Match",
+    iaMatch: "Smart Match",
     mapear: "Map Demand", mapearSub: "Bring the right buyer to your asset",
     vitrineTitulo: "Featured opportunities", vitrineSub: "Selected for your profile and checked by the Trust Filter.",
     ilustrativo: "Illustrative MVP data",
@@ -259,7 +259,7 @@ const TEXTOS = {
     sugestoes: "Búsqueda rápida:",
     sug1: "Rentabilidad > 10% anual", sug2: "Moneda fuerte (US$ / €)", sug3: "Match Score > 92%",
     anunciar: "Anunciar", anunciarSub: "Inmobiliarias, promotoras y propietarios",
-    iaMatch: "IA predictiva · Match",
+    iaMatch: "Match Inteligente",
     mapear: "Mapear Demanda", mapearSub: "Lleve al comprador ideal a su activo",
     vitrineTitulo: "Oportunidades destacadas", vitrineSub: "Seleccionados según su perfil y validados por el Filtro de Confianza.",
     ilustrativo: "Datos ilustrativos del MVP",
@@ -319,7 +319,7 @@ const TEXTOS = {
     sugestoes: "بحث سريع:",
     sug1: "عائد > 10% سنويًا", sug2: "عملة قوية (US$ / €)", sug3: "تطابق > 92%",
     anunciar: "أعلن", anunciarSub: "الوسطاء والمطورون والملاك",
-    iaMatch: "الذكاء الاصطناعي التنبؤي · المطابقة",
+    iaMatch: "المطابقة الذكية",
     mapear: "تحليل الطلب", mapearSub: "أوصل المشتري المناسب إلى أصلك",
     vitrineTitulo: "فرص مميزة", vitrineSub: "مختارة حسب ملفك ومُتحقق منها عبر فلتر الثقة.",
     ilustrativo: "بيانات توضيحية للنسخة التجريبية",
@@ -715,10 +715,10 @@ Object.assign(TEXTOS.pt, {apParcT: 'PARCERIAS', apParcS: 'cadastro para o mercad
 Object.assign(TEXTOS.en, {apParcT: 'PARTNERSHIPS', apParcS: 'market sign-up', apAdmT: 'ADMIN', apAdmS: 'AI Origination · administrator password'});
 Object.assign(TEXTOS.es, {apParcT: 'ALIANZAS', apParcS: 'registro para el mercado', apAdmT: 'ADMIN', apAdmS: 'Originación IA · contraseña de administrador'});
 Object.assign(TEXTOS.ar, {apParcT: 'الشراكات', apParcS: 'تسجيل للسوق', apAdmT: 'الإدارة', apAdmS: 'الاستقطاب بالذكاء الاصطناعي · كلمة مرور المسؤول'});
-Object.assign(TEXTOS.pt, {iaStatus: '✦ IA Preditiva ativa: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.'});
-Object.assign(TEXTOS.en, {iaStatus: '✦ Predictive AI active: matching your Investment Profile against 100% of the validated assets in the selected hub.'});
-Object.assign(TEXTOS.es, {iaStatus: '✦ IA Predictiva activa: cruzando su Perfil de Inversión con el 100% de los activos validados en el polo seleccionado.'});
-Object.assign(TEXTOS.ar, {iaStatus: '✦ الذكاء الاصطناعي التنبؤي نشط: مطابقة ملفك الاستثماري مع 100% من الأصول الموثّقة في القطب المحدد.'});
+Object.assign(TEXTOS.pt, {iaStatus: '✦ Match Inteligente ativo: cruzando seu Perfil de Investimento com 100% dos ativos validados no polo selecionado.'});
+Object.assign(TEXTOS.en, {iaStatus: '✦ Smart Match active: matching your Investment Profile against 100% of the validated assets in the selected hub.'});
+Object.assign(TEXTOS.es, {iaStatus: '✦ Match Inteligente activo: cruzando su Perfil de Inversión con el 100% de los activos validados en el polo seleccionado.'});
+Object.assign(TEXTOS.ar, {iaStatus: '✦ المطابقة الذكية نشطة: مطابقة ملفك الاستثماري مع 100% من الأصول الموثّقة في القطب المحدد.'});
 Object.assign(TEXTOS.pt, {pnComprar: 'Comprar Ativo', pnInvestir: 'Investir em Empreendimentos'});
 Object.assign(TEXTOS.en, {pnComprar: 'Buy Asset', pnInvestir: 'Invest in Developments'});
 Object.assign(TEXTOS.es, {pnComprar: 'Comprar Activo', pnInvestir: 'Invertir en Emprendimientos'});
@@ -771,3 +771,12 @@ Object.assign(TEXTOS.pt, { rotaNda: 'Como chegar e Street View ficam disponívei
 Object.assign(TEXTOS.en, { rotaNda: 'Directions and Street View become available after you accept the property NDA (Data Room).' });
 Object.assign(TEXTOS.es, { rotaNda: 'Cómo llegar y Street View estarán disponibles tras aceptar el NDA del inmueble (Data Room).' });
 Object.assign(TEXTOS.ar, { rotaNda: 'تتوفر الاتجاهات وStreet View بعد قبول اتفاقية السرية (NDA) الخاصة بالعقار (غرفة البيانات).' });
+
+Object.assign(TEXTOS.pt, {vozPaisDica: "Toque no microfone e diga o país: o globo gira até ele."});
+Object.assign(TEXTOS.en, {vozPaisDica: "Tap the microphone and say a country: the globe turns to it."});
+Object.assign(TEXTOS.es, {vozPaisDica: "Toque el micrófono y diga un país: el globo gira hasta él."});
+Object.assign(TEXTOS.ar, {vozPaisDica: "اضغط على الميكروفون وانطق اسم دولة: تدور الكرة الأرضية نحوها."});
+Object.assign(TEXTOS.pt, {vozQualPais: "Em qual país? Toque em um dos polos."});
+Object.assign(TEXTOS.en, {vozQualPais: "Which country? Tap one of the hubs."});
+Object.assign(TEXTOS.es, {vozQualPais: "¿En qué país? Toque uno de los polos."});
+Object.assign(TEXTOS.ar, {vozQualPais: "في أي دولة؟ اضغط على أحد الأقطاب."});

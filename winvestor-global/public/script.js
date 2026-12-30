@@ -1506,7 +1506,9 @@
     const dica = sug && p.moeda !== sug ? `<p class="mt-sug">${esc(t(p.paisResid ? 'sugMoeda' : 'sugMoedaOrig').replace('{m}', sug))} <button type="button" class="j-link" data-mt="moeda:${sug}">${esc(t('sugUsar').replace('{m}', sug))}</button></p>` : '';
     // corredor de capital (de onde vem o capital → onde quer investir) e coerência com a moeda: só leitura do perfil, não muda a pontuação
     const alvo = p.regioes.length ? p.regioes.map(r => t(r)).join(', ') : (p.paisResid ? nomePais(p.paisResid) : '');
-    const corr = p.paisOrigem && alvo ? `<p class="mt-corr"><b>${esc(t('corrT'))}:</b> ${esc(nomePais(p.paisOrigem))} → ${esc(alvo)}</p>` : '';
+    // Corredor = [país onde reside agora] → [destino]; sem residência informada, usa a origem
+    const deCorr = p.paisResid || p.paisOrigem;
+    const corr = deCorr && alvo ? `<p class="mt-corr"><b>${esc(t('corrT'))}:</b> ${esc(nomePais(deCorr))} → ${esc(alvo)}</p>` : '';
     const moOrig = p.paisOrigem ? MT.PAISES[p.paisOrigem][1] : '';
     const aviso = moOrig && p.moeda && p.moeda !== moOrig ? `<p class="mt-sug mt-aviso">${esc(t('corrAviso').replace('{o}', nomePais(p.paisOrigem)).replace('{a}', moOrig).replace('{b}', p.moeda))}</p>` : '';
     // precisão do perfil: quanto do Match já é personalizado (critérios declarados por bloco; completude vem do anúncio)
@@ -1676,7 +1678,7 @@
     if (/moeda forte|hard.?currency|moneda fuerte|dolar|dollar|euro|عملة قوية/.test(s)) f.moedaForte = true;
     const tipos = { casa: 'Casa', house: 'Casa', mans: 'Casa', villa: 'Casa', apart: 'Apartamento', cobertura: 'Apartamento', penthouse: 'Apartamento', studio: 'Apartamento', estudio: 'Apartamento', 'شقة': 'Apartamento',
       comercial: 'Comercial', commercial: 'Comercial', escrit: 'Comercial', office: 'Comercial', galp: 'Comercial', resort: 'Resort',
-      terreno: 'Terreno', land: 'Terreno', fazenda: 'Terreno', farm: 'Terreno', lote: 'Terreno', 'أرض': 'Terreno' };
+      hotel: 'Resort', pousada: 'Resort', inn: 'Resort', terreno: 'Terreno', land: 'Terreno', fazenda: 'Terreno', farm: 'Terreno', lote: 'Terreno', 'أرض': 'Terreno' };
     for (const [chave, tipo] of Object.entries(tipos)) { if (s.includes(chave)) { f.tipo = tipo; break; } }
     const norm = x => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     const locais = [...new Set(IMOVEIS.flatMap(i => [i.cidade, i.pais]))];
@@ -2270,6 +2272,14 @@
     voltarInicio() { try { if (document.body.classList.contains('com-explorador')) fecharExplorador(); limparFiltros(); selecionarDestino(null); mostrarTitulo(); } catch (e) { /* segue para o topo */ } window.scrollTo(0, 0); },
     // mobile: qualquer toque em país/globo/microfone pausa o giro automático das microtags e retoma depois
     pausarLoop(ms) { clearInterval(tagTimer); clearTimeout(tagRetoma); tagRetoma = setTimeout(proximaMicrotag, ms || 20000); },
+    // comando de voz completo (áudio 6, 29/12): "hotel na cidade de São Paulo, Brasil", "fazenda em Mato Grosso, Brasil", "casa"…
+    // tipo/local vêm do texto; sem país no texto, vale o país ativo no globo; sem estoque nem contexto claro → "Casas em qual país?"
+    buscarTexto(txt, temPais) {
+      const f = interpretarTexto(String(txt || '')), contexto = destinoAtivo || 'Brasil';
+      abrirPainel('comprar'); $('buscaTexto').value = txt; buscar();
+      if (!temPais && !f.local && !listaAtual.length) return { ok: false, tipo: f.tipo || null, contexto };
+      return { ok: true, tipo: f.tipo || null, contexto, n: listaAtual.length };
+    },
     tocarDestino: id => selecionarDestinoClique(id),   // mesmo caminho do toque no anel / país (testes)   // destino do globo (anel/país) — também usado nos testes
     // testes: abre a jornada de um imóvel já num passo (ex.: 2 = Deal Room)
     _jornadaTeste(filtro, passo) { const im = IMOVEIS.find(filtro); abrirJornada(im, 'comprar'); J.api = false; for (let i = 0; i < passo; i++) J.feito[i] = true; J.passo = passo; renderizarJornada(); return im.pais; },
